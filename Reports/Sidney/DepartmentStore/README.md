@@ -72,6 +72,33 @@ What the audit does, in the running game: checks the placement (front line (−2
 - Scene and checks: `LocalToolData/dept-run.ps1 [-Install] [-Shots] [-Build] [-Name <folder>]`; editor Play Mode: `Tools/run_unity_on_d.ps1 -NoQuit -Graphics -Method SidneyHarbor.EditorTools.SidneyDeptStoreShots.PlayModeAudit -ExtraArgs -sidneyDeptAudit,<dir>,-deptExitEditor,-deptQuick`.
 - To try it by hand: Play, walk to the west end of Beacon Avenue (south side, next to the tall apartment block), E at the glass doors.
 
+## Static POV (SH-040)
+
+Inside the store the camera is now the fixed "diorama" view the Arcade got in SH-034: the door wall, the ceiling and everything hung from them (pendants, downlights, the cloud signs and their rods, the door-wall painting and window views) are taken away, a wood frame runs round the cut walls and the two columns, and the whole sales floor fills the screen from above the entrance (40° down, 20° lens; the arcade uses 34°, the store is deeper for its width). The camera cannot be turned, zoomed or switched to Town Overview while inside; walking about does not move it.
+
+Decisions (the ticket leaves buttons / clickable objects / a mix to the assignee):
+
+- **No action buttons.** Five "Shop" buttons would be a bar of look-alikes, so the sections are clicked, as the arcade's machines are.
+- **Section markers.** With the ceiling gone the hung cloud signs are gone too, so each section wears a small bubble where its sign hung: the section's colour badge, its icon and its name (Cleaning, Appliances, Gardening, Grocery / Food, Furniture). Together they cover about 2 % of the screen.
+- **Everything in a section is clickable.** 83 fixtures (shelves, counters, the bed, the produce stand …) click through to their section's shop point. Pointing at one lights that section's marker in its colour and a "Shop · Furniture" bubble follows the pointer; a click on the fixture or on the marker walks the character to the section and opens its shop. Closing the shop returns to the same view on the same spot.
+- **Aisles stay floor.** A click on the floor only walks. The shop points themselves are not click targets in this view, so walking past a section never opens anything by accident.
+- **Exit** is the small button in the bottom-right corner (the 2026-12-09 arcade decision: no bottom bar, the room fills the screen); clicking the entrance planks also leaves. Both put the player back at the street door with the Follow camera.
+- **The register** (cashier job) keeps its own bubble, "Work the register", when pointed at or stood by.
+- The arrival spot moved 1.8 m into the room so the player is in the picture and clear of the door's prompt. The shop points did not move (the cashier job measures from the cleaning one).
+
+What changed: `SidneyDeptStoreRoom.cs` (`DpView`; `DpShell` and `DpFurnish` sort the door wall, ceiling and hung things into their own meshes; fixtures get `SidClickProxy`), `SidneyDeptStore.cs` (`InstallDeptStoreVenue`: rebuilds only the room in the saved scene, the building outside is kept), `SidneyDeptStoreShots.cs` (`FixedView` preview render), `SidneyPolish.cs` (`DioramaFrame` takes an entrance width, a frame weight and column caps; the arcade's defaults are unchanged), and in the shared kit `SidLocationView.cs` / `SidLocationHud.cs` (**markers**: any location can list interactables to label; a kind registers its look with `SidLocationView.RegisterMarker`), `SidClickMove.cs` (in a fixed view, marker-bearing points are not picked through the floor), `SidDepartmentStore.cs` (registers the section look), `SidLocationViewAudit.cs`.
+
+Verification (built player, 1600 × 900, 2026-12-10):
+
+| Check | Result |
+|---|---|
+| Venue-only install (`install-venue.txt`) | OK: room and street door unmoved, shop points unmoved, cutaway 53, frame 1, 5 markers, 83 clickable fixtures |
+| Location view audit (`LocalToolData/locview-run.ps1 -Name <folder> -Build`): arcade, department store, then the 16 other rooms keep the Follow camera | **PASS, 144 checks, 0 failures, 0 errors** (82 of them for the store: entering, framing, locked camera, Exit, markers, hover and click per section, each shop opens and closes back into the view, register, entrance planks, room restored on leaving) |
+| Department store audit (`LocalToolData/dept-run.ps1 -Name <folder>`), unchanged | **PASS, 125 checks, 0 failures, 0 errors** |
+| Online (two players in the store), the cashier job played through, the other venues' own audits | **not run** |
+
+Re-running: `LocalToolData/locview-run.ps1 -InstallDept` (venue install), `-DeptShot` (`shots/int-fixed-view.png`, `fixed-view.txt`), `-Build`, `-NoRun`, `-Name <folder>`.
+
 ## Items, shop interface and Firebase catalog (ticket 2)
 
 The store now sells 111 items, one per reference image in `SidneyHarbour/department store assets` (115 images, 4 exact duplicates in `Bedroom/Decor/Appliances`). The full inventory with every Firebase id, name, section, category and asset reference is **`Docs/DEPARTMENT_STORE_ITEMS.md`**; the Firebase records are **`Docs/firebase/store_items.seed.json`**.

@@ -204,6 +204,15 @@ namespace SidneyHarbor.Game
                 }
                 StopCinematic();
             }
+            // a location with a fixed view (SidLocationView, the Harbor Arcade first): the whole room from in front and
+            // above, its front wall and ceiling taken away.  It can't be turned, zoomed or moved, so no mouse look, wheel,
+            // Q / R or C here; on the way out the orbit starts afresh where the door leaves you.
+            if (SidLocationView.Drive(this))
+            {
+                HideBody(null); ApplyCutaway(false);
+                dragTurn = false; turnLeft = 0; liftNow = 0; cutawayBlend = 0; garageBlend = 0; snapped = false;
+                return;
+            }
             if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Photo)
             {
@@ -262,7 +271,7 @@ namespace SidneyHarbor.Game
             if (FirstPersonActive)
             {
                 pitch = Mathf.Clamp(pitch, -80, 80);
-                HideBody(SidVehicle.Inside ? null : SidPlayer.I.body);
+                HideBody(SidPlayer.I.body);
                 var eye = EyePosition();
                 eyeSmooth = snapped ? Vector3.Lerp(eyeSmooth, eye, 1 - Mathf.Exp(-25 * Time.deltaTime)) : eye;
                 if (SidPlayer.I.Swimming && SidWorld.I) eyeSmooth.y = Mathf.Max(eyeSmooth.y, SidWorld.I.seaY + 0.3f);

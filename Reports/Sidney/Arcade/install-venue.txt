@@ -1,0 +1,7 @@
+venue before: (0.00, 0.00, 0.00), kit cozy_arcade_0 at (-189.80, 0.18, 12.50)
+kept the venue building cozy_arcade_0 at (-189.80, 0.18, 12.50)
+room: cabinets 20, screens 20, neon pieces 13, accent lights 6
+fixed view: cutaway 2 (front wall, ceiling), frame 1, pitch 34, lens 20
+street front: banner yes, display bays 2, screens 3
+venue in cozy_arcade_0 at (-189.8, 0.2, 12.5); machines 20; room (-189.8, -68.0, 17.5)
+OK

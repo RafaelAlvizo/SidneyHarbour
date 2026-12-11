@@ -139,11 +139,13 @@ namespace SidneyHarbor.Game
             BuildMinimap();
             BuildTaxiTracker();
             BuildPointer();
+            SidLocationHud.Create(root);             // a location's fixed view: its bar (name, actions, Exit) and hover bubble
             fade = SidUI.Panel(root, new Color(0.08f, 0.07f, 0.07f, 0), null, "Fade"); fade.sprite = null; ((RectTransform)fade.transform).Fill(); fade.raycastTarget = false;
         }
 
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
         Button cinemaButton;
+        Button turnLeft, turnRight;
         RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
         static bool PointerPlay => SidPov.Click && SidGame.I && SidGame.I.CanUseGameplayInput;
@@ -162,8 +164,8 @@ namespace SidneyHarbor.Game
             hoverTip.gameObject.SetActive(false);
 
             povBar = SidUI.New("View controls", root).Fill();
-            TurnButton(-1);
-            TurnButton(1);
+            turnLeft = TurnButton(-1);
+            turnRight = TurnButton(1);
             var view = SidUI.Button(povBar, "View", () =>
             {
                 if (BarLive) SidPov.SetView(SidTownOverview.Active ? SidPov.ViewMode.Follow : SidPov.ViewMode.TownOverview, false);
@@ -182,7 +184,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Both views turn in 45-degree steps. Follow also supports holding an arrow to orbit.</summary>
-        void TurnButton(int way)
+        Button TurnButton(int way)
         {
             var b = SidUI.Button(povBar, "", () =>
             {
@@ -203,6 +205,7 @@ namespace SidneyHarbor.Game
                 SidCamera.I.TurnHeld(way * 100 * dt);
                 turnHeldAt = Time.unscaledTime;
             };
+            return b;
         }
 
         /// <summary>Each frame: the row of buttons while you play with point and click, and the name of what the pointer is on.</summary>
@@ -215,9 +218,16 @@ namespace SidneyHarbor.Game
                 hint.text = overview ? SidControls.HudHintOverview : SidControls.HudHintFor(pointing);
                 hint.rectTransform.offsetMax = new Vector2(pointing || overview ? -216 : -34, 60);      // (clear of the row of buttons)
             }
-            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview);
+            // (a location's fixed view can't be turned or swapped: no arrows, no View button; its own bubble names things)
+            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
+            bool showTurns = !SidCamera.CinematicActive;
+            if (turnLeft.gameObject.activeSelf != showTurns)
+            {
+                turnLeft.gameObject.SetActive(showTurns);
+                turnRight.gameObject.SetActive(showTurns);
+            }
             bool autoDrive = bar && SidCarCall.DrivingRoute(SidVehicle.Driving);
             if (cinemaButton.gameObject.activeSelf != autoDrive) cinemaButton.gameObject.SetActive(autoDrive);
             var pl = SidPlayer.I;
@@ -411,7 +421,7 @@ namespace SidneyHarbor.Game
         void UpdateTaxiTracker(Camera cam)
         {
             var car = SidTaxi.Car; var pl = SidPlayer.I; var game = SidGame.I;
-            bool show = car && pl && (SidTaxi.Coming || SidTaxi.Waiting) && game && game.Mode == SidGame.GameMode.Play;
+            bool show = !SidCamera.CinematicActive && car && pl && (SidTaxi.Coming || SidTaxi.Waiting) && game && game.Mode == SidGame.GameMode.Play;
             taxiCard.gameObject.SetActive(show); taxiMark.gameObject.SetActive(show && cam);
             if (!show || !cam) return;
             float dist = Vector3.Distance(pl.transform.position, car.position);
@@ -579,8 +589,12 @@ namespace SidneyHarbor.Game
             displayedTarget = showPrompt ? tgt : null;
             bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
             bool riding = SidVehicle.Riding && game && game.Mode == SidGame.GameMode.Play;
+            // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
+            //  only repeat or contradict it, right over the front of the room)
+            if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
             bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
             promptCard.gameObject.SetActive(promptShown && !cinematic);
+            ((RectTransform)promptCard.transform).anchoredPosition = new Vector2(0, 150);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
@@ -605,7 +619,7 @@ namespace SidneyHarbor.Game
             SetPromptKey(keyText);
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
-            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active) || game.Mode == SidGame.GameMode.Overview));
+            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On) || game.Mode == SidGame.GameMode.Overview));
             if (decorating != SidDecor.Active || meadow != SidTutorial.Active) DecorPanels();
             bool chip = shown && !decorating && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
@@ -636,7 +650,8 @@ namespace SidneyHarbor.Game
         /// you face and the cone where the camera looks; home, car, goal and destination stay on the rim.</summary>
         void UpdateMinimap(Camera cam)
         {
-            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow;
+            // (not in a location's fixed view: the room fills the screen, and the street map has nothing to show in it)
+            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow && !SidLocationView.On;
             if (mapRoot.gameObject.activeSelf != showMap) mapRoot.gameObject.SetActive(showMap);
             goalCard.anchoredPosition = new Vector2(-32, showMap ? -330 : -36);
             if (!showMap) return;

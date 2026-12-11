@@ -93,6 +93,52 @@ namespace SidneyHarbor.EditorTools
             var l = CLight(parent, "Window daylight (" + label + ")", lightAt, new Color(0.95f, 0.96f, 1f), 4.2f, 0.45f);
         }
 
+        /// <summary>The pictures on the room's walls (room space): the lighthouse painting on the party wall, and the
+        /// community notice board on the east wall by the front corner, over the low bookcase (SidLibrary.BoardCentre:
+        /// the room's fixed view looks in over the front wall, so nothing that has to be seen hangs on that wall).</summary>
+        static MB LibWallPictures()
+        {
+            float hw = LibHW, hd = LibHD;
+            var pm = new MB();
+            var PW = Matrix4x4.TRS(new Vector3(-hw, 0, -hd + 7.0f), Quaternion.Euler(0, 90, 0), Vector3.one);
+            BoxM(pm, PW, new Vector3(0, 1.95f, 0.03f), new Vector3(1.0f, 1.3f, 0.06f), LWood);
+            BoxM(pm, PW, new Vector3(0, 1.95f, 0.065f), new Vector3(0.88f, 1.18f, 0.02f), H("#9CCBEF"));
+            BoxM(pm, PW, new Vector3(0, 1.55f, 0.08f), new Vector3(0.88f, 0.28f, 0.02f), H("#5FB0D6"));
+            BoxM(pm, PW, new Vector3(0.05f, 1.95f, 0.09f), new Vector3(0.14f, 0.6f, 0.02f), H("#F8F4EC"));
+            BoxM(pm, PW, new Vector3(0.05f, 2.0f, 0.1f), new Vector3(0.14f, 0.12f, 0.02f), H("#D9534A")); BoxM(pm, PW, new Vector3(0.05f, 2.27f, 0.1f), new Vector3(0.18f, 0.08f, 0.02f), H("#D9534A"));
+            BoxM(pm, PW, new Vector3(-0.28f, 1.62f, 0.09f), new Vector3(0.3f, 0.14f, 0.02f), H("#79AE6E"));
+            // (drawn round y = 1.5 on its own wall plane, then hung at the board's height on the east wall, facing into the room)
+            var at = SidLibrary.BoardCentre;
+            var NB = Matrix4x4.TRS(new Vector3(at.x, at.y - 1.5f, at.z), Quaternion.Euler(0, -90, 0), Vector3.one);
+            BoxM(pm, NB, new Vector3(0, 1.5f, 0.03f), new Vector3(1.3f, 0.95f, 0.06f), LWood);
+            BoxM(pm, NB, new Vector3(0, 1.5f, 0.065f), new Vector3(1.2f, 0.85f, 0.02f), H("#C9985A"));
+            for (int k = 0; k < 5; k++) BoxM(pm, NB, new Vector3(-0.42f + k * 0.21f, 1.5f + ((k % 2) * 2 - 1) * 0.12f, 0.08f), new Vector3(0.16f, 0.2f, 0.01f), H(LSpines[(k * 2 + 1) % LSpines.Length]));
+            return pm;
+        }
+
+        /// <summary>Draws the wall pictures again into the mesh the saved scene already uses (the same asset, so the
+        /// scene itself is not touched), then cuts the room's open copies for the fixed view again (SidneyLibraryOpenRoom).
+        /// For a change to the pictures alone; a town build draws the whole library.</summary>
+        [MenuItem("Sidney Harbor/Library/Redraw the wall pictures")]
+        public static void LibRedrawWallPictures()
+        {
+            const string dir = "Assets/Sidney/Town/Generated/Library", tail = "_Librarywallpictures.asset";
+            var found = AssetDatabase.FindAssets("t:Mesh", new[] { dir }).Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(tail, StringComparison.Ordinal)).ToArray();
+            bool ok = found.Length == 1;
+            if (ok)
+            {
+                var earlier = AssetDatabase.LoadAssetAtPath<Mesh>(found[0]);
+                var mesh = LibWallPictures().Build("Library wall pictures");
+                EditorUtility.CopySerialized(mesh, earlier); earlier.name = System.IO.Path.GetFileNameWithoutExtension(found[0]);
+                EditorUtility.SetDirty(earlier); UnityEngine.Object.DestroyImmediate(mesh);
+                AssetDatabase.SaveAssets();
+                Debug.Log("SIDNEY_LIBRARY_PICTURES redrawn " + found[0] + ": bounds " + earlier.bounds.min.ToString("F2") + " .. " + earlier.bounds.max.ToString("F2"));
+            }
+            else Debug.LogError("SIDNEY_LIBRARY_PICTURES " + found.Length + " meshes named *" + tail + " in " + dir + " (one expected)");
+            if (ok) SidneyLibraryOpenRoom.Build();          // (leaves the editor itself in batch mode)
+            else if (Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
         static void LibShell(Transform parent, Room r)
         {
             float hw = LibHW, hd = LibHD, h = LibH;
@@ -145,20 +191,8 @@ namespace SidneyHarbor.EditorTools
             foreach (var x in new[] { -3.9f, 3.9f }) LRoomWindow(parent, r, wm, Matrix4x4.TRS(new Vector3(x, 0, -hd), Quaternion.identity, Vector3.one), 0.8f, 3.05f, 3.65f, 0f, libSkyDay, "back high");
             Emit(wm, "Library window frames", parent, F);
 
-            // ---- the lighthouse painting on the party wall, the community notice board by the door
-            var pm = new MB();
-            var PW = Matrix4x4.TRS(new Vector3(-hw, 0, -hd + 7.0f), Quaternion.Euler(0, 90, 0), Vector3.one);
-            BoxM(pm, PW, new Vector3(0, 1.95f, 0.03f), new Vector3(1.0f, 1.3f, 0.06f), LWood);
-            BoxM(pm, PW, new Vector3(0, 1.95f, 0.065f), new Vector3(0.88f, 1.18f, 0.02f), H("#9CCBEF"));
-            BoxM(pm, PW, new Vector3(0, 1.55f, 0.08f), new Vector3(0.88f, 0.28f, 0.02f), H("#5FB0D6"));
-            BoxM(pm, PW, new Vector3(0.05f, 1.95f, 0.09f), new Vector3(0.14f, 0.6f, 0.02f), H("#F8F4EC"));
-            BoxM(pm, PW, new Vector3(0.05f, 2.0f, 0.1f), new Vector3(0.14f, 0.12f, 0.02f), H("#D9534A")); BoxM(pm, PW, new Vector3(0.05f, 2.27f, 0.1f), new Vector3(0.18f, 0.08f, 0.02f), H("#D9534A"));
-            BoxM(pm, PW, new Vector3(-0.28f, 1.62f, 0.09f), new Vector3(0.3f, 0.14f, 0.02f), H("#79AE6E"));
-            var NB = Matrix4x4.TRS(new Vector3(6.0f, 0, hd), Quaternion.Euler(0, 180, 0), Vector3.one);   // on the front wall, east of the windows (the desk now fills the west corner)
-            BoxM(pm, NB, new Vector3(0, 1.5f, 0.03f), new Vector3(1.3f, 0.95f, 0.06f), LWood);
-            BoxM(pm, NB, new Vector3(0, 1.5f, 0.065f), new Vector3(1.2f, 0.85f, 0.02f), H("#C9985A"));
-            for (int k = 0; k < 5; k++) BoxM(pm, NB, new Vector3(-0.42f + k * 0.21f, 1.5f + ((k % 2) * 2 - 1) * 0.12f, 0.08f), new Vector3(0.16f, 0.2f, 0.01f), H(LSpines[(k * 2 + 1) % LSpines.Length]));
-            Emit(pm, "Library wall pictures", parent, F);
+            // ---- the lighthouse painting on the party wall, the community notice board on the east wall
+            Emit(LibWallPictures(), "Library wall pictures", parent, F);
             // sconces on the back wall, with their glow
             void Sconce(Vector3 at, Vector3 n)
             {

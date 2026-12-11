@@ -9,7 +9,10 @@ namespace SidneyHarbor.Game
     /// town is switched off, and owns the <see cref="SidKind.DepartmentStore"/> interactions: one shop point per section, its id
     /// the section's (<see cref="SidDeptCatalog"/>: furniture, appliances, cleaning, gardening, grocery).  E at a point opens that
     /// section's shop window (<see cref="SidDeptShop"/>), and only that one.  The zones (<see cref="SidDeptZone"/>) mark each
-    /// section's floor area for the gameplay to come.</summary>
+    /// section's floor area for the gameplay to come.
+    /// Inside, the store is seen from its fixed view (SidLocationView, built by SidneyDeptStoreRoom): each section wears a
+    /// marker with its icon and name, and a click on the marker or on anything that stands in the section (SidClickProxy)
+    /// walks you to its shop point and opens its shop.</summary>
     public class SidDepartmentStore : MonoBehaviour
     {
         public static SidDepartmentStore I;
@@ -30,6 +33,22 @@ namespace SidneyHarbor.Game
         {
             I = this;
             SidGame.Handlers[SidKind.DepartmentStore] = Use;
+            SidLocationView.RegisterMarker(SidKind.DepartmentStore, MarkerOf);
+        }
+
+        static readonly Dictionary<string, Sprite> markerIcons = new Dictionary<string, Sprite>();
+        /// <summary>A section's marker in the store's fixed view: its name, its white icon and its colour.</summary>
+        static SidLocationView.MarkerLook MarkerOf(SidInteractable it)
+        {
+            var s = it ? SidDeptCatalog.Get(it.id) : null;
+            if (s == null) return null;
+            if (!markerIcons.TryGetValue(s.id, out var icon) || !icon)
+            {
+                var tex = Resources.Load<Texture2D>(s.icon);
+                icon = tex ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect) : null;
+                markerIcons[s.id] = icon;
+            }
+            return new SidLocationView.MarkerLook { label = s.name, icon = icon, color = s.color };
         }
 
         void OnDisable()

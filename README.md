@@ -19,7 +19,7 @@ There's no timer and no penalty. Hints and retries are always there. A player wh
 
 ### Online only (November 20, 2026)
 
-On the title screen, **Single Player** opens your own private town. **Multiplayer** opens the town browser, where you can join a public town, use a private invite code or play on the same local network. Your character, coins, house designs and progress travel with you. A new player creates a character on arrival. If the connection drops, the game saves and returns to the title.
+On the title screen, **Single Player** opens your own private town with voice chat off. Choose a free cottage and address on your first visit, or keep the assigned home. Later visits start at that same front door. **Multiplayer** opens the town browser, where you can join a public town, use a private invite code or play on the same local network. Your character, coins, house designs and progress travel with you. A new player creates a character on arrival. If the connection drops, the game saves and returns to the title.
 
 ### Jobs (November 20, 2026)
 
@@ -96,7 +96,7 @@ Forty-one named residents include walkers, social pairs, seated neighbours, and 
 
 Your personal car parks near your home. Press **E** at the driver’s door of your car or a town vehicle. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Pickups share the streets with ordinary cars and occasional roadsters. Taking over a moving town car puts its driver back on foot. Calling your car still brings your personal vehicle.
 
-**Shared cars online.** Only the owner drives a personal car. Friends can press **E** to take a passenger seat and get out when the car stops. Passengers stay seated when the driver gets out. Public cars are available to any player, and the host assigns each seat. Your personal car arrives at the lot you choose in town and leaves with you. Cars stop for friends on foot. A moving car can knock a friend over, and a slow car nudges them along.
+**Shared cars online.** Only the owner drives a personal car. Once a player takes the wheel, friends can press **E** to take a passenger seat and get out when the car stops. Passengers stay seated when the driver gets out. Public cars are available to any player, and the host assigns each seat. Multiplayer assigns a home lot for each visit. You arrive at its front door and your personal car parks nearby. Your single-player address stays in your save. Cars stop for friends on foot. A moving car can knock a friend over, and a slow car nudges them along.
 
 Red crabs scuttle along the beach. Walk up and press **E** to pick one up. Surf follows the shoreline, birds and evening crickets favour leafy neighbourhoods, and the soundtrack plays in Town Overview.
 

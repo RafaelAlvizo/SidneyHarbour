@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
 
         public static void Open()
         {
-            if (root || !SidGame.I) return;
+            if (root || !SidGame.I || SidOnline.PersonalTown) return;
             var body = SidSettingsUI.Window("Voice chat", "mic", out root, new Vector2(1760, 850), SidWindows.CloseTop, "Talk to players near you in online sessions. Voices fade with distance.");
             root.name = "Voice settings";
             SidWindows.Push(root, () => { root = null; SidVoice.Testing = SidVoice.Loopback = false; SidSave.SaveSettings(); });

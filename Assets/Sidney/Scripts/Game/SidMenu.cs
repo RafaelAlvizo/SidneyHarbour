@@ -282,13 +282,16 @@ namespace SidneyHarbor.Game
                     SidSettingsUI.Toggle(content, "Harbour radio (town-wide music)", s.radioOn, v => { s.radioOn = v; SidRadio.SettingsChanged(); }, false, 48);
                     SidSettingsUI.Slider(content, "Effects", s.sfx, v => { s.sfx = v; SidAudio.ApplySettings(); }, 400, "effects", 56);
                     SidSettingsUI.Slider(content, "Ambience", s.ambience, v => { s.ambience = v; SidAudio.ApplySettings(); }, 400, "ambience", 56);
-                    SidSettingsUI.Slider(content, "Voice chat", s.voice, v => { s.voice = v; SidVoiceSpeaker.ApplySettings(); }, 400, "mic", 56);
-                    var voice = SidSettingsUI.Button(content, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, 66);
-                    voice.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
-                    voice.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(78, 4);
-                    voice.GetComponentInChildren<Text>().rectTransform.offsetMax = new Vector2(-60, -4);
-                    SidSettingsUI.Icon(voice.targetGraphic.transform, "mic", SidSettingsUI.Ink).At(new Vector2(0, .5f), new Vector2(24, 0), new Vector2(36, 40));
-                    SidSettingsUI.Icon(voice.targetGraphic.transform, "arrow", SidSettingsUI.Ink).At(new Vector2(1, .5f), new Vector2(-24, 0), new Vector2(24, 32));
+                    if (!SidOnline.PersonalTown)
+                    {
+                        SidSettingsUI.Slider(content, "Voice chat", s.voice, v => { s.voice = v; SidVoiceSpeaker.ApplySettings(); }, 400, "mic", 56);
+                        var voice = SidSettingsUI.Button(content, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, 66);
+                        voice.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                        voice.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(78, 4);
+                        voice.GetComponentInChildren<Text>().rectTransform.offsetMax = new Vector2(-60, -4);
+                        SidSettingsUI.Icon(voice.targetGraphic.transform, "mic", SidSettingsUI.Ink).At(new Vector2(0, .5f), new Vector2(24, 0), new Vector2(36, 40));
+                        SidSettingsUI.Icon(voice.targetGraphic.transform, "arrow", SidSettingsUI.Ink).At(new Vector2(1, .5f), new Vector2(-24, 0), new Vector2(24, 32));
+                    }
                 }
                 else if (category == 1)
                 {

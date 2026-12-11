@@ -32,6 +32,8 @@ namespace SidneyHarbor.Game
 
         public static SidTownCar Find(ulong id) => All.TryGetValue(id, out var car) && car ? car : null;
 
+        // The FBX cushion is 0.70 m above the ground. SidCharacter fits the hips 0.30 m above this point.
+        internal static readonly Vector3 RoadsterDriverSeat = new Vector3(-.38f, .40f, -.18f);
         internal const float SportsTopSpeed = 50f * .44704f;
 
         internal static int ModelFor(int index, int ordinaryCount)
@@ -132,7 +134,7 @@ namespace SidneyHarbor.Game
             {
                 npcSeat = new GameObject("Resident driver seat").transform;
                 npcSeat.SetParent(transform, false);
-                npcSeat.localPosition = new Vector3(-.33f, .18f, .02f);
+                npcSeat.localPosition = Model == -2 ? RoadsterDriverSeat : new Vector3(-.33f, .18f, .02f);
             }
             npc.SitIn(npcSeat, .30f);
         }

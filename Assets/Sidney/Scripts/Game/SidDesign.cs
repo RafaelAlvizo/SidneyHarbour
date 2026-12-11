@@ -177,6 +177,21 @@ namespace SidneyHarbor.Game
             ? (needle ? needle : needle = Draw(32, 64, (x, y) => Tri(x, y, new Vector2(16, 62), new Vector2(6, 32), new Vector2(26, 32)), Vector4.zero))
             : (needleS ? needleS : needleS = Draw(32, 64, (x, y) => Tri(x, y, new Vector2(16, 2), new Vector2(26, 32), new Vector2(6, 32)), Vector4.zero));
         static Sprite needleS;
+        static Sprite leave, tail;
+        /// <summary>"Exit": a doorway with an arrow walking out of it through its open side.</summary>
+        public static Sprite LeaveIcon => leave ? leave : leave = Draw(64, 64, (x, y) =>
+        {
+            // the door frame (a rounded outline), cut open where the arrow goes out
+            float frame = Mathf.Clamp01(Box(x, y, 24, 32, 15, 26, 5) - Box(x, y, 24, 32, 9.5f, 20.5f, 2));
+            float gap = Box(x, y, 40, 32, 9, 10, 1);
+            float a = frame * (1 - gap);
+            // the arrow: a shaft from inside the door to the right, and its head
+            a = Mathf.Max(a, Box(x, y, 38, 32, 14, 3.4f, 3));
+            a = Mathf.Max(a, Tri(x, y, new Vector2(62, 32), new Vector2(46, 46), new Vector2(46, 18)));
+            return a;
+        }, Vector4.zero);
+        /// <summary>The tail of a speech bubble: a triangle pointing down (tint it; draw it twice for a stroke).</summary>
+        public static Sprite BubbleTail => tail ? tail : tail = Draw(40, 24, (x, y) => Tri(x, y, new Vector2(0, 24), new Vector2(40, 24), new Vector2(20, 0)), Vector4.zero);
 
         static Sprite Draw(int w, int h, Func<float, float, float> alpha, Vector4 border, TextureWrapMode wrap = TextureWrapMode.Clamp)
         {

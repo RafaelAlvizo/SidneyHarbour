@@ -109,6 +109,7 @@ namespace SidneyHarbor.Game
             yield return null; yield return null;
             var effect = SidCamera.I.GetComponent<SidDriveCinema>();
             Note(effect && effect.enabled, "the driving camera enters cinematic mode");
+            Note(!GameObject.Find("Button Turn left") && !GameObject.Find("Button Turn right"), "cinematic hides both turn arrows");
             float lens = SidCamera.I.cam.fieldOfView;
             yield return new WaitForSecondsRealtime(5.1f);
             Note(effect && effect.enabled && Mathf.Abs(lens - SidCamera.I.cam.fieldOfView) > 1, "the cinematic drive cuts to a different lens");
