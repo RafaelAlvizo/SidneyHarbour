@@ -299,12 +299,10 @@ namespace SidneyHarbor.Game
             cam.SetFirstPerson(false); yield return new WaitForSecondsRealtime(1f);
 
             // ---- the other ways in: the pause menu and the phone, and the controls list
+            // (the pause menu follows its approved design, SH-043: Resume, Unstuck me, Settings and Exit Game; photo mode is K and the phone)
             SidMenu.ShowPause(); yield return Frames(2);
-            var pauseButton = FindButton("Button Photo mode · K");
-            Check(pauseButton, "the pause menu has Photo mode");
-            if (pauseButton) { pauseButton.onClick.Invoke(); yield return Frames(3); }
-            Check(SidPhotoMode.Active && g.Mode == SidGame.GameMode.Photo && !SidMenu.PauseOpen && Time.timeScale == 1, "and it opens photo mode (pause menu closed, time running)");
-            SidPhotoMode.Exit(); yield return Frames(3);
+            Check(SidPauseScreen.Current != null && !SidPauseScreen.Current.Has("photo"), "the pause menu follows its design (no Photo mode button)");
+            SidMenu.HidePause(); yield return Frames(3);
             SidPhone.Open("actions"); yield return Frames(3);
             var phoneButton = FindButton("Button Photo mode  ·  K");
             Check(phoneButton, "the phone's Actions has Photo mode");

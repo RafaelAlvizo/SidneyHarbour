@@ -1,0 +1,140 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- Pause menu, authored for the approved Figma frames (Docs/pause-menu/reference, see Docs/PAUSE_MENU.md): the Paused card (Resume,
+         Unstuck me, Settings, Exit Game), its two dialogs ("Go back to your house?", "Leave Sidney Harbour?") and the key hints along the
+         bottom.  SidPauseScreen fills in the day and time, the "Unstuck me" place, the tutorial's two buttons and the dialog copy, draws the
+         icons (empty elements with .pm-icon) and runs the keyboard focus.  Every button has the same insides: ring, body, lip, face. -->
+    <Style src="SidPause.uss" />
+    <ui:VisualElement name="pm-root" class="pm-root">
+        <ui:VisualElement name="pm-scrim" class="pm-scrim" />
+
+        <!-- ================================================================ Paused -->
+        <ui:VisualElement name="pm-main" picking-mode="Ignore" class="pm-stage pm-stage--main">
+            <ui:VisualElement name="pm-main-card" class="pm-card pm-card--main">
+                <ui:VisualElement picking-mode="Ignore" class="pm-card__lip" />
+                <ui:VisualElement name="pm-main-face" class="pm-card__face">
+                    <ui:Label name="pm-title" text="Paused" picking-mode="Ignore" class="pm-text pm-title" />
+                    <ui:Label name="pm-subtitle" text="Thursday · 9:31 am" picking-mode="Ignore" class="pm-text pm-subtitle" />
+                    <ui:VisualElement name="pm-list" picking-mode="Ignore" class="pm-list">
+                        <ui:Button name="pm-resume" focusable="false" class="pm-btn pm-btn--primary pm-btn--first">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:VisualElement name="icon-play" picking-mode="Ignore" class="pm-icon" />
+                                <ui:Label text="Resume" picking-mode="Ignore" class="pm-btn__text" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="pm-unstuck" focusable="false" class="pm-btn">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:VisualElement name="icon-house" picking-mode="Ignore" class="pm-icon" />
+                                <ui:Label text="Unstuck me" picking-mode="Ignore" class="pm-btn__text" />
+                                <ui:Label name="pm-unstuck-where" text="· Back to my house" picking-mode="Ignore" class="pm-btn__text pm-btn__text--soft" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="pm-skip-step" focusable="false" class="pm-btn pm-tutorial">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:Label text="Skip this step" picking-mode="Ignore" class="pm-btn__text" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="pm-leave-tutorial" focusable="false" class="pm-btn pm-tutorial">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:Label text="Leave the tutorial" picking-mode="Ignore" class="pm-btn__text" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                        <ui:VisualElement picking-mode="Ignore" class="pm-row">
+                            <ui:Button name="pm-settings" focusable="false" class="pm-btn">
+                                <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                                <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                    <ui:VisualElement name="icon-gear" picking-mode="Ignore" class="pm-icon" />
+                                    <ui:Label text="Settings" picking-mode="Ignore" class="pm-btn__text" />
+                                </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                            </ui:Button>
+                            <ui:Button name="pm-exit" focusable="false" class="pm-btn pm-btn--right">
+                                <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                                <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                    <ui:VisualElement name="icon-exit" picking-mode="Ignore" class="pm-icon" />
+                                    <ui:Label text="Exit Game" picking-mode="Ignore" class="pm-btn__text" />
+                                </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                            </ui:Button>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- the dialogs shade the whole menu by half again -->
+        <ui:VisualElement name="pm-dim" class="pm-dim" />
+
+        <!-- ================================================================ Go back to your house? -->
+        <ui:VisualElement name="pm-home" picking-mode="Ignore" class="pm-stage pm-stage--home">
+            <ui:VisualElement name="pm-home-card" class="pm-card pm-card--home">
+                <ui:VisualElement picking-mode="Ignore" class="pm-card__lip" />
+                <ui:VisualElement name="pm-home-face" class="pm-card__face">
+                    <ui:Label name="pm-home-title" text="Go back to your house?" picking-mode="Ignore" class="pm-text pm-title" />
+                    <ui:Label name="pm-home-body" text="You'll appear at your front door. Use this if you're stuck. Your progress isn't affected." picking-mode="Ignore" class="pm-text pm-body" />
+                    <ui:VisualElement picking-mode="Ignore" class="pm-row pm-row--dialog">
+                        <ui:Button name="pm-stay" focusable="false" class="pm-btn">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:Label text="Stay here" picking-mode="Ignore" class="pm-btn__text" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="pm-go-home" focusable="false" class="pm-btn pm-btn--primary pm-btn--right">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:Label name="pm-go-home-text" text="Go home" picking-mode="Ignore" class="pm-btn__text" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================================================================ Leave Sidney Harbour? -->
+        <ui:VisualElement name="pm-leave" picking-mode="Ignore" class="pm-stage pm-stage--leave">
+            <ui:VisualElement name="pm-leave-card" class="pm-card pm-card--leave">
+                <ui:VisualElement picking-mode="Ignore" class="pm-card__lip" />
+                <ui:VisualElement name="pm-leave-face" class="pm-card__face">
+                    <ui:Label name="pm-leave-title" text="Leave Sidney Harbour?" picking-mode="Ignore" class="pm-text pm-title" />
+                    <ui:Label name="pm-leave-body" text="Back to Title returns to the main menu. Exit Game closes the game. Anything since your last save will be lost." picking-mode="Ignore" class="pm-text pm-body" />
+                    <ui:VisualElement picking-mode="Ignore" class="pm-row pm-row--dialog">
+                        <ui:Button name="pm-back-to-title" focusable="false" class="pm-btn">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:VisualElement name="icon-arrow-left" picking-mode="Ignore" class="pm-icon" />
+                                <ui:Label text="Back to Title" picking-mode="Ignore" class="pm-btn__text" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="pm-exit-game" focusable="false" class="pm-btn pm-btn--danger pm-btn--right">
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                            <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                                <ui:VisualElement name="icon-exit-red" picking-mode="Ignore" class="pm-icon" />
+                                <ui:Label text="Exit Game" picking-mode="Ignore" class="pm-btn__text" />
+                            </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                        </ui:Button>
+                    </ui:VisualElement>
+                    <ui:Button name="pm-close" focusable="false" class="pm-btn pm-close">
+                        <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
+                        <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
+                            <ui:VisualElement name="icon-cross" picking-mode="Ignore" class="pm-icon" />
+                        </ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================================================================ key hints -->
+        <ui:VisualElement name="pm-hints" picking-mode="Ignore" class="pm-hints">
+            <ui:VisualElement name="pm-hints-bar" picking-mode="Ignore" class="pm-hints__bar">
+                <ui:VisualElement picking-mode="Ignore" class="pm-key pm-key--arrow"><ui:VisualElement picking-mode="Ignore" class="pm-key__face"><ui:VisualElement name="icon-key-up" picking-mode="Ignore" class="pm-key__icon" /></ui:VisualElement></ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="pm-key pm-key--arrow pm-key--next"><ui:VisualElement picking-mode="Ignore" class="pm-key__face"><ui:VisualElement name="icon-key-down" picking-mode="Ignore" class="pm-key__icon" /></ui:VisualElement></ui:VisualElement>
+                <ui:Label text="Move" picking-mode="Ignore" class="pm-hint__text" />
+                <ui:VisualElement picking-mode="Ignore" class="pm-key pm-key--enter pm-key--group"><ui:VisualElement picking-mode="Ignore" class="pm-key__face"><ui:Label text="Enter" picking-mode="Ignore" class="pm-key__text" /></ui:VisualElement></ui:VisualElement>
+                <ui:Label text="Select" picking-mode="Ignore" class="pm-hint__text" />
+                <ui:VisualElement picking-mode="Ignore" class="pm-key pm-key--esc pm-key--group"><ui:VisualElement picking-mode="Ignore" class="pm-key__face"><ui:Label text="Esc" picking-mode="Ignore" class="pm-key__text" /></ui:VisualElement></ui:VisualElement>
+                <ui:Label name="pm-hint-esc" text="Resume" picking-mode="Ignore" class="pm-hint__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

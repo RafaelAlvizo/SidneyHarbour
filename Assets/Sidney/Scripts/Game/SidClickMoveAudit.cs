@@ -200,10 +200,10 @@ namespace SidneyHarbor.Game
             }
             SidMenu.ShowPause();
             yield return null; yield return null;
-            var open = Find("Settings");
+            bool open = SidPauseScreen.Current != null && SidPauseScreen.Current.Has("settings");
             Check(open, "the pause menu has Settings");
             if (!open) { SidMenu.HidePause(); yield break; }
-            open.onClick.Invoke();
+            SidPauseScreen.Press("settings");
             yield return null; yield return null;
             var tab = Find("Controls");
             Check(tab, "Settings has a Controls page");

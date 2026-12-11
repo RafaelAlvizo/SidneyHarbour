@@ -99,7 +99,7 @@ namespace SidneyHarbor.Game
             var house=GameObject.Find("Hazel's seaside cottage");Check(house&&house.GetComponent<Collider>()&&house.GetComponent<UnityEngine.AI.NavMeshObstacle>(),"new cottage has collision and navigation obstacle");
             if(house){CameraAt(house.transform.position+new Vector3(15,8,-13),house.transform.position+Vector3.up*2.5f,46);yield return Capture("hazels-cottage");}
             player.Teleport(new Vector3(-8,.4f,52),0);CameraAt(player.transform.position+new Vector3(3,2,5),player.transform.position+Vector3.up*.8f,50);
-            SidMenu.ShowPause();yield return null;var weather=Button("Weather");Check(weather,"pause menu exposes Weather");if(weather)weather.onClick.Invoke();yield return Capture("weather-menu");
+            SidMenu.ShowPause();yield return null;SidWindows.Weather();Check(Button("Heavy rain"),"the Weather window opens over the pause menu");yield return Capture("weather-menu");
             var heavy=Button("Heavy rain");Check(heavy,"Weather has Heavy rain button");if(heavy)heavy.onClick.Invoke();yield return null;
             Check(game.Mode==SidGame.GameMode.Paused&&Time.timeScale==0,"choosing weather returns to pause");SidMenu.HidePause();
             // Update 2.0: the menu choice transitions (the grey deck closes first, then the rain sets in)
@@ -124,7 +124,7 @@ namespace SidneyHarbor.Game
             foreach(var resolution in new[]{new Vector2Int(1280,720),new Vector2Int(1024,768)})
             {
                 Screen.SetResolution(resolution.x,resolution.y,false);SidSave.Settings.textScale=1.4f;SidGame.ApplySettings();yield return new WaitForSecondsRealtime(.6f);
-                SidMenu.ShowPause();yield return null;Button("Weather")?.onClick.Invoke();yield return new WaitForSecondsRealtime(.4f);Canvas.ForceUpdateCanvases();
+                SidMenu.ShowPause();yield return null;SidWindows.Weather();yield return new WaitForSecondsRealtime(.4f);Canvas.ForceUpdateCanvases();
                 foreach(var fit in FindObjectsByType<SidScreenFit>())
                 {var corners=new Vector3[4];((RectTransform)fit.transform).GetWorldCorners(corners);Check(corners.All(p=>p.x>=-1&&p.y>=-1&&p.x<=Screen.width+1&&p.y<=Screen.height+1),"weather menu fits "+resolution);}
                 foreach(var label in SidUI.RootRT.GetComponentsInChildren<Text>().Where(t=>t.isActiveAndEnabled&&!t.resizeTextForBestFit&&t.GetComponentInParent<SidScreenFit>()))
