@@ -54,6 +54,7 @@ namespace SidneyHarbor.Game
         const float FastPace = 2.5f, OpenDeck = 0.7f;
 
         SidWorld world;
+        SidCoastalPilot coastalPilot;
         ParticleSystem fx;
         bool fast; float fastUntil;
         float written = -1, writtenCloud = -1;
@@ -76,6 +77,7 @@ namespace SidneyHarbor.Game
         {
             I = this;
             world = GetComponent<SidWorld>();
+            coastalPilot = GetComponent<SidCoastalPilot>();
             SidRoom.Changed += OnRoomChanged;
             Cloud = world ? world.cloud : 0.3f; Rain = world ? world.rain : 0;
         }
@@ -221,7 +223,9 @@ namespace SidneyHarbor.Game
         /// <summary>Sun, ambient, fog, sky and shader globals for this hour and weather (SidWorld, 10 times a second).</summary>
         public float ApplyLight(float hours)
         {
-            Night = SidneyDayCycle.Apply(hours, world ? world.sun : null, Sky);
+            var sky = Sky;
+            Night = SidneyDayCycle.Apply(hours, world ? world.sun : null, sky);
+            if (coastalPilot && coastalPilot.isActiveAndEnabled) coastalPilot.Apply(hours, world.sun, sky);
             // drops take the light of the scene: pale in daylight, a dim blue at night, grey under the deck
             var sun = world ? world.sun : null;
             Color lit = RenderSettings.ambientSkyColor * 0.85f;

@@ -48,6 +48,7 @@ namespace SidneyHarbor.Game
                 .Where(t => !t.GetComponentInParent<SidVehicle>() && !t.GetComponentInParent<SidTrafficCar>() && !t.GetComponentInParent<SidTownCar>()
                     && t.GetComponentInChildren<Renderer>())
                 .OrderBy(t => t.position.x).ThenBy(t => t.position.z).ThenBy(t => t.GetSiblingIndex()).ToArray();
+            var coastalPilot = SidWorld.I ? SidWorld.I.GetComponent<SidCoastalPilot>() : null;
             for (int i = 0; i < parked.Length; i++)
             {
                 var source = parked[i];
@@ -60,6 +61,7 @@ namespace SidneyHarbor.Game
                 source.gameObject.SetActive(false);
                 parked[i] = go.transform;
                 SidTownCar.Attach(go, (ulong)(1000 + i), model);
+                if (coastalPilot) coastalPilot.FollowParkedCar(source, go.transform);
             }
             foreach (var t in parked) Place(t, t.position, t.eulerAngles.y);
         }
