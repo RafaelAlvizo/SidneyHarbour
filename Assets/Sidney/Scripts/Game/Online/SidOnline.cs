@@ -243,7 +243,7 @@ namespace SidneyHarbor.Game
         public static void PlayPrivate()
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (I.busy) return;                                  // already opening one: a second click does nothing
             if (!RelayAvailable)
             {
@@ -329,7 +329,7 @@ namespace SidneyHarbor.Game
         public static void FindPublicTown()
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             I.PlayPublic();
         }
 
@@ -337,7 +337,7 @@ namespace SidneyHarbor.Game
         public static void JoinByCode(string code)
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             SidHUD.I?.Toast("Joining your friend's town...", SidUI.Sea, 3);
             I.JoinRelay(code);
         }
@@ -348,7 +348,7 @@ namespace SidneyHarbor.Game
         public static void JoinInvite(string code, string friendUid, string friendName)
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             var name = string.IsNullOrEmpty(friendName) ? "your friend" : friendName;
             if (!I.lobby) SidHUD.I?.Toast("Joining " + name + "'s town…", SidUI.Sea, 3);
             I.arriveNear = friendUid;
@@ -788,7 +788,7 @@ namespace SidneyHarbor.Game
         /// <summary>Open a new public town without joining one that already has room. It shows up in other players' lists.</summary>
         async void HostPublic()
         {
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
             if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
             busy = true;
@@ -811,7 +811,7 @@ namespace SidneyHarbor.Game
         /// since the row was drawn is refused as that — never swapped for a different town.</summary>
         async void JoinListed(string id, string title)
         {
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
             if (string.IsNullOrEmpty(id)) return;
             if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }

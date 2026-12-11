@@ -317,7 +317,8 @@ namespace SidneyHarbor.Game
             Check(File.Exists(mine) && !File.Exists(Path.Combine(SidSave.Dir, "sidney_save.json")), "the save is written to B's own folder only");
             SidMenu.ShowPause();
             yield return null;
-            Check(Click("My profile · " + tagB2), "the pause menu has My profile");
+            // (the pause menu follows its approved design, SH-043, and has no My profile button: the profile opens over it)
+            SidAccountUI.OpenProfile();
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Until(() => SidProfileScreen.Current != null && SidProfileScreen.Current.Ready, 10, "the My Profile screen");
             Check(SidProfileScreen.Current != null && SidProfileScreen.Current.TextOf("pp-name") == tagB2

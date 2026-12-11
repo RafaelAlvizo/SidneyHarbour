@@ -126,7 +126,7 @@ namespace SidneyHarbor.Game
                 Check(Game.CanUseGameplayInput && Cursor.lockState == CursorLockMode.Locked && Time.timeScale == 1, "gameplay input and cursor restored");
                 SidMenu.ShowPause(); SidMenu.ShowPause(); SidPhone.Open("map");
                 Check(Game.Mode == SidGame.GameMode.Paused && !SidPhone.IsOpen && SidUI.RootRT.Cast<Transform>().Count(t => t.name == "Modal Paused" && Visible(t.gameObject)) == 1, "pause cannot duplicate or be covered by map shortcut");
-                Find("Settings").onClick.Invoke();
+                SidPauseScreen.Press("settings");
                 Check(Surface("Modal Settings") && !Surface("Modal Paused"), "pause settings exclusively visible");
                 yield return Shot("pause-settings");
                 SidMenu.Back(); Check(Surface("Modal Paused") && Time.timeScale == 0, "settings returns to pause without unpausing");
