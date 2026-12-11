@@ -144,6 +144,7 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
         Button cinemaButton;
+        Button turnLeft, turnRight;
         RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
         static bool PointerPlay => SidPov.Click && SidGame.I && SidGame.I.CanUseGameplayInput;
@@ -162,8 +163,8 @@ namespace SidneyHarbor.Game
             hoverTip.gameObject.SetActive(false);
 
             povBar = SidUI.New("View controls", root).Fill();
-            TurnButton(-1);
-            TurnButton(1);
+            turnLeft = TurnButton(-1);
+            turnRight = TurnButton(1);
             var view = SidUI.Button(povBar, "View", () =>
             {
                 if (BarLive) SidPov.SetView(SidTownOverview.Active ? SidPov.ViewMode.Follow : SidPov.ViewMode.TownOverview, false);
@@ -182,7 +183,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Both views turn in 45-degree steps. Follow also supports holding an arrow to orbit.</summary>
-        void TurnButton(int way)
+        Button TurnButton(int way)
         {
             var b = SidUI.Button(povBar, "", () =>
             {
@@ -203,6 +204,7 @@ namespace SidneyHarbor.Game
                 SidCamera.I.TurnHeld(way * 100 * dt);
                 turnHeldAt = Time.unscaledTime;
             };
+            return b;
         }
 
         /// <summary>Each frame: the row of buttons while you play with point and click, and the name of what the pointer is on.</summary>
@@ -218,6 +220,12 @@ namespace SidneyHarbor.Game
             bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview);
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
+            bool showTurns = !SidCamera.CinematicActive;
+            if (turnLeft.gameObject.activeSelf != showTurns)
+            {
+                turnLeft.gameObject.SetActive(showTurns);
+                turnRight.gameObject.SetActive(showTurns);
+            }
             bool autoDrive = bar && SidCarCall.DrivingRoute(SidVehicle.Driving);
             if (cinemaButton.gameObject.activeSelf != autoDrive) cinemaButton.gameObject.SetActive(autoDrive);
             var pl = SidPlayer.I;
@@ -411,7 +419,7 @@ namespace SidneyHarbor.Game
         void UpdateTaxiTracker(Camera cam)
         {
             var car = SidTaxi.Car; var pl = SidPlayer.I; var game = SidGame.I;
-            bool show = car && pl && (SidTaxi.Coming || SidTaxi.Waiting) && game && game.Mode == SidGame.GameMode.Play;
+            bool show = !SidCamera.CinematicActive && car && pl && (SidTaxi.Coming || SidTaxi.Waiting) && game && game.Mode == SidGame.GameMode.Play;
             taxiCard.gameObject.SetActive(show); taxiMark.gameObject.SetActive(show && cam);
             if (!show || !cam) return;
             float dist = Vector3.Distance(pl.transform.position, car.position);

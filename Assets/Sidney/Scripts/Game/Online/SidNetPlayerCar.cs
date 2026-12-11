@@ -15,7 +15,7 @@ namespace SidneyHarbor.Game
         public struct SeatState : INetworkSerializeByMemcpy { public ulong car; public int seat; public bool Taken => seat >= 0; }
         public const int NoSeat = -1;
         /// <summary>The host's reply to a seat request (or its note that a seat changed).</summary>
-        public enum Answer : byte { Driver, Passenger, NotAllowed, DriverTaken, Full, NoCar, TooFar, Already, Revoked }
+        public enum Answer : byte { Driver, Passenger, NotAllowed, DriverTaken, Full, NoCar, TooFar, Already, Revoked, NoDriver }
 
         readonly NetworkVariable<FixedString64Bytes> playerKey = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<CarState> car = new NetworkVariable<CarState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -113,8 +113,10 @@ namespace SidneyHarbor.Game
             if ((transform.position - (town ? town.transform : v.transform).position).sqrMagnitude > 9f * 9f) { SeatAnswerRpc(Answer.TooFar, NoSeat, carOwner); return; }
             var taken = Taken(carOwner);
             if (town && (!town.Ready || (!wantDrive && !v))) { SeatAnswerRpc(Answer.NoCar, NoSeat, carOwner); return; }
-            if (town && !v) v = town.TakeWheel();
             bool may = town || MayDrive(owner, this);
+            if (!taken.Contains(0) && !(wantDrive && may))
+            { SeatAnswerRpc(Answer.NoDriver, NoSeat, carOwner); return; }
+            if (town && !v) v = town.TakeWheel();
             int at = NoSeat;
             if (wantDrive && may && !taken.Contains(0)) at = 0;
             else for (int i = 1; i < v.SeatCount; i++) if (!taken.Contains(i)) { at = i; break; }
@@ -205,8 +207,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Host, a few times a second: keep the seats honest.  Seats in cars that went away are freed, a seat
-        /// held twice goes to the earlier player, and any non-owner in a personal driver’s seat moves to a passenger
-        /// seat (or out, when the car is full).</summary>
+        /// held twice goes to the earlier player, and a non-owner in a personal driver's seat steps out.</summary>
         internal static void ServerTidySeats()
         {
             foreach (var p in All.ToArray())
@@ -223,11 +224,8 @@ namespace SidneyHarbor.Game
                 }
                 if (s.seat == 0 && !SidTownCar.Find(s.car) && !MayDrive(owner, p))
                 {
-                    var taken = Taken(s.car); int free = NoSeat;
-                    for (int i = 1; i < v.SeatCount; i++) if (!taken.Contains(i)) { free = i; break; }
-                    p.seat.Value = free == NoSeat ? new SeatState { seat = NoSeat } : new SeatState { car = s.car, seat = free };
-                    SidOnline.Log("client " + p.OwnerClientId + " may no longer drive client " + s.car + "'s car: seat " + free);
-                    p.SeatAnswerRpc(Answer.Revoked, free, s.car);
+                    p.seat.Value = new SeatState { seat = NoSeat };
+                    p.SeatAnswerRpc(Answer.Revoked, NoSeat, s.car);
                 }
             }
         }

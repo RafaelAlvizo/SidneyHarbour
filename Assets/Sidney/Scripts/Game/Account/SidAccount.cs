@@ -848,7 +848,7 @@ namespace SidneyHarbor.Game
             st.friends = s.friends.Count(f => f.met);
             st.bestHearts = s.friends.Count == 0 ? 0 : s.friends.Max(f => f.Hearts);
             st.houses = s.houses.Count;
-            if (st.houses > 0 && SidHousing.I && !SidHousing.I.Online && SidSave.AccountId == stored.uid
+            if (st.houses > 0 && SidHousing.I && (!SidHousing.I.Online || SidOnline.PersonalTown && !SidHousing.I.Choosing) && SidSave.AccountId == stored.uid
                 && !string.IsNullOrEmpty(s.houses[0].plotId) && (st.homePlot != s.houses[0].plotId || st.homeType != s.houses[0].type))
             {
                 st.homePlot = s.houses[0].plotId;
