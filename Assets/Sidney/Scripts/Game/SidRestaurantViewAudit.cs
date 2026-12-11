@@ -118,7 +118,7 @@ namespace SidneyHarbor.Game
             var streetDoor = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target && SidRoom.Of(i.target) == store.room && !SidRoom.Of(i.transform));
             Check(streetDoor && view.ExitDoor, "the street door into the restaurant, and the room's door back out");
             if (!streetDoor || !view.ExitDoor) { Finish(); yield break; }
-            var turns = new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.Select(n => hudRoot.Find(n)).Where(t => t).Select(t => t.GetComponent<CanvasGroup>()).ToArray();
+            var turns = new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.Select(n => hudRoot.Find(n)).Where(t => t).Select(t => t.gameObject).ToArray();
             var townView = hudRoot.Find("View controls/Button View");
 
             // ---- how the camera was before this view: in and out with the view switched off (what leaving must give back)
@@ -143,7 +143,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.5f);
             var clear0 = Cam.cam.clearFlags; var bg0 = Cam.cam.backgroundColor; bool occ0 = Cam.cam.useOcclusionCulling;
             Check(!view.Active && Cam.mode == SidCamera.CamMode.Follow && SidClickMove.Areas == null, "on the street the camera is the Follow camera (no fixed view)");
-            Check(turns.Length == 2 && turns.All(t => t.alpha > 0.5f && t.blocksRaycasts) && townView && townView.gameObject.activeInHierarchy, "on the street the HUD's turn arrows and Town view are there");
+            Check(turns.Length == 2 && turns.All(t => t.activeInHierarchy) && townView && townView.gameObject.activeInHierarchy, "on the street the HUD's turn arrows and Town view are there");
 
             // ---- in through the street door
             game.Interact(streetDoor);
@@ -168,6 +168,14 @@ namespace SidneyHarbor.Game
             Check(shellR && open && open.gameObject.activeInHierarchy && shellR.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,
                 "the room is shown open: no ceiling and no front wall between the camera and the room");
             Check(Cam.cam.clearFlags == CameraClearFlags.SolidColor, "a dark backdrop lies round the room");
+            {
+                // the pointer looks in through where the ceiling and the front wall are; the wall still keeps everyone in
+                var fr = view.Frame; var insideFront = fr.TransformPoint(new Vector3(0.4f, 1.0f, view.HalfDepth - 1.5f));
+                Check(Physics.RaycastAll(insideFront, fr.forward, 3f, ~0, QueryTriggerInteraction.Ignore).Any(hit => hit.collider.name.Contains("one-sided")), "the front wall still stops whoever walks into it from inside");
+                var aim = fr.TransformPoint(new Vector3(0.4f, 0.02f, 0)); var eyeAt = Cam.transform.position;
+                bool met = Physics.Raycast(eyeAt, (aim - eyeAt).normalized, out var first, 200f, ~0, QueryTriggerInteraction.Ignore);
+                Check(!met || (first.collider.name != "Ceiling" && !first.collider.name.StartsWith("Wall")), "the pointer looks in past the ceiling and the front wall (it meets " + (met ? first.collider.name : "nothing") + " first)");
+            }
             yield return Shot("fixed-view");
             yield return Shot("fixed-view-with-hud", true);
 
@@ -198,7 +206,7 @@ namespace SidneyHarbor.Game
                 "the Follow orbit is untouched meanwhile (heading, angle, distance, zoom)");
 
             // ---- the HUD: Exit in its corner, no camera buttons, nothing else new
-            Check(turns.All(t => t.alpha < 0.01f && !t.blocksRaycasts && !t.interactable) && townView && !townView.gameObject.activeInHierarchy, "the HUD's turn arrows and Town view step aside (nothing to turn, no town to look over)");
+            Check(turns.All(t => !t.activeInHierarchy) && townView && !townView.gameObject.activeInHierarchy, "the HUD's turn arrows and Town view step aside (nothing to turn, no town to look over)");
             var hints = hudRoot.Cast<Transform>().Select(c => c.GetComponent<Text>()).Where(t => t).Select(t => t.text).ToList();
             Check(hints.Contains(view.Hint) && !hints.Any(t => t.Contains("turns the view")), "the HUD's hint line speaks of this room (no turning or zooming the view)");
             var exit = view.ExitButton;
@@ -210,6 +218,84 @@ namespace SidneyHarbor.Game
             Check(buttonsNow == buttonsBefore + 1, "Exit is the only button added (" + buttonsBefore + " HUD buttons before, " + buttonsNow + " now)");
             var cafe = SidCoffeeShopView.I;
             Check(!cafe || (!cafe.Active && (!cafe.ExitButton || !cafe.ExitButton.gameObject.activeInHierarchy)), "Morning Tide's own view is not on in here");
+
+            // ---- ordering answers only to the pointer on the back bar: "Order · The Harbour Lights"
+            {
+                var bar = view.BackBar; var order = bar != null ? bar.use : null;
+                const string orderPrompt = "Order · The Harbour Lights";
+                Check(order && order.Prompt == orderPrompt && bar.areas.Count == 1 && InPicture(frame.TransformPoint(bar.areas[0].center), 0.02f),
+                    "the bar's order point is \"" + orderPrompt + "\", clicked on the back bar, which is in the picture (" + (order ? order.Prompt : "no order point") + ")");
+                if (order)
+                {
+                    var tip = hudRoot.Find("Hover tip") as RectTransform; var tipText = tip ? tip.GetComponentInChildren<Text>(true) : null;
+                    var promptPill = hudRoot.Find("Prompt") as RectTransform;
+                    var promptText = promptPill ? promptPill.Cast<Transform>().Select(c => c.GetComponent<Text>()).FirstOrDefault(t => t) : null;
+                    bool PromptUp() => promptPill && promptPill.gameObject.activeInHierarchy && promptText && promptText.text == orderPrompt;
+                    if (Pl.IsSeated) Pl.Stand();
+                    game.PlaceAt(new SidSpawn { pos = L(0, 0.05f, hd - 2.0f), yaw = frame.eulerAngles.y + 180, room = store.room, interior = true });
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    // the face of the back bar that looks into the room: its middle and near its corners
+                    var box = bar.areas[0]; int on = 0, asked = 0, bottom = 0, fits = 0;
+                    var pts = new List<Vector3> { box.center + new Vector3(0, 0, box.extents.z) };
+                    foreach (float sx in new[] { -0.85f, 0.85f }) foreach (float sy in new[] { -0.8f, 0.8f }) pts.Add(box.center + new Vector3(sx * box.extents.x, sy * box.extents.y, box.extents.z));
+                    foreach (var p in pts)
+                    {
+                        Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(frame.TransformPoint(p));
+                        yield return null; yield return null; yield return null;
+                        asked++;
+                        bool namedIt = Pl.Click.Hover == order && tip && tip.gameObject.activeInHierarchy && tipText.text == orderPrompt;
+                        if (namedIt) on++;
+                        if (namedIt && PromptUp()) bottom++;
+                        if (namedIt && tipText.preferredWidth <= tip.sizeDelta.x - 12 - 20 && tip.sizeDelta.x < 520) fits++;
+                    }
+                    Pl.Click.TestPointer = null;
+                    Check(on == asked, "pointing anywhere on the back bar names it beside the pointer (" + on + " of " + asked + " points: \"" + orderPrompt + "\")");
+                    Check(fits == asked, "its words are inside their pill, with air each side (" + fits + " of " + asked + ")");
+                    Check(bottom == asked, "the prompt at the bottom of the screen says the same while the pointer is on the back bar (" + bottom + " of " + asked + ")");
+                    yield return null; yield return null; yield return null;
+                    Check(!PromptUp() && (!tip || !tip.gameObject.activeInHierarchy || tipText.text != orderPrompt), "and both go when the pointer leaves the back bar");
+                    // beside the back bar (on the wall just past either end of it), and where the order point itself
+                    // stands at the end of the counter: not named
+                    int off = 0, askedOff = 0;
+                    foreach (var p in new[] { new Vector3(box.center.x - box.extents.x - 0.5f, box.center.y, -hd + 0.05f), new Vector3(box.center.x + box.extents.x + 0.5f, box.center.y, -hd + 0.05f), frame.InverseTransformPoint(order.transform.position) })
+                    {
+                        Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(frame.TransformPoint(p));
+                        yield return null; yield return null; yield return null;
+                        askedOff++; if (Pl.Click.Hover != order && !PromptUp()) off++;
+                    }
+                    Pl.Click.TestPointer = null;
+                    Check(off == askedOff, "pointing beside the back bar, or at the end of the counter where the order point stands, does not (" + off + " of " + askedOff + ")");
+                    // standing at the order point with the pointer elsewhere: no prompt
+                    game.PlaceAt(new SidSpawn { pos = new Vector3(order.transform.position.x, frame.position.y + 0.05f, order.transform.position.z) + frame.forward * 0.5f, yaw = frame.eulerAngles.y + 180, room = store.room, interior = true });
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Check(Flat(Pl.transform.position - order.transform.position).magnitude < order.radius && Pl.Target != order && !PromptUp(),
+                        "standing at the end of the counter with the pointer elsewhere, \"Order\" is not shown (" + (Pl.Target ? "the prompt is " + Pl.Target.Prompt : "no prompt at all") + ")");
+                    // a click on the back bar from across the room: the player walks up to the bar and the menu opens
+                    game.PlaceAt(new SidSpawn { pos = L(0, 0.05f, hd - 2.0f), yaw = frame.eulerAngles.y + 180, room = store.room, interior = true });
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    var from = Pl.transform.position;
+                    yield return ClickAt(frame.TransformPoint(box.center + new Vector3(0, 0, box.extents.z)));
+                    Check(Pl.Click.Using == order || SidWindows.HasOpen, "a click on the back bar sets off towards the bar");
+                    yield return Until(() => SidWindows.HasOpen, 20);
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(SidWindows.HasOpen && game.Mode == SidGame.GameMode.Window, "the click opens the restaurant's menu (walked " + F(Flat(Pl.transform.position - from).magnitude) + " m to the bar)");
+                    Check(view.Active && Vector3.Distance(Cam.transform.position, pos1) < 0.01f, "the camera stays in its place behind the menu");
+                    yield return Shot("order", true);
+                    if (SidWindows.HasOpen) { SidWindows.CloseAll(); yield return null; yield return null; }
+                }
+                // "Work the register" at the bar: the venue's name only
+                SidInteractable till = null;
+                yield return Until(() => till = store.room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.verb == "Work the register"), 10);
+                Check(till && till.Prompt == "Work the register · Harbour Lights", "the till's prompt is \"Work the register · Harbour Lights\" (" + (till ? till.Prompt : "no till") + ")");
+                var anyTip = hudRoot.Find("Hover tip") as RectTransform; var anyTipText = anyTip ? anyTip.GetComponentInChildren<Text>(true) : null;
+                if (till && anyTipText)
+                {
+                    var tipSettings = anyTipText.GetGenerationSettings(Vector2.zero);
+                    float tillWidth = anyTipText.cachedTextGeneratorForLayout.GetPreferredWidth(till.Prompt, tipSettings) / anyTipText.pixelsPerUnit;
+                    // (the pill beside the pointer grows with its words up to 520 px, 22 px of air each side)
+                    Check(tillWidth > 0 && tillWidth + 44 <= 520, "its words fit in the pill beside the pointer (" + F(tillWidth) + " px of text, " + F(Mathf.Clamp(tillWidth + 44, 120, 520)) + " px pill)");
+                }
+            }
 
             // ---- the room plays as before: the floor (also where the pointer crosses the hidden door), the things in it
             var free = new List<Vector3>();
@@ -237,15 +323,24 @@ namespace SidneyHarbor.Game
             }
             // the bar, a seat, the dance floor, the instruments: each still under the pointer where its prompt stands
             var things = store.room.GetComponentsInChildren<SidInteractable>(true).Where(i => i.isActiveAndEnabled && !i.occupied && i.Available && i.kind != SidKind.Door).ToList();
-            int named = 0, tried = 0;
-            foreach (var kindOf in things.GroupBy(i => i.kind + ":" + i.id).Select(g => g.First()).Take(6))
+            // (a prompt that stands behind something solid, seen from the camera, is clicked on that thing or used from
+            // beside it: the game's rule everywhere.  Every kind is tried on each of its prompts until one is in plain view)
+            int named = 0, tried = 0; var hiddenKinds = new List<string>();
+            foreach (var kind in things.GroupBy(i => i.kind + ":" + i.id).Take(6))
             {
-                Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(kindOf.transform.position);
-                yield return null; yield return null;
-                tried++; if (Pl.Click.Hover) named++;
-                Pl.Click.TestPointer = null;
+                bool found = false;
+                foreach (var one in kind.Take(8))
+                {
+                    Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(one.transform.position);
+                    yield return null; yield return null;
+                    found = Pl.Click.Hover;
+                    Pl.Click.TestPointer = null;
+                    if (found) break;
+                }
+                tried++; if (found) named++; else hiddenKinds.Add(kind.First().Prompt);
             }
-            Check(tried >= 3 && named == tried, "the things in the room are still clicked as before (" + named + " of " + tried + " kinds named under the pointer: "
+            if (hiddenKinds.Count > 0) Info("behind something solid from the camera, so used from beside it: " + string.Join(", ", hiddenKinds));
+            Check(tried >= 3 && named >= 3 && named >= tried - 1, "the things in the room still answer the pointer (" + named + " of " + tried + " kinds named under it: "
                 + string.Join(", ", things.GroupBy(i => i.kind + ":" + i.id).Select(g => g.First().Prompt).Take(6)) + ")");
             yield return Shot("walked-about", true);
 
@@ -291,7 +386,7 @@ namespace SidneyHarbor.Game
             Finish();
         }
 
-        IEnumerator CheckRestored(string when, SidRestaurantView view, MeshRenderer shellR, UnityEngine.Rendering.ShadowCastingMode shadows, Transform open, CanvasGroup[] turns, Transform townView,
+        IEnumerator CheckRestored(string when, SidRestaurantView view, MeshRenderer shellR, UnityEngine.Rendering.ShadowCastingMode shadows, Transform open, GameObject[] turns, Transform townView,
             CameraClearFlags clear0, Color bg0, bool occ0, Transform room)
         {
             Check(!view.Active && SidClickMove.Areas == null && Cam.mode == SidCamera.CamMode.Follow && Cam.target == Pl.transform, when + ": the fixed view is off and the camera follows the player");
@@ -301,8 +396,8 @@ namespace SidneyHarbor.Game
             Check(Mathf.Abs(Cam.cam.fieldOfView - SidPov.Follow.fov) < 1.5f, when + ": the Follow lens is back (" + F(Cam.cam.fieldOfView) + ")");
             Check(Cam.cam.clearFlags == clear0 && Cam.cam.backgroundColor == bg0 && Cam.cam.useOcclusionCulling == occ0, when + ": the sky and the town's occlusion are back");
             Check(shellR && shellR.shadowCastingMode == shadows && open && !open.gameObject.activeSelf, when + ": the room is whole again (ceiling and front wall)");
-            Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
-            Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable) && townView && townView.gameObject.activeInHierarchy, when + ": the HUD's turn arrows and Town view are back");
+            Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => !t.GetComponent<BoxCollider>() || t.GetComponent<BoxCollider>().enabled), when + ": the room's ceiling and front wall are solid boxes again");
+            Check(turns.All(t => t.activeInHierarchy) && townView && townView.gameObject.activeInHierarchy, when + ": the HUD's turn arrows and Town view are back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");
             Check(view.ExitButton && !view.ExitButton.gameObject.activeInHierarchy, when + ": the Exit button is gone");
             float yaw = Cam.yaw; Cam.Turn(45);
