@@ -37,26 +37,16 @@ namespace SidneyHarbor.Game
             var col = SidUI.VStack(body, 12); col.Fill();
             if (!SidOnline.InSession)
             {
-                SidUI.Label(col, "Choose Play on the title screen to meet other players, or press P to see which friends are online and join them.", 23, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 120);
+                SidUI.Label(col, "Choose Play Together on the title screen to meet other players, or press P to see which friends are online and join them.", 23, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 120);
             }
             else
             {
-                if (SidOnline.Kind != SidOnline.Link.Relay)
-                {
-                    // a same-network town announces itself (SidLanBeacon): there is no address to pass on
-                    SidUI.Label(col, "Friends on your Wi-Fi or LAN see this town under Play → Same network on the title screen.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft).rectTransform.Size(0, 58);
-                }
-                else if (!string.IsNullOrEmpty(SidOnline.Code))
-                {
-                    var row = SidUI.HStack(col, 12); row.Size(0, 58);
-                    var codeLabel = SidUI.Label(row, "Town code  " + SidOnline.Code, 26, SidUI.Heavy, SidUI.Sea);
-                    codeLabel.rectTransform.Size(0, 56).Flex(1);
-                    SidUI.Button(row, "Copy code", () =>
-                    {
-                        GUIUtility.systemCopyBuffer = SidOnline.Code ?? "";
-                        SidHUD.I?.Toast("Copied " + SidOnline.Code + ". Friends join with it from Play on the title screen.", SidUI.Sea, 3);
-                    }, SidUI.Style.Secondary, 22, 200, 56);
-                }
+                // Play Together (SH-044) has no code box or Wi-Fi list, so no code is shown or copied: friends come by invitation
+                // (below), and anyone can visit a public town from its list.  Same-network towns are left for the tests.
+                string how = SidOnline.Kind != SidOnline.Link.Relay ? "This town is on your local network."
+                    : SidOnline.IsPublic ? "Anyone can visit from Play Together. Invite friends to bring them straight here."
+                    : "Only friends you invite can come to this town.";
+                SidUI.Label(col, how, 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft).rectTransform.Size(0, 58);
                 var view = SidUI.Scroll(col, out var list); view.Size(0, 300).Flex(0, 1);
                 var layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
                 layout.spacing = 8; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;

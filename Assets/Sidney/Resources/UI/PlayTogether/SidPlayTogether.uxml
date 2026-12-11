@@ -1,0 +1,146 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- Play Together (SH-044), authored from the approved interactive prototype (sidney-multiplayer-menu.vercel.app, a 1920 x 1080 stage;
+         see Docs/PLAY_TOGETHER.md): the open towns with Visit, Open Your Town, the empty state, the two one-click dialogs ("Your town is
+         open!", "Heading to …"), the "How Play Together Works" page, toasts and the key hints.  SidPlayTogetherScreen fills in the towns,
+         dresses every .pt-btn (focus ring, lip, face, shade, icon, label), runs the keyboard focus and the animations. -->
+    <Style src="SidPlayTogether.uss" />
+    <ui:VisualElement name="pt-root" picking-mode="Ignore" class="pt-root">
+        <ui:VisualElement name="pt-vignette" picking-mode="Ignore" class="pt-vignette" />
+
+        <!-- ================================================================ Play Together -->
+        <ui:VisualElement name="pt-main" picking-mode="Ignore" class="pt-layer">
+            <ui:VisualElement name="pt-main-card" class="pt-card pt-card--main">
+                <ui:VisualElement picking-mode="Ignore" class="pt-card__lip" />
+                <ui:VisualElement name="pt-main-face" class="pt-card__face pt-card__face--main">
+                    <ui:VisualElement name="pt-main-head" picking-mode="Ignore" class="pt-head">
+                        <ui:Label name="pt-main-title" text="Play Together" picking-mode="Ignore" class="pt-text pt-h1" />
+                        <ui:Label name="pt-main-lede" text="Visit someone's town, or open yours for others." picking-mode="Ignore" class="pt-text pt-lede" />
+                    </ui:VisualElement>
+
+                    <!-- open towns -->
+                    <ui:VisualElement name="pt-list-area" picking-mode="Ignore" class="pt-list-area">
+                        <ui:VisualElement picking-mode="Ignore" class="pt-sec-head">
+                            <ui:Label name="pt-list-title" text="Towns you can visit" picking-mode="Ignore" class="pt-text pt-h2" />
+                            <ui:Button name="pt-refresh" class="pt-btn pt-btn--icon pt-btn--round" />
+                        </ui:VisualElement>
+                        <ui:ScrollView name="pt-towns" mode="Vertical" class="pt-towns" />
+                        <ui:Label name="pt-note" text="Looking for open towns…" picking-mode="Ignore" class="pt-text pt-note" />
+                        <ui:VisualElement picking-mode="Ignore" class="pt-open-mine">
+                            <ui:Button name="pt-open-mine" class="pt-btn pt-btn--wide" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- no towns open -->
+                    <ui:VisualElement name="pt-empty" picking-mode="Ignore" class="pt-empty">
+                        <ui:VisualElement name="pt-empty-art" picking-mode="Ignore" class="pt-art" />
+                        <ui:Label name="pt-empty-title" text="No towns are open right now." picking-mode="Ignore" class="pt-text pt-h3" />
+                        <ui:Label name="pt-empty-body" text="Open yours so others can visit." picking-mode="Ignore" class="pt-text pt-empty__p" />
+                        <ui:Button name="pt-empty-open" class="pt-btn pt-btn--wide pt-btn--primary" />
+                        <ui:Button name="pt-refresh-empty" class="pt-btn pt-btn--icon pt-btn--round pt-refresh-empty" />
+                    </ui:VisualElement>
+
+                    <ui:Button name="pt-close" class="pt-btn pt-btn--icon pt-corner pt-corner--card" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================================================================ Your town is open! -->
+        <ui:VisualElement name="pt-opened" class="pt-layer pt-dlg">
+            <ui:VisualElement name="pt-opened-scrim" class="pt-scrim" />
+            <ui:VisualElement name="pt-opened-card" class="pt-card pt-card--dlg">
+                <ui:VisualElement picking-mode="Ignore" class="pt-card__lip" />
+                <ui:VisualElement name="pt-opened-face" class="pt-card__face pt-card__face--dlg">
+                    <ui:VisualElement name="pt-opened-badge" picking-mode="Ignore" class="pt-badge"><ui:VisualElement name="pt-opened-icon" picking-mode="Ignore" class="pt-badge__icon pt-icon--house-badge" /></ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="pt-d-text">
+                        <ui:Label name="pt-opened-title" text="Your town is open!" picking-mode="Ignore" class="pt-text pt-d-title" />
+                        <ui:Label name="pt-opened-body" text="Other people can visit you now. Your own progress stays safe." picking-mode="Ignore" class="pt-text pt-d-body" />
+                    </ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="pt-d-stack">
+                        <ui:Button name="pt-start" class="pt-btn pt-btn--primary pt-btn--full" />
+                        <ui:Button name="pt-opened-back" class="pt-btn pt-btn--full pt-btn--stacked" />
+                    </ui:VisualElement>
+                    <ui:Button name="pt-opened-close" class="pt-btn pt-btn--icon pt-corner pt-corner--dlg" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================================================================ Heading to … -->
+        <ui:VisualElement name="pt-going" class="pt-layer pt-dlg">
+            <ui:VisualElement name="pt-going-scrim" class="pt-scrim" />
+            <ui:VisualElement name="pt-going-card" class="pt-card pt-card--dlg">
+                <ui:VisualElement picking-mode="Ignore" class="pt-card__lip" />
+                <ui:VisualElement name="pt-going-face" class="pt-card__face pt-card__face--dlg">
+                    <ui:VisualElement name="pt-going-badge" picking-mode="Ignore" class="pt-badge"><ui:VisualElement name="pt-going-icon" picking-mode="Ignore" class="pt-badge__icon pt-icon--boat" /></ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="pt-d-text">
+                        <ui:Label name="pt-going-title" text="Heading to Sunny Cove…" picking-mode="Ignore" class="pt-text pt-d-title" />
+                        <ui:Label name="pt-going-body" text="Your own progress stays safe." picking-mode="Ignore" class="pt-text pt-d-body" />
+                    </ui:VisualElement>
+                    <ui:Button name="pt-cancel" class="pt-btn pt-btn--full" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================================================================ How Play Together Works -->
+        <ui:VisualElement name="pt-intro" picking-mode="Ignore" class="pt-layer">
+            <ui:VisualElement name="pt-intro-card" class="pt-card pt-card--intro">
+                <ui:VisualElement picking-mode="Ignore" class="pt-card__lip" />
+                <ui:VisualElement name="pt-intro-face" class="pt-card__face pt-card__face--intro">
+                    <ui:VisualElement name="pt-intro-head" picking-mode="Ignore" class="pt-head pt-head--intro">
+                        <ui:Label name="pt-intro-title" text="How Play Together Works" picking-mode="Ignore" class="pt-text pt-h1" />
+                        <ui:Label name="pt-intro-lede" text="Play in the same seaside town at the same time as other real people, up to 8 together." picking-mode="Ignore" class="pt-text pt-lede pt-lede--wrap" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="pt-intro-rows" picking-mode="Ignore" class="pt-i-rows">
+                        <ui:VisualElement picking-mode="Ignore" class="pt-i-row">
+                            <ui:VisualElement picking-mode="Ignore" class="pt-badge pt-badge--sm"><ui:VisualElement picking-mode="Ignore" class="pt-badge__icon pt-icon--house-badge" /></ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="pt-i-text">
+                                <ui:Label text="What are towns?" picking-mode="Ignore" class="pt-text pt-i-h2" />
+                                <ui:Label name="pt-intro-p1" text="Shared seaside places where people can meet, walk around, and play together." picking-mode="Ignore" class="pt-text pt-i-p" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="pt-i-row">
+                            <ui:VisualElement picking-mode="Ignore" class="pt-badge pt-badge--sm"><ui:VisualElement picking-mode="Ignore" class="pt-badge__icon pt-icon--users-badge" /></ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="pt-i-text">
+                                <ui:Label text="Visit a town, or open yours" picking-mode="Ignore" class="pt-text pt-i-h2" />
+                                <ui:Label name="pt-intro-p2" text="Choose any open town from the list to visit, or open your own town so others can come to you." picking-mode="Ignore" class="pt-text pt-i-p" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="pt-i-row">
+                            <ui:VisualElement picking-mode="Ignore" class="pt-badge pt-badge--sm"><ui:VisualElement picking-mode="Ignore" class="pt-badge__icon pt-icon--shield" /></ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="pt-i-text">
+                                <ui:Label text="Your own game stays safe" picking-mode="Ignore" class="pt-text pt-i-h2" />
+                                <ui:Label name="pt-intro-p3" text="You keep your own progress, and you can leave whenever you want." picking-mode="Ignore" class="pt-text pt-i-p" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="pt-intro-btns" picking-mode="Ignore" class="pt-i-btns">
+                        <ui:Button name="pt-intro-never" class="pt-btn pt-btn--intro" />
+                        <ui:Button name="pt-intro-ok" class="pt-btn pt-btn--intro pt-btn--primary pt-btn--right" />
+                    </ui:VisualElement>
+                    <ui:Button name="pt-intro-close" class="pt-btn pt-btn--icon pt-corner pt-corner--card" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================================================================ toast (top centre) and key hints (bottom centre) -->
+        <ui:VisualElement name="pt-toast-row" picking-mode="Ignore" class="pt-toast-row">
+            <ui:VisualElement name="pt-toast" picking-mode="Ignore" class="pt-toast">
+                <ui:VisualElement picking-mode="Ignore" class="pt-toast__lip" />
+                <ui:VisualElement picking-mode="Ignore" class="pt-toast__face">
+                    <ui:Label name="pt-toast-text" text="List updated." picking-mode="Ignore" class="pt-text pt-toast__text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pt-prompts-row" picking-mode="Ignore" class="pt-prompts-row">
+            <ui:VisualElement name="pt-prompts" picking-mode="Ignore" class="pt-prompts">
+                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-kbd--icon"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__icon pt-icon--chev-up" /></ui:VisualElement></ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-kbd--icon pt-kbd--pair"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__icon pt-icon--chev-down" /></ui:VisualElement></ui:VisualElement>
+                <ui:Label text="Move" picking-mode="Ignore" class="pt-text pt-pr__text" />
+                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-pr--group"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:Label text="Enter" picking-mode="Ignore" class="pt-text pt-kbd__text" /></ui:VisualElement></ui:VisualElement>
+                <ui:Label text="Select" picking-mode="Ignore" class="pt-text pt-pr__text" />
+                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-pr--group"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:Label text="Esc" picking-mode="Ignore" class="pt-text pt-kbd__text" /></ui:VisualElement></ui:VisualElement>
+                <ui:Label name="pt-prompt-back" text="Close" picking-mode="Ignore" class="pt-text pt-pr__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

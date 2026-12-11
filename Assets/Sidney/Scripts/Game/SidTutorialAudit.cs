@@ -296,7 +296,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.5f);
             Check(!SidTutorial.Active, "the tutorial ends after the farewell");
             Check(!SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Menu, "the tutorial ends on the title, not in a town of your own");
-            Check(GameObject.Find("Modal Play together"), "the Play window opens to choose a town");
+            Check(SidPlayTogetherScreen.Current != null, "the Play window opens to choose a town");
             Check(SidSave.State.Flag(SidTutorial.DoneFlag), "finishing marks the tutorial done in the save");
             yield return Shot("play-window");
             Finish();

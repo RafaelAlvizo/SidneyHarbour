@@ -33,37 +33,47 @@ namespace SidneyHarbor.Game
         /// <summary>Wait for the end of the last attempt to play online: in a town, or a problem reported.</summary>
         IEnumerator Outcome(float seconds) => WaitFor(() => SidOnline.InSession || SidOnline.LastProblem != SidOnline.Problem.None, seconds);
 
-        // Drive the same modal and buttons players use. Direct command-line starts skip the window-to-title transition.
+        // Drive the same screens and buttons players use. Direct command-line starts skip the window-to-title transition.
+        // Play Together (SH-044) offers Visit and Open Your Town only: a private town is the title's Single Player, and a code is
+        // what a friend's Join uses (the title's friends card: Play Together, then JoinByCode).
         IEnumerator EnterFromLobby(string action)
         {
             yield return WaitFor(() => SidTitleScreen.Current != null && SidTitleScreen.Current.Enabled("multiplayer"), 45);
-            if (SidTitleScreen.Current == null || !SidTitleScreen.Current.Press("multiplayer"))
+            if (action == "private")
             {
-                Check(false, "opened Multiplayer from the title");
+                Check(SidTitleScreen.Current != null && SidTitleScreen.Current.Press("single-player"), "opened a private town with Single Player");
                 yield break;
-            }
-            yield return WaitFor(() => GameObject.Find("Modal Play together"), 5);
-            var lobby = GameObject.Find("Modal Play together");
-            if (!lobby) { Check(false, "Play together window is open"); yield break; }
-            Button Find(string label) => lobby.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == "Button " + label && b.IsInteractable());
-            if (action == "code" || action == "private")
-            {
-                var tab = Find("Private town");
-                if (!tab) { Check(false, "private town tab is available"); yield break; }
-                tab.onClick.Invoke();
             }
             if (action == "code")
             {
-                var field = lobby.GetComponentInChildren<InputField>();
-                if (!field) { Check(false, "town code field is available"); yield break; }
-                field.text = Arg("-sidneyOnlineTestCode");
+                SidOnline.ShowPlay(); SidOnline.JoinByCode(Arg("-sidneyOnlineTestCode"));
+                yield return WaitFor(() => SidPlayTogetherScreen.Current && SidPlayTogetherScreen.Current.CurrentView == SidPlayTogetherScreen.View.Going, 5);
+                Check(SidPlayTogetherScreen.Current && SidPlayTogetherScreen.Current.CurrentView == SidPlayTogetherScreen.View.Going, "Play Together shows \"Heading to …\" for a friend's Join");
+                yield break;
             }
-            string button = action == "code" ? "Join with code" : action == "private" ? "Create a private town"
-                : action == "public" ? "Create public town" : "Join";
-            yield return WaitFor(() => Find(button), 60);
-            var enter = Find(button);
-            Check(enter, "found " + button + " in the lobby");
-            if (enter) enter.onClick.Invoke();
+            if (SidTitleScreen.Current == null || !SidTitleScreen.Current.Press("multiplayer"))
+            {
+                Check(false, "opened Play Together from the title");
+                yield break;
+            }
+            yield return WaitFor(() => SidPlayTogetherScreen.Current && SidPlayTogetherScreen.Current.Ready, 5);
+            var screen = SidPlayTogetherScreen.Current;
+            if (!screen) { Check(false, "Play Together is open"); yield break; }
+            yield return null;
+            if (screen.CurrentView == SidPlayTogetherScreen.View.Intro) SidPlayTogetherScreen.Press("intro-ok");      // a fresh save shows How it works first
+            if (action == "public")
+            {
+                yield return WaitFor(() => screen.Has("open-mine") || screen.Has("empty-open"), 30);
+                Check(SidPlayTogetherScreen.Press("open-mine") || SidPlayTogetherScreen.Press("empty-open"), "found Open Your Town");
+                yield return null;
+                Check(screen.CurrentView == SidPlayTogetherScreen.View.Opened && SidPlayTogetherScreen.Press("start"), "Start Playing opens the town");
+                yield break;
+            }
+            string Listed() => screen.RowIds.FirstOrDefault(id => id.StartsWith("visit:") && screen.Has(id));
+            yield return WaitFor(() => Listed() != null, 60);
+            var visit = Listed();
+            Check(visit != null, "found a town to Visit in Play Together");
+            if (visit != null) SidPlayTogetherScreen.Press(visit);
         }
 
         // Two isolated accounts, each in its own running player. The guest waits in an already open lobby.
@@ -136,11 +146,11 @@ namespace SidneyHarbor.Game
                 yield return WaitFor(() => SidFriends.IsFriend(peer) && FileText("town-code.txt") != null, 150);
                 SidOnline.ShowPlay();
                 Mark("browsing.txt", "ready");
-                yield return WaitFor(() => GameObject.Find("Button Join invitation"), 90);
-                var join = GameObject.Find("Button Join invitation")?.GetComponent<Button>();
-                Check(join && join.IsInteractable(), "a new invitation appears in the open lobby");
+                // the invitation is the first row of Play Together's list, with its own Visit
+                yield return WaitFor(() => SidPlayTogetherScreen.Current && SidPlayTogetherScreen.Current.Has("invite"), 90);
+                Check(SidPlayTogetherScreen.Current && SidPlayTogetherScreen.Current.Has("invite"), "a new invitation appears in the open Play Together list");
                 if (fails > 0) yield break;
-                join.onClick.Invoke();
+                SidPlayTogetherScreen.Press("invite");
             }
             if (fails > 0) yield break;
             yield return WaitFor(() => SidOnline.PlayerCount == 2 && SidGame.I.Started && SidInvites.InTown(peer), 120);
@@ -161,7 +171,7 @@ namespace SidneyHarbor.Game
             if (Arg("-sidneyOnlineTestLobby") != null)
             {
                 SidTownPanel.Open();
-                Check(!string.IsNullOrEmpty(SidOnline.Code) && SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text == "Town code  " + SidOnline.Code), "Tab displays the live town code");
+                Check(!SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text.Contains("code") || t.text.Contains("Code")), "Tab shows no town code (Play Together has no code box)");
                 Check(GameObject.Find("Button Invite friends"), "Tab offers direct friend invitations");
                 SidWindows.CloseTop();
             }
@@ -199,7 +209,7 @@ namespace SidneyHarbor.Game
                 Event("full town " + full + ": " + SidOnline.LastProblem + " / " + SidOnline.Status);
                 Check(!SidOnline.InSession && SidOnline.LastProblem == SidOnline.Problem.Full && SidOnline.Status.Contains("full"), "a full town turns us away as full: \"" + SidOnline.Status + "\"");
             }
-            Check(!SidOnline.InSession && !SidGame.I.Starting && GameObject.Find("Modal Play together"), "still in the title's Play window after both refusals");
+            Check(!SidOnline.InSession && !SidGame.I.Starting && SidPlayTogetherScreen.Current != null, "still in the title's Play Together screen after both refusals");
             SidWindows.CloseTop();
             Check(SidGame.I.Mode == SidGame.GameMode.Menu, "closing the refusal returns to the title");
             Check(!events.Any(e => e.Contains(" ERR ")), "no errors or exceptions logged");

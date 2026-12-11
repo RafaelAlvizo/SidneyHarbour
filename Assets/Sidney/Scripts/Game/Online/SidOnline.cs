@@ -90,13 +90,14 @@ namespace SidneyHarbor.Game
         readonly Dictionary<ulong, (string uid, string sid)> verified = new Dictionary<ulong, (string, string)>();
         float nextRevokeCheck;
         Problem problem;
-        GameObject lobby, badge; Text statusLabel, publicHeading; string status = "";
+        GameObject lobby, badge; string status = "";
         /// <summary>The lobby asked for a fresh public-town query (a join just checked the list, or failed).</summary>
         bool publicListStale;
         /// <summary>A query the join button already ran, so the list can show those counts without asking again.</summary>
         PublicQuery freshPublic;
-        GameObject[] lobbyPages;
-        Button[] lobbyTabs;
+        /// <summary>Play Together's Cancel / Back: the visit or opening under way stops at its next step (a town it reached
+        /// meanwhile is left again), without a problem being reported.</summary>
+        bool cancelAttempt;
         static Mutex profileLock;
 
         /// <summary>One pass of the public-town browser.</summary>
@@ -174,35 +175,38 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ lobby
-        /// <summary>Public towns (Unity session query), one row each, refreshed while the lobby is open. Rows are rebuilt
-        /// only when the set or a town's capacity changes, so a click never lands on a button that was just replaced.
-        /// Full, closed and password towns stay visible: the count is how the player tells them apart.</summary>
-        IEnumerator ListPublic(RectTransform list, GameObject root)
+        /// <summary>Public towns (Unity session query), kept up to date while Play Together is open (every 5 s, or at once
+        /// after a refresh or a failed visit): the result goes to <see cref="OpenTowns"/>, which the screen draws.  Full
+        /// towns stay listed (the count says why Visit is off); closed and password towns are left out, players can't
+        /// do anything with them.</summary>
+        IEnumerator ListPublic(GameObject root)
         {
-            if (!RelayAvailable)
-            {
-                ListNote(list, "Public towns show up here once this build can reach Unity's online services.", false);
-                yield break;
-            }
-            string shown = null, faultShown = null;
-            ListNote(list, "Looking for public towns…", false);
-            float next = 0;
+            openTowns = new List<OpenTown>(); townsKnown = false; townsProblem = null; townsLoading = false; townsVersion++;
+            if (!RelayAvailable) { townsKnown = true; townsVersion++; yield break; }     // nothing to list: the empty state
+            string faultShown = null;
+            float next = 0, lastAsked = -10;
             while (root)
             {
                 while (root && busy) yield return null;
                 if (!root) yield break;
                 if (!publicListStale && freshPublic == null && Time.unscaledTime < next) { yield return null; continue; }
+                // Lobby limits how often the list may be asked for: a refresh straight after a query waits a moment
+                while (root && freshPublic == null && Time.unscaledTime < lastAsked + 1.5f) yield return null;
+                if (!root) yield break;
                 publicListStale = false;
                 Task<PublicQuery> task = null;
                 PublicQuery result = null;
+                townsLoading = true;
                 if (freshPublic != null) { result = freshPublic; freshPublic = null; }
                 else
                 {
+                    lastAsked = Time.unscaledTime;
                     task = QueryPublicTowns();
                     while (root && !task.IsCompleted) yield return null;
-                    if (!root) { _ = Observe(task); yield break; }
+                    if (!root) { townsLoading = false; _ = Observe(task); yield break; }
                     if (task.IsFaulted) result = null; else result = task.Result;
                 }
+                townsLoading = false;
                 float wait = 5f;
                 if (result == null)
                 {
@@ -210,33 +214,26 @@ namespace SidneyHarbor.Game
                     var why = Explain(fault, null, null, out var message);
                     if (why == Problem.Busy) wait = 15f;
                     var line = "Couldn't refresh the town list. " + message;
-                    if (!busy && line != faultShown) { faultShown = line; Say(line, why); }
-                    if (shown == null)
-                    {
-                        shown = "error";
-                        SidUI.Clear(list);
-                        ListNote(list, message, true);
-                    }
+                    if (line != faultShown) { faultShown = line; Log(line); }
+                    townsProblem = message;
                 }
                 else
                 {
-                    faultShown = null;
-                    if (result.towns == null) result.towns = new List<ISessionInfo>();
-                    if (!busy && (status.StartsWith("Looking for public") || status.StartsWith("Couldn't refresh the town list"))) Say("");
-                    var sig = (result.more ? "+" : "") + string.Join(",", result.towns.Select(PublicSignature));
-                    if (sig != shown)
-                    {
-                        shown = sig;
-                        PaintPublicList(list, result.towns, result.more);
-                    }
+                    faultShown = null; townsProblem = null; townsKnown = true;
+                    openTowns = (result.towns ?? new List<ISessionInfo>()).Where(t => Joinable(t) || IsFull(t)).Select(ToOpenTown).ToList();
                 }
+                townsVersion++;
                 next = Time.unscaledTime + wait;
             }
+            townsLoading = false;
         }
 
-        /// <summary>The title's Play, and a friend's Join: the Play together window (public towns, a private town,
-        /// same-network).  The game is online only: there is no solo play.</summary>
-        public static void ShowPlay() => ShowLobby();
+        /// <summary>A friend's Join, the end of the tutorial, a lost town and the tests: Play Together, straight to the list
+        /// of towns.  The game is online only: there is no solo play.</summary>
+        public static void ShowPlay() => ShowLobby(false);
+        /// <summary>The title's Play Together button: the same window, opening on its "How Play Together Works" page
+        /// until the player chooses Never Show Again.</summary>
+        public static void ShowPlayFromTitle() => ShowLobby(true);
 
         /// <summary>The title's Single Player: open a private town straight away, one only people with its code can join.
         /// The loading screen covers the connection attempt. ShowProblem handles connection and access failures.</summary>
@@ -355,21 +352,22 @@ namespace SidneyHarbor.Game
             I.JoinRelay(code, name);
         }
 
-        /// <summary>A line for the Play window's status (or a toast when it isn't open): an invitation being checked, or
-        /// why it can't be used.</summary>
+        /// <summary>A note for Play Together (one of its toasts) or, when it isn't open, a toast in town: an invitation
+        /// being checked, or why it can't be used.</summary>
         internal static void Report(string message, Problem why)
         {
             Ensure();
             I.Say(message, why);
-            if (!I.lobby) SidHUD.I?.Toast(message, why != Problem.None ? SidUI.Coral : SidUI.Sea, why != Problem.None ? 6 : 3);
+            if (I.lobby) Notify(message, why);
+            else SidHUD.I?.Toast(message, why != Problem.None ? SidUI.Coral : SidUI.Sea, why != Problem.None ? 6 : 3);
         }
 
-        /// <summary>The title shows no notifications, so a problem there (a failed Single Player, say) is told in the Play window
+        /// <summary>The title shows no notifications, so a problem there (a failed Single Player, say) is told by Play Together
         /// instead; in a town it is a toast.</summary>
         void ShowProblem(string message, Problem why)
         {
-            if (lobby) return;                                  // its status line already says it
-            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Menu) { ShowLobby(); SelectLobbyPage(1); Say(message, why); }
+            if (lobby) { Notify(message, why); return; }
+            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Menu) { ShowLobby(false); Notify(message, why); }
             else SidHUD.I?.Toast(message, SidUI.Coral, 6);
         }
 
@@ -377,15 +375,17 @@ namespace SidneyHarbor.Game
         {
             if (!lobby) return;
             if (SidWindows.IsTracked(lobby)) SidWindows.CloseTop(); else Destroy(lobby);
-            lobby = null; statusLabel = null; publicHeading = null; freshPublic = null; lobbyPages = null; lobbyTabs = null;
+            lobby = null; freshPublic = null;
         }
 
-        /// <summary>The lobby's status line: progress in blue, a problem (<paramref name="why"/>) in coral.</summary>
+        /// <summary>Progress and problems of the last attempt (<see cref="Status"/>, <see cref="LastProblem"/>, the log).</summary>
         void Say(string s, Problem why = Problem.None)
         {
             status = s; problem = why; Log(s);
-            if (statusLabel) { statusLabel.text = s; statusLabel.color = why != Problem.None ? SidUI.Coral : SidUI.Sea; }
         }
+
+        /// <summary>Stop at the next step if Play Together's Cancel / Back was pressed (see <see cref="cancelAttempt"/>).</summary>
+        void StopIfCancelled() { if (cancelAttempt) throw new OperationCanceledException("cancelled from Play Together"); }
 
         // ------------------------------------------------------------ network manager
         /// <summary>The Netcode manager is made on first use (no scene changes): host-authoritative, scene management
@@ -545,9 +545,9 @@ namespace SidneyHarbor.Game
             SidChat.Note(wasPublic ? "The public town closed." : "The online session ended.");
             string why = plain ? reason.TrimEnd('.') : "the connection dropped";
             // the game is online only: without a town there is nothing to carry on in, so back to the title and its Play window
-            if (SidGame.I && SidGame.I.Starting) ToTitle((wasPublic ? "Disconnected from the public town: " : "The online session ended: ") + why + ".", plain ? Classify(reason) : Problem.Closed);
+            if (SidGame.I && SidGame.I.Starting) ToTitle("Your time in that town ended: " + why + ".", plain ? Classify(reason) : Problem.Closed);
             else if (plain) Say("Couldn't join. " + char.ToUpperInvariant(reason[0]) + reason.Substring(1), Classify(reason));
-            else Say("Couldn't join: no town answered. Check the code, and that the host is still playing.", Problem.Offline);
+            else Say("Couldn't reach that town. It may have just closed.", Problem.Offline);
         }
 
         static async Task LeaveQuietly(ISession s)
@@ -587,8 +587,9 @@ namespace SidneyHarbor.Game
                 if (SidHUD.I) SidHUD.I.StartCoroutine(SidHUD.I.Fade(0, 0.3f));
                 yield return null; yield return null;      // the title builds itself first
             }
-            ShowLobby();
+            ShowLobby(false);
             Say(message + " Choose a town to keep playing.", why);
+            Notify(message + " Choose a town to keep playing.", why);
         }
 
         /// <summary>Leave the session; your save carries on.  The game is online only, so players leave through Back to
@@ -790,21 +791,25 @@ namespace SidneyHarbor.Game
         {
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
-            if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
-            busy = true;
+            if (!RelayAvailable) { const string no = "Online towns need this build linked to a Unity Cloud project with Relay enabled."; Say(no, Problem.Offline); ShowProblem(no, Problem.Offline); return; }
+            busy = true; cancelAttempt = false; heading = null;
             try
             {
                 Say("Signing in to Unity Gaming Services…");
                 await SignIn();
+                StopIfCancelled();
                 Prepare(RoutePublic);
                 Say("Starting a new public town for you…");
                 await Settle();
+                StopIfCancelled();
                 var s = await MultiplayerService.Instance.CreateSessionAsync(Options(true));
+                if (cancelAttempt) { await LeaveQuietly(s); StopIfCancelled(); }      // opened just as Back was pressed: close it again
                 Attach(s);
                 Began(true);
             }
+            catch (Exception e) when (cancelAttempt) { access = Access.None; Say(""); Log("opening a town cancelled (" + e.Message + ")"); }
             catch (Exception e) { Failed("Couldn't open a public town", e, null); }
-            finally { busy = false; }
+            finally { busy = false; cancelAttempt = false; }
         }
 
         /// <summary>Join the town this row was showing. The list is checked again first, and a town that filled or closed
@@ -814,32 +819,35 @@ namespace SidneyHarbor.Game
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
             if (string.IsNullOrEmpty(id)) return;
-            if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
-            busy = true;
+            if (!RelayAvailable) { const string no = "Online towns need this build linked to a Unity Cloud project with Relay enabled."; Say(no, Problem.Offline); ShowProblem(no, Problem.Offline); return; }
+            busy = true; cancelAttempt = false; heading = title;
             PublicQuery seen = null;
             bool useSnapshot = false;
             try
             {
                 Say("Signing in to Unity Gaming Services…");
                 await SignIn();
+                StopIfCancelled();
                 Say("Checking " + title + "…");
                 // the row can be a few seconds old: if this town is still on the list and now full, closed, or
                 // passworded, stop here. If the page no longer includes it, still knock — a full page only keeps the
                 // towns with the most room, so absence is not proof it closed.
                 try { seen = await QueryPublicTowns(); }
                 catch (Exception e) { Log("list check: " + e.Message); }
+                StopIfCancelled();
                 var match = seen != null && seen.towns != null ? seen.towns.FirstOrDefault(t => t.Id == id) : null;
                 if (match != null && !Joinable(match))
                 {
                     useSnapshot = true;
                     Occupancy(match, out var fullHere, out _, out var fullMax);
                     string why = match.IsLocked ? "That town is closed to new players."
-                        : match.HasPassword ? "That town needs a code. Use Join with code."
+                        : match.HasPassword ? "That town isn't open to visitors."
                         : "That town is full (" + fullHere + " of " + fullMax + " players).";
                     throw new Exception(why);
                 }
                 await Settle();
                 Prepare(RoutePublic, await Ticket());
+                StopIfCancelled();
                 if (match != null)
                 {
                     Occupancy(match, out var here, out _, out var max);
@@ -847,6 +855,7 @@ namespace SidneyHarbor.Game
                 }
                 else Say("Joining " + title + "…");
                 var s = await MultiplayerService.Instance.JoinSessionByIdAsync(id, JoinOptions());
+                if (cancelAttempt && s != null) { await LeaveQuietly(s); StopIfCancelled(); }     // arrived just as Cancel was pressed: leave again
                 if (s == null || s.Id != id || s.IsPrivate || net == null || !net.IsConnectedClient)
                 {
                     string why = s != null && s.IsPrivate ? "That town is private: only people with its code can join."
@@ -858,6 +867,7 @@ namespace SidneyHarbor.Game
                 Attach(s);
                 Began(false);
             }
+            catch (Exception e) when (cancelAttempt) { Say(""); Log("visit to " + title + " cancelled (" + e.Message + ")"); }
             catch (Exception e)
             {
                 var rootEx = e;
@@ -866,7 +876,7 @@ namespace SidneyHarbor.Game
                     Failed("Couldn't join " + title, new Exception("That town just closed. Choose another one."), null);
                 else Failed("Couldn't join " + title, e, null);
             }
-            finally { if (useSnapshot && seen != null && !InSession) freshPublic = seen; publicListStale = true; busy = false; }
+            finally { if (useSnapshot && seen != null && !InSession) freshPublic = seen; publicListStale = true; busy = false; cancelAttempt = false; heading = null; }
         }
 
         /// <summary>Play public: join a public town that has room (the busiest one first, so towns fill up), or open a
@@ -939,19 +949,21 @@ namespace SidneyHarbor.Game
                 else Say("Type the code your friend shared: 6 letters and numbers, like BJ8MHQ.", Problem.BadCode);
                 return;
             }
-            busy = true;
+            busy = true; cancelAttempt = false; heading = friend != null ? friend + "'s town" : null;
             try
             {
                 Say("Signing in to Unity Gaming Services…");
                 await SignIn();
+                StopIfCancelled();
                 await Settle();
                 Prepare(friend != null ? RouteInvite : RouteCode, await Ticket());
+                StopIfCancelled();
                 Say(friend != null ? "Joining " + friend + "'s town…" : "Knocking on the door of town " + c + "…");
                 ISession s = null;
                 for (int attempt = 0; s == null; attempt++)
                 {
                     try { s = await MultiplayerService.Instance.JoinSessionByCodeAsync(c, JoinOptions()); }
-                    catch (SessionException e) when (e.Error == SessionError.SessionConflict && attempt < 6)
+                    catch (SessionException e) when (e.Error == SessionError.SessionConflict && attempt < 6 && !cancelAttempt)
                     {
                         // our last visit (a crash or a dropped connection) is still on the member list until the host
                         // notices it is gone and clears it (see Dropped): wait a moment and knock again
@@ -959,14 +971,17 @@ namespace SidneyHarbor.Game
                         Say("Your last visit to this town is still being closed. Trying again…");
                         await Task.Delay(5000);
                         if (!busy) return;
+                        StopIfCancelled();
                     }
                 }
+                if (cancelAttempt) { await LeaveQuietly(s); StopIfCancelled(); }       // arrived just as Cancel was pressed: leave again
                 if (!net.IsConnectedClient) { var why = net.DisconnectReason; await LeaveQuietly(s); throw new Exception(string.IsNullOrEmpty(why) ? "Its host didn't answer: they may have just left, or a firewall is blocking the game." : why); }
                 Attach(s);
                 Began(false);
             }
+            catch (Exception e) when (cancelAttempt) { arriveNear = null; Say(""); Log("joining " + (friend ?? c) + " cancelled (" + e.Message + ")"); }
             catch (Exception e) { arriveNear = null; Failed(friend != null ? "Couldn't join " + friend + "'s town" : "Couldn't join " + c, e, friend != null ? null : c, friend); }
-            finally { busy = false; }
+            finally { busy = false; cancelAttempt = false; heading = null; }
         }
 
         /// <summary>This player's Unity Services id while signed in to them (Relay sessions), otherwise "".</summary>
@@ -1103,7 +1118,9 @@ namespace SidneyHarbor.Game
             Debug.LogWarning("SidOnline: " + what + ": " + e);
             var why = Explain(e, typedCode, friend, out var msg);
             Say(what + ". " + msg, why);
-            ShowProblem(what + ". " + msg, why);                                  // started from the friends list or Single Player
+            // Play Together says it in plain words (it names the town itself); a toast in town keeps the whole line
+            if (lobby) Notify(msg, why);
+            else ShowProblem(what + ". " + msg, why);                             // started from the friends list or Single Player
             if (!InSession) { HideBadge(); access = Access.None; }
         }
 

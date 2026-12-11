@@ -143,11 +143,11 @@ namespace SidneyHarbor.Game
             List(out var col);
             var here = SidNetPlayer.All.Where(p => p && p.IsSpawned && !p.IsOwner).OrderBy(p => p.PlayerName).ToList();
             townCount = here.Count;
-            if (!SidOnline.InSession) { Empty(col, "You're not in a town right now. Choose Play on the title screen to join one and invite friends."); return; }
+            if (!SidOnline.InSession) { Empty(col, "You're not in a town right now. Choose Play Together on the title screen to visit one and invite friends."); return; }
             if (here.Count == 0)
             {
                 bool invite = SidOnline.Kind == SidOnline.Link.Relay && SidFriends.Available;
-                Empty(col, invite ? "Nobody else is here yet. Invite friends and they join with one click, no code needed." : "Nobody else is here yet. Share your town code (press Tab to see it) with friends.");
+                Empty(col, invite ? "Nobody else is here yet. Invite friends and they join with one click, no code needed." : "Nobody else is here yet.");
                 if (invite)
                 {
                     var bar = SidUI.HStack(col, 0, 0, TextAnchor.MiddleCenter); bar.Size(0, 60);

@@ -21,7 +21,7 @@
 
             <ui:VisualElement name="menu" picking-mode="Ignore" class="menu">
                 <ui:Button name="single-player" text="Single Player" focusable="true" class="sh-button sh-button--wide" />
-                <ui:Button name="multiplayer" text="Multiplayer" focusable="true" class="sh-button sh-button--wide" />
+                <ui:Button name="multiplayer" text="Play Together" focusable="true" class="sh-button sh-button--wide" />
                 <ui:VisualElement name="menu-row" picking-mode="Ignore" class="menu-row">
                     <ui:Button name="settings" text="Settings" focusable="true" class="sh-button sh-button--half" />
                     <ui:Button name="exit" text="Exit" focusable="true" class="sh-button sh-button--half" />

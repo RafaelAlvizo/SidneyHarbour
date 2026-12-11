@@ -85,14 +85,15 @@ namespace SidneyHarbor.Game
                 Check(Surface("Modal Settings") && !Surface("Main menu"), "title settings exclusively visible");
                 SidMenu.Back(); Check(Surface("Main menu") && !Surface("Modal Settings"), "settings closes synchronously back to title");
                 SidOnline.ShowPlay();
-                Check(Game.Mode == SidGame.GameMode.Window && !Surface("Main menu"), "online lobby hides title and owns input");
-                yield return new WaitForSecondsRealtime(2.5f);     // same-network towns announce themselves once a second
-                Check(!TextVisible("Join by IP"), "online lobby asks for no IP address");
+                Check(Game.Mode == SidGame.GameMode.Window && !Surface("Main menu"), "Play Together hides title and owns input");
+                yield return new WaitForSecondsRealtime(2.5f);
+                Check(SidPlayTogetherScreen.Current && !SidPlayTogetherScreen.Current.Has("join-code"), "Play Together asks for no code or address");
                 yield return Shot("online-lobby");
-                SidWindows.CloseTop(); Check(Game.Mode == SidGame.GameMode.Menu && Surface("Main menu"), "online lobby returns to title");
+                SidWindows.CloseTop(); Check(Game.Mode == SidGame.GameMode.Menu && Surface("Main menu"), "Play Together returns to title");
                 SidNet.ShowLobby(); Find("Close").onClick.Invoke();
                 Check(Game.Mode == SidGame.GameMode.Menu && !SidWindows.HasOpen, "classic lobby cross restores title mode");
-                SidOnline.ShowPlay(); Find("Local network").onClick.Invoke(); Find("Host on this network").onClick.Invoke();
+                // Play Together's towns need Unity's online services; a same-network town (still there for tests) starts this offline
+                SidOnline.ShowPlay(); SidOnline.TestHostLan(SidOnline.DefaultPort, "127.0.0.1");
                 yield return new WaitForSecondsRealtime(4);
                 Check(Game.Started && Game.Mode == SidGame.GameMode.Play && !Surface("Main menu"), "game begins without menu remnants");
                 Check(SidOnline.InSession && !SidWindows.HasOpen, "hosting from title enters town without leaving session or retaining lobby");

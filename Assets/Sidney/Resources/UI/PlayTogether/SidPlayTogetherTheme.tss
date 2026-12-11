@@ -1,0 +1,2 @@
+/* Theme for the Play Together panel: Unity's default runtime theme (SidPlayTogether.uss restyles everything it uses). */
+@import url("unity-theme://default");

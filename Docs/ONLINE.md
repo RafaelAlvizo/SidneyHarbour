@@ -146,21 +146,24 @@ Players can stay outside and continue available activities all night. Everyone i
 
 ## Play (players)
 
-Title screen → **Play together (online)**:
+Title screen → **Play Together** (SH-044, `Docs/PLAY_TOGETHER.md`):
 
-* **Play together** opens on three tabs. **Public towns** lists each open town (name, short id, `3 / 8 players`, and **Join** or **Full**). **Create public town** starts one. **Private town** creates a town or joins with a code. **Local network** hosts or joins a town on your Wi-Fi. **Join** checks that town again and enters it only; a town that filled or closed is refused.
-* **Private town → Create a private town** → you start playing; press **Tab** to see the town's **code**
-  (**Copy code** on that panel). Send the code to your friends.
-* **Private town → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
+* The first time, **How Play Together Works** explains towns in three lines; **Never Show Again** is saved
+  (`SidSettings.hidePlayTogetherIntro`).
+* **Towns you can visit** lists each open public town (name, `3 of 8 people`, **Visit**, or **Full** greyed out).
+  **Visit** is one click: *Heading to <town>…* with **Cancel**, then you arrive. A town that filled or closed
+  meanwhile brings you back to the list with a plain-language toast.
+* **Open Your Town** (under the list, or the empty state's own button) → *Your town is open!* → **Start Playing**
+  opens your public town and enters it, in one click.
+* **Single Player** on the title is a private town: friends come only by invitation.
 * **Invite friends** (Tab, or People & friends) → choose friends who are online. They get an invitation and join with
-  one click, arriving next to you. Works in public and private online towns, for no more friends than the town has
-  room for. Invitations last 10 minutes and end when you leave the town. See `Docs/SOCIAL.md` → Town invitations.
-* **Local network → Host on this network** → the same game over your Wi-Fi/LAN, no internet or Unity services
-  needed. Everyone else on that network opens **Local network** and sees **Join <name>'s Sidney · 1/8** within a
-  second or two. No IP address is typed, shown or shared (the Tab panel of a same-network town says friends will
-  find it under Play together). UDP 7777 for the game and 7778 for the announcements; allow Sidney Harbour through
-  Windows Firewall on **private** networks when Windows asks.
-* **T** = chat. **Tab** = who's here and the town code. **Esc → Back to title** leaves the session. If the player hosting a Relay town leaves, another player in it quietly takes over and the town carries on (see Host migration below).
+  one click, arriving next to you. An invitation also shows as the first row of Play Together. Works in public and
+  private online towns, for no more friends than the town has room for. Invitations last 10 minutes and end when you
+  leave the town. See `Docs/SOCIAL.md` → Town invitations.
+* No codes, Wi-Fi/LAN lists or IP addresses appear anywhere for players. Joining by code (`SidOnline.JoinRelay`, still
+  how an invitation enters a town) and same-network towns (`SidLanBeacon`; UDP 7777 game, 7778 announcements) remain
+  underneath for invitations and the automated tests only.
+* **T** = chat. **Tab** = who's here and **Invite friends**. **Esc → Back to title** leaves the session. If the player hosting a Relay town leaves, another player in it quietly takes over and the town carries on (see Host migration below).
 * **Classic co-op (older builds)** is no longer offered: its lobby started your own game before any host answered
   (a way to play alone). `SidNet` remains for the automated audits that drive it directly.
 

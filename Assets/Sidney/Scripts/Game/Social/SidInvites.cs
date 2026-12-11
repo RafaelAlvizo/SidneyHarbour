@@ -119,7 +119,7 @@ namespace SidneyHarbor.Game
             if (SidAccount.Automated || !SidAccount.SignedIn) why = "Sign in with an account to invite friends.";
             else if (C == null) why = string.IsNullOrEmpty(SidFriends.Problem) ? "Friends are still loading..." : SidFriends.Problem;
             else if (!SidOnline.InSession) why = "Open or join an online town first (Play on the title screen), then invite friends to it.";
-            else if (SidOnline.Kind != SidOnline.Link.Relay) why = "Friends on your Wi-Fi or LAN find this town under Play on the title screen. Invitations are for online towns.";
+            else if (SidOnline.Kind != SidOnline.Link.Relay) why = "Invitations are for online towns.";
             return why == null;
         }
 

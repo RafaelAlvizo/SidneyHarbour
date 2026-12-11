@@ -113,35 +113,33 @@ namespace SidneyHarbor.Game
 
         IEnumerator At(float t) { while (Now() < t) yield return null; }
 
-        /// <summary>-sidneyOnlineTestScript lobby: the title screen and the Play together window, as screenshots.</summary>
+        /// <summary>-sidneyOnlineTestScript lobby: the title screen and Play Together (its How it works page, the live town list, the
+        /// "Your town is open!" dialog), as screenshots.</summary>
         IEnumerator LobbyShots()
         {
             while (!SidGame.I) yield return null;
             yield return new WaitForSecondsRealtime(6);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_title.png"));
             yield return new WaitForSecondsRealtime(0.5f);
-            SidOnline.ShowPlay();
+            SidOnline.ShowPlayFromTitle();
             yield return new WaitForSecondsRealtime(1.5f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_lobby.png"));
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_play_together_intro.png"));
             yield return new WaitForSecondsRealtime(0.5f);
-            Check(SidWindows.HasOpen, "the Play window opened");
+            Check(SidWindows.HasOpen && SidPlayTogetherScreen.Current, "Play Together opened");
             SidWindows.CloseTop();
             yield return new WaitForSecondsRealtime(0.5f);
             SidOnline.ShowLobby();
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return new WaitForSecondsRealtime(4f);                  // the town list comes back
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_play_together.png"));
             yield return new WaitForSecondsRealtime(0.5f);
-            foreach (var tab in new[] { "Private town", "Local network", "Public towns" })
-            {
-                var b = GameObject.Find("Button " + tab)?.GetComponent<UnityEngine.UI.Button>();
-                Check(b, "the " + tab + " tab is there");
-                if (!b) continue;
-                b.onClick.Invoke();
-                yield return new WaitForSecondsRealtime(0.6f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_lobby_" + tab.Replace(' ', '_').ToLowerInvariant() + ".png"));
-                yield return new WaitForSecondsRealtime(0.4f);
-            }
-            Check(SidWindows.HasOpen, "the Play together window opened");
+            Check(SidPlayTogetherScreen.Current && SidPlayTogetherScreen.Current.CurrentView == SidPlayTogetherScreen.View.Main, "it opens on the town list");
+            Check(SidPlayTogetherScreen.Press("open-mine") || SidPlayTogetherScreen.Press("empty-open"), "Open Your Town is there");
+            yield return new WaitForSecondsRealtime(0.8f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_play_together_opened.png"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(SidPlayTogetherScreen.Press("opened-back"), "Back leaves the town closed");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(SidWindows.HasOpen, "Play Together is still open");
             SidWindows.CloseTop();
             yield return new WaitForSecondsRealtime(0.5f);
             Check(!SidWindows.HasOpen && !SidOnline.InSession && SidGame.I.Mode == SidGame.GameMode.Menu, "closing it returns to the title, offline");
