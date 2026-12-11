@@ -53,9 +53,10 @@
 /* Go back to your house?: 912 x 425 at 504, 327 */
 .pm-card--home { width: 912px; margin-bottom: 1px; }
 .pm-card--home > .pm-card__face { padding-top: 287px; padding-bottom: 44px; }
-/* Leave Sidney Harbour?: 912 x 536 at 504, 272 */
+/* Leave Sidney Harbour?: 912 x 466 at 504, 307.  Design review (2026-12-11): the title moved up to the same line as the cross, so the card
+   no longer has an empty band above the title (the Figma frame was 536 high with the cross on its own row). */
 .pm-card--leave { width: 912px; }
-.pm-card--leave > .pm-card__face { padding-top: 396px; padding-bottom: 46px; }
+.pm-card--leave > .pm-card__face { padding-top: 326px; padding-bottom: 46px; }
 
 /* ------------------------------------------------------------ text */
 .pm-text, .pm-text:hover {
@@ -73,7 +74,8 @@
 }
 .pm-card--main .pm-title { top: 52px; }
 .pm-card--home .pm-title { top: 53px; }
-.pm-card--leave .pm-title { top: 123px; }
+/* the leave title shares its line with the cross: centred 23 px left of the card's middle so it clears the cross by about 20 px */
+.pm-card--leave .pm-title { top: 53px; right: 46px; }
 .pm-subtitle {
     position: absolute;
     left: 0; right: 0; top: 150px;
@@ -87,7 +89,7 @@
     white-space: normal;
 }
 .pm-card--home .pm-body { top: 163px; }
-.pm-card--leave .pm-body { top: 234px; }
+.pm-card--leave .pm-body { top: 164px; }
 
 /* ------------------------------------------------------------ buttons (88 high: a 3 px navy outline, a 69 px face on a 6 px lip, a 10 px navy
    foot).  Hover lifts the face 3 px, pressed sinks it 2 px, the keyboard focus is a 9 px navy ring (3 px at the foot). */
@@ -173,10 +175,10 @@
 .pm-row.pm-row--dialog { margin-top: 0; }
 .pm-tutorial { display: none; }
 
-/* the dialogs' cross: 69 x 77 at 798, 46 in the card */
+/* the leave dialog's cross: 69 x 77 at 798, 63 in the card, its icon level with the middle of the title's capitals */
 .pm-btn.pm-close, .pm-btn.pm-close:hover, .pm-btn.pm-close:active {
     position: absolute;
-    left: 795px; top: 43px;
+    left: 795px; top: 60px;
     width: 69px; height: 77px;
 }
 .pm-close > .pm-btn__ring { border-radius: 40px; }

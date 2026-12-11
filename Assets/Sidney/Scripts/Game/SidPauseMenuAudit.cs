@@ -193,10 +193,17 @@ namespace SidneyHarbor.Game
             // ---- Exit Game: "Leave Sidney Harbour?"
             Check(SidPauseScreen.Press("exit") && S.CurrentView == SidPauseScreen.View.Leave, "Exit Game opens its dialog");
             yield return Frames(2);
-            Expect("pm-leave-face", "the dialog card", 504, 272, 912, 536);
-            Expect("pm-back-to-title", "Back to Title", 558, 671, 391.5f, 88);
-            Expect("pm-exit-game", "Exit Game", 971.5f, 671, 391.5f, 88);
-            Expect("pm-close", "the cross", 1302, 318, 69, 77);
+            Expect("pm-leave-face", "the dialog card", 504, 307, 912, 466);
+            Expect("pm-back-to-title", "Back to Title", 558, 636, 391.5f, 88);
+            Expect("pm-exit-game", "Exit Game", 971.5f, 636, 391.5f, 88);
+            Expect("pm-close", "the cross", 1302, 370, 69, 77);
+            {   // design review: the cross sits beside the title, on its line, and does not touch it
+                var t = S.Element("pm-leave-title") as TextElement; var tr = R("pm-leave-title"); var cr = R("pm-close");
+                var size = t == null ? Vector2.zero : t.MeasureTextSize(t.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                float textRight = tr.center.x + size.x / 2, textMid = tr.yMin + size.y / 2, crossMid = cr.yMin + (cr.height - 10) / 2;
+                Check(size.x > 0 && textRight < cr.xMin - 8 && tr.xMin + tr.width / 2 - size.x / 2 > 504 + 51, "the title clears the cross (text " + F(new Rect(tr.center.x - size.x / 2, tr.yMin, size.x, size.y)) + ", cross from x " + cr.xMin + ")");
+                Check(Mathf.Abs(textMid - crossMid) <= 12, "the cross is on the title's line (title middle y " + textMid.ToString("0") + ", cross middle y " + crossMid.ToString("0") + ")");
+            }
             Check(S.TextOf("pm-leave-title") == "Leave Sidney Harbour?" && S.TextOf("pm-leave-body") == "Back to Title returns to the main menu. Exit Game closes the game. Anything since your last save will be lost.", "the copy is the design's");
             Check(S.Focused == "back-to-title" && Ring("back-to-title"), "Back to Title has the focus ring (the safe choice)");
             yield return Shot("06-leave");

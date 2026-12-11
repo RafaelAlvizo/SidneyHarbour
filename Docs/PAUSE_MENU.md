@@ -75,11 +75,11 @@ while the keyboard is in use. Moving the mouse hides it, and the buttons then sh
 | Element | Value |
 |---|---|
 | Paused card | 742 x 625 at 589, 228; 3 px navy outline #2D4361, a 6 px navy lip below, corner radius 97, paper #F7F4E2 |
-| Dialog cards | 912 x 425 at 504, 327 (Go back) and 912 x 536 at 504, 272 (Leave) |
+| Dialog cards | 912 x 425 at 504, 327 (Go back) and 912 x 466 at 504, 307 (Leave; Figma had 536 at 272, see below) |
 | Buttons | 88 high: 3 px outline, 69 px face, 6 px lip, 10 px foot; radius 33. Primary #2A75D4 on #276BC3; Secondary #F8F6E7 on #DADAD0 |
 | Button states | hover: the face rises 3 px. Pressed: the face sinks 2 px. Focus: a 9 px navy ring (3 px at the foot) |
 | Paused buttons | 634 wide from x 643; Resume y 468, Unstuck me 572, Settings / Exit Game y 705 (305.5 each, 23 apart) |
-| Dialog buttons | 391.5 wide, 23 apart, from x 558; y 617 (Go back) and 671 (Leave); the cross is 69 x 77 at 1302, 318 |
+| Dialog buttons | 391.5 wide, 23 apart, from x 558; y 617 (Go back) and 636 (Leave); the cross is 69 x 77 at 1302, 370, on the title's line |
 | Type | titles Sour Gummy Bold 63; subtitle Quicksand SemiBold 29; buttons Quicksand Bold 29 ("· Back to my house" SemiBold); dialog copy Quicksand SemiBold 28 on 37 px lines, 690 px wide; hints Quicksand SemiBold 24; key caps Quicksand Bold 23 |
 | Danger | Exit Game in the Leave dialog: red #C23834 label and icon on a Secondary button |
 | Key hints | a 60 px pill, rgba(28, 51, 85, 0.92), 30 px above the bottom, centred; key caps 43 high (40 / 75 / 53 wide), cream on a navy rim with a 5 px foot, Quicksand Bold 23 |
@@ -101,7 +101,11 @@ while the keyboard is in use. Moving the mouse hides it, and the buttons then sh
 
    The full **Controls** list is no longer reachable from inside the game; the HUD's key hints cover the first days. The automated
    tours' **Weather** button is gone too: the audit opens `SidWindows.Weather` directly.
-3. **Copy to review with Design**: the Leave dialog says "Anything since your last save will be lost", as drawn. In fact both of its
+3. **Leave dialog layout (design review, 2026-12-11)**: the Figma frame put the cross on its own row above the title, which left an empty
+   band at the top of the card. At the design review the title was moved up to the same line as the cross, with the cross beside it. The
+   title sits 53 px from the top like the other cards, and it is centred 23 px left of the card's middle so it clears the cross by about 20 px.
+   The body and buttons moved up 70 px with it, so the card is 466 high instead of 536.
+4. **Copy to review with Design**: the Leave dialog says "Anything since your last save will be lost", as drawn. In fact both of its
    buttons save first, so nothing is lost. "Your progress is saved." would be accurate.
 
 ## Other changes
@@ -119,13 +123,13 @@ while the keyboard is in use. Moving the mouse hides it, and the buttons then sh
 Run on 2026-12-11: `LocalToolData/pause-run.ps1 -Build` (the PlayerOnly build, then the `-sidneyPauseMenuAudit` run at 1280x720).
 
 - The player build succeeded with 0 errors.
-- The in-game audit passed: **69 PASS, 0 FAIL** (`RESULT PASS failures=0`). It wrote `checks.txt` and captures 00–10 to `LocalToolData/PauseMenuAudit/`.
+- The in-game audit passed: **71 PASS, 0 FAIL** (`RESULT PASS failures=0`). It wrote `checks.txt` and captures 00–10 to `LocalToolData/PauseMenuAudit/`.
 - What the audit covers:
   - Esc opens and closes the menu; the blur, HUD hiding and input lock work.
   - Every card, button, icon and hint rect matches the design to within 1.5 px. The tutorial layout is checked to within 4 px because of rounding at 720p.
   - Copy, the focus ring, and keyboard and mouse navigation on all three views.
   - Unstuck → "Go back to your house?": Stay returns to the menu, and Go home really teleports the player.
   - Settings opens over the pause and goes back to it with the Settings focus.
-  - Leave dialog: ✕ and Esc return to the menu. Exit Game saves, then quits through a test hook. Back to Title works.
+  - Leave dialog: the ✕ sits on the title's line and clears the title. ✕ and Esc return to the menu. Exit Game saves, then quits through a test hook. Back to Title works.
   - The layout holds at 1280x720, 1024x768 and 1366x768.
 - The backdrop measured against the unpaused town is about 0.46× behind the menu and about 0.2× behind a dialog, close to Figma's ~0.5× and ~0.25×. The hint bar colour reads (30,53,83) against the design's (32,53,83).
