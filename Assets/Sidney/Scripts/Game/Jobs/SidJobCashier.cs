@@ -516,11 +516,13 @@ namespace SidneyHarbor.Game
             v.startPoint.label = StartLabel(v);
         }
 
-        /// <summary>What follows "Work the register" on the prompt: the shop, and what a customer pays.  Morning Tide's and
-        /// The Stitchery's are the shop's name alone: their rooms are seen whole from a fixed camera (SidCoffeeShopView,
-        /// SidStitcheryView), where the long line ran out of its pill beside the pointer.</summary>
+        /// <summary>What follows "Work the register" on the prompt: the shop, and what a customer pays.  Morning Tide's, The
+        /// Stitchery's and The Harbour Lights' are the shop's name alone: their rooms are seen whole from a fixed camera
+        /// (SidCoffeeShopView, SidStitcheryView, SidRestaurantView), where the long line ran out of its pill beside the
+        /// pointer.</summary>
         static string StartLabel(Venue v) =>
-            v.id == SidCoffeeShop.StoreId || v.id == SidStitchery.StoreId ? v.shortLabel : v.shortLabel + " · " + SidJobs.PayFor(SidJob.Cashier) + " coins a customer";
+            v.id == SidCoffeeShop.StoreId || v.id == SidStitchery.StoreId || v.id == SidRestaurant.StoreId ? v.shortLabel
+                : v.shortLabel + " · " + SidJobs.PayFor(SidJob.Cashier) + " coins a customer";
 
         void ShowStaff(Venue v, bool on)
         {
