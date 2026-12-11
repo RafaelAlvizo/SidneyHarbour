@@ -88,7 +88,13 @@ namespace SidneyHarbor.Game
             var visitor = guests.FirstOrDefault(g => g.PlayerName == "visitor") ?? guests.FirstOrDefault();
             yield return Until(() => visitor && SidNetCars.VehicleOf(visitor.OwnerClientId), 60);
             Check(waited, "the visitor's car stands in our town too");
-            // owner only: everyone else can only ride along
+            Check(!car.PassengerDoor.Available, "the parked car offers no passenger seat");
+            SidNetPlayer.Local.RequestSeat(Me, false);
+            yield return new WaitForSecondsRealtime(.5f);
+            Check(!SidNetPlayer.Local.InSeat, "the host denies boarding a driverless car");
+            SidNetCars.Request(car, true);
+            yield return Until(() => SidVehicle.Driving == car, 10);
+            Check(waited && SidNetPlayer.Local.SeatInfo.seat == 0, "we take the driver's seat of our car");
             yield return Until(() => guests.All(g => g && g.InSeat && g.SeatInfo.car == Me), 75);
             var seats = guests.Where(g => g && g.InSeat).Select(g => g.SeatInfo.seat).ToList();
             Check(waited, "every visitor got in as a passenger (" + seats.Count + "/" + guests.Count + ")");
@@ -97,9 +103,7 @@ namespace SidneyHarbor.Game
             Check(waited, "the passengers are shown sitting in our car");
             yield return ShootCar("passengers_parked", car);
 
-            SidNetCars.Request(car, true);
-            yield return Until(() => SidVehicle.Driving == car, 10);
-            Check(waited && SidNetPlayer.Local.SeatInfo.seat == 0, "we take the driver's seat of our car");
+            if (SidWindows.HasOpen) SidWindows.CloseTop(); // Drive around
             var from = car.transform.position;
             car.TestDrive(1, 0, 3.5f); Event("drive with passengers");
             yield return Until(() => car.Speed > 3, 3);
@@ -148,7 +152,8 @@ namespace SidneyHarbor.Game
             Check((car.transform.position - host.Car.pos).magnitude < 0.5f, "where the host parked it");
             StandBy(car, -1);
             yield return new WaitForSecondsRealtime(1.5f);
-            Check(car.door.verb == "Ride along", "owner only: the driver's door offers a ride, not the wheel (" + car.door.Prompt + ")");
+            yield return Until(() => SidNetCars.DriverOf(hostId) == host, 60);
+            Check(car.PassengerDoor.Available && car.door.verb == "Ride along", "owner only: the driver's door offers a ride, not the wheel (" + car.door.Prompt + ")");
             SidNetCars.Request(car, true);
             yield return Until(() => SidVehicle.Riding == car, 10);
             Check(waited && !SidVehicle.Driving, "asking to drive without permission seats us as a passenger (seat " + car.RideSeat + ")");
@@ -178,6 +183,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => curbCar.Vehicle && SidVehicle.Driving == curbCar.Vehicle, 10);
             Check(waited && SidVehicle.Player == personal, "borrowing a car keeps the visitor’s personal car");
             if (!waited) yield break;
+            if (SidWindows.HasOpen) SidWindows.CloseTop();
             yield return new WaitForSecondsRealtime(3);
             curbCar.Vehicle.Exit();
             yield return Until(() => !SidNetPlayer.Local.InSeat, 10);
@@ -198,6 +204,7 @@ namespace SidneyHarbor.Game
             if (!car) yield break;
             StandBy(car, 1);
             yield return new WaitForSecondsRealtime(1.5f);
+            yield return Until(() => SidNetCars.DriverOf(hostId) == host, 60);
             SidNetCars.Request(car, false);
             yield return Until(() => SidVehicle.Riding == car, 10);
             Check(waited, "the passenger door seats us as a passenger (seat " + car.RideSeat + ")");

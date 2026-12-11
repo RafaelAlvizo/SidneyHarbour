@@ -426,7 +426,7 @@ namespace SidneyHarbor.Game
                         Relay(data, id);
                         break;
                     }
-                    case Msg.Voice:
+                    case Msg.Voice when !SidOnline.PersonalTown:
                     {
                         byte id = r.ReadByte(); r.ReadUInt16(); int n = r.ReadUInt16(); var bytes = r.ReadBytes(n);
                         if (peers.TryGetValue(id, out var p)) for (int i = 0; i < bytes.Length; i++) { p.ring[p.writePos] = MuLawDecode(bytes[i]); p.writePos = (p.writePos + 1) % p.ring.Length; }
@@ -560,7 +560,7 @@ namespace SidneyHarbor.Game
 
         void Voice()
         {
-            bool want = Connected && Input.GetKey(KeyCode.V) && SidGame.I && (SidGame.I.Mode == SidGame.GameMode.Play || SidGame.I.Mode == SidGame.GameMode.Photo || SidGame.I.Mode == SidGame.GameMode.Overview) && Microphone.devices.Length > 0;
+            bool want = !SidOnline.PersonalTown && Connected && Input.GetKey(KeyCode.V) && SidGame.I && (SidGame.I.Mode == SidGame.GameMode.Play || SidGame.I.Mode == SidGame.GameMode.Photo || SidGame.I.Mode == SidGame.GameMode.Overview) && Microphone.devices.Length > 0;
             if (want && !talking) { mic = Microphone.Start(null, true, 1, 16000); micPos = 0; talking = true; }
             else if (!want && talking) { Microphone.End(null); talking = false; }
             if (!talking || !mic) return;

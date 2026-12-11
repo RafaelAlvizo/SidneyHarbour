@@ -218,13 +218,8 @@ namespace SidneyHarbor.Game
             SidSave.Settings.modelId = player.ModelId;          // the title screen shows whoever you last played as
             SidNet.LookChanged();                               // (co-op: friends see the saved outfit, not the title default)
             yield return null;
-            if (fresh || !s.hasPosition)
-            {
-                var at = (HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f);
-                PlaceAt(at);
-                SidCamera.I.pitch = 14;
-            }
-            else { player.Teleport(s.position, s.yaw); SidCamera.I.yaw = s.yaw; }
+            bool arrivingAtHouse = SidOnline.InSession && SidHousing.I && SidHousing.I.Ready;
+            if (!arrivingAtHouse) PlaceAt(HomeSpawn?.Invoke() ?? TownStart());
             // only the Harbour Office chooses the weather now: players follow the forecast (automated runs keep their choice)
             if (fresh) w.StartDay(); else w.SetWeatherChoice(SidAccount.Automated ? s.weatherChoice : 0, false);
             if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();
@@ -233,6 +228,7 @@ namespace SidneyHarbor.Game
             SidCamera.I.target = player.transform;
             started = true; beginning = false;
             w.SyncSidneyClock();
+            if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
             // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
             bool creation = SidCustomizer.NeedsCreation(s);
             // "Play tutorial" (title, or a new player's yes): the practice meadow follows once the character is made

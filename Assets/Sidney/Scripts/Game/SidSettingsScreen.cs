@@ -178,6 +178,7 @@ namespace SidneyHarbor.Game
             Slider(general, "Ambience", () => s.ambience, v => { s.ambience = v; SidAudio.ApplySettings(); });
             Switch(general, "Harbour Radio in Town", "Off", "On", () => s.radioOn, v => { s.radioOn = v; SidRadio.SettingsChanged(); });
 
+            if (SidOnline.PersonalTown) return;
             var mic = Group(list, "Microphone", false);
             Slider(mic, "Volume", () => s.micGain / 2f, v => s.micGain = v * 2f);
             Selector(mic, "Microphone", () => new[] { "Default" }.Concat(SidVoice.Devices).ToArray(),

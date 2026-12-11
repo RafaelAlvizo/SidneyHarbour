@@ -113,6 +113,16 @@ namespace SidneyHarbor.Game
                 yield return WaitFor(() => SidOnline.InSession && SidGame.I.Started, 90);
                 Check(SidOnline.IsHost && !string.IsNullOrEmpty(SidOnline.Code), "host has a live private town");
                 if (fails > 0) yield break;
+                yield return WaitFor(() => GameObject.Find("Modal Choose your free home") ||
+                    SidHousing.I && SidHousing.I.Online && !SidHousing.I.Choosing, 30);
+                var welcome = GameObject.Find("Modal Choose your free home");
+                if (welcome) welcome.GetComponentsInChildren<Button>()
+                    .First(b => b.GetComponentInChildren<Text>()?.text == "Choose this home").onClick.Invoke();
+                yield return WaitFor(() => SidHousing.I.Mine != null && !SidHousing.I.Choosing, 30);
+                Check(SidHousing.I.Mine != null && Vector3.Distance(SidPlayer.I.transform.position,
+                    SidHousing.I.Mine.outside.position) < 2, "single player arrives outside the chosen house");
+                Check(!SidVoice.SessionActive && SidVoice.State == SidVoice.Mic.Off, "single player keeps the microphone off");
+                yield return WaitFor(() => SidCustomizer.Creating || !SidCustomizer.NeedsCreation(SidSave.State), 15);
                 if (SidCustomizer.Creating) SidCustomizer.TestConfirm();
                 Mark("town-code.txt", SidOnline.Code);
                 yield return WaitFor(() => FileText("browsing.txt") != null && SidFriends.Friends.Any(f => f.uid == peer && f.online), 90);

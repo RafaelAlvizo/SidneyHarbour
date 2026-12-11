@@ -204,6 +204,8 @@ namespace SidneyHarbor.Game
         bool session;
         string sessionPlot, soloPlot, soloActive;
         bool personalVisit;
+        Vector4 soloHousePose;
+        const string WelcomeChoice = "choose_welcome_cottage";
         string soloType;
         internal SidHouseType Starter => types.Where(t => t != null && t.prefab && t.lots < 2).OrderBy(t => t.Cost).ThenBy(t => t.id, StringComparer.Ordinal).FirstOrDefault();
         internal bool OwnsDesign(SidHouseType t) => t != null && (t == Starter || Owned?.type == t.id || SidSave.State.ownedHouseDesigns.Contains(t.id));
@@ -555,13 +557,17 @@ namespace SidneyHarbor.Game
                 s.activeHome = site.id;
             }
             Migrate(s);                 // loaded saves were already checked by SidSave.Load; this is cheap and idempotent
-            if (Owned == null && Starter != null)
+            if (Owned == null && Starter != null && (!SidOnline.InSession || SidOnline.PersonalTown))
             {
                 var home = plots.Where(p => OnlinePlot(p) && p.Takes(Starter))
                     .OrderByDescending(p => p.types.Count).ThenBy(p => p.id, StringComparer.Ordinal).FirstOrDefault();
                 if (home != null)
                 {
-                    s.houses.Add(new SidHouse { plotId = home.id, type = Starter.id, claimedDay = s.day });
+                    var cottage = s.unplacedHome ?? new SidHouse();
+                    cottage.plotId = home.id; cottage.type = Starter.id; cottage.claimedDay = s.day;
+                    s.houses.Add(cottage);
+                    s.unplacedHome = null;
+                    s.SetFlag(WelcomeChoice);
                     s.activeHome = home.id;
                     s.SetFlag("house_built");
                     Populate(s);
@@ -621,14 +627,19 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ online towns
-        // Each player chooses a lot every time they join a town (the host hands them out, one per player) and
-        // it stays theirs while they're there. Every other lot shows a neighbour's house, except on the screen
-        // of a player who is still choosing, where the free lots stand open. Your own town's home is untouched.
+        // The host reserves one address per player. A solo host keeps their deed across visits.
         void Update()
         {
             bool want = SidOnline.InSession && Ready && SidGame.I && SidGame.I.Started && SidSave.State != null;
             if (want == session || Building) return;
             if (want) EnterTown(); else LeaveTown();
+        }
+
+        // Keep the opening camera and character creation at the assigned house, even on a slow join.
+        internal IEnumerator ArriveInTown()
+        {
+            if (!session && SidOnline.InSession) EnterTown();
+            while (Choosing && SidOnline.InSession) yield return null;
         }
 
         void EnterTown()
@@ -638,6 +649,7 @@ namespace SidneyHarbor.Game
             soloPlot = own?.plotId; soloActive = s.activeHome;
             personalVisit = SidOnline.PersonalTown;
             soloType = own?.type;
+            soloHousePose = own != null ? new Vector4(own.x, own.y, own.z, own.yaw) : Vector4.zero;
             session = true; sessionPlot = null;
             if (mine != null)
             {
@@ -650,12 +662,6 @@ namespace SidneyHarbor.Game
             }
             if (own != null) own.plotId = "";
             RestoreTown();
-            // every visit to a town starts at the same gate — never the solo save's last position
-            if (SidGame.I && SidGame.I.Started)
-            {
-                SidOnline.ConsumeArrival();
-                SidGame.I.PlaceAt(SidGame.I.TownStart());
-            }
             StartCoroutine(AssignHome());
         }
 
@@ -663,16 +669,11 @@ namespace SidneyHarbor.Game
         {
             if (SidHousingClaim.IsOpen) SidHousingClaim.Current.Abort();
             SidHouseSecurity.ClearSession();        // guest rooms go and our own interior returns to its usual place first
-            var s = SidSave.State; var own = Owned;
+            var s = SidSave.State;
             bool inside = InsideHouse;
             DespawnAll();
-            if (own != null && soloPlot != null)
-            {
-                if (!personalVisit && soloType != null) own.type = soloType;
-                s.houses[0].plotId = soloPlot;
-            }
+            if (s != null) SoloSave(s);
             soloType = null;
-            if (s != null && soloActive != null) s.activeHome = soloActive;
             session = false; sessionPlot = soloPlot = soloActive = null;
             if (s == null) return;
             // a first house built in the town: its own neighbourhood moves in now
@@ -727,16 +728,32 @@ namespace SidneyHarbor.Game
 
         IEnumerator AssignHome()
         {
+            string preferredPlot = personalVisit ? soloPlot : "";
+            var preferred = personalVisit ? null : Type(SidSave.State.visitingHouseDesign);
+            string design = preferred != null && OwnsDesign(preferred) ? preferred.id : soloType ?? Starter?.id;
+            if (personalVisit && SidSave.State.Flag(WelcomeChoice))
+            {
+                while (session && SidOnline.InSession && (SidTownLoading.Visible || SidTutorial.Active || SidWindows.HasOpen))
+                    yield return null;
+                if (!session || !SidOnline.InSession) yield break;
+                var lots = plots.Where(OnlinePlot).OrderBy(p => p.label, StringComparer.Ordinal).ToList();
+                var cottages = types.Where(t => t != null && t.prefab && t.lots < 2 &&
+                    (t == Starter || SidHouseOffers.ForSale(t.id))).OrderBy(t => t.Cost).ToList();
+                if (lots.Count > 0 && cottages.Count > 0)
+                {
+                    var window = SidWindows.ChooseWelcomeHome(lots, cottages, preferredPlot, design, (p, t) =>
+                    { preferredPlot = p.id; design = t.id; });
+                    while (window && session && SidOnline.InSession) yield return null;
+                }
+            }
             while (session && SidOnline.InSession && Choosing)
             {
                 var me = SidNetPlayer.Local;
                 if (!me || !me.IsSpawned) { yield return null; continue; }
                 string assigned = null;
                 bool replied = false;
-                var preferred = personalVisit ? null : Type(SidSave.State.visitingHouseDesign);
-                string design = preferred != null && OwnsDesign(preferred) ? preferred.id : soloType ?? Starter?.id;
                 me.AssignHome(SidHouseSecurity.AskResult((ok, value) => { assigned = value; replied = true; }),
-                    design, personalVisit ? soloPlot : "");
+                    design, preferredPlot);
                 while (!replied && session && SidOnline.InSession && me && me.IsSpawned) yield return null;
                 if (!session || !SidOnline.InSession) yield break;
                 var parts = (assigned ?? "").Split('|');
@@ -744,15 +761,27 @@ namespace SidneyHarbor.Game
                 var type = parts.Length == 2 ? Type(parts[1]) : null;
                 if (plot == null || type == null) { yield return new WaitForSecondsRealtime(2); continue; }
                 var own = Owned;
-                if (own == null) { own = new SidHouse { claimedDay = SidSave.State.day }; SidSave.State.houses.Add(own); }
+                if (own == null)
+                {
+                    own = SidSave.State.unplacedHome ?? new SidHouse { claimedDay = SidSave.State.day };
+                    SidSave.State.unplacedHome = null;
+                    SidSave.State.houses.Add(own);
+                }
                 own.type = type.id;
                 own.plotId = sessionPlot = plot.id;
                 SidSave.State.activeHome = plot.id;
-                if (soloPlot == null) soloPlot = soloActive = plot.id;
+                if (personalVisit)
+                {
+                    soloPlot = soloActive = plot.id;
+                    SidSave.State.flags.Remove(WelcomeChoice);
+                    if (!SidSave.State.ownedHouseDesigns.Contains(type.id)) SidSave.State.ownedHouseDesigns.Add(type.id);
+                }
                 ClearSite(plot, type);
                 ShowResident(plot, false);
-                Spawn(own, false);
+                var home = Spawn(own, false);
                 RestoreTown();
+                if (home != null && home.outside && !SidTutorial.Active)
+                    SidGame.I.PlaceAt(new SidSpawn { pos = home.outside.position, yaw = plot.yaw + 180 });
                 SidVehicle.Player?.ParkAtHome();
                 SidGame.I.SaveNow(false);
             }
@@ -762,12 +791,24 @@ namespace SidneyHarbor.Game
         internal void SoloSave(SidState copy)
         {
             if (!session || copy == null) return;
-            if (copy.houses != null && copy.houses.Count > 0 && soloPlot != null)
+            if (copy.houses.Count > 0)
             {
-                if (!personalVisit && soloType != null) copy.houses[0].type = soloType;
-                copy.houses[0].plotId = soloPlot;
+                var h = copy.houses[0];
+                h.plotId = soloPlot ?? "";
+                if (!personalVisit)
+                {
+                    h.x = soloHousePose.x; h.y = soloHousePose.y; h.z = soloHousePose.z; h.yaw = soloHousePose.w;
+                    if (soloType != null) h.type = soloType;
+                    if (soloPlot == null) { copy.unplacedHome = h; copy.houses.Clear(); }
+                }
             }
-            if (soloActive != null) copy.activeHome = soloActive;
+            copy.activeHome = soloActive;
+            if (!personalVisit)
+            {
+                copy.hasPosition = copy.hasCar = false;
+                copy.position = copy.carPos = Vector3.zero;
+                copy.yaw = copy.carYaw = 0;
+            }
         }
 
         // A fresh neighborhood has walkable lawns. Move only agents caught in a soon-to-be solid
@@ -1005,8 +1046,7 @@ namespace SidneyHarbor.Game
             if (session)
             {
                 sessionPlot = plot.id;
-                // a first house built in an online town is your home in your own town as well
-                if (soloPlot == null) soloPlot = soloActive = plot.id;
+                if (personalVisit) soloPlot = soloActive = plot.id;
             }
             return Spawn(h, rise);
         }

@@ -262,7 +262,7 @@ namespace SidneyHarbor.Game
             if (FirstPersonActive)
             {
                 pitch = Mathf.Clamp(pitch, -80, 80);
-                HideBody(SidVehicle.Inside ? null : SidPlayer.I.body);
+                HideBody(SidPlayer.I.body);
                 var eye = EyePosition();
                 eyeSmooth = snapped ? Vector3.Lerp(eyeSmooth, eye, 1 - Mathf.Exp(-25 * Time.deltaTime)) : eye;
                 if (SidPlayer.I.Swimming && SidWorld.I) eyeSmooth.y = Mathf.Max(eyeSmooth.y, SidWorld.I.seaY + 0.3f);

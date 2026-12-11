@@ -199,7 +199,7 @@ namespace SidneyHarbor.Game
             if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId) && !pl.Tumbling) f |= Airborne;     // (a tumble's hop is no jump)
             // taxis are not shared yet: hide rather than float down the road (a car seat the host gave us is shown in the car)
             if (pl.RidingIn || (pl.InVehicle && !(Local && Local.InSeat))) f |= Hidden;
-            if (SidCustomizer.Creating) f |= Hidden;              // still making their character: nobody sees a stand-in body
+            if (SidCustomizer.Creating || SidHousing.I && SidHousing.I.Choosing) f |= Hidden; // appear once the player has a body and an address
             if (pl.InInterior) f |= Interior;
             if (pl.Tumbling) f |= Tumbled;
             if (SidMenu.PauseOpen) f |= Paused;
