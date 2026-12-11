@@ -51,6 +51,9 @@ namespace SidneyHarbor.Game
         public static SidInteractable DoorNear(Vector3 p)
         {
             if (!I || I.state != St.Waiting || !I.door || !I.car) return null;
+            var town = I.car.GetComponent<SidTownCar>();
+            if (town && Vector3.Distance(p, town.Door.transform.position) <= 2f
+                && Vector3.Dot(p - I.car.transform.position, I.car.transform.right) < 0) return town.Door;
             return Vector3.Distance(Flat(p), Flat(I.car.transform.position)) < 7.5f ? I.door : null;
         }
         /// <summary>"north-east" etc: where the cab is, seen from p.</summary>
@@ -170,7 +173,7 @@ namespace SidneyHarbor.Game
             {
                 if (tries++ >= 80) break;
                 var cab = net.Spawn(taxiPrefab, s.u, s.v, s.f, rng.Next());
-                if (cab) return cab;
+                if (cab) { SidTownCar.AttachCab(cab); return cab; }
                 var at = net.LanePosition(s.u, s.v, s.f);
                 if (!net.SpawnClear(at, (SidCozyData.Nodes[s.v] - SidCozyData.Nodes[s.u]).normalized)) busy++;
             }
@@ -258,7 +261,6 @@ namespace SidneyHarbor.Game
             car.cruiseOverride = 10.5f;
             state = St.Riding; timer = 0; boardFrame = Time.frameCount; lastCarPos = car.transform.position;
             if (SidCamera.I) { SidCamera.I.target = car.transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7.5f); SidCamera.I.yaw = car.transform.eulerAngles.y; SidCamera.I.pitch = 16; }
-            if (SidAudio.I) SidAudio.I.forcedTrack = "music_drive";
             SidHUD.I?.Toast("Off to " + dest.label + "! Press E any time to hop out early.", SidUI.Gold, 4);
         }
 
@@ -299,7 +301,6 @@ namespace SidneyHarbor.Game
             float yaw = look.sqrMagnitude > 0.1f ? Quaternion.LookRotation(look).eulerAngles.y : tr.eulerAngles.y + 90;
             if (pl && pl.RidingIn) pl.LeaveRide(spot, yaw);
             if (SidCamera.I) { SidCamera.I.yaw = yaw; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); }
-            if (SidAudio.I) SidAudio.I.forcedTrack = null;
             SidAudio.Play("car_door", 0.6f);
             SidHUD.I?.Toast(arrived ? "Welcome to " + dest.label + "! Thanks for riding." : "You hopped out early — trip ended. Thanks for riding!", SidUI.Sea, 4);
             if (car.Parked) { state = St.Leaving; timer = 0; }       // pulls away in a moment
@@ -359,6 +360,16 @@ namespace SidneyHarbor.Game
             RetireCab(cab);
         }
 
+        internal void ReleaseToDriver(SidTrafficCar cab)
+        {
+            departing.RemoveAll(item => item.cab == cab);
+            if (cab != car) return;
+            SetHurry(false);
+            if (SidPlayer.I && SidPlayer.I.RidingIn == car.transform) SidPlayer.I.LeaveRide(ExitSpot(), car.transform.eulerAngles.y + 90);
+            if (door) Destroy(door.gameObject);
+            door = null; car = null; state = St.None;
+        }
+
         void RetireCab(SidTrafficCar cab)
         {
             if (!cab) return;
@@ -380,7 +391,6 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I;
             if (pl && pl.RidingIn) pl.LeaveRide(lastCarPos + Vector3.up * 0.1f, pl.transform.eulerAngles.y);
             if (SidCamera.I && pl && SidCamera.I.target != pl.transform) SidCamera.I.target = pl.transform;
-            if (SidAudio.I && SidAudio.I.forcedTrack == "music_drive") SidAudio.I.forcedTrack = null;
             Retire();
         }
 
@@ -396,7 +406,6 @@ namespace SidneyHarbor.Game
             foreach (var (cab, _) in departing) Despawn(cab);
             departing.Clear();
             car = null; door = null; state = St.None;
-            if (SidAudio.I && SidAudio.I.forcedTrack == "music_drive") SidAudio.I.forcedTrack = null;
         }
 
         void SetHurry(bool on)
@@ -493,7 +502,6 @@ namespace SidneyHarbor.Game
             if (pl.RidingIn) pl.LeaveRide(p.stand + Vector3.up * 0.1f, p.yaw);
             SidTravel.PlaceAtStand(p);
             if (cab) Despawn(cab);
-            if (SidAudio.I) SidAudio.I.forcedTrack = null;
             if (!SidHUD.I) yield break;
             yield return SidHUD.I.Fade(0, 0.6f);
             SidHUD.I.Toast("The streets were jammed, so your driver found a shortcut. Welcome to " + p.label + "!", SidUI.Sea, 4);

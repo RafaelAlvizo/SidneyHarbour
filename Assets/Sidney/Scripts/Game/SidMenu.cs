@@ -5,25 +5,17 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Title screen over a slow cinematic tour of Sidney, settings and the pause menu.  The game is online
+    /// <summary>Painted title screen, settings and the pause menu.  The game is online
     /// only: Single Player opens a private town of your own and Multiplayer the Play together window (SidOnline), and a
-    /// new character is made on arriving in a town.  The title's buttons are UI Toolkit (SidTitleScreen); the sign-in
-    /// card, friends card, Settings and the pause menu are uGUI.</summary>
+    /// new character is made on arriving in a town.  The title's buttons, Settings (SidSettingsScreen) and the pause menu
+    /// (SidPauseScreen) are UI Toolkit; the sign-in card and friends card are uGUI.</summary>
     public class SidMenu : MonoBehaviour
     {
         static SidMenu I;
         GameObject main, pause, settings;
-        Coroutine tour;
+        GameObject titleBackdrop;
         static bool gateClosed;             // the sign-in card was closed (cross, Esc or Log In); Log In opens it again
         string builtFor;                    // the account state the title's panel was built for (see RefreshMain)
-        static readonly (Vector3 pos, Vector3 look, float hour)[] Tour = {
-            (new Vector3(-150, 9, -13), new Vector3(-60, 3, 4), 11.0f),        // down Beacon Avenue under the bunting
-            (new Vector3(55, 18, -55), new Vector3(-15, 2, 25), 13.5f),        // the harbour, wharf and park from the water
-            (new Vector3(-118, 3, -70), new Vector3(-100, 2, -96), 10.0f),     // cottages on Bevan Avenue
-            (new Vector3(-150, 22, 30), new Vector3(-120, 0, 55), 15.0f),      // a pocket garden behind the shops
-            (new Vector3(-20, 7, 166), new Vector3(-47, 3, 141), 17.6f),       // Grace's House from the harbour promenade, late afternoon
-            (new Vector3(-60, 3.5f, -10), new Vector3(-26, 3, 0), 19.4f) };    // golden hour at the roundabout
-
         static void Ensure() { if (!I) I = new GameObject("Menus").AddComponent<SidMenu>(); }
         void Awake() { SidAccount.Changed += AccountChanged; }
         void OnDestroy() { SidAccount.Changed -= AccountChanged; }
@@ -41,7 +33,12 @@ namespace SidneyHarbor.Game
         {
             if (!I) return false;
             if (I.settings) { CloseSettings(); return true; }
-            if (I.pause) { HidePause(); return true; }
+            if (I.pause)
+            {
+                // a dialog of the pause menu goes back to its Paused card; on the card, Esc resumes
+                if (SidPauseScreen.Current && SidPauseScreen.Current.gameObject == I.pause && SidPauseScreen.Current.Back()) return true;
+                HidePause(); return true;
+            }
             if (I.main && I.main.activeInHierarchy && GateShown)
             {
                 if (SidRegisterScreen.Current != null && SidRegisterScreen.Current.CloseOverlay()) return true;      // Esc closes the open Country list first
@@ -56,15 +53,25 @@ namespace SidneyHarbor.Game
             gateClosed = false;
             SidGame.I.SetMode(SidGame.GameMode.Menu);
             if (SidHUD.I) SidHUD.I.ClearToasts();                // nothing from the town follows the player to the title
-            if (SidAudio.I) SidAudio.I.forcedTrack = "music_title";
-            var stage = SidMenuStage.I;
-            if (stage) { stage.ShowTitle(SidSave.Settings.modelId); I.tour = I.StartCoroutine(I.TitleScene()); }
-            else I.tour = I.StartCoroutine(I.CameraTour());
+            var backdrop = SidUI.New("Painted title backdrop", SidUI.RootRT).Fill();
+            backdrop.SetAsFirstSibling();
+            I.titleBackdrop = backdrop.gameObject;
+            var picture = SidUI.New("Harbour", backdrop).gameObject.AddComponent<RawImage>();
+            picture.texture = Resources.Load<Texture2D>(SidTitleScreen.BackgroundArt);
+            picture.raycastTarget = false;
+            picture.rectTransform.Fill();
+            if (picture.texture)
+            {
+                var crop = picture.gameObject.AddComponent<AspectRatioFitter>();
+                crop.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                crop.aspectRatio = (float)picture.texture.width / picture.texture.height;
+            }
+            I.titleBackdrop.SetActive(false);
             BuildMain(true);
         }
 
         /// <summary>Player accounts: rebuild the title's buttons (or its sign-in card) when the account changes, keeping
-        /// the camera tour.  Only when something the panel shows changed, unless <paramref name="force"/>d (switching
+        /// the painted backdrop.  Only when something the panel shows changed, unless <paramref name="force"/>d (switching
         /// between the sign-in forms), so a half-typed form isn't wiped.</summary>
         public static void RefreshMain(bool force = false)
         {
@@ -146,53 +153,13 @@ namespace SidneyHarbor.Game
             if (profile) SidAccountUI.AskLegacy();
         }
 
-        IEnumerator TitleScene()
-        {
-            // late afternoon on the promenade: warm light, long shadows, the boats out on the water
-            const float hour = 18.3f;
-            SidSave.State.minutes = hour * 60;
-            var stage = SidMenuStage.I;
-            stage.TitleCameraIntro();
-            float t = 0;
-            while (true)
-            {
-                t += Time.unscaledDeltaTime;
-                SidSave.State.minutes = hour * 60 + t * 0.05f;
-                stage.TitleCamera(t);
-                yield return null;
-            }
-        }
-
-        IEnumerator CameraTour()
-        {
-            int i = 0;
-            var cam = SidCamera.I;
-            while (true)
-            {
-                var t = Tour[i % Tour.Length];
-                SidSave.State.minutes = t.hour * 60;
-                if (cam) { cam.transform.position = t.pos; cam.transform.LookAt(t.look); cam.Shot(t.pos, t.look, 48); }
-                float time = 0;
-                while (time < 11f)
-                {
-                    time += Time.unscaledDeltaTime;
-                    if (cam) cam.Shot(t.pos + (t.look - t.pos).normalized * time * 0.6f + Vector3.up * time * 0.08f, t.look, 48);
-                    SidSave.State.minutes = t.hour * 60 + time * 2;
-                    yield return null;
-                }
-                i++;
-            }
-        }
-
         public static void HideAll()
         {
             if (!I) return;
-            if (I.tour != null) I.StopCoroutine(I.tour);
-            I.tour = null;
-            if (I.pause) Time.timeScale = 1;
-            foreach (var g in new[] { I.main, I.pause, I.settings })
+            if (I.pause) { Time.timeScale = 1; SidPauseBlur.End(); }
+            foreach (var g in new[] { I.main, I.pause, I.settings, I.titleBackdrop })
                 if (g) { g.SetActive(false); Destroy(g); }
-            I.main = I.pause = I.settings = null;
+            I.main = I.pause = I.settings = I.titleBackdrop = null;
         }
 
         internal static void SyncMode(SidGame.GameMode mode)
@@ -202,11 +169,15 @@ namespace SidneyHarbor.Game
             { HideAll(); return; }
             bool menu = mode == SidGame.GameMode.Menu, paused = mode == SidGame.GameMode.Paused;
             if (I.main) I.main.SetActive(menu && !I.settings);
+            if (I.titleBackdrop) I.titleBackdrop.SetActive(I.main && !I.main.activeSelf);
             if (I.pause) I.pause.SetActive(paused && !I.settings);
             if (I.settings) I.settings.SetActive(menu || paused);
         }
 
         // ------------------------------------------------------------ pause
+        /// <summary>Esc in town: the pause menu (SidPauseScreen, the approved Figma design): Resume, Unstuck me (with its "Go back to your
+        /// house?" dialog), Settings and Exit Game (with its "Leave Sidney Harbour?" dialog: Back to Title or close the game).  In the
+        /// tutorial it also offers Skip this step and Leave the tutorial.  The town behind it is blurred (SidPauseBlur).</summary>
         public static void ShowPause()
         {
             Ensure();
@@ -214,39 +185,49 @@ namespace SidneyHarbor.Game
             SidGame.I.SetMode(SidGame.GameMode.Paused);
             // Online this is a local input/menu state: physics, avatars and the host's simulation must keep running.
             Time.timeScale = SidOnline.InSession ? 1 : 0;
-            bool profile = SidAccount.SignedIn && !SidAccount.Automated;
             bool tutorial = SidTutorial.Active;
-            // one button more either way: the tutorial adds its own two (skip a step, leave) and has no photo mode; everywhere
-            // else the menu offers the tutorial
-            const float extra = 78;
-            var body = SidUI.Modal("Paused", out var root, 640, (profile ? 890 : 888) + extra, tutorial ? "Tutorial · practice meadow" : SidSave.State.DayName + " · " + SidSave.State.Clock);
-            I.pause = root;
-            var col = SidUI.VStack(body, 14); col.Fill();
-            SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
-            if (tutorial)
+            bool house = SidHousing.I && SidHousing.I.Active != null, cottage = !house && SidWorld.I && SidWorld.I.HasCottage;
+            const string stuck = " Use this if you're stuck. Your progress isn't affected.";
+            var content = new SidPauseScreen.Content
             {
-                SidUI.Button(col, "Skip this step", () => { HidePause(); SidTutorial.SkipStep(); }, SidUI.Style.Secondary, 26, 0, 64);
-                SidUI.Button(col, "Leave the tutorial", () => { HidePause(); SidTutorial.Leave(); }, SidUI.Style.Secondary, 26, 0, 64);
-            }
-            SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
-            if (!tutorial) SidUI.Button(col, "Photo mode · K", () => { HidePause(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 26, 0, 64);
-            string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
-            SidUI.Button(col, tutorial ? "Unstuck me · back to the start of this step" : "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
-            if (profile) SidUI.Button(col, "My profile · " + SidAccount.Nametag, SidAccountUI.OpenProfile, SidUI.Style.Secondary, 26, 0, 64);
-            if (profile || SidOnline.InSession) SidUI.Button(col, "People & friends · P", () => SidPeople.Open(), SidUI.Style.Secondary, 26, 0, 64);
-            SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
-            // the weather is the Harbour Office's to choose; only automated tours and audits still pick it here
-            if (SidAccount.Automated) SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
-            SidUI.Button(col, "Controls", SidWindows.Controls, SidUI.Style.Secondary, 26, 0, 64);
-            if (!tutorial) SidUI.Button(col, "Play tutorial", SidTutorial.FromPause, SidUI.Style.Secondary, 26, 0, 64);
-            SidUI.Button(col, "Back to title", () => { HidePause(); SidGame.I.QuitToMenu(); }, SidUI.Style.Ghost, 24, 0, 58);
+                tutorial = tutorial,
+                subtitle = () => tutorial ? "Tutorial · practice meadow" : SidSave.State.DayName + " · " + SidSave.State.Clock,
+                // "Unstuck me" in the meadow puts you back at the start of the step (SidGame.ResetToHome)
+                unstuckWhere = tutorial ? "Start of this step" : house ? "Back to my house" : cottage ? "Back to my cottage" : "Back to Bevan Avenue",
+                goHomeTitle = tutorial ? "Start this step again?" : house ? "Go back to your house?" : cottage ? "Go back to your cottage?" : "Go back to Bevan Avenue?",
+                goHomeBody = (tutorial ? "You'll go back to where this step began." : house || cottage ? "You'll appear at your front door." : "You'll appear on Bevan Avenue.") + stuck,
+                goHomeButton = tutorial ? "Go back" : house || cottage ? "Go home" : "Go there",
+            };
+            var screen = SidPauseScreen.Create(SidUI.RootRT, content, new SidPauseScreen.Actions
+            {
+                resume = HidePause,
+                unstuck = () => { HidePause(); SidGame.I.ResetToHome(); },
+                settings = () => ShowSettings(() => { }),
+                backToTitle = () => { HidePause(); SidGame.I.QuitToMenu(); },
+                exitGame = ExitFromPause,
+                skipStep = () => { HidePause(); SidTutorial.SkipStep(); },
+                leaveTutorial = () => { HidePause(); SidTutorial.Leave(); },
+            });
+            I.pause = screen.gameObject;
+            SidPauseBlur.Begin();
         }
         public static void HidePause()
         {
             Time.timeScale = 1;
+            SidPauseBlur.End();
             if (I && I.pause) { I.pause.SetActive(false); Destroy(I.pause); I.pause = null; }
             if (I && I.settings) CloseSettings();
             SidGame.I.SetMode(SidGame.GameMode.Play);
+        }
+
+        /// <summary>Audits: stands in for closing the game (Exit Game in "Leave Sidney Harbour?").</summary>
+        internal static Action QuitOverride;
+        /// <summary>"Leave Sidney Harbour?" ▸ Exit Game: save where you are, then close the game (online, SidOnline leaves the session first).</summary>
+        static void ExitFromPause()
+        {
+            if (SidGame.I && SidGame.I.Started) SidGame.I.SaveNow(false);
+            if (QuitOverride != null) { QuitOverride(); return; }
+            QuitGame();
         }
 
         // ------------------------------------------------------------ settings
@@ -300,13 +281,16 @@ namespace SidneyHarbor.Game
                     SidSettingsUI.Toggle(content, "Harbour radio (town-wide music)", s.radioOn, v => { s.radioOn = v; SidRadio.SettingsChanged(); }, false, 48);
                     SidSettingsUI.Slider(content, "Effects", s.sfx, v => { s.sfx = v; SidAudio.ApplySettings(); }, 400, "effects", 56);
                     SidSettingsUI.Slider(content, "Ambience", s.ambience, v => { s.ambience = v; SidAudio.ApplySettings(); }, 400, "ambience", 56);
-                    SidSettingsUI.Slider(content, "Voice chat", s.voice, v => { s.voice = v; SidVoiceSpeaker.ApplySettings(); }, 400, "mic", 56);
-                    var voice = SidSettingsUI.Button(content, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, 66);
-                    voice.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
-                    voice.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(78, 4);
-                    voice.GetComponentInChildren<Text>().rectTransform.offsetMax = new Vector2(-60, -4);
-                    SidSettingsUI.Icon(voice.targetGraphic.transform, "mic", SidSettingsUI.Ink).At(new Vector2(0, .5f), new Vector2(24, 0), new Vector2(36, 40));
-                    SidSettingsUI.Icon(voice.targetGraphic.transform, "arrow", SidSettingsUI.Ink).At(new Vector2(1, .5f), new Vector2(-24, 0), new Vector2(24, 32));
+                    if (!SidOnline.PersonalTown)
+                    {
+                        SidSettingsUI.Slider(content, "Voice chat", s.voice, v => { s.voice = v; SidVoiceSpeaker.ApplySettings(); }, 400, "mic", 56);
+                        var voice = SidSettingsUI.Button(content, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, 66);
+                        voice.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                        voice.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(78, 4);
+                        voice.GetComponentInChildren<Text>().rectTransform.offsetMax = new Vector2(-60, -4);
+                        SidSettingsUI.Icon(voice.targetGraphic.transform, "mic", SidSettingsUI.Ink).At(new Vector2(0, .5f), new Vector2(24, 0), new Vector2(36, 40));
+                        SidSettingsUI.Icon(voice.targetGraphic.transform, "arrow", SidSettingsUI.Ink).At(new Vector2(1, .5f), new Vector2(-24, 0), new Vector2(24, 32));
+                    }
                 }
                 else if (category == 1)
                 {

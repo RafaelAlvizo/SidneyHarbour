@@ -142,7 +142,7 @@ namespace SidneyHarbor.Game
             view.enabled = true;
             yield return null; yield return null;
             int buttonsBefore = hudRoot.GetComponentsInChildren<Button>(true).Length;
-            var turns = new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.Select(n => hudRoot.Find(n)).Where(t => t).Select(t => t.GetComponent<CanvasGroup>()).ToArray();
+            var turns = new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.Select(n => hudRoot.Find(n)).Where(t => t).Select(t => t.gameObject).ToArray();
 
             // ---- on Beacon Avenue, the Follow camera as it is everywhere
             game.PlaceAt(new SidSpawn { pos = store.outside.position, yaw = store.outside.eulerAngles.y + 180 });
@@ -150,7 +150,7 @@ namespace SidneyHarbor.Game
             var clear0 = Cam.cam.clearFlags; var bg0 = Cam.cam.backgroundColor; bool occ0 = Cam.cam.useOcclusionCulling;
             float pitch0 = Cam.pitch, dist0 = Cam.distance;
             Check(!view.Active && Cam.mode == SidCamera.CamMode.Follow && SidClickMove.Areas == null, "on the street the camera is the Follow camera (no fixed view, no click areas)");
-            Check(turns.Length == 2 && turns.All(t => t.alpha > 0.5f && t.blocksRaycasts), "on the street the HUD's turn arrows are there");
+            Check(turns.Length == 2 && turns.All(t => t.activeInHierarchy), "on the street the HUD's turn arrows are there");
 
             // ---- in through the street door
             game.Interact(streetDoor);
@@ -176,6 +176,14 @@ namespace SidneyHarbor.Game
             var windowViews = room.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "Window view").ToArray();
             Check(windowViews.Length == 2 && windowViews.All(r => r.forceRenderingOff), "the street pictures behind the front windows go with the front wall");
             Check(Cam.cam.clearFlags == CameraClearFlags.SolidColor, "a dark backdrop lies round the room");
+            {
+                // the pointer looks in through where the ceiling and the front wall are; the wall still keeps everyone in
+                var fr = store.room.transform; var insideFront = fr.TransformPoint(new Vector3(0.4f, 1.0f, SidCoffeeShopView.HalfDepth - 1.5f));
+                Check(Physics.RaycastAll(insideFront, fr.forward, 3f, ~0, QueryTriggerInteraction.Ignore).Any(hit => hit.collider.name.Contains("one-sided")), "the front wall still stops whoever walks into it from inside");
+                var aim = fr.TransformPoint(new Vector3(0.4f, 0.02f, 0)); var eyeAt = Cam.transform.position;
+                bool met = Physics.Raycast(eyeAt, (aim - eyeAt).normalized, out var first, 200f, ~0, QueryTriggerInteraction.Ignore);
+                Check(!met || (first.collider.name != "Ceiling" && !first.collider.name.StartsWith("Wall")), "the pointer looks in past the ceiling and the front wall (it meets " + (met ? first.collider.name : "nothing") + " first)");
+            }
             yield return Shot("fixed-view");
             yield return Shot("fixed-view-with-hud", true);
 
@@ -197,7 +205,7 @@ namespace SidneyHarbor.Game
             Check(room.InverseTransformPoint(Pl.transform.position).z < room.InverseTransformPoint(stood).z - 0.5f, "the up key walks into the picture (towards the counter)");
             Check(Mathf.Abs(Cam.yaw - yaw1) < 0.01f && Mathf.Abs(Cam.pitch - pitch1) < 0.01f && Mathf.Abs(Cam.distance - dist1) < 0.01f && Mathf.Abs(SidSave.Settings.viewZoom - zoom1) < 0.0001f,
                 "the Follow orbit is untouched meanwhile (heading, angle, distance, zoom)");
-            Check(turns.All(t => t.alpha < 0.01f && !t.blocksRaycasts && !t.interactable), "the HUD's turn arrows step aside (nothing to turn)");
+            Check(turns.All(t => !t.activeInHierarchy), "the HUD's turn arrows step aside (nothing to turn)");
             var hints = hudRoot.Cast<Transform>().Select(c => c.GetComponent<Text>()).Where(t => t).Select(t => t.text).ToList();
             Check(hints.Contains(SidCoffeeShopView.Hint) && !hints.Any(t => t.Contains("turns the view")), "the HUD's hint line speaks of this room (no turning or zooming the view)");
 
@@ -406,7 +414,7 @@ namespace SidneyHarbor.Game
             Finish();
         }
 
-        IEnumerator CheckRestored(string when, SidCoffeeShopView view, SidStore store, MeshRenderer shellR, Transform open, Renderer[] windowViews, CanvasGroup[] turns,
+        IEnumerator CheckRestored(string when, SidCoffeeShopView view, SidStore store, MeshRenderer shellR, Transform open, Renderer[] windowViews, GameObject[] turns,
             CameraClearFlags clear0, Color bg0, bool occ0, float pitch0, float dist0, Transform room)
         {
             Check(!view.Active && SidClickMove.Areas == null && Cam.mode == SidCamera.CamMode.Follow && Cam.target == Pl.transform, when + ": the fixed view is off and the camera follows the player");
@@ -419,8 +427,8 @@ namespace SidneyHarbor.Game
                 when + ": the camera is where leaving put it before this view (" + F(Cam.pitch) + " / " + F(basePitch) + " degrees, " + F(Cam.distance) + " / " + F(baseDistance) + " m, " + F(Vector3.Distance(offset, baseOffset)) + " m apart)");
             Check(Cam.cam.clearFlags == clear0 && Cam.cam.backgroundColor == bg0 && Cam.cam.useOcclusionCulling == occ0, when + ": the sky and the town's occlusion are back");
             Check(shellR && shellR.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.TwoSided && open && !open.gameObject.activeSelf && windowViews.All(r => !r.forceRenderingOff), when + ": the room is whole again (ceiling, front wall, windows)");
-            Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
-            Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable), when + ": the HUD's turn arrows are back");
+            Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => !t.GetComponent<BoxCollider>() || t.GetComponent<BoxCollider>().enabled), when + ": the room's ceiling and front wall are solid boxes again");
+            Check(turns.All(t => t.activeInHierarchy), when + ": the HUD's turn arrows are back");
             var townView = SidHUD.I.transform.Find("View controls/Button View");
             Check(townView && townView.gameObject.activeInHierarchy, when + ": the HUD's Town view button is back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");

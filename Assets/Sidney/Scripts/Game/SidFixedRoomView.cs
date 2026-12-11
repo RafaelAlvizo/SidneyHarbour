@@ -40,7 +40,6 @@ namespace SidneyHarbor.Game
         public virtual float Fov => 36f;
 
         static readonly Color Backdrop = new Color(0.075f, 0.062f, 0.058f, 1);
-        const int IgnoreRaycast = 2;
 
         // ---------------------------------------------------------------- the room and the camera
         /// <summary>The room's half width, half depth and height (the door is at +z), read from its collision boxes.</summary>
@@ -112,6 +111,7 @@ namespace SidneyHarbor.Game
         protected virtual void LateUpdate()
         {
             Present(drivenFrame == Time.frameCount);
+            PointedPrompts();
             if (presented && exitButton)
             {
                 // (the HUD shows and hides its own children; the button is ours)
@@ -191,7 +191,7 @@ namespace SidneyHarbor.Game
         readonly List<(Renderer r, UnityEngine.Rendering.ShadowCastingMode mode)> shells = new List<(Renderer, UnityEngine.Rendering.ShadowCastingMode)>();
         readonly List<GameObject> openShells = new List<GameObject>();
         readonly List<Renderer> frontProps = new List<Renderer>();
-        readonly List<(GameObject g, int layer)> seenThrough = new List<(GameObject, int)>();
+        readonly SidRoomSeeThrough seenThrough = new SidRoomSeeThrough();
         Transform preparedRoom; bool warned;
 
         void Present(bool on)
@@ -215,7 +215,7 @@ namespace SidneyHarbor.Game
                     foreach (var g in openShells) if (g) g.SetActive(true);
                     foreach (var r in frontProps) if (r) r.forceRenderingOff = true;
                 }
-                foreach (var (g, _) in seenThrough) if (g) g.layer = IgnoreRaycast;
+                seenThrough.Set(true);
                 SidClickMove.Areas = this;
                 EnsureHud();
                 if (exitButton) exitButton.gameObject.SetActive(true);
@@ -228,7 +228,7 @@ namespace SidneyHarbor.Game
                 foreach (var (r, mode) in shells) if (r) r.shadowCastingMode = mode;
                 foreach (var g in openShells) if (g) g.SetActive(false);
                 foreach (var r in frontProps) if (r) r.forceRenderingOff = false;
-                foreach (var (g, layer) in seenThrough) if (g) g.layer = layer;
+                seenThrough.Set(false);
                 if (ReferenceEquals(SidClickMove.Areas, this)) SidClickMove.Areas = null;
                 if (exitButton) exitButton.gameObject.SetActive(false);
                 Hud(true);
@@ -243,13 +243,9 @@ namespace SidneyHarbor.Game
             if (!room || preparedRoom == room) return;
             preparedRoom = room;
             Measure();
-            shells.Clear(); openShells.Clear(); frontProps.Clear(); seenThrough.Clear();
+            shells.Clear(); openShells.Clear(); frontProps.Clear(); pointedThings.Clear();
             var f = Frame;
-            foreach (Transform t in room)
-            {
-                if (!t.GetComponent<BoxCollider>() || t.GetComponent<Renderer>()) continue;
-                if (t.name == "Ceiling" || (t.name == "Wall" && f.InverseTransformPoint(t.position).z > HalfDepth)) seenThrough.Add((t.gameObject, t.gameObject.layer));
-            }
+            seenThrough.Find(room, f, HalfDepth);
             var mesh = Resources.Load<Mesh>(OpenRoomMesh);
             var shell = room.Find(ShellName);
             var filter = shell ? shell.GetComponentInChildren<MeshFilter>(true) : null;
@@ -289,13 +285,96 @@ namespace SidneyHarbor.Game
         protected virtual void OnPrepared(Transform room) { }
 
         // ---------------------------------------------------------------- clicks
-        /// <summary>Nothing in the room has a click area of its own: its things are clicked as everywhere else.</summary>
-        public virtual SidInteractable Pick(Ray ray) => null;
+        /// <summary>A thing of the room that answers only to the pointer: it has click areas of its own (boxes in the room's
+        /// frame, the size of the thing), and its prompt shows only while the pointer is on one of them.</summary>
+        public sealed class Pointed
+        {
+            /// <summary>What a click on the thing uses (the player walks up to it first, as with any click).</summary>
+            public SidInteractable use;
+            public readonly List<Bounds> areas = new List<Bounds>();
+            internal int pointedFrame = -9, walkingFrame = -9;
+        }
+        readonly List<Pointed> pointedThings = new List<Pointed>();
+        /// <summary>The room's things that answer only to the pointer (none in most rooms).</summary>
+        public IReadOnlyList<Pointed> PointedThings => pointedThings;
+
+        /// <summary>Make a thing of the room answer only to the pointer (from <see cref="OnPrepared"/>).  While the view
+        /// is on it can be used while the pointer is on one of its areas, and while the player is walking up to it after
+        /// a click (so the click is carried out on arriving); standing beside it is not enough, so its prompt does not
+        /// sit on the screen.  With the classic camera, where the view is off, it is used like every other point.</summary>
+        protected Pointed AddPointed(SidInteractable use, params Bounds[] areas)
+        {
+            if (!use) return null;
+            var thing = new Pointed { use = use }; thing.areas.AddRange(areas);
+            var before = use.available;
+            use.available = () => (before == null || before()) && (!presented || Time.frameCount - thing.pointedFrame <= 1 || Time.frameCount - thing.walkingFrame <= 1);
+            pointedThings.Add(thing);
+            return thing;
+        }
+
+        /// <summary>The pointed thing the pointer's ray goes through first (most rooms have none: their things are
+        /// clicked as everywhere else).</summary>
+        public virtual SidInteractable Pick(Ray ray)
+        {
+            var f = Frame;
+            if (!presented || !f || pointedThings.Count == 0) return null;
+            var local = new Ray(f.InverseTransformPoint(ray.origin), f.InverseTransformDirection(ray.direction));
+            Pointed hit = null; float best = float.MaxValue;
+            foreach (var thing in pointedThings)
+            {
+                if (!thing.use) continue;
+                foreach (var b in thing.areas) if (b.IntersectRay(local, out float d) && d < best) { best = d; hit = thing; }
+            }
+            if (hit == null) return null;
+            hit.pointedFrame = Time.frameCount;
+            return hit.use;
+        }
 
         /// <summary>The door stands in the front wall, which is not in the picture: the pointer crosses the place where it
         /// is on its way to the floor behind, so a click there is a click on the floor (Exit, or the door's prompt
-        /// beside it, leaves).</summary>
-        public virtual bool Owns(SidInteractable it) => presented && it && it == exitDoor;
+        /// beside it, leaves).  A pointed thing is clicked on itself, not by pointing near its prompt.</summary>
+        public virtual bool Owns(SidInteractable it)
+        {
+            if (!presented || !it) return false;
+            if (it == exitDoor) return true;
+            foreach (var thing in pointedThings) if (thing.use == it) return true;
+            return false;
+        }
+
+        RectTransform promptPill; Text promptText, promptKey;
+        /// <summary>Each frame: which pointed thing the player is walking up to, and the HUD's prompt at the bottom of the
+        /// screen, which belongs to the pointer for these things: up while the pointer is on one, wherever the player
+        /// stands, and down again as soon as it leaves.  Every other prompt is the HUD's own, untouched.</summary>
+        void PointedPrompts()
+        {
+            if (!presented || pointedThings.Count == 0 || !SidHUD.I) return;
+            var pl = SidPlayer.I; var game = SidGame.I;
+            Pointed now = null;
+            foreach (var thing in pointedThings)
+            {
+                if (!thing.use || !pl) continue;
+                if (pl.Click.Using == thing.use) thing.walkingFrame = Time.frameCount;
+                if (pl.Click.Hover == thing.use && game && game.CanUseGameplayInput) now = thing;
+            }
+            if (!promptPill)
+            {
+                promptPill = SidHUD.I.transform.Find("Prompt") as RectTransform;
+                if (!promptPill) return;
+                foreach (Transform c in promptPill) { var t = c.GetComponent<Text>(); if (t) promptText = t; }
+                var key = promptPill.Find("Key");
+                promptKey = key ? key.GetComponentInChildren<Text>(true) : null;
+            }
+            if (!promptText) return;
+            if (now != null)
+            {
+                if (!promptPill.gameObject.activeSelf) promptPill.gameObject.SetActive(true);
+                if (promptText.text != now.use.Prompt) promptText.text = now.use.Prompt;
+                if (promptKey && promptKey.transform.parent.gameObject.activeSelf && promptKey.text != "Click") promptKey.text = "Click";
+            }
+            else if (promptPill.gameObject.activeSelf)
+                foreach (var thing in pointedThings)
+                    if (thing.use && promptText.text == thing.use.Prompt) { promptPill.gameObject.SetActive(false); break; }
+        }
 
         // ---------------------------------------------------------------- the HUD: Exit, and no camera buttons
         RectTransform exitHolder; Button exitButton; SidInteractable exitDoor; Text hint;
@@ -350,12 +429,11 @@ namespace SidneyHarbor.Game
             var root = SidHUD.I.transform;
             var townView = root.Find("View controls/Button View");
             if (townView && townView.gameObject.activeSelf != town) townView.gameObject.SetActive(town);
+            // (switched off outright, whatever they look like: the HUD only ever shows and hides the row they stand in)
             foreach (var arrow in new[] { "View controls/Button Turn left", "View controls/Button Turn right" })
             {
                 var b = root.Find(arrow);
-                var g = b ? b.GetComponent<CanvasGroup>() : null;
-                if (!g) continue;
-                g.alpha = town ? 0.83f : 0; g.interactable = town; g.blocksRaycasts = town;
+                if (b && b.gameObject.activeSelf != town) b.gameObject.SetActive(town);
             }
             if (!town)
             {

@@ -18,7 +18,6 @@ SPECS = [
     ('hazel', 'Grandma_Gardener', 1.42, 0),
     ('finn', 'Little_Angler', 1.30, 0),
     ('cedar', 'The_Kindly_Craftsman', 1.55, 0),
-    ('buddy', 'Bandana_Buddy', .9, 22000),
     ('roadtrip', 'Cozy_Road_Trip', 3.5, 36000),
     ('harborboat', 'Harbor_Haven', 7.0, 44000),
     ('cottage', 'part-segmentation', 10.0, 68000),
@@ -220,33 +219,6 @@ def rig(body, name, height):
     RIG_NOTES[name]={s:{k:round(v,4) for k,v in L.items() if isinstance(v,float)} for s,L in arms.items()}
     return arm
 
-def dog_rig(body):
-    defs=[('Dog_Body',None,(0,0,.4),(0,.25,.45)),('Dog_Head','Dog_Body',(0,.27,.5),(0,.38,.73)),
-          ('Dog_Tail','Dog_Body',(0,-.44,.5),(0,-.58,.77))]
-    for side,x in [('L',-.19),('R',.19)]:
-        for end,y in [('F',.34),('R',-.36)]:
-            defs.append(('Dog_'+end+side,'Dog_Body',(x,y,.34),(x,y,.04)))
-    bpy.ops.object.armature_add();arm=bpy.context.object;arm.name='BuddyRig'
-    bpy.ops.object.mode_set(mode='EDIT');arm.data.edit_bones.remove(arm.data.edit_bones[0])
-    for name,parent,start,end in defs:
-        bone=arm.data.edit_bones.new(name);bone.head=start;bone.tail=end
-        if parent:bone.parent=arm.data.edit_bones[parent]
-        bone.align_roll(Vector((0,1,0)))
-    bpy.ops.object.mode_set(mode='OBJECT')
-    groups={n:body.vertex_groups.new(name=n) for n,_,_,_ in defs}
-    for v in body.data.vertices:
-        x,y,z=v.co
-        if y<-.40 and z>.48:weights={'Dog_Tail':1}
-        elif z>.44 and y>.15:weights={'Dog_Head':1}
-        elif z<.42:
-            leg='Dog_'+('F' if y>0 else 'R')+('L' if x<0 else 'R')
-            f=max(0,min(1,(.43-z)/.15));weights={leg:f,'Dog_Body':1-f}
-        else:weights={'Dog_Body':1}
-        for name,w in weights.items():
-            if w>0:groups[name].add([v.index],w,'REPLACE')
-    body.parent=arm;mod=body.modifiers.new('Buddy skin','ARMATURE');mod.object=arm
-    return arm
-
 def paint_mask(obj, name, height):
     mesh=obj.data
     if not mesh.uv_layers: return
@@ -344,7 +316,7 @@ def render(name, meshes, suffix='-prepared', view=None):
     scene.render.resolution_x=720;scene.render.resolution_y=720;scene.render.resolution_percentage=100
     scene.world=bpy.data.worlds.new('Studio');scene.world.color=(.5,.5,.5)
     scene.view_settings.view_transform='AgX'
-    bpy.ops.object.camera_add(location=center+Vector(view or ((2,4,1.7) if name in ['roadtrip','harborboat','cottage','buddy'] else (0,4,.2)))*size)
+    bpy.ops.object.camera_add(location=center+Vector(view or ((2,4,1.7) if name in ['roadtrip','harborboat','cottage'] else (0,4,.2)))*size)
     camera=bpy.context.object;camera.rotation_euler=(center-camera.location).to_track_quat('-Z','Y').to_euler()
     camera.data.type='ORTHO';camera.data.ortho_scale=size*1.3;scene.camera=camera
     for offset,power in [((-3,4,5),450),((3,2,3),180),((0,-3,4),260)]:
@@ -418,7 +390,6 @@ for name,match,size,budget in SPECS:
                 p.material_index=part_materials[part]
     arm=None
     if not budget:arm=rig(meshes[0],name,size)
-    if name=='buddy':arm=dog_rig(meshes[0])
     if name=='harborboat':
         # Waterline, not the lowest point of the keel, is the scene origin.
         for o in meshes:

@@ -34,6 +34,8 @@ Shader "Sidney/Sky"
             fixed4 _ZenithDay, _HorizonDay, _ZenithNight, _HorizonNight, _Dusk, _DuskHigh;
             sampler2D _CloudTex; half _Cover, _Exposure;
             half _SidneyNight, _SidneyCloud, _SidneyRain, _SidneyOvercast;
+            half _SidCoastalDusk;
+            half3 _SidCoastalHorizon, _SidCoastalUpper, _SidCoastalCloud;
             struct v2f { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
             v2f vert (appdata_base v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.dir = v.vertex.xyz; return o; }
             float hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -45,6 +47,7 @@ Shader "Sidney/Sky"
             // higher cloud wipe out everything below its base, cutting clouds off along a cell edge.
             void Cumulus(float2 p, float s, float seed, float3 sunL, inout float dens, inout float shade, inout float under)
             {
+                p *= lerp(float2(1, 1), float2(.91, 1.45), _SidCoastalDusk);
                 float cd = 0, cs = 0.7;
                 [unroll] for (int k = 0; k < 7; k++)
                 {
@@ -62,7 +65,7 @@ Shader "Sidney/Sky"
                         float3 n = normalize(float3(q.x, q.y, nz));
                         // the sun lights each puff from its side / top
                         float l = saturate(dot(n, sunL) * 0.6 + 0.45 + q.y * 0.25);
-                        float edge = smoothstep(1.0, 0.86, d2);
+                        float edge = 1 - smoothstep(lerp(.86, .54, _SidCoastalDusk), 1, d2);
                         // in front of the previous puffs if it's nearer the viewer (higher nz) at this pixel
                         float w = edge * (0.6 + 0.4 * nz);
                         if (w > cd * 0.98 || nz > 0.55) { cs = lerp(cs, l, edge); }
@@ -100,6 +103,8 @@ Shader "Sidney/Sky"
                 col = lerp(col, _DuskHigh.rgb, duskAmt * 0.4 * (1 - grad));
                 col += _Dusk.rgb * duskAmt * grad * (0.5 + 0.8 * pow(sd, 2.5));
                 if (d.y < 0) col = lerp(hor, hor * 0.85, saturate(-d.y * 5));
+                half3 coastSky = lerp(_SidCoastalHorizon, _SidCoastalUpper, smoothstep(-0.02, 0.40, d.y));
+                col = lerp(col, coastSky, _SidCoastalDusk * .94);
                 // soft sun: a cream disc with a wide friendly halo
                 float disc = smoothstep(0.9985, 0.9992, sd);
                 col += half3(1.0, 0.95, 0.8) * (disc * 3 + pow(sd, 60) * 0.55 + pow(sd, 6) * 0.14) * day * saturate(sunH * 8 + 0.6) * clearSky;
@@ -133,6 +138,12 @@ Shader "Sidney/Sky"
                 float cover = saturate(_Cover + _SidneyCloud * 0.8);
                 float az = atan2(d.z, d.x) + _Time.y * 0.0012;            // they drift very slowly
                 float el = asin(clamp(d.y, -1, 1));
+                // Break up the round outlines with the sky's own continuous cloud noise.
+                if (_SidCoastalDusk > 0)
+                {
+                    float2 bankUv = float2(d.x + d.z * .71, d.y) * 2.7;
+                    el += (tex2D(_CloudTex, bankUv).r - .5) * .062 * _SidCoastalDusk;
+                }
                 float3 sunL = normalize(float3(-sin(atan2(s.z, s.x) - az) * 0.9, saturate(s.y + 0.35), 0.55));
                 float dens = 0, shade = 0.7, under = 0;
                 const float CELL = 6.2831853 / 15;           // a whole number of cells round the sky: no seam
@@ -187,6 +198,8 @@ Shader "Sidney/Sky"
                 half3 cloudCol = shade > 0.55 ? lerp(cMid, cTop, smoothstep(0.55, 0.85, shade)) : lerp(cUnder, cMid, smoothstep(0.2, 0.55, shade));
                 cloudCol = lerp(cloudCol, cUnder, under * 0.35);
                 cloudCol = lerp(cloudCol, cloudCol * 0.7 + 0.08, _SidneyRain);
+                half3 blush = _SidCoastalCloud * lerp(half3(.77,.74,.93), half3(1.1,1.04,.99), shade);
+                cloudCol = lerp(cloudCol, blush, _SidCoastalDusk * .92);
                 cloudCol = lerp(cloudCol, deckCol * 1.06, oc * 0.6);
                 // silver lining toward the sun (none once the deck hides it), and a cool one round the moon at night
                 cloudCol += half3(1, 0.93, 0.8) * pow(sd, 12) * 0.35 * day * (1 - oc);

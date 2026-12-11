@@ -94,7 +94,7 @@ namespace SidneyHarbor.Game
             if (body && body.castId != id && body.gameObject.activeSelf && SidAppearance.IsKey(id))
             {
                 var worn = body.GetComponent<SidAvatarBody>();
-                if (worn && worn.Restyle(id)) { foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = !(InVehicle || RidingIn); ModelChanged?.Invoke(body.castId); id = body.castId; }
+                if (worn && worn.Restyle(id)) { foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = BodyVisible; ModelChanged?.Invoke(body.castId); id = body.castId; }
             }
             if (!body || body.castId != id || !body.gameObject.activeSelf)
             {
@@ -157,10 +157,11 @@ namespace SidneyHarbor.Game
             if (b.animator) b.animator.speed = 1;
             b.SetGrounded(!airborne);
             b.Swim(Swimming);
-            if (SeatedOn && SeatedOn.seat) b.SitAt(SeatedOn.seat, SeatedOn.seatTop);
+            if (InVehicle && InVehicle.OpenCabin) SeatInCabin();
+            else if (SeatedOn && SeatedOn.seat) b.SitAt(SeatedOn.seat, SeatedOn.seatTop);
             else if (GroundSitting && groundSeatPoint) b.SitAt(groundSeatPoint, 0, true);
             else b.Sit(false);                                  // a body put away mid-sit must not come back sitting
-            foreach (var r in b.GetComponentsInChildren<Renderer>()) r.enabled = !(InVehicle || RidingIn);
+            foreach (var r in b.GetComponentsInChildren<Renderer>()) r.enabled = BodyVisible;
         }
 
         /// <summary>Remember the worn model in the save and the settings (the title screen shows it), and tell co-op friends.</summary>
@@ -239,6 +240,15 @@ namespace SidneyHarbor.Game
         }
 
         public SidVehicle InVehicle { get; private set; }
+        bool BodyVisible => !RidingIn && (!InVehicle || InVehicle.OpenCabin);
+
+        internal void SeatInCabin()
+        {
+            var seat = InVehicle.Seat(SidVehicle.Riding == InVehicle ? InVehicle.RideSeat : 0);
+            transform.SetPositionAndRotation(seat.position, seat.rotation);
+            body?.SitAt(seat, InVehicle.seatTop);
+        }
+
         public void EnterVehicle(SidVehicle v)
         {
             StopKnock(); EndHandshake(); click?.Stop();
@@ -246,14 +256,19 @@ namespace SidneyHarbor.Game
             body?.CancelAction();
             InVehicle = v; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
             standingBoat = null;
-            if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            if (v.OpenCabin) SeatInCabin();
+            else if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false;
             body?.Move(0);
         }
         public void ExitVehicle(Vector3 at, float yaw)
         {
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
+            if (InVehicle && InVehicle.OpenCabin) body?.Sit(false);
             InVehicle = null;
+            Navigation.Reset(); hasDry = hasWater = false;
+            velocity = Vector3.zero; vy = 0; speedNow = 0;
+            click?.Stop();
             if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true;
             if (body && SidSave.State != null) SidLooks.Apply(body, SidSave.State.look);   // only the chosen hairstyle
             transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0);
@@ -401,8 +416,8 @@ namespace SidneyHarbor.Game
             body?.Move(Knocked ? 0 : v / AnimRate);
             if (body && body.animator) body.animator.speed = Mathf.Lerp(1f, AnimRate * gaitScale, Mathf.Clamp01(v / 1.2f));
             // footsteps
-            stepDist += hv.magnitude * Time.deltaTime;
-            float stride = speedNow > 3.6f ? 1.7f : 0.95f;
+            if (cc.isGrounded && !airborne && !Knocked) stepDist += v * Time.deltaTime;
+            float stride = speedNow > 3.6f ? 2.05f : 1.35f;
             if (stepDist > stride && cc.isGrounded) { stepDist = 0; Footstep(); }
             // interaction target
             Target = FindTarget();
@@ -411,11 +426,8 @@ namespace SidneyHarbor.Game
             var taxiDoor = SidTaxi.DoorNear(transform.position);      // anywhere near a waiting taxi, E hops in
             if (taxiDoor) Target = taxiDoor;
             // (the E that just got us out of the car must not count again here, or we'd hop straight back in)
-            // beside your own car, F is "Car settings"; everywhere else it is a second E
             bool houseSettingsKey = control && Input.GetKeyDown(KeyCode.F) && SidHouseSecurity.PromptVisible;
-            bool settingsKey = control && Input.GetKeyDown(KeyCode.F) && SidCarSettings.PromptVisible;
             if (houseSettingsKey) SidHouseSecurity.Open();
-            else if (settingsKey) SidCarSettings.Open();
             else if (control && reached && Time.frameCount > SidVehicle.ExitFrame + 2) UseNow(reached);     // what a click walked us up to
             else if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) game.Interact(Target);
             if (control && game.Mode == SidGame.GameMode.Play)
@@ -790,7 +802,7 @@ namespace SidneyHarbor.Game
                 else if (hit.collider is MeshCollider mc && mc.sharedMesh && SurfaceAt(mc, hit) is string sub) surf = sub;
             }
             if (transform.position.x > 8 && Mathf.Abs(transform.position.z) < 12) surf = "step_wood";   // the wharf
-            SidAudio.Step(surf, speedNow > 3.6f ? 0.34f : 0.26f);
+            SidAudio.Step(surf, speedNow > 3.6f ? 0.14f : 0.095f);
         }
 
         static Texture2D groundMap;

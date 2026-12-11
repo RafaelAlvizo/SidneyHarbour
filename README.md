@@ -19,7 +19,7 @@ There's no timer and no penalty. Hints and retries are always there. A player wh
 
 ### Online only (November 20, 2026)
 
-Sidney Harbour is now played online only: there is no solo game. **Play** on the title screen opens the Play together window, where you join a public town, open or join a private town with a code, or play with people on the same Wi-Fi or LAN. Your save (character, house, coins and progress) still lives on your computer and comes with you into every town; a brand-new player makes their character on arriving in their first town. If the town closes or the connection drops, the game saves and goes back to the title with the Play window open, saying what happened. The Play window's **Continue** and **New life in Sidney** buttons, the new-life name screen and the classic co-op lobby for older builds are gone.
+On the title screen, **Single Player** opens your own private town with voice chat off. Choose a free cottage and address on your first visit, or keep the assigned home. Later visits start at that same front door. **Multiplayer** opens the town browser, where you can join a public town, use a private invite code or play on the same local network. Your character, coins, house designs and progress travel with you. A new player creates a character on arrival. If the connection drops, the game saves and returns to the title.
 
 ### Jobs (November 20, 2026)
 
@@ -34,7 +34,7 @@ It takes place in a practice meadow of its own, far from town, on a sunny mornin
 1. **Look around**: slide the mouse to find three balloons (why: it's how you see where you're going).
 2. **Walk** with W, A, S and D (the arrow keys work too).
 3. **Walk and steer together**: hold W and steer with the mouse through three numbered flower arches.
-4. **Walk to the next stop**: follow the stepping stones to a glowing green square, like the green lots in town.
+4. **Walk to the next stop**: follow the stepping stones to a glowing green square.
 5. **Jump** with Space, then hop over the log in the hedge.
 6. **Use things with E**: say hello to a neighbour, sit on a bench, open the mailbox, water the flowers.
 7. **Chat** with T: a practice chat box (type a hello, Enter sends, Esc closes); nobody else sees it.
@@ -50,7 +50,7 @@ Inside the Sidney Harbour Bank, walk up to either ATM and press **E**. The ATM s
 
 ### Town and neighborhood overhaul (October 19, 2026)
 
-Use **Global.cmd** and choose Play for the current Windows build. In a new life, explore the green residential lots and press **E** to preview a home. Every one of the 142 validated lots offers a cottage covered by your welcome deed, including the big corner lot at 12 Bevan Avenue where the old starter cottage stood. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. The house you choose is your only home: your chosen home, neighbors, and furnishings persist on reload. Later you can buy a different house for your lot at **Harbour Homes Realty** (or from the realty flyer in your mailbox): you pay the difference to the house you have, your furniture comes along, and a two-lot house buys out the neighbour next door. In an online town you can also buy a different house when you choose your lot there; it becomes your house at home too. Existing adventures keep their house; anything they added to the retired starter cottage waits in the bag.
+A new player starts with a free cottage. **Single Player** keeps your home on its saved lot. **Multiplayer** assigns a lot for that visit and restores your single-player home when you leave. Buy house designs at **Harbour Homes Realty**, where the catalogue marks the ones you own. At your mailbox, choose **My houses** to preview your designs and switch to one that fits your lot. Furniture follows you when you change houses.
 
 Beacon Avenue's buildings and layout are preserved. The residential streets now use low white boundaries; marina walking surfaces and berths are corrected; the waterfront has grey shingle and calmer coastal colors; the shell park keeps its landmark with clearer paths and seating. Traffic uses safe spawn checks, physical obstacle clearance, and junction admission that prevents a following car from blocking its leader.
 
@@ -64,7 +64,7 @@ A new life now starts by making your own character: male or female, skin colour,
 
 The supplied Meshy exports now add four neighbours: **Poppy** near the cafe, **Hazel** in the park, **Finn** at the wharf and fishing pier, and **Cedar** along Beacon Avenue. They have conversations, friendships, daily schedules, and fitted animation rigs. Their original textures and face artwork are retained.
 
-**Buddy**, the bandana dog, waits outside your home. Press **E** near him to pet him and ask him to follow; press E again to ask him to stay. He waits outside while you enter a building or drive.
+Dogs and cats live in residential yards. Click a pet to stroke it.
 
 Your driveable car, traffic, and 108 parked cars use the supplied road-trip model in five paint colours. Taxis use the yellow version. The harbour has 37 instances of the supplied fishing boat in four colours, with 14 original sailing boats and 10 moored sailboats retained. Colour masks preserve the car's windows, tires, roof and luggage, and the boat's wooden details.
 
@@ -94,9 +94,11 @@ The playable town spans approximately 360 × 224 metres, with coastal terraces, 
 
 Forty-one named residents include walkers, social pairs, seated neighbours, and shopkeepers. Talk with **E**, type a message, or choose a conversation topic. Replies are written locally for the game and keyed to topics; this is offline NPC conversation. Different topics build friendship up to three times per day. Bread, bouquets, and packed picnics make gifts, once per neighbour per day. Nearby neighbours greet you and respond to gestures.
 
-Your car waits on Bevan Avenue. Approach its driver's side and press E. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Town traffic follows the streets; taxis can be called from taxi stands.
+Your personal car parks near your home. Press **E** at the driver’s door of your car or a town vehicle. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Pickups share the streets with ordinary cars and occasional roadsters. Taking over a moving town car puts its driver back on foot. Calling your car still brings your personal vehicle.
 
-**Shared cars online.** When friends visit, everyone's car is in town and seats four. Beside your own car, **F – Car settings** opens **Car security**: choose who can drive it (**Everyone**, **Friends only**, **Selected players** or **Owner only**, the default) and pick friends or allowed drivers from the players who have visited. Your choice is saved with your game, and your friends list is kept with your settings. Anyone can press E at a friend's car to ride along: the driver's door gives you the wheel when the seat is free and you're allowed, otherwise a passenger seat. Passengers have no controls, are seen sitting in the car by everyone, and get out with E when the car stops. When the driver gets out, the passengers stay in their seats. Your car arrives at the lot you choose in town and leaves with you. Cars stop for friends on foot just as for the townsfolk: drive into a friend and they take the same cartoon tumble (everyone sees it, and they're back up in about three seconds); creep into them and you only nudge them along.
+**Shared cars online.** Only the owner drives a personal car. Once a player takes the wheel, friends can press **E** to take a passenger seat and get out when the car stops. Passengers stay seated when the driver gets out. Public cars are available to any player, and the host assigns each seat. Multiplayer assigns a home lot for each visit. You arrive at its front door and your personal car parks nearby. Your single-player address stays in your save. Cars stop for friends on foot. A moving car can knock a friend over, and a slow car nudges them along.
+
+Red crabs scuttle along the beach. Walk up and press **E** to pick one up. Surf follows the shoreline, birds and evening crickets favour leafy neighbourhoods, and the soundtrack plays in Town Overview.
 
 Choose your playable character during creation or at the wardrobe. **C** switches camera views; **B** opens actions and gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** opens the journal.
 
@@ -189,7 +191,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | Space | Brake (hold during a taxi ride to hurry it along) |
 | H | Horn |
 | E | Get out |
-| F (by your car) | Car security: choose who can drive it |
+| E (driver’s door) | Drive your car or a town vehicle |
 
 | In the sea · playing together | |
 | --- | --- |
@@ -198,7 +200,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | V (hold) · N | Talk to players near you · mute your microphone |
 | P | People & friends: mute, block, friend requests, join friends (see `Docs/SOCIAL.md`) |
 | Y | Answer a friend's town invitation |
-| E (friend's car) | Drive it if they let you, or ride along as a passenger |
+| E (friend's car) | Ride along as a passenger |
 | E (friend's held-out hand) | Shake hands |
 
 | Photo mode | |
@@ -246,7 +248,7 @@ Rendering uses Unity's built-in deferred pipeline, shared materials, static batc
 
 ## Verification
 
-For the current Meshy expansion, run `Tools/test_expansion_on_d.ps1`. It checks the four imported NPCs, conversations, animation and navigation, Buddy's follow/stay behavior, driving and wheel motion, boat routes, retained sailboats, the cottage, and rain controls including save/reload and small-screen layouts. It writes a fresh result and rendered screenshots to `Reports/Sidney/ExpansionAudit`. `Tools/package_expansion_on_d.ps1` packages the passing build and verifies the ZIP. These tools keep their temporary data and isolated test saves on D:.
+For the current Meshy expansion, run `Tools/test_expansion_on_d.ps1`. It checks the four imported NPCs, conversations, animation and navigation, removal of the old bandana dog, driving and wheel motion, boat routes, retained sailboats, the cottage, and rain controls including save/reload and small-screen layouts. It writes a fresh result and rendered screenshots to `Reports/Sidney/ExpansionAudit`. `Tools/package_expansion_on_d.ps1` packages the passing build and verifies the ZIP. These tools keep their temporary data and isolated test saves on D:.
 
 The following reports describe earlier development milestones and are retained for reference:
 

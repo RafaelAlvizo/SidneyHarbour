@@ -15,6 +15,7 @@ namespace SidneyHarbor.Game
     public class SidVoice : MonoBehaviour
     {
         public static SidVoice I;
+        internal static bool SessionActive => SidOnline.InSession && !SidOnline.PersonalTown;
         public const float MinRange = 8, MaxRange = 48;
         /// <summary>Within this distance a voice plays at its full volume.</summary>
         public const float NearDistance = 2.5f;
@@ -111,6 +112,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ network (SidNetPlayerSocial)
         internal static void Receive(SidNetPlayer from, ushort seq, byte[] data)
         {
+            if (!SessionActive) return;
             Received++;
             if (!from || from.IsOwner || SidSocial.IsBlocked(from.SocialId)) return;
             if (!from.Speaker) from.Speaker = SidVoiceSpeaker.Attach(from);
@@ -128,9 +130,9 @@ namespace SidneyHarbor.Game
         void Update()
         {
             var s = SidSave.Settings;
-            bool session = SidOnline.InSession && SidNetPlayer.Local;
+            bool session = SessionActive && SidNetPlayer.Local;
             Range = session ? SidNetPlayer.VoiceRange : Mathf.Clamp(s.voiceRange, MinRange, MaxRange);
-            bool want = (s.voiceOn && session) || Testing;
+            bool want = (s.voiceOn && session) || (Testing && !SidOnline.PersonalTown);
             if (want && (deviceTimer -= Time.unscaledDeltaTime) <= 0) { deviceTimer = 2; RefreshDevices(); }     // only while voice is in use
             if (want && !clip && !TestTone && Time.unscaledTime >= restartAt) StartMic();
             else if (!want && (clip || State != Mic.Off)) StopMic(Mic.Off);

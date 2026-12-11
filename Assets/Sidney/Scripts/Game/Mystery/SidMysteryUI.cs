@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,6 +14,8 @@ namespace SidneyHarbor.Game
         public const float W = ArcGame.W, H = ArcGame.H;
         public GameObject Root { get; private set; }
         public RectTransform Stage { get; private set; }
+        /// <summary>The layer over the stage that a redraw leaves alone: the team's faces and chat (MysChat).</summary>
+        public RectTransform Dock { get; private set; }
         public string Name { get; private set; }
         public bool Alive => Root;
         Action closed; bool closing;
@@ -27,6 +30,9 @@ namespace SidneyHarbor.Game
             ((RectTransform)dim.transform).Fill();
             s.Root = dim.gameObject;
             s.Stage = ArcFit.Make(dim.transform, new Vector2(W, H), "Stage", 1.25f);
+            s.Dock = ArcFit.Make(dim.transform, new Vector2(W, H), "Dock", 1.25f);
+            MysChat.CloseWindow();
+            MysChat.Attach(s);
             Top = s;
             MysAuto.Step = null;
             // pushed before the screen it replaces goes, so the stack never empties in between (the mode the first
@@ -45,7 +51,7 @@ namespace SidneyHarbor.Game
             if (closing) return;
             closing = true;
             if (music && SidAudio.I && (Top == null || Top == this || !Top.music)) SidAudio.I.forcedTrack = null;
-            if (Top == this) { Top = null; MysAuto.Step = null; }
+            if (Top == this) { Top = null; MysAuto.Step = null; MysChat.ScreensClosed(); }
             try { closed?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
         }
 
@@ -367,11 +373,26 @@ namespace SidneyHarbor.Game
             return r;
         }
 
-        /// <summary>A role's picture in its colour ring (the deck's investigator, else the role's emoji).</summary>
-        public static void RoleFace(Transform parent, MysRole role, float cx, float cy, float size)
+        /// <summary>A player's own avatar illustration in a ring (a monogram of their name when they have no picture).</summary>
+        public static Image Avatar(Transform parent, MysMember m, Color ring, float cx, float cy, float size)
         {
-            var pic = SidMysteryArt.Role(role);
-            if (pic) { Portrait(parent, pic, MysRoles.Name(role), MysRoles.Tint(role), cx, cy, size); return; }
+            var r = Portrait(parent, SidMysteryArt.FaceOf(m), m != null ? m.name : "?", ring, cx, cy, size);
+            r.name = "Avatar " + (m != null ? m.name : "?");
+            return r;
+        }
+
+        /// <summary>Who plays a role, in the role's colour ring: their own avatar illustration (both of them, side by
+        /// side, when two share it); the role's emoji while nobody holds it.</summary>
+        public static void RoleFace(Transform parent, MysTeam t, MysRole role, float cx, float cy, float size)
+        {
+            var who = t != null ? t.members.Where(m => MysRoles.Has(m.roles, role)).ToList() : new List<MysMember>();
+            if (who.Count == 1) { Avatar(parent, who[0], MysRoles.Tint(role), cx, cy, size); return; }
+            if (who.Count > 1)
+            {
+                float each = size * 0.74f, step = each * 0.8f, x0 = cx - step * (who.Count - 1) / 2f;
+                for (int i = 0; i < who.Count; i++) Avatar(parent, who[i], MysRoles.Tint(role), x0 + i * step, cy, each);
+                return;
+            }
             var disc = ArcUI.Panel(parent, MysRoles.Tint(role), 0, 0, size, size, SidUI.Circle, "Role disc"); disc.rectTransform.CC(cx, cy, size, size);
             ArcUI.Emoji(disc.transform, MysRoles.Emoji(role), size / 2, size / 2, size * 0.6f);
         }
@@ -485,6 +506,75 @@ namespace SidneyHarbor.Game
             }, 0, 0, size, size, "Hotspot hit");
             b.gameObject.AddComponent<SidHover>();
             return b;
+        }
+    }
+
+    /// <summary>The Observer's magnifying glass: it follows the pointer over a picture, and the things to find only show
+    /// (their sparkle fading in) when the glass comes near them, so the picture has to be searched.  Nobody gets stuck:
+    /// after a few seconds without a find, the next one starts to glimmer on its own.</summary>
+    public sealed class MysLens : MonoBehaviour
+    {
+        const float Near = 80, Far = 210, HintAfter = 6f;
+        /// <summary>Where the glass is held, in the picture's own design pixels (the walk-through audit; null: the pointer).</summary>
+        public static Vector2? Held;
+        RectTransform area, lens; RectTransform[] spots; CanvasGroup[] groups; bool[] found; float idle;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Held = null; }
+
+        public static MysLens On(RectTransform area, Button[] hits)
+        {
+            var l = area.gameObject.AddComponent<MysLens>();
+            l.area = area;
+            l.spots = new RectTransform[hits.Length]; l.groups = new CanvasGroup[hits.Length]; l.found = new bool[hits.Length];
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (!hits[i]) { l.found[i] = true; continue; }
+                l.spots[i] = (RectTransform)hits[i].transform.parent;
+                l.groups[i] = l.spots[i].gameObject.AddComponent<CanvasGroup>(); l.groups[i].alpha = 0;
+            }
+            const float S = 210;
+            l.lens = ArcUI.Box(area, "Magnifying glass", 0, 0, S, S); l.lens.pivot = new Vector2(0.5f, 0.5f);
+            var cg = l.lens.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false;
+            var handle = ArcUI.Panel(l.lens, SidMysteryArt.Wood, 0, 0, 30, 110, SidUI.Pill, "Handle"); handle.rectTransform.CC(S / 2 + 106, S / 2 + 106, 30, 110); handle.rectTransform.localEulerAngles = new Vector3(0, 0, 45);
+            ArcUI.Img(l.lens, SidUI.Ring, SidMysteryArt.BrassDark, -3, -3, S + 6, S + 6);
+            ArcUI.Img(l.lens, SidUI.Ring, SidMysteryArt.BrassLight, 3, 3, S - 6, S - 6);
+            ArcUI.Panel(l.lens, ArcUI.A(Color.white, 0.14f), 10, 10, S - 20, S - 20, SidUI.Circle, "Glass");
+            var shine = ArcUI.Panel(l.lens, ArcUI.A(Color.white, 0.5f), 44, 38, 46, 18, SidUI.Pill, "Shine"); shine.rectTransform.localEulerAngles = new Vector3(0, 0, 30);
+            l.lens.gameObject.SetActive(false);
+            return l;
+        }
+
+        /// <summary>One was found: it stays in view, and the wait for a hint starts again.</summary>
+        public void Found(int i) { if (i >= 0 && i < found.Length) found[i] = true; idle = 0; }
+
+        void Update()
+        {
+            Vector2 at;
+            if (Held.HasValue) at = Held.Value;
+            else
+            {
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(area, Input.mousePosition, null, out var local);
+                var r = area.rect; at = new Vector2(local.x - r.xMin, r.yMax - local.y);
+            }
+            bool inside = at.x >= 0 && at.y >= 0 && at.x <= area.rect.width && at.y <= area.rect.height;
+            if (lens.gameObject.activeSelf != inside) lens.gameObject.SetActive(inside);
+            if (inside) { lens.anchoredPosition = new Vector2(at.x, -at.y); lens.SetAsLastSibling(); }
+            idle += Time.unscaledDeltaTime;
+            bool hinted = false;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (!groups[i]) continue;
+                float a = 1;
+                if (!found[i])
+                {
+                    var p = spots[i].anchoredPosition;
+                    float d = Vector2.Distance(at, new Vector2(p.x, -p.y));
+                    a = inside ? Mathf.Clamp01((Far - d) / (Far - Near)) : 0;
+                    if (!hinted && idle > HintAfter) { hinted = true; a = Mathf.Max(a, 0.4f + 0.25f * Mathf.Sin(Time.unscaledTime * 4f)); }
+                }
+                groups[i].alpha = Mathf.MoveTowards(groups[i].alpha, a, Time.unscaledDeltaTime * 5f);
+            }
         }
     }
 }

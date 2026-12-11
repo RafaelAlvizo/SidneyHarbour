@@ -69,7 +69,7 @@ namespace SidneyHarbor.EditorTools
             Stitchery(portals);             // The Stitchery (SidneyStitchery.cs): in place of Coastal Threads, from its shop POI's "venue"
             DeptStore(portals);             // Sidney Harbour Department Store (SidneyDeptStore.cs): on the three lots the town-plan proposal cleared, from its shop POI's "venue"
             Bank(portals);                  // Sidney Harbour Bank (SidneyBank.cs): in place of Woods & Co. and the house beside it, from its shop POI's "venue"
-            GraceHouse(portals);            // Grace's House (SidneyGraceHouse.cs): Grace Mitchell's home on Mount Baker Avenue, from the layout's "estate" POI
+            GraceHouse(portals);            // Grace's House (SidneyGraceHouse.cs): Grace Mitchell's home on Needle Street, from the layout's "estate" POI
             Apartments(portals);
             HomeAndCounterMarkers(root, homeDoor);
             Physics.SyncTransforms();
@@ -1834,7 +1834,7 @@ namespace SidneyHarbor.EditorTools
                 Door(lobby, room.L(0, 1.0f, room.hd - 0.35f), "Out to the street", "Leave", outside, false, 1.8f);
                 Lobby(lobby, room, roofSpot, n);
                 FinishRoom(lobby, room, "lobby");
-                var st = parent.gameObject.AddComponent<SidStore>(); st.id = "flats_" + n; st.label = flats; st.kind = SidStore.Kind.Apartment; st.outside = outside; st.room = lobby.GetComponent<SidRoom>();
+                var st = parent.gameObject.AddComponent<SidStore>(); st.id = "flats_" + (n >= 13 ? n + 1 : n); st.label = flats; st.kind = SidStore.Kind.Apartment; st.outside = outside; st.room = lobby.GetComponent<SidRoom>();
                 // the lift back down on the roof: a little lift-house door
                 var down = Spot(lobby, "Lobby from roof", room.L(-room.hw + 1.4f, 0.05f, -room.hd + 1.6f), room.Yaw(0));
                 Door(parent, arrive + Vector3.up * 1.0f, "Lift to the lobby", "Go down", down, true, 1.8f);
@@ -1874,7 +1874,7 @@ namespace SidneyHarbor.EditorTools
         }
 
         static readonly string[] FlatNames = { "Seaview Apartments", "Harbour Lofts", "Beacon Flats", "Marina Court", "Bevan House", "Tulista Terrace", "Roberts Bay Rooms",
-            "Lochside Lofts", "Saanich View", "Orchard Court", "Gulf Islands House", "Shoal Harbour Flats", "Iroquois Court", "Resthaven Rooms", "Ocean Terrace" };
+            "Lochside Lofts", "Saanich View", "Orchard Court", "Gulf Islands House", "Shoal Harbour Flats", "Iroquois Court", "Ocean Terrace" };
 
         static void Lobby(Transform parent, Room r, Transform roofSpot, int index)
         {

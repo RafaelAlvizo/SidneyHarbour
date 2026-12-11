@@ -132,9 +132,8 @@ namespace SidneyHarbor.Game
         readonly List<(Renderer r, UnityEngine.Rendering.ShadowCastingMode mode)> shells = new List<(Renderer, UnityEngine.Rendering.ShadowCastingMode)>();
         readonly List<GameObject> openShells = new List<GameObject>();
         readonly List<Renderer> frontProps = new List<Renderer>();
-        readonly List<(GameObject g, int layer)> seenThrough = new List<(GameObject, int)>();
+        readonly SidRoomSeeThrough seenThrough = new SidRoomSeeThrough();
         Transform preparedRoom; bool warned;
-        const int IgnoreRaycast = 2;
 
         void Present(bool on)
         {
@@ -161,7 +160,7 @@ namespace SidneyHarbor.Game
                 }
                 // the pointer looks in over the front wall and through where the ceiling is: their collision boxes still
                 // keep everyone in the room, but a click goes through them to the floor it is on
-                foreach (var (g, _) in seenThrough) if (g) g.layer = IgnoreRaycast;
+                seenThrough.Set(true);
                 SidClickMove.Areas = this;
                 EnsureHud();
                 if (exitButton) exitButton.gameObject.SetActive(true);
@@ -174,7 +173,7 @@ namespace SidneyHarbor.Game
                 foreach (var (r, mode) in shells) if (r) r.shadowCastingMode = mode;
                 foreach (var g in openShells) if (g) g.SetActive(false);
                 foreach (var r in frontProps) if (r) r.forceRenderingOff = false;
-                foreach (var (g, layer) in seenThrough) if (g) g.layer = layer;
+                seenThrough.Set(false);
                 if (ReferenceEquals(SidClickMove.Areas, this)) SidClickMove.Areas = null;
                 if (exitButton) exitButton.gameObject.SetActive(false);
                 TurnButtons(true);
@@ -188,13 +187,9 @@ namespace SidneyHarbor.Game
             var room = Room;
             if (!room || preparedRoom == room) return;
             preparedRoom = room;
-            shells.Clear(); openShells.Clear(); frontProps.Clear(); seenThrough.Clear();
+            shells.Clear(); openShells.Clear(); frontProps.Clear();
             // the collision boxes of the ceiling and of the front wall (SidneyCafe.CafeRoom: "Ceiling", and the "Wall" at +z)
-            foreach (Transform t in room)
-            {
-                if (!t.GetComponent<BoxCollider>() || t.GetComponent<Renderer>()) continue;
-                if (t.name == "Ceiling" || (t.name == "Wall" && room.InverseTransformPoint(t.position).z > HalfDepth)) seenThrough.Add((t.gameObject, t.gameObject.layer));
-            }
+            seenThrough.Find(room, room, HalfDepth);
             var mesh = Resources.Load<Mesh>(OpenRoomMesh);
             var shell = room.Find("Coffee shop shell");
             if (mesh && shell)
@@ -371,12 +366,11 @@ namespace SidneyHarbor.Game
                 if (hint.text == Hint) hint.text = "";         // (empty: the HUD writes its own hint again)
                 hint = null;
             }
+            // (switched off outright, whatever they look like: the HUD only ever shows and hides the row they stand in)
             foreach (var name in new[] { "View controls/Button Turn left", "View controls/Button Turn right" })
             {
                 var b = SidHUD.I.transform.Find(name);
-                var g = b ? b.GetComponent<CanvasGroup>() : null;
-                if (!g) continue;
-                g.alpha = shown ? 0.83f : 0; g.interactable = shown; g.blocksRaycasts = shown;
+                if (b && b.gameObject.activeSelf != shown) b.gameObject.SetActive(shown);
             }
         }
     }

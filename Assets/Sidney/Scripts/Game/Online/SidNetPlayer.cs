@@ -58,11 +58,16 @@ namespace SidneyHarbor.Game
 
         static readonly int SpeedId = Animator.StringToHash("Speed"), GroundedId = Animator.StringToHash("Grounded"), ActNumId = Animator.StringToHash("ActId");
 
-        void Awake() { netTransform = GetComponent<NetworkTransform>(); }
+        void Awake() { townCars = new NetworkList<TownCarFrame>(); netTransform = GetComponent<NetworkTransform>(); }
 
         public override void OnNetworkSpawn()
         {
             All.Add(this);
+            if (OwnerClientId == NetworkManager.ServerClientId)
+            {
+                caughtCrabs.OnValueChanged += CrabMaskChanged;
+                SidBeachCrab.Refresh(true, caughtCrabs.Value);
+            }
             name = "Online player " + OwnerClientId + (IsOwner ? " (you)" : "");
             if (IsOwner)
             {
@@ -83,6 +88,12 @@ namespace SidneyHarbor.Game
 
         public override void OnNetworkDespawn()
         {
+            if (OwnerClientId == NetworkManager.ServerClientId)
+            {
+                caughtCrabs.OnValueChanged -= CrabMaskChanged;
+                SidBeachCrab.Refresh(false, 0);
+            }
+            ClearTownCars();
             HandshakeDespawned();
             JobsDespawned();
             MysteryDespawned();
@@ -125,6 +136,7 @@ namespace SidneyHarbor.Game
         void LateUpdate()
         {
             if (!IsSpawned) return;
+            SyncTownCars();
             if (IsOwner) Publish(); else Present();
             MotionTick();
             HouseTick();
@@ -187,7 +199,7 @@ namespace SidneyHarbor.Game
             if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId) && !pl.Tumbling) f |= Airborne;     // (a tumble's hop is no jump)
             // taxis are not shared yet: hide rather than float down the road (a car seat the host gave us is shown in the car)
             if (pl.RidingIn || (pl.InVehicle && !(Local && Local.InSeat))) f |= Hidden;
-            if (SidCustomizer.Creating) f |= Hidden;              // still making their character: nobody sees a stand-in body
+            if (SidCustomizer.Creating || SidHousing.I && SidHousing.I.Choosing) f |= Hidden; // appear once the player has a body and an address
             if (pl.InInterior) f |= Interior;
             if (pl.Tumbling) f |= Tumbled;
             if (SidMenu.PauseOpen) f |= Paused;

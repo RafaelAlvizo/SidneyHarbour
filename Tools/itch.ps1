@@ -29,7 +29,23 @@ function Repo { & git.exe -C $projectRoot @args }
 Step '1/4  Checking this PC'
 if (-not (Test-Path -LiteralPath $butler)) { Stop-With "butler (the itch.io uploader) is not at $butler. See Docs\RELEASE.md." }
 if (-not (Test-Path -LiteralPath $creds)) { Stop-With "butler is not signed in to itch.io. Run once:`n    `"$butler`" -i `"$creds`" login" }
-if (Test-Path -LiteralPath (Join-Path $projectRoot 'Temp\UnityLockfile')) { Stop-With 'Unity has this project open. Close Unity, then run Itch.cmd again.' }
+$lock = Join-Path $projectRoot 'Temp\UnityLockfile'
+if (Test-Path -LiteralPath $lock) {
+    if (Get-Process -Name Unity -ErrorAction SilentlyContinue) { Stop-With 'Unity has this project open. Close Unity, then run Itch.cmd again.' }
+    # Unity is gone, so this file is left over from a closed editor. Take it exclusively, then delete it.
+    $lockHandle = $null
+    try {
+        $lockHandle = [System.IO.FileStream]::new(
+            $lock, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite,
+            [System.IO.FileShare]::None, 4096, [System.IO.FileOptions]::DeleteOnClose)
+    } catch [System.IO.FileNotFoundException] {
+    } catch {
+        Stop-With "Cannot clear the leftover Unity lock file. Close Unity and check access to ${lock}: $($_.Exception.Message)"
+    } finally {
+        if ($null -ne $lockHandle) { $lockHandle.Dispose() }
+    }
+    Write-Host '       Cleared a leftover Unity lock file (Unity is not running).'
+}
 $current = (Repo rev-parse --abbrev-ref HEAD).Trim()
 if ($current -ne $Branch) { Stop-With "You are on branch '$current'. Itch.cmd publishes ${Branch}: switch to it first (git checkout $Branch)." }
 # Reports/ only holds build logs, so it does not count as unfinished work.

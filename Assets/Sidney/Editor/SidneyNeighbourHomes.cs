@@ -78,14 +78,15 @@ namespace SidneyHarbor.EditorTools
 
         // ================================================================================================ producer
         /// <summary>The homes, their yards and hedges, from sidney_cozy.json "homes".  buildings: the "Cozy buildings" parent.</summary>
-        public static List<SidNeighbourHome> Build(Transform cozy, Transform buildings)
+        public static List<SidNeighbourHome> Build(Transform cozy, Transform buildings, List<Home> selected = null)
         {
             Log.Clear(); metaCache = null;
             var made = new List<SidNeighbourHome>();
             if (SidneyCozyTown.Data == null || !buildings) { Log.Add("no cozy data or no Cozy buildings: no homes"); return made; }
-            var homes = ReadHomes(SidneyCozyTown.Data);
+            var homes = selected ?? ReadHomes(SidneyCozyTown.Data);
             if (homes.Count == 0) { Log.Add("no homes in sidney_cozy.json"); return made; }
-            var yards = new GameObject(YardsRoot).transform; yards.SetParent(cozy, false);
+            var yards = cozy.Find(YardsRoot);
+            if (!yards) { yards = new GameObject(YardsRoot).transform; yards.SetParent(cozy, false); }
             var grass = SidneyCozyTown.Mat("M_Grass"); var curb = SidneyCozyTown.Mat("M_ConcreteSmooth"); var paving = SidneyCozyTown.Mat("M_Pavers");
             foreach (var id in homes.Select(h => h.id).Distinct()) SidneyRebuild.RemapToShared(CozyDir + id + ".fbx");
             var hedgeLines = new List<(Vector3 a, Vector3 b, SidNeighbourYard yard)>();
@@ -115,8 +116,9 @@ namespace SidneyHarbor.EditorTools
                 var home = go.AddComponent<SidNeighbourHome>();
                 home.street = h.street; home.design = h.type; home.was = h.was;
                 home.lotCenter = h.lotC; home.lotSize = h.lotS; home.lotYaw = h.lotYaw; home.gateWidth = GateWidth;
-                var gate = h.L(0, h.FrontZ); gate.y = Ground(gate); home.gate = gate;
-                var steps = h.pos + fwd * porch; steps.y = Ground(steps); home.steps = steps;
+                float stepsX = m.F("stepsX");
+                var gate = h.L(stepsX, h.FrontZ); gate.y = Ground(gate); home.gate = gate;
+                var steps = h.pos + right * stepsX + fwd * porch; steps.y = Ground(steps); home.steps = steps;
                 made.Add(home);
 
                 // ---- the yard
@@ -166,6 +168,20 @@ namespace SidneyHarbor.EditorTools
                 + lawns + " lawns, " + made.Count + " front paths, " + pieces + " hedge runs, " + carved + " hedge gaps left round things that stand on a lot line");
             foreach (var l in Log) Debug.Log("SIDNEY_HOMES " + l);
             return made;
+        }
+
+        internal static void FinishCollision(IEnumerable<SidNeighbourHome> homes)
+        {
+            foreach (var home in homes)
+            {
+                var go = home.gameObject;
+                SidneyScenePolish.RepairKit(go.transform);
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh && m.name != SidHouseGrounding.ApproachName
+                    && Enumerable.Range(0, m.sharedMesh.subMeshCount).Any(i => m.sharedMesh.GetIndexCount(i) >= 3)))
+                    mf.gameObject.AddComponent<MeshCollider>().sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
+                var box = go.GetComponent<BoxCollider>();
+                if (box) { var s = box.size; box.size = new Vector3(Mathf.Max(1, s.x - 1.2f), s.y * 0.6f, Mathf.Max(1, s.z - 1.2f)); box.center = new Vector3(box.center.x, box.size.y / 2, box.center.z); }
+            }
         }
 
         static void Static(GameObject g) { foreach (var t in g.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic); }
@@ -389,16 +405,7 @@ namespace SidneyHarbor.EditorTools
                 // flower boxes, and a slimmer box inside the walls)
                 var made = Build(cozy, buildings);
                 log.AddRange(Log);
-                foreach (var home in made)
-                {
-                    var go = home.gameObject;
-                    SidneyScenePolish.RepairKit(go.transform);
-                    foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh && m.name != SidHouseGrounding.ApproachName
-                        && Enumerable.Range(0, m.sharedMesh.subMeshCount).Any(i => m.sharedMesh.GetIndexCount(i) >= 3)))
-                        mf.gameObject.AddComponent<MeshCollider>().sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
-                    var box = go.GetComponent<BoxCollider>();
-                    if (box) { var s = box.size; box.size = new Vector3(Mathf.Max(1, s.x - 1.2f), s.y * 0.6f, Mathf.Max(1, s.z - 1.2f)); box.center = new Vector3(box.center.x, box.size.y / 2, box.center.z); }
-                }
+                FinishCollision(made);
                 Physics.SyncTransforms();
 
                 // 7. the navmesh (townsfolk walk round the homes and their hedges), save, then the map

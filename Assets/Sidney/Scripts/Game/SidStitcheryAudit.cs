@@ -9,11 +9,11 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in The Stitchery check (-sidneyStitcheryAudit [dir]): the acceptance criteria in the real game.
-    /// The shop stands where Coastal Threads was, on the south side of Beacon Avenue next to Seaside Florist; the old shop is gone;
+    /// The shop stands at Needle Street on the north side of Beacon Avenue, beside the restaurant; the old shop is gone;
     /// the neighbouring shops are still there and work; the sign is in view from across the street; the door in; a camera tour of
     /// the room; walking the aisles with the player's own controller and collision; every seat (the E prompt, sitting, standing up and
-    /// walking away, the taken one refusing); the thread wall, fabric shelves, hoop display, display tables, checkout and workshop
-    /// answering with a note only; the zones; the windows by day and by evening; the townsperson still seated after going out and
+    /// walking away, the taken one refusing); the thread wall, fabric shelves, hoop display, display tables and workshop
+    /// answering with a note, the checkout selling sewing supplies; the zones; the windows by day and by evening; the townsperson still seated after going out and
     /// back in; the door out.  -stitcheryQuick skips the screenshots.  checks.txt and the screenshots go to the folder given
     /// (default LocalToolData/StitcheryAudit next to the build).</summary>
     public sealed class SidStitcheryAudit : MonoBehaviour
@@ -112,7 +112,17 @@ namespace SidneyHarbor.Game
             Check(store.kind == SidStore.Kind.Shop, "it is a shop on the map (the phone map lists shops)");
             Check(SidStitchery.I && SidGame.Handlers.ContainsKey(SidKind.Stitchery), "Stitchery interaction handler registered");
             Check(!SidStore.All.Any(s => s && s.id == "wardrobe"), "Coastal Threads (the old clothes shop) is gone");
-            Check(store.outside.position.z < -10f && store.outside.position.z > -16f && store.outside.position.x < -31f && store.outside.position.x > -40f, "it stands on the south side of Beacon Avenue where Coastal Threads was (" + store.outside.position.ToString("F1") + ")");
+            var shopPoi = SidWorld.I.layout.L("pois").OfType<Dictionary<string, object>>().Single(p => p.S("id") == SidStitchery.StoreId);
+            var street = SidWorld.I.layout.L("infillStreets").OfType<Dictionary<string, object>>().Single(p => p.S("name") == "Needle Street");
+            var junctions = SidCozyData.Nodes.Where(n => Mathf.Abs(n.Value.x - street.F("x")) < .01f)
+                .OrderBy(n => n.Value.z).Select(n => n.Key).ToList();
+            var traffic = SidTraffic.I;
+            Check(traffic && traffic.enabled && traffic.Cars.Count > 0 && junctions.Count == 3
+                && traffic.ValidEdge(junctions[0], junctions[1]) && traffic.ValidEdge(junctions[1], junctions[2])
+                && traffic.Adj[junctions[1]].Count == 4, "ambient traffic runs and can use both blocks of Needle Street");
+            var frontage = shopPoi.V3("front");
+            Check(frontage.z > 0 && Vector3.Distance(frontage, store.outside.position) < 2.5f,
+                "the street door opens onto Beacon Avenue at Needle Street (" + store.outside.position.ToString("F1") + ")");
             var all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var kit = all.FirstOrDefault(t => t.name == "cozy_stitchery_0");
             Check(kit && Vector3.ProjectOnPlane(kit.position - store.outside.position, Vector3.up).magnitude < 2.5f, "the shop building (cozy_stitchery_0) is behind the door");
@@ -123,9 +133,26 @@ namespace SidneyHarbor.Game
             Check(kitCol.Length >= 1, "the building has its collision (" + kitCol.Length + " boxes)");
             foreach (var id in new[] { "supplies", "cafe", "library", "bank", "arcade", "restaurant", "books", "market", "flowers" })
                 Check(SidStore.Get(id) && SidStore.Get(id).outside && SidStore.Get(id).room, "neighbouring store \"" + id + "\" still has its door and room");
-            var nt0 = SidStore.Get("flowers");
-            Check(nt0 && nt0.outside && Mathf.Abs(nt0.outside.position.z - store.outside.position.z) < 3f && nt0.outside.position.x < store.outside.position.x,
-                "Seaside Florist is still next to it on the west (" + (nt0 ? Vector3.Distance(nt0.outside.position, store.outside.position).ToString("F1") + " m between the doors" : "missing") + ")");
+            var neighbour = SidStore.Get("restaurant");
+            Check(neighbour && neighbour.outside && Mathf.Abs(neighbour.outside.position.z - store.outside.position.z) < 3f && neighbour.outside.position.x < store.outside.position.x,
+                "The restaurant stands immediately west of The Stitchery (" + (neighbour ? Vector3.Distance(neighbour.outside.position, store.outside.position).ToString("F1") + " m between the doors" : "missing") + ")");
+
+            var park = SidWorld.I.layout.L("parks").OfType<Dictionary<string, object>>().Single(p => p.S("id") == "stitchery-garden");
+            var parkSize = SidneyJson.ToV2(park.L("size"));
+            var garden = new Rect(SidneyJson.ToV2(park.L("center")) - parkSize / 2, parkSize);
+            var parkSeats = FindObjectsByType<SidInteractable>(FindObjectsSortMode.None)
+                .Where(i => i.kind == SidKind.Seat && i.seat && Mathf.Abs(i.seat.position.y) < 2
+                    && garden.Contains(new Vector2(i.seat.position.x, i.seat.position.z))).ToList();
+            Check(parkSeats.Count == 4 && parkSeats.Select(i => i.transform.parent).Distinct().Count() == 2, "Stitchery Garden has two benches with two seats apiece");
+            foreach (var seat in parkSeats)
+            {
+                player.Teleport(seat.seat.position + seat.seat.forward, seat.seat.eulerAngles.y + 180);
+                game.Interact(seat);
+                yield return null;
+                Check(player.SeatedOn == seat, "sit on the park bench at " + seat.seat.position.ToString("F1"));
+                player.Stand();
+                Check(!player.IsSeated, "stand up from the park bench");
+            }
 
             // ---- the street front
             var outside = store.outside; var f = outside.forward; var right = Vector3.Cross(Vector3.up, f);
@@ -150,7 +177,7 @@ namespace SidneyHarbor.Game
             CameraAt(face + f * 8f - right * 7f + Vector3.up * 1.8f, face + Vector3.up * 2.8f, 55); yield return Capture("02-front-angle");
             CameraAt(face + f * 8f + right * 7f + Vector3.up * 1.8f, face + Vector3.up * 2.8f, 55); yield return Capture("03-front-angle-other");
             CameraAt(face + f * 3.8f + Vector3.up * 1.5f, face + Vector3.up * 1.4f, 62); yield return Capture("04-entrance-closeup");
-            CameraAt(face + f * 14f + Vector3.up * 5f - right * 12f, face - right * 8f + Vector3.up * 3f, 55); yield return Capture("05-with-seaside-florist");
+            CameraAt(face + f * 14f + Vector3.up * 5f + right * 12f, face + right * 8f + Vector3.up * 3f, 55); yield return Capture("05-with-restaurant");
             SidSave.State.minutes = 21.5f * 60;
             CameraAt(face + f * 14f + Vector3.up * 2.2f, face + Vector3.up * 4.0f, 52); yield return Capture("06-front-night", 2f);
             CameraAt(face + f * 5.5f + Vector3.up * 1.6f, face + Vector3.up * 2.4f, 58); yield return Capture("07-front-night-close", 0.8f);
@@ -237,7 +264,7 @@ namespace SidneyHarbor.Game
                 Check(!player.IsSeated && ok && player.GetComponent<CharacterController>().enabled, s.label + " " + n + ": stands up and walks away");
             }
 
-            // ---- the thread wall, fabrics, hoops, display tables, checkout and workshop answer with a note only
+            // ---- the thread wall, fabrics, hoops, display tables and workshop answer with a note only
             var points = SidInteractable.All.Where(i => i && i.kind == SidKind.Stitchery && i.id != "seat" && SidRoom.Of(i.transform) == store.room).ToList();
             Check(points.Count(p => p.id == "counter") == 1 && points.Count(p => p.id == "thread") == 1 && points.Count(p => p.id == "fabric") == 1 && points.Count(p => p.id == "hoops") == 1
                 && points.Count(p => p.id == "display") == 1 && points.Count(p => p.id == "craft") == 1,
@@ -251,7 +278,13 @@ namespace SidneyHarbor.Game
                 if (!tgt) results.Add("INFO " + pt.label + ": the prompt picked " + (player.Target ? player.Target.Prompt : "nothing") + " from " + at.ToString("F1"));
                 Check(tgt && PromptShows(pt.verb + " · " + pt.label), pt.id + " \"" + pt.label + "\": E prompt (" + (player.Target ? player.Target.Prompt : "none") + ")");
                 int before = errors; SidStitchery.Use(pt); yield return null;
-                Check(errors == before && !player.IsSeated && !SidWindows.HasOpen, pt.id + " \"" + pt.label + "\": answers with a note, no shopping or embroidery gameplay");
+                if (pt.id == "counter")
+                {
+                    Check(errors == before && SidWindows.HasOpen && game.Mode == SidGame.GameMode.Window, "the checkout opens the sewing supplies shop");
+                    SidWindows.CloseTop();
+                    yield return null;
+                }
+                else Check(errors == before && !player.IsSeated && !SidWindows.HasOpen, pt.label + " shows its display note");
             }
 
             // ---- zones for the gameplay to come; the windows
@@ -285,7 +318,7 @@ namespace SidneyHarbor.Game
             if (exit) { game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
             SidSave.State.minutes = 14 * 60;
 
-            // ---- Seaside Florist (next door) still works: in through its door and back out
+            // ---- Seaside Florist by the former store site still works: in through its door and back out
             var nt = SidStore.Get("flowers");
             if (nt)
             {

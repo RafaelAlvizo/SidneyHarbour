@@ -56,6 +56,8 @@ Shader "Sidney/Lit"
         half _SidneyPuddle;      // global puddle growth, lags the wetness
         float _SidneyFoliageClip;
         half _WetResponse, _Puddles;
+        half _SidCoastalFilm, _SidCoastalDusk;
+        half3 _SidCoastalHorizon;
         float4 _SidneyDryA[4];   // dry boxes (xz centre, xz half size) ...
         float4 _SidneyDryB[4];   // ... (cos yaw, sin yaw, bottom y, top y); unused slots have a negative size
         struct Input { float2 uv_MainTex; float4 color : COLOR; float3 worldPos; float3 viewDir; float3 worldNormal; float facing : VFACE; INTERNAL_DATA };
@@ -181,6 +183,11 @@ Shader "Sidney/Lit"
             half3 fill = alb * sky * _Fill * (0.35 + 0.65 * day);
             half3 rimC = alb * half3(1.0, 0.86, 0.68) * rim * _Rim * (0.3 + 0.7 * day);
             o.Emission = fill + rimC + _EmissionColor.rgb * lerp(1, _SidneyNight, _NightOnly);
+            // The existing weather mask limits the film to exposed pavement and dries it after rain.
+            half film = _SidCoastalFilm * _Puddles * rainWet;
+            o.Smoothness = lerp(o.Smoothness, .73, film);
+            half3 reflectedSky = lerp(sky, _SidCoastalHorizon, _SidCoastalDusk * .8);
+            o.Emission += reflectedSky * film * (.035 + .34 * rim) * (1 - _SidneyNight);
             o.Alpha = 1;
         }
         ENDCG
