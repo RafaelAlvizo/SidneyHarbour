@@ -75,7 +75,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(2.2f);                        // the entrance finishes
 
             // ---- content
-            Check(T.TextOf("single-player") == "Single Player" && T.TextOf("multiplayer") == "Multiplayer" && T.TextOf("settings") == "Settings" && T.TextOf("exit") == "Exit", "the four buttons carry the approved labels");
+            Check(T.TextOf("single-player") == "Single Player" && T.TextOf("multiplayer") == "Play Together" && T.TextOf("settings") == "Settings" && T.TextOf("exit") == "Exit", "the four buttons carry the approved labels");
             Check(T.TextOf("logo-welcome") == "WELCOME TO", "the logo says WELCOME TO");
             Check(string.Concat(T.Letters.Select(l => l == null ? " " : l.text)) == "SIDNEY HARBOUR", "the arched lettering spells SIDNEY HARBOUR");
             Check(T.Visible("login-button") != SidAccount.Automated, "the top-left account button is shown (hidden only in automated runs)");
@@ -225,10 +225,10 @@ namespace SidneyHarbor.Game
                 Check(T.Enabled("single-player") && T.Enabled("multiplayer"), "signed in: Single Player and Multiplayer are enabled");
                 Check(T.Visible("tutorial") && !T.Visible("play-hint"), "signed in: the tutorial link is shown, the hint is not");
 
-                // Multiplayer: the Play together window, on its public towns tab
-                Check(T.Press("multiplayer"), "Multiplayer can be pressed");
+                // Play Together (SH-044): its own UI Toolkit screen (SidPlayTogetherAudit walks it)
+                Check(T.Press("multiplayer"), "Play Together can be pressed");
                 yield return new WaitForSecondsRealtime(0.8f);
-                Check(game.Mode == SidGame.GameMode.Window && GameObject.Find("Modal Play together") != null, "Multiplayer opens the Play together window");
+                Check(game.Mode == SidGame.GameMode.Window && SidPlayTogetherScreen.Current != null, "Play Together opens its screen");
                 yield return Shot("multiplayer-window");
                 SidWindows.CloseTop(); yield return new WaitForSecondsRealtime(0.5f);
                 Check(game.Mode == SidGame.GameMode.Menu && T != null && T.Ready && T.Visible("single-player"), "closing it returns to the title");
@@ -238,7 +238,7 @@ namespace SidneyHarbor.Game
                 {
                     Check(T.Press("single-player"), "Single Player can be pressed");
                     yield return new WaitForSecondsRealtime(0.8f);
-                    Check(game.Mode == SidGame.GameMode.Window && GameObject.Find("Modal Play together") != null, "Single Player opens the Play window (here: nothing to host on, so it says why)");
+                    Check(game.Mode == SidGame.GameMode.Window && SidPlayTogetherScreen.Current != null, "Single Player opens the Play window (here: nothing to host on, so it says why)");
                     yield return Shot("single-player-window");
                     SidWindows.CloseTop(); yield return new WaitForSecondsRealtime(0.5f);
                     Check(game.Mode == SidGame.GameMode.Menu && T != null && T.Ready, "closing it returns to the title");

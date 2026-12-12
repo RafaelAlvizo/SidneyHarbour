@@ -1,0 +1,405 @@
+/* Sidney Harbour · Play Together (SH-044): styles for SidPlayTogether.uxml.
+   Reference: the approved interactive prototype (sidney-multiplayer-menu.vercel.app, styles.css), a 1920 x 1080 stage whose Figma values
+   (file zCzvjVCu2T98WzEOjVVImR, page "Ready to review") are multiplied by 1.6 for 50+ readability.  Every number below is the prototype's.
+   Colours: card paper #F7F4E2, button face #F8F6E7, outline / lip navy #2D4361, text navy #2E4563, primary blue #2A75D4 with cream text
+   #FAF9EE, focus ring #6AA0F4, badge teal #4DBC9D, hint bar #1A3355 at 90 %.
+   Fonts: Sour Gummy SemiBold for headings and town names, Quicksand for everything else (Medium body, SemiBold counts, Bold buttons).
+   Text boxes are given the prototype's line heights (single lines: a fixed height; wrapped text: a <line-height> tag set in code). */
+
+.pt-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+
+/* the soft edge darkening over the painted harbour (prototype .bg-tint: a radial navy wash, drawn into a texture by SidPlayTogetherScreen) */
+.pt-vignette {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* ------------------------------------------------------------ layers: each fills the screen and centres its card */
+.pt-layer {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+/* dialogs dim everything under them by half.  The game renders in linear colour, where UI alpha blends in linear light: 76 % black
+   halves the picture as the prototype's 50 % does in a browser (measured for the pause menu, Docs/PAUSE_MENU.md). */
+.pt-scrim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.76);
+}
+
+/* ------------------------------------------------------------ cards: 3.2 px navy outline, 96 px corners, a 6.4 px navy lip below */
+.pt-card { flex-shrink: 0; }
+.pt-card__lip {
+    position: absolute;
+    left: 0; right: 0; top: 6.4px; bottom: -6.4px;
+    border-radius: 96px;
+    background-color: rgb(46, 69, 99);
+}
+.pt-card__face {
+    border-width: 3.2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 96px;
+    background-color: rgb(247, 244, 226);
+}
+.pt-card--main { width: 1180px; }
+.pt-card__face--main { padding: 56px 80px 64px 80px; }
+.pt-card--dlg { width: 900px; }
+.pt-card__face--dlg { padding: 64px 72px 60px 72px; align-items: center; }
+.pt-card--intro { width: 1240px; }
+.pt-card__face--intro { padding: 52px 84px 52px 84px; }
+
+/* ------------------------------------------------------------ text */
+.pt-text {
+    margin: 0; padding: 0;
+    color: rgb(46, 69, 99);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.pt-head { align-items: center; padding-left: 60px; padding-right: 60px; }
+.pt-h1 {
+    font-size: 70.4px;
+    height: 77.4px;
+    letter-spacing: 0.7px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
+}
+.pt-lede { font-size: 32px; height: 41.6px; margin-top: 8px; }
+.pt-head--intro .pt-lede { margin-top: 10px; }
+.pt-lede--wrap { height: auto; white-space: normal; }
+
+/* ------------------------------------------------------------ Towns you can visit */
+.pt-list-area { flex-direction: column; }
+.pt-sec-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 44px;
+    min-height: 68px;
+}
+.pt-h2 {
+    font-size: 44.8px;
+    height: 49.3px;
+    letter-spacing: 0.45px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
+    -unity-text-align: middle-left;
+}
+/* at most three rows show at a time (the card then just fits a 1080 p screen above the key hints); more scroll */
+.pt-towns {
+    margin-top: 18px;
+    max-height: 372px;
+    flex-shrink: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+}
+.pt-towns.is-loading { opacity: 0.45; }
+.pt-town {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 112px;
+    margin-top: 18px;
+    padding-left: 36px;
+    padding-right: 22px;
+    border-width: 3.2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 36px;
+    background-color: rgb(248, 246, 231);
+}
+.pt-town--first { margin-top: 0; }
+.pt-t-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 48px;
+    height: 52.8px;
+    letter-spacing: 0.48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
+    -unity-text-align: middle-left;
+}
+.pt-t-tag { font-size: 30.4px; margin-left: 14px; opacity: 0.6; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf"); }
+.pt-t-ppl {
+    flex-shrink: 0;
+    margin-left: 28px;
+    margin-right: 28px;
+    font-size: 30.4px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+}
+.pt-note {
+    margin-top: 18px;
+    font-size: 28.8px;
+    height: 112px;
+    white-space: normal;
+    opacity: 0.8;
+}
+.pt-open-mine { flex-direction: row; justify-content: center; margin-top: 60px; }
+
+/* ------------------------------------------------------------ no towns open */
+.pt-empty { display: none; align-items: center; padding-top: 30px; }
+.pt-art {
+    width: 268px; height: 238px;
+    margin-top: 8px;
+    background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-lighthouse.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.pt-h3 {
+    margin-top: 30px;
+    font-size: 54.4px;
+    height: 61px;
+    letter-spacing: 0.54px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
+}
+.pt-empty__p { margin-top: 12px; font-size: 35.2px; height: 45.8px; }
+.pt-empty .pt-btn { margin-top: 44px; }
+.pt-btn.pt-refresh-empty { position: absolute; top: 20px; right: 0; margin-top: 0; }
+
+/* ------------------------------------------------------------ dialogs */
+.pt-badge {
+    width: 120px; height: 120px;
+    flex-shrink: 0;
+    border-radius: 60px;
+    border-width: 3px;
+    border-color: rgb(45, 67, 97);
+    background-color: rgb(77, 188, 157);
+    align-items: center;
+    justify-content: center;
+}
+.pt-badge__icon {
+    width: 68px; height: 68px;
+    -unity-background-image-tint-color: rgb(45, 67, 97);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.pt-d-text { align-self: stretch; align-items: center; margin-top: 40px; }
+.pt-d-title {
+    font-size: 64px;
+    white-space: normal;
+    letter-spacing: 0.64px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
+}
+.pt-d-body { margin-top: 16px; max-width: 740px; font-size: 28.8px; white-space: normal; }
+.pt-d-stack { align-self: stretch; margin-top: 40px; }
+#pt-cancel { margin-top: 40px; }
+
+/* ------------------------------------------------------------ How Play Together Works */
+.pt-i-rows { margin-top: 44px; }
+.pt-i-row { flex-direction: row; align-items: center; margin-top: 34px; }
+.pt-i-row--first { margin-top: 0; }
+.pt-badge--sm { width: 104px; height: 104px; border-radius: 52px; }
+.pt-badge--sm .pt-badge__icon { width: 58px; height: 58px; }
+.pt-i-text { flex-grow: 1; flex-shrink: 1; margin-left: 36px; }
+.pt-i-h2 {
+    font-size: 44.8px;
+    height: 50.2px;
+    letter-spacing: 0.45px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
+    -unity-text-align: middle-left;
+}
+.pt-i-p { margin-top: 6px; max-width: 860px; font-size: 28.8px; white-space: normal; -unity-text-align: upper-left; }
+.pt-i-btns { flex-direction: row; justify-content: center; margin-top: 56px; }
+
+/* ------------------------------------------------------------ buttons (prototype .fbtn / .ibtn: Figma Primary / Secondary 3308:4360,
+   states 3263:4890, Icon Button 3446:56295).  81.6 high, 3.2 px navy outline, 32 px corners, a 6.4 px navy lip, a soft shade along the
+   bottom inside.  Hover lifts the face 3.2 px (the lip shows 9.6), pressed sinks it 1.6 (4.8), both in 90 ms.  Keyboard focus: a 4 px
+   #6AA0F4 outline 3.2 px out, on a 9.6 px navy spread. */
+.pt-btn {
+    margin: 0; padding: 0;
+    height: 81.6px;
+    flex-shrink: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    overflow: visible;
+}
+/* The states only undo the default theme's colours.  They must never set a size or a margin: a state rule outranks the size classes
+   below, so hovering would resize or move the button (and the card around it). */
+.pt-btn:hover, .pt-btn:active, .pt-btn:focus, .pt-btn:disabled {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+.pt-btn__ring {
+    position: absolute;
+    left: -9.6px; top: -9.6px; right: -9.6px; bottom: -9.6px;
+    border-radius: 41.6px;
+    background-color: rgb(45, 67, 97);
+    display: none;
+}
+.pt-btn__outline {
+    position: absolute;
+    left: -7.2px; top: -7.2px; right: -7.2px; bottom: -7.2px;
+    border-radius: 39.2px;
+    border-width: 4px;
+    border-color: rgb(106, 160, 244);
+    display: none;
+}
+.pt-btn.is-focused > .pt-btn__ring, .pt-btn.is-focused > .pt-btn__outline { display: flex; }
+.pt-btn__lip {
+    position: absolute;
+    left: 0; right: 0; top: 6.4px; bottom: -6.4px;
+    border-radius: 32px;
+    background-color: rgb(45, 67, 97);
+}
+.pt-btn__face {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    border-width: 3.2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 32px;
+    background-color: rgb(248, 246, 231);
+    overflow: hidden;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    transition-property: translate;
+    transition-duration: 0.09s;
+    transition-timing-function: ease-out;
+}
+.pt-btn:hover > .pt-btn__face { translate: 0 -3.2px; }
+.pt-btn:active > .pt-btn__face, .pt-btn.is-pressed > .pt-btn__face { translate: 0 1.6px; }
+.pt-btn:disabled > .pt-btn__face { translate: 0 0; }
+/* the game's button sheet (Documentation Sidney Harbour, "Core Buttons States"): Hover, Pressed and Focus show a light dot pattern on
+   the face; Disabled greys the outline and lip and fades the label */
+.pt-btn__dots {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-dots.png");
+    background-repeat: repeat repeat;
+    background-size: 32px 32px;
+    -unity-background-image-tint-color: rgba(45, 67, 97, 0.13);
+    display: none;
+}
+.pt-btn--primary .pt-btn__dots { -unity-background-image-tint-color: rgba(26, 51, 85, 0.22); }
+.pt-btn:hover > .pt-btn__face > .pt-btn__dots, .pt-btn:active > .pt-btn__face > .pt-btn__dots,
+.pt-btn.is-pressed > .pt-btn__face > .pt-btn__dots, .pt-btn.is-focused > .pt-btn__face > .pt-btn__dots { display: flex; }
+.pt-btn:disabled > .pt-btn__face { border-color: rgb(140, 146, 156); }
+.pt-btn:disabled > .pt-btn__lip { background-color: rgb(140, 146, 156); }
+.pt-btn:disabled .pt-btn__label, .pt-btn:disabled .pt-btn__icon { opacity: 0.5; }
+.pt-btn__shade {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 22.4px;
+    background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-shade.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.pt-btn__label {
+    margin: 0; padding: 0;
+    font-size: 32px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.pt-btn__icon {
+    width: 28.8px; height: 28.8px;
+    flex-shrink: 0;
+    margin-right: 14px;
+    -unity-background-image-tint-color: rgb(45, 67, 97);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.pt-btn--primary > .pt-btn__face { background-color: rgb(42, 117, 212); }
+.pt-btn--primary .pt-btn__label { color: rgb(250, 249, 238); }
+.pt-btn--primary .pt-btn__icon { -unity-background-image-tint-color: rgb(250, 249, 238); }
+
+/* sizes */
+.pt-btn--wide { width: 520px; }
+.pt-btn--full { align-self: stretch; }
+.pt-btn--stacked { margin-top: 22px; }
+.pt-btn--intro { width: 400px; }
+.pt-btn--right { margin-left: 28px; }
+.pt-btn--visit { width: 210px; height: 76px; }
+
+/* the corner cross and the round refresh */
+.pt-btn--icon { width: 70.4px; height: 70.4px; }
+.pt-btn--icon .pt-btn__icon { width: 38.4px; height: 38.4px; margin-right: 0; }
+.pt-corner { position: absolute; }
+.pt-corner--card { top: 30px; right: 34px; }
+.pt-corner--dlg { top: 41.6px; right: 41.6px; }
+.pt-btn--round { width: 68px; height: 68px; }
+.pt-btn--round > .pt-btn__face { border-width: 3px; border-radius: 34px; }
+.pt-btn--round > .pt-btn__lip { top: 5px; bottom: -5px; border-radius: 34px; }
+.pt-btn--round > .pt-btn__ring { border-radius: 43.6px; }
+.pt-btn--round > .pt-btn__outline { border-radius: 41.2px; }
+.pt-btn--round .pt-btn__icon { width: 34px; height: 34px; }
+
+/* the prototype's line icons (rendered from its SVGs, white, tinted here) */
+.pt-icon--x { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-x.png"); }
+.pt-icon--refresh { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-refresh.png"); }
+.pt-icon--house { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-house.png"); }
+.pt-icon--house-badge { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-house_badge.png"); }
+.pt-icon--users-badge { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-users_badge.png"); }
+.pt-icon--boat { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-boat.png"); }
+.pt-icon--shield { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-shield.png"); }
+.pt-icon--chev-up { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-chev_up.png"); }
+.pt-icon--chev-down { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-chev_down.png"); }
+
+/* ------------------------------------------------------------ toast: top centre, 26 px down */
+.pt-toast-row {
+    position: absolute;
+    left: 0; right: 0; top: 26px;
+    align-items: center;
+}
+.pt-toast { max-width: 1500px; opacity: 0; }
+.pt-toast__lip {
+    position: absolute;
+    left: 0; right: 0; top: 6.4px; bottom: -6.4px;
+    border-radius: 32px;
+    background-color: rgb(45, 67, 97);
+}
+.pt-toast__face {
+    border-width: 3.2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 32px;
+    background-color: rgb(247, 244, 226);
+    padding: 12px 32px 12px 32px;
+}
+.pt-toast__text { font-size: 28px; white-space: normal; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+
+/* ------------------------------------------------------------ key hints: a navy pill 22 px above the bottom */
+.pt-prompts-row {
+    position: absolute;
+    left: 0; right: 0; bottom: 22px;
+    align-items: center;
+}
+.pt-prompts {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 30px 8px 30px;
+    border-radius: 40px;
+    background-color: rgba(26, 51, 85, 0.9);
+}
+.pt-kbd { flex-shrink: 0; height: 40px; min-width: 40px; }
+.pt-kbd__lip {
+    position: absolute;
+    left: 0; right: 0; top: 3px; bottom: -3px;
+    border-radius: 12px;
+    background-color: rgb(45, 67, 97);
+}
+.pt-kbd__face {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 10px 0 10px;
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 12px;
+    background-color: rgb(248, 246, 231);
+    align-items: center;
+    justify-content: center;
+}
+.pt-kbd--icon .pt-kbd__face { width: 40px; padding: 0; }
+.pt-kbd--pair { margin-left: 10px; }
+.pt-kbd__icon {
+    width: 24px; height: 24px;
+    -unity-background-image-tint-color: rgb(45, 67, 97);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.pt-kbd__text { font-size: 22px; color: rgb(45, 67, 97); -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.pt-pr__text { margin-left: 10px; font-size: 24px; color: rgb(250, 249, 238); -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.pt-pr--group { margin-left: 34px; }

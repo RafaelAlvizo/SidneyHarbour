@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Painted title screen, settings and the pause menu.  The game is online
-    /// only: Single Player opens a private town of your own and Multiplayer the Play together window (SidOnline), and a
+    /// only: Single Player opens a private town of your own and Play Together its screen (SidPlayTogetherScreen), and a
     /// new character is made on arriving in a town.  The title's buttons, Settings (SidSettingsScreen) and the pause menu
     /// (SidPauseScreen) are UI Toolkit; the sign-in card and friends card are uGUI.</summary>
     public class SidMenu : MonoBehaviour
@@ -119,8 +119,9 @@ namespace SidneyHarbor.Game
             var loading = SidTownLoading.Show();
             SidTutorial.BeforePlay(() => loading.Begin(SidOnline.PlayPrivate), () => loading.Begin(SidTutorial.StartFromTitle));
         }
-        /// <summary>Multiplayer: the Play together window, with public towns, private codes and same-network towns.</summary>
-        public static void PlayMultiplayer() => SidTutorial.BeforePlay(SidOnline.ShowPlay);
+        /// <summary>Play Together (SH-044): the open towns to visit and Open Your Town, after its "How Play Together Works" page
+        /// unless the player chose Never Show Again.</summary>
+        public static void PlayMultiplayer() => SidTutorial.BeforePlay(SidOnline.ShowPlayFromTitle);
 
         /// <summary>The title: the UI Toolkit buttons and lettering (SidTitleScreen), with the login screen (SidLoginScreen) or the uGUI account card over it.  The design is a 1920x1080 frame; the panel scales with the window.</summary>
         static void BuildMain(bool intro = false)

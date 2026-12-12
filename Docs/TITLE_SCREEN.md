@@ -20,13 +20,13 @@ sorts below the uGUI canvas, so the sign-in card, Settings and the Play window s
 
 | Button | Does |
 |---|---|
-| Single Player | `SidOnline.PlayPrivate`: goes straight into your own private town with no Play window (a "Opening your town…" toast shows progress; failures such as no connection or a ban also come as toasts, and the title stays up). Only you, and people you give its code, can be in it. A brand-new player is offered the tutorial first, as before. |
-| Multiplayer | The Play together window (`SidOnline.ShowPlay`), as the old Play button did. |
+| Single Player | `SidOnline.PlayPrivate`: goes straight into your own private town with no Play window (a "Opening your town…" toast shows progress; failures such as no connection or a ban also come as toasts, and the title stays up). Only you, and friends you invite, can be in it. A brand-new player is offered the tutorial first, as before. |
+| Play Together | The Play Together screen (`SidOnline.ShowPlayFromTitle`, SH-044, `Docs/PLAY_TOGETHER.md`): How Play Together Works the first time, then the towns you can visit and Open Your Town. Was "Multiplayer"; the element is still named `multiplayer`. |
 | Settings | The existing Settings window. |
 | Exit | `SidMenu.QuitGame` (`Application.Quit`; in the editor it stops Play Mode). |
 | Log In (top left) | Signed out: opens/closes the sign-in card (it opens with the title, and has a cross, Esc and this button). Signed in: shows the nametag and opens the profile. Hidden in automated runs. |
 
-Signed out, Single Player and Multiplayer are **disabled** (with a "Log in to start playing" hint): nobody plays without an account.
+Signed out, Single Player and Play Together are **disabled** (with a "Log in to start playing" hint): nobody plays without an account.
 
 ### States (Default / Hover / Pressed / Focus / Disabled)
 
@@ -37,7 +37,7 @@ Keyboard: Tab/arrows move focus, Enter/Space press (UI Toolkit navigation).
 ### Responsive layout
 
 Everything is flex and percentage based (column at 24.2 % from the top, centred; Log In pinned top left). Positions at 16:9 match the frame:
-Single Player 760,437 400x52; Multiplayer 760,503; Settings/Exit row at y 593, 194 wide each; Log In 204,50 180x52.
+Single Player 760,437 400x52; Play Together 760,503; Settings/Exit row at y 593, 194 wide each; Log In 204,50 180x52.
 Text size (Settings > Graphics) scales the labels up to 1.2x.
 
 ## Deviations from the approved design / missing assets
