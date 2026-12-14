@@ -7,9 +7,9 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Opt-in acceptance run for the character selector, its three colour edits, the closet and appearance
-    /// sync (Tools/test_customizer_on_d.ps1).  Never touches a player's save: it needs -sidneySaveDir.
-    ///   -sidneyCustomizerTest &lt;folder&gt;            one player: the selector, hair / skin / eye colours, save failure,
+    /// <summary>Opt-in acceptance run for the character screen (its Character tab and its colour tabs), the closet and
+    /// appearance sync (Tools/test_customizer_on_d.ps1).  Never touches a player's save: it needs -sidneySaveDir.
+    ///   -sidneyCustomizerTest &lt;folder&gt;            one player: the characters, hair / beard / skin / eye colours, save failure,
     ///                                              gameplay, the closet, leaving and coming back, old and damaged saves.
     ///   -sidneyCustomizerNet host|visitor|late      with the usual -sidneyOnlineHostLan / -sidneyOnlineJoinLan flags:
     ///                                              what each player sees the others wearing, live and when joining late.
@@ -109,7 +109,7 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.IsOpen && SidCustomizer.Creating, "1. a new life opens the character screen");
             Check(Game.Mode == SidGame.GameMode.Window && Cursor.visible && Cursor.lockState == CursorLockMode.None, "it owns input: window mode, cursor free");
             Check(!SidAppearance.Created(SidSave.State.look), "nothing is marked created yet");
-            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Pick, "it opens on the character selector");
+            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Character, "it opens on the Character tab");
             Check(SidCustomizer.TileCount == cast.Count && cast.All(c => SidCustomizer.HasTile(c.id)), "the selector lists every character (" + SidCustomizer.TileCount + ")");
             yield return Shot("01-select-character");
             Vector3 stood = Player.transform.position;
@@ -120,9 +120,9 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.TestChoose(first.id) && A(SidCustomizer.Showing).character == first.id && SidCustomizer.SelectedTile == first.id, "choose " + first.id + ": shown and marked");
             Check(SidCustomizer.PreviewShowing == SidCustomizer.Showing && Player.ModelId == SidCustomizer.Showing, "the preview and the playable character are that character");
 
-            // 2. selecting a character opens its three edits
-            SidCustomizer.TestProceed(); yield return Wait(.4f);
-            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Edit && SidCustomizer.OpenTab == SidCustomizer.Tab.Hair, "2. the chosen character opens the edit step on hair colour");
+            // 2. the chosen character's colour tabs
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); yield return Wait(.4f);
+            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Hair, "2. the Hair tab opens on the chosen character");
             Check(SidCustomizer.TileCount == SidAppearance.Hairs.Length + 1 && SidCustomizer.SelectedTile == SidAppearance.Natural, "hair colours are listed, the original one marked (" + SidCustomizer.TileCount + ")");
             Check(Painted(Player.body, "_HairColor").a == 0 && Painted(Player.body, "_SkinColor").a == 0 && Painted(Player.body, "_EyeColor").a == 0, "as chosen, the character is exactly as painted");
             yield return Shot("02-edit-original");
@@ -162,9 +162,9 @@ namespace SidneyHarbor.Game
             yield return Wait(.3f); yield return Shot("06-edit-all-three");
             Check(SidCustomizer.PreviewShowing == SidCustomizer.Showing, "the preview shows the chosen character");
             Check(Player.ModelId == SidCustomizer.Showing, "the playable character wears it too");
-            // back to the selector and on again: nothing is lost
-            SidCustomizer.TestStep(SidCustomizer.Step.Pick); yield return Wait(.3f);
-            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Pick && SidCustomizer.SelectedTile == first.id, "\"Change character\" goes back to the selector, the character still marked");
+            // back to the characters and on again: nothing is lost
+            SidCustomizer.TestTab(SidCustomizer.Tab.Character); yield return Wait(.3f);
+            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Character && SidCustomizer.SelectedTile == first.id, "the Character tab comes back with the character still marked");
             if (cast.Count > 1)
             {
                 SidCustomizer.TestChoose(cast[1].id); yield return Wait(.6f);
@@ -173,9 +173,10 @@ namespace SidneyHarbor.Game
                 yield return Shot("06b-second-character");
                 SidCustomizer.TestChoose(first.id); yield return Wait(.6f);
             }
-            SidCustomizer.TestProceed(); yield return Wait(.3f);
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); yield return Wait(.3f);
             var mine = A(SidCustomizer.Showing);
-            Check(mine.character == first.id && mine.hair == "pink" && mine.skin == "deep" && mine.eyes == "green", "the colours are still there after visiting the selector (" + mine + ")");
+            Check(mine.character == first.id && mine.hair == "pink" && mine.skin == "deep" && mine.eyes == "green", "the colours are still there after visiting the Character tab (" + mine + ")");
+            Check(SidSave.PeekSave() == null || SidSave.PeekSave().look == null || SidSave.PeekSave().look.modelId != mine.Key, "nothing is saved until Done");
 
             // saving fails -> clear feedback, not marked complete
             SidSave.TestFailNextSave = true; SidCustomizer.TestConfirm(); yield return Wait(.3f);
@@ -183,7 +184,7 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.StatusText.Contains("couldn't be saved"), "a failed save says so (" + SidCustomizer.StatusText + ")");
             yield return Shot("07-create-save-failed");
             SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.5f);
-            Check(!SidCustomizer.IsOpen && Playing, "confirm closes the screen and play begins");
+            Check(!SidCustomizer.IsOpen && Playing, "Done closes the screen and play begins");
             if (Application.isBatchMode) Note("cursor lock cannot be checked in batch mode without a focused game window");
             else Check(Cursor.lockState == CursorLockMode.Locked, "gameplay input is back: cursor locked");
             var saved = SidSave.PeekSave();
@@ -197,12 +198,12 @@ namespace SidneyHarbor.Game
             SidWindows.Wardrobe(); yield return Wait(1f);
             Check(SidCustomizer.IsOpen && !SidCustomizer.Creating && SidCustomizer.Mode == SidCustomizer.Kind.Closet, "6. the closet opens the same screen");
             Check(!SidWardrobe.IsOpen, "the old character list is not opened");
-            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Edit && SidCustomizer.SelectedTile == "pink", "the closet opens on the worn character's colours, the worn one marked");
+            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Hair && SidCustomizer.SelectedTile == "pink", "the closet opens on the worn character's colours, the worn one marked");
             yield return Shot("09-closet");
             SidCustomizer.TestChoose("silver"); yield return Wait(.5f);
             var closet = A(Player.ModelId);
             Check(closet.hair == "silver" && closet.skin == mine.skin && closet.eyes == mine.eyes && closet.character == mine.character, "a colour from the closet is worn at once and keeps the rest (" + closet + ")");
-            saved = SidSave.PeekSave(); Check(saved != null && saved.look.modelId == closet.Key, "and is saved at once");
+            saved = SidSave.PeekSave(); Check(saved != null && saved.look.modelId == mine.Key, "but it is not saved until Done");
             Check(SidCustomizer.SelectedTile == "silver", "the mark moves to the new colour");
             SidCustomizer.TestUndo(); yield return Wait(.5f);
             Check(Player.ModelId == mine.Key && SidSave.PeekSave().look.modelId == mine.Key, "undo changes goes back to the look worn on opening");
@@ -213,7 +214,14 @@ namespace SidneyHarbor.Game
             Check(changed.eyes == "blue" && changed.hair == "ginger", "hair and eyes changed in the closet (" + changed + ")");
             SidWindows.Escape(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.4f);
             Check(!SidCustomizer.IsOpen && Playing && (Application.isBatchMode || Cursor.lockState == CursorLockMode.Locked), "Esc closes the closet and play resumes");
-            Check(Player.ModelId == changed.Key && SidSave.PeekSave().look.modelId == changed.Key, "the closet's choice stays worn and saved after closing");
+            Check(Player.ModelId == mine.Key && SidSave.PeekSave().look.modelId == mine.Key, "leaving the closet without Done keeps the look you came in");
+            SidWindows.Wardrobe(); yield return Wait(1f);
+            SidCustomizer.TestTab(SidCustomizer.Tab.Eyes); SidCustomizer.TestChoose("blue");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("ginger");
+            yield return Wait(.4f);
+            SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.4f);
+            Check(!SidCustomizer.IsOpen && Playing, "Done closes the closet");
+            Check(Player.ModelId == changed.Key && SidSave.PeekSave().look.modelId == changed.Key, "Done saves the closet's choice: worn and on disk");
             yield return Shot("11-play-recoloured", true);
 
             // 9. leave and come back
@@ -229,8 +237,7 @@ namespace SidneyHarbor.Game
             SidSave.State.look.created = false; Game.SaveNow(false);
             Game.QuitToMenu(); yield return Wait(2f);
             Game.Continue(); yield return Until(() => Game.Started, 60); yield return Wait(2.5f);
-            Check(SidCustomizer.IsOpen && SidCustomizer.Creating && SidCustomizer.OpenStep == SidCustomizer.Step.Pick, "a save without a finished character opens the selector");
-            SidCustomizer.TestProceed(); yield return Wait(.3f);
+            Check(SidCustomizer.IsOpen && SidCustomizer.Creating && SidCustomizer.OpenTab == SidCustomizer.Tab.Character, "a save without a finished character opens character creation");
             SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5);
             Check(Playing && SidAppearance.Created(SidSave.State.look), "confirming completes it");
 
@@ -242,14 +249,15 @@ namespace SidneyHarbor.Game
             Check(Playing && !SidCustomizer.IsOpen, "10. an older save plays without character creation");
             Check(Player.ModelId == legacy && SidSave.State.look.created && SidSave.State.look.legacyModel == legacy, "10. it keeps the look it had (" + Player.ModelId + ")");
             SidWindows.Wardrobe(); yield return Wait(1f);
-            Check(SidCustomizer.IsOpen && SidCustomizer.OpenStep == SidCustomizer.Step.Pick && SidCustomizer.HasTile("classic") && SidCustomizer.SelectedTile == "classic", "its closet opens on the selector with the classic look worn");
+            Check(SidCustomizer.IsOpen && SidCustomizer.OpenTab == SidCustomizer.Tab.Character && SidCustomizer.HasTile("classic") && SidCustomizer.SelectedTile == "classic", "its closet opens on the Character tab with the classic look worn");
+            Check(!SidCustomizer.HasTab(SidCustomizer.Tab.Hair) && !SidCustomizer.HasTab(SidCustomizer.Tab.Skin), "the classic look has no colours to change");
             yield return Shot("13-closet-classic");
             SidCustomizer.TestChoose(first.id); yield return Wait(.6f);
             Check(SidAppearance.IsKey(Player.ModelId) && A(Player.ModelId).character == first.id, "a character swaps the classic look for one of the new ones");
             SidCustomizer.TestChoose("classic"); yield return Wait(.6f);
             Check(Player.ModelId == legacy, "and the classic look can be put back on");
-            SidCustomizer.TestProceed(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5);
-            Check(!SidCustomizer.IsOpen && Playing && Player.ModelId == legacy, "\"Keep this look\" closes the closet in the classic look");
+            SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5);
+            Check(!SidCustomizer.IsOpen && Playing && Player.ModelId == legacy, "Done closes the closet in the classic look");
 
             // a character made of the first version's outfits and wigs becomes the default character, colours kept
             SidSave.State.look.modelId = "av1/f/tan/green/f_auburn_cascade/f_mila"; SidSave.State.look.created = true; SidSave.State.look.appearanceVersion = 1;
