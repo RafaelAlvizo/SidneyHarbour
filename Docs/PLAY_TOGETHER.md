@@ -10,14 +10,14 @@ Pictures of the prototype are kept in `Docs/play-together/reference/`:
 
 | Picture | Shows |
 |---|---|
-| `towns.png` | Towns you can visit: three towns with Visit, Open Your Town, the key hints |
+| `towns.png` | Towns you can visit: three towns with Visit, Open Your Town, the key hints (the game leaves the hints out) |
 | `how-it-works.png` | How Play Together Works: three rows, Never Show Again / Got It, the cross |
 
 ## How it is built
 
 | Piece | File |
 |---|---|
-| Layout (UXML): the town list, the empty state, the two dialogs, the explainer, the toast, the key hints | `Assets/Sidney/Resources/UI/PlayTogether/SidPlayTogether.uxml` |
+| Layout (UXML): the town list, the empty state, the two dialogs, the explainer, the toast | `Assets/Sidney/Resources/UI/PlayTogether/SidPlayTogether.uxml` |
 | Styles and states (USS) + theme | `Resources/UI/PlayTogether/SidPlayTogether.uss`, `SidPlayTogetherTheme.tss` |
 | Icons and the lighthouse picture (drawn from the prototype's SVGs) | `Resources/UI/PlayTogether/pt-*.png` |
 | Controller: views, rows, keyboard focus, animations, toasts, plain-language errors | `Assets/Sidney/Scripts/Game/Online/SidPlayTogetherScreen.cs` |
@@ -39,11 +39,11 @@ invitation.
 | | Never Show Again | saves the choice, carries on to the list, toast "Okay, we won't show this screen again." |
 | | ✕ / Esc | closes Play Together |
 | **Towns you can visit** | Visit (one per town) | one click: *Heading to <town>…* with Cancel, then you arrive (`SidOnline.JoinListed`). A full town shows **Full**, greyed out |
-| | ↻ refresh | the list dims, the arrow turns, then the toast "List updated." |
+| | ↻ Refresh list | the list dims, the arrow turns, then the toast "List updated." |
 | | Open Your Town | opens *Your town is open!* |
 | | ✕ / Esc | closes Play Together |
 | **No towns are open right now.** (empty state) | Open Your Town (blue) | opens *Your town is open!* |
-| | ↻ refresh | toast "Still no towns open. You can open yours." when still empty |
+| | ↻ Refresh list | toast "Still no towns open. You can open yours." when still empty |
 | **Your town is open!** | Start Playing (focused) | one click: opens your public town and enters it (`SidOnline.HostPublic`) |
 | | Back / ✕ / Esc | back to the list |
 | **Heading to <town>…** | Cancel / Esc | stops the visit, back to the list with that town's Visit focused |
@@ -77,9 +77,10 @@ The prototype's numbers are Figma values × 1.6. Every size below is copied from
 | Town rows | 112 high, radius 36, 3.2 px outline, face #F8F6E7; name Sour Gummy SemiBold 48, people Quicksand SemiBold 30.4; Visit 210 x 76 |
 | Type | title Sour Gummy SemiBold 70.4, list heading 44.8; lede Quicksand Medium 32; buttons Quicksand Bold |
 | Buttons | Primary #2A75D4 with cream text #FAF9EE, Secondary #F8F6E7. Only the face moves: hover lifts it 3.2 px, pressed sinks it 1.6 px (90 ms); the button's size, its neighbours and the card never move. Hover, Pressed and Focus show a light dot pattern on the face; focus adds the #6AA0F4 ring; disabled greys the outline and lip and fades the label (the game's button sheet, "Core Buttons States") |
-| Scaling | like the prototype's stage, the whole 1920 x 1080 design always fits the window (panel match mode Expand), so a maximized 1920 x 991 window shows the same layout. A card that would reach the key hints (the explainer, 930 high) is raised just enough to end 12 px above them |
+| Scaling | like the prototype's stage, the whole 1920 x 1080 design always fits the window (panel match mode Expand), so a maximized 1920 x 991 window shows the same layout. Every card fits whole |
 | Badges | teal #4DBC9D circles, 120 (104 small) |
-| Key hints | a pill of rgba(26, 51, 85, 0.9) at the bottom, cream key caps |
+| Key hints | none. The prototype's Move / Select / Close bar was removed at review (2026-12-11) |
+| Refresh | the prototype's round arrow became a 280 x 68 button with the arrow and the words **Refresh list** (asked for at review: plainer than an icon). The arrow still turns while the list is looked up |
 | Motion | views fade and scale in over 240 ms (ease cubic-bezier(.2,.7,.2,1)); their contents rise 300 ms, 60 ms later; toasts 200 ms in, shown 2.2 s; refresh turns 700 ms and takes at least 750 ms; the boat bobs every 1.6 s. The saved setting `reduceMotion` turns these off |
 | Dialog shade | 76 % black (the game blends UI in linear colour; this matches the browser's 50 %) |
 
@@ -123,7 +124,7 @@ Run on 2026-12-11: `LocalToolData/playtogether-run.ps1 -Build` (the PlayerOnly b
   window: `playtogether-run.ps1 -Name PlayTogetherWide -Width 1280 -Height 660`). It wrote `checks.txt` and screenshots 00–14 (with
   hover and press pictures 01b, 01c, 04b, 09b, 11b) to `LocalToolData/PlayTogetherAudit/`.
 - In every view the audit hovers and presses each button with the pointer and checks that the button, its neighbours and the card stay
-  where they are (only the face lifts 3.2 / sinks 1.6, with the dots), and that each card ends above the key hints.
+  where they are (only the face lifts 3.2 / sinks 1.6, with the dots), that each card fits the window whole, that there is no key-hint bar, and that **Refresh list** shows its words in full.
 - What the audit covers:
   - The title says Play Together. The first visit shows the explainer. Never Show Again is kept in memory and in the settings file,
     and reopening goes straight to the towns.
