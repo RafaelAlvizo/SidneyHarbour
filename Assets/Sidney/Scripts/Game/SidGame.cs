@@ -301,14 +301,14 @@ namespace SidneyHarbor.Game
                 if (Input.GetKeyDown(KeyCode.M)) SidMapScreen.Open();               // the Map screen (the phone keeps its own Map tab, with directions)
                 else if (Input.GetKeyDown(KeyCode.Tab)) SidTownPanel.Open();
                 else if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
-                else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
+                else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("inventory");
                 else if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
                 else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
-                else if (Input.GetKeyDown(KeyCode.P)) SidPeople.Open();
+                else if (Input.GetKeyDown(KeyCode.P)) SidPhone.Open();               // the phone (People & friends: the Tab panel, the chat)
                 else if (Input.GetKeyDown(KeyCode.Y)) SidInviteView.Open();
                 else if (Input.GetKeyDown(KeyCode.K)) SidPhotoMode.Enter();      // (K again, Esc or Leave closes it: SidPhotoMode)
             }
-            else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M)) SidPhone.Close();
+            else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M) && !SidPhone.Typing) SidPhone.Close();
             else if (inBed && Mode == GameMode.Cutscene && Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();     // chatting while you wait in bed
         }
 

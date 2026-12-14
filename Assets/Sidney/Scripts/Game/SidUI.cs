@@ -11,7 +11,7 @@ namespace SidneyHarbor.Game
     public static class SidUI
     {
         public static Font Body, Bold, Heavy, Title, Hand;
-        public static Sprite Round, RoundLg, Pill, Circle, Soft, Ring;
+        public static Sprite Round, RoundLg, Pill, Circle, Soft, Ring, RoundXl;     // RoundXl: radius 44 (the minimap's frame, SH-051)
         public static Canvas Root;
         public static RectTransform RootRT;
         // a brighter, friendlier palette: creamy paper, mint buttons, peach, sky and sunshine accents
@@ -29,7 +29,7 @@ namespace SidneyHarbor.Game
             Title = Resources.Load<Font>("Fonts/Nunito-ExtraBold"); Hand = Resources.Load<Font>("Fonts/Caveat-SemiBold");
             var fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Body = Body ? Body : fallback; Bold = Bold ? Bold : Body; Heavy = Heavy ? Heavy : Bold; Title = Title ? Title : Bold; Hand = Hand ? Hand : Body;
-            Round = MakeRound(64, 16); RoundLg = MakeRound(128, 40); Pill = MakeRound(64, 31); Circle = MakeCircle(128, false); Ring = MakeCircle(128, true); Soft = MakeSoft(128);
+            Round = MakeRound(64, 16); RoundLg = MakeRound(128, 40); Pill = MakeRound(64, 31); Circle = MakeCircle(128, false); Ring = MakeCircle(128, true); Soft = MakeSoft(128); RoundXl = MakeRound(128, 44);
             var go = new GameObject("Sidney UI");
             UnityEngine.Object.DontDestroyOnLoad(go);
             Root = go.AddComponent<Canvas>(); Root.renderMode = RenderMode.ScreenSpaceOverlay; Root.sortingOrder = 10;

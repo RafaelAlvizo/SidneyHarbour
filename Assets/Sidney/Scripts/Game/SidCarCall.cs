@@ -95,6 +95,22 @@ namespace SidneyHarbor.Game
             I.Request();
         }
 
+        /// <summary>Why a call would be turned down right now, or null: the cheap checks of <see cref="Request"/> (not the route), so the
+        /// phone's Call My Car can say so before the player presses Summon.</summary>
+        public static string Problem()
+        {
+            var pl = SidPlayer.I; var vehicle = SidVehicle.Player;
+            if (!pl || !SidGame.I || !SidGame.I.Started) return "Your car can't be called right now.";
+            if (!SidVehicle.Available || !vehicle) return "Your car is not available yet.";
+            if (Active) return "Your car is already on its way.";
+            if (pl.InVehicle || pl.Aboard || pl.RidingIn) return "Get out of the vehicle first, then call your car.";
+            if (pl.InInterior) return "Step outside first. Your car can't come in here.";
+            if (SidVehicle.Driving || SidVehicle.Riding || vehicle.Following || SidNetCars.Occupied(vehicle) || SidVehiclePlacement.Waiting(vehicle.transform))
+                return "Your car is in use right now.";
+            if (Vector3.Distance(Flat(pl.transform.position), Flat(vehicle.transform.position)) < 8f) return "Your car is already right here!";
+            return null;
+        }
+
         void Request()
         {
             var pl = SidPlayer.I; var vehicle = SidVehicle.Player;
@@ -487,7 +503,9 @@ namespace SidneyHarbor.Game
             Remember(true);
             Release(); active = false; car = null; Outcome = "arrived";
             if (occupied) { SidClickMarker.Hide(); occupied = false; Say("Parked at the curb.", SidUI.Sea, 2); return; }
-            Say(SidPov.Text("Your car has arrived! Click on its door to get in.", "Your car has arrived! Walk up to it and press E to get in."), SidUI.Sea, 5f);
+            // the HUD's banner (SidPhoneScreen) says it; the toast stays for a game without the phone HUD
+            if (SidPhoneScreen.I) SidPhoneScreen.CarArrived(Destination);
+            else Say(SidPov.Text("Your car has arrived! Click on its door to get in.", "Your car has arrived! Walk up to it and press E to get in."), SidUI.Sea, 5f);
             SidAudio.PlayAt("car_horn", Destination, 0.5f);
         }
 

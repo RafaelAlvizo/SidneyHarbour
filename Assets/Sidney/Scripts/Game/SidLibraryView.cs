@@ -343,7 +343,7 @@ namespace SidneyHarbor.Game
             exitButton = SidUI.Button(holder, "Exit", Leave, SidUI.Style.Primary, 24, 166, 56);
             exitButton.name = "Button Exit";
             // bottom right, in the place of the HUD's own view button (which steps aside in here: TurnButtons)
-            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), new Vector2(-28, 24), new Vector2(166, 56));
+            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(166, 56));      // beside the Phone button (SH-051)
             exitButton.navigation = new Navigation { mode = Navigation.Mode.None };
 
             // where a click on the books leads, shown beside the pointer while it is on them (under the HUD's own

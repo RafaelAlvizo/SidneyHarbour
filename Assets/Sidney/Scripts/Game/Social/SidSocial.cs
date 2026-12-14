@@ -117,7 +117,7 @@ namespace SidneyHarbor.Game
             var bl = SidUI.Button(row2, blocked ? "Unblock" : "Block", () =>
             {
                 if (blocked) Unblock(id, name);
-                else SidWindows.Confirm("Block " + name + "?", "You won't hear them or see their chat, they can't send you friend requests, and if you're friends that ends too. You can unblock them later from People & friends (P).", "Block", () => Block(id, name));
+                else SidWindows.Confirm("Block " + name + "?", "You won't hear them or see their chat, they can't send you friend requests, and if you're friends that ends too. You can unblock them later from People & friends (Tab).", "Block", () => Block(id, name));
             }, blocked ? SidUI.Style.Secondary : SidUI.Style.Danger, 22, 0, 62);
             ((RectTransform)bl.transform).Flex(1);
             var hint = SidFriends.Available ? "" : SidAccount.Automated || !SidAccount.SignedIn ? "Sign in with an account to keep friends between sessions." : SidFriends.Problem;
