@@ -16,7 +16,7 @@ namespace SidneyHarbor.Game
     /// <item><b>Heading to …</b> (Visit): shown while the game joins that town, with Cancel;</item>
     /// <item><b>How Play Together Works</b>: opened first from the title until Never Show Again (SidSettings.hidePlayTogetherIntro).</item>
     /// </list>
-    /// Toasts at the top say what happened ("List updated.", why a visit didn't work); the key hints at the bottom name what the keys do.
+    /// Toasts at the top say what happened ("List updated.", why a visit didn't work).  There is no key-hint bar (removed at review).
     /// Arrows (and W / S / A / D, Tab) move the keyboard focus the way the prototype does (to the nearest button that way), Enter or Space
     /// picks, Esc (the game's one Esc route, SidWindows.Escape) closes, cancels or goes back.  The mouse hides the focus ring.
     /// SidOnline owns it (ShowLobby): it is a window on SidWindows' stack named "Modal Play Together", and every visit or opening goes
@@ -34,6 +34,8 @@ namespace SidneyHarbor.Game
         internal static Func<string, bool> ActionOverride;
 
         // the prototype's timings (styles.css / script.js)
+        /// <summary>The refresh button's words (the prototype has only a round arrow; plain words were asked for at review).</summary>
+        const string TextRefresh = "Refresh list";
         const float LayerTime = 0.24f, RiseTime = 0.30f, RiseDelay = 0.06f, ToastTime = 0.20f, SpinTime = 0.70f, MinRefresh = 0.75f, BobTime = 1.6f;
         // line heights of wrapped text: 1.34 x 28.8 (body), 1.15 x 64 (dialog titles), 1.3 x 32 (the intro's lede)
         const string ListTag = "<line-height=39px>", TitleTag = "<line-height=74px>", LedeTag = "<line-height=42px>";
@@ -59,7 +61,7 @@ namespace SidneyHarbor.Game
         string focus, mainMemory, hovered;
         VisualElement root, listArea, empty, toast, goingIcon, refreshIcon, refreshEmptyIcon;
         ScrollView townsView;
-        Label note, toastText, promptBack;
+        Label note, toastText;
         Layer main, opened, going, intro;
         readonly Dictionary<string, Button> buttons = new Dictionary<string, Button>();
         readonly Dictionary<string, SidOnline.OpenTown> rowTowns = new Dictionary<string, SidOnline.OpenTown>();
@@ -96,7 +98,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>1920 x 1080 reference, drawn above the uGUI canvas (10) so it covers the painted title backdrop, below Settings (20)
         /// and the tutorial card (40).  Scaled like the prototype's stage: the whole 1920 x 1080 design always fits (Expand), so a window
-        /// shorter than 16:9 (a maximized 1920 x 991 one) still has 1080 units of height and the cards stay clear of the key hints.</summary>
+        /// shorter than 16:9 (a maximized 1920 x 991 one) still has 1080 units of height and every card fits whole.</summary>
         internal static PanelSettings Settings()
         {
             if (panelSettings) return panelSettings;
@@ -162,14 +164,13 @@ namespace SidneyHarbor.Game
             townsView.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             note = root.Q<Label>("pt-note");
             toast = root.Q("pt-toast"); toastText = root.Q<Label>("pt-toast-text");
-            promptBack = root.Q<Label>("pt-prompt-back");
             goingIcon = root.Q("pt-going-icon");
 
             Dress("close", "pt-close", null, "pt-icon--x");
-            refreshIcon = Dress("refresh", "pt-refresh", null, "pt-icon--refresh");
+            refreshIcon = Dress("refresh", "pt-refresh", TextRefresh, "pt-icon--refresh");
             Dress("open-mine", "pt-open-mine", "Open Your Town", "pt-icon--house");
             Dress("empty-open", "pt-empty-open", "Open Your Town", "pt-icon--house");
-            refreshEmptyIcon = Dress("refresh-empty", "pt-refresh-empty", null, "pt-icon--refresh");
+            refreshEmptyIcon = Dress("refresh-empty", "pt-refresh-empty", TextRefresh, "pt-icon--refresh");
             Dress("start", "pt-start", "Start Playing", null);
             Dress("opened-back", "pt-opened-back", "Back", null);
             Dress("opened-close", "pt-opened-close", null, "pt-icon--x");
@@ -292,7 +293,6 @@ namespace SidneyHarbor.Game
             if (v != View.Opened) opening = false;
             StartButton();
             focus = focusOn != null && Shown(focusOn) ? focusOn : DefaultFocus();
-            if (promptBack != null) promptBack.text = v == View.Going ? "Cancel" : v == View.Opened ? "Back" : "Close";
             Rings();
         }
 
@@ -677,19 +677,6 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ motion
         /// <summary>A layer fading in (or out) over 240 ms with the prototype's curve: Play Together and How it works rise 18 px and grow
         /// from 98.5 %, a dialog card rises 16 px from 96 %; on opening, the card's parts rise 12 px one after another (300 ms).</summary>
-        /// <summary>How far to raise a centred card so that it and its lip end at least 12 px above the key hints (the explainer, 930 high,
-        /// would otherwise touch them, as it does in the prototype); never above 12 px from the top.  0 for cards that fit.</summary>
-        float ClearOfHints(VisualElement card)
-        {
-            var bar = root.Q("pt-prompts");
-            float H = root.layout.height, h = card.layout.height;
-            if (bar == null || float.IsNaN(H) || float.IsNaN(h) || h <= 0 || H <= 0) return 0;
-            float barTop = bar.worldBound.yMin - root.worldBound.yMin;
-            if (float.IsNaN(barTop) || barTop <= 0) return 0;
-            float over = (H + h) / 2 + 6.4f + 12 - barTop;
-            return Mathf.Clamp(over, 0, Mathf.Max(0, (H - h) / 2 - 12));
-        }
-
         void Animate(Layer l, float now, float dt)
         {
             if (l == null || l.el == null) return;
@@ -701,7 +688,7 @@ namespace SidneyHarbor.Game
             float e = Ease(l.t);
             l.el.style.opacity = e;
             float lift = l.dialog ? 16 : 18, from = l.dialog ? 0.96f : 0.985f;
-            l.card.style.translate = new StyleTranslate(new Translate(0, lift * (1 - e) - ClearOfHints(l.card)));
+            l.card.style.translate = new StyleTranslate(new Translate(0, lift * (1 - e)));
             float s = from + (1 - from) * e;
             l.card.style.scale = new StyleScale(new Scale(new Vector2(s, s)));
             if (!l.rising) return;
