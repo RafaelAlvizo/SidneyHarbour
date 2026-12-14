@@ -221,7 +221,7 @@ namespace SidneyHarbor.Game
             Check(exit && exit.gameObject.activeInHierarchy && exit.interactable && exit.GetComponentInChildren<Text>().text == "Exit" && exitOnScreen, "an Exit button is on the HUD, on screen");
             var townView = hudRoot.Find("View controls/Button View");
             Check(townView && !townView.gameObject.activeInHierarchy, "the HUD's Town view button is not shown in the coffee shop");
-            Check(exitRect && exitRect.anchorMin == new Vector2(1, 0) && exitRect.anchorMax == new Vector2(1, 0) && Mathf.Abs(exitRect.anchoredPosition.x + 28) < 0.5f && Mathf.Abs(exitRect.anchoredPosition.y - 24) < 0.5f
+            Check(exitRect && exitRect.anchorMin == new Vector2(1, 0) && exitRect.anchorMax == new Vector2(1, 0) && Vector2.Distance(exitRect.anchoredPosition, SidHUD.CornerButton) < 0.5f
                 && Mathf.Abs(exitRect.rect.width - 166) < 0.5f && Mathf.Abs(exitRect.rect.height - 56) < 0.5f,
                 "Exit stands in the bottom right corner, where Town view stands in town, its size unchanged (" + (exitRect ? F(exitRect.rect.width) + " x " + F(exitRect.rect.height) + " at " + exitRect.anchoredPosition.ToString("F0") : "none") + ")");
             int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Length;

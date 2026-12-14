@@ -23,7 +23,7 @@ namespace SidneyHarbor.Game
         {
             if (I || !SidUI.RootRT) return;
             var root = SidUI.New("Voice HUD", SidUI.RootRT);
-            root.At(Vector2.zero, new Vector2(34, 70), new Vector2(1000, 44));
+            root.At(Vector2.zero, new Vector2(324, 100), new Vector2(1000, 44));      // right of the minimap (bottom-left, SH-051)
             I = root.gameObject.AddComponent<SidVoiceHud>();
             I.Build(root);
         }
