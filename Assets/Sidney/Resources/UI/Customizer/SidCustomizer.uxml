@@ -2,7 +2,7 @@
     <!-- The character screen (creation and the closet), authored for the approved design frames in Docs/character-creation/reference
          (see Docs/CHARACTER_CREATION.md): the dressing room with the character standing in it, the "Your look" card, the two Turn
          buttons, and the panel with its five tabs (Character, Hair, Beard, Eyes, Skin), the choices of the open tab, and Undo changes /
-         Done.  SidCustomizer fills in the copy, builds the tiles of the open tab (cc-grid), draws the icons (empty elements with
+         Done.  SidCustomizer fills in the copy, builds the tiles of the open tab (rows of them in cc-grid), draws the icons (empty elements with
          .cc-icon) and shows the 3D preview in cc-preview.  Tabs, tiles and buttons share one build: a navy lip under a face. -->
     <Style src="SidCustomizer.uss" />
     <ui:VisualElement name="cc-root" class="cc-root">
@@ -10,6 +10,7 @@
         <!-- ================================================================ the dressing room (scaled to cover the screen by SidCustomizer) -->
         <ui:VisualElement name="cc-scene" picking-mode="Ignore" class="cc-scene">
             <ui:VisualElement name="cc-bg" picking-mode="Ignore" class="cc-bg" />
+            <ui:VisualElement name="cc-bg-rest" picking-mode="Ignore" class="cc-bg cc-bg--rest" />
             <ui:VisualElement name="cc-shadow" picking-mode="Ignore" class="cc-shadow" />
             <ui:VisualElement name="cc-preview" picking-mode="Ignore" class="cc-preview" />
         </ui:VisualElement>

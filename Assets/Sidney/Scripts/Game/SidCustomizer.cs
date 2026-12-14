@@ -72,6 +72,7 @@ namespace SidneyHarbor.Game
         readonly Button[] tabButtons = new Button[Tabs];
         readonly VisualElement[] tabDots = new VisualElement[Tabs];
         readonly List<Tile> tiles = new List<Tile>();
+        VisualElement row; int rowCount;               // the row of tiles being filled
         readonly List<VisualElement> tinted = new List<VisualElement>();
         int turnHeld; float turnHeldSince; bool turnRepeated;
         int openedFrame = -1;
@@ -310,7 +311,7 @@ namespace SidneyHarbor.Game
         void BuildTiles()
         {
             if (grid == null) return;
-            grid.Clear(); tiles.Clear();
+            grid.Clear(); tiles.Clear(); row = null; rowCount = 0;
             string empty = null;
             if (tab == Tab.Character)
             {
@@ -346,10 +347,12 @@ namespace SidneyHarbor.Game
         {
             var b = new Button { name = "cc-choice-" + id, focusable = false };
             b.AddToClassList(kindClass);
-            if (tiles.Count % columns == columns - 1) b.style.marginRight = 0;          // (the row's last tile ends at the grid's edge)
+            // tiles stand in rows of their own, <columns> to a row: a row cannot wrap, so the tiles stay in line at every window size
+            if (row == null || rowCount >= columns) { row = Part(grid, "cc-row"); rowCount = 0; }
+            if (++rowCount == columns) b.style.marginRight = 0;                          // (the row's last tile ends at the grid's edge)
             b.clicked += () => Choose(id);
             b.RegisterCallback<PointerEnterEvent>(_ => { if (Selected() != id) SidAudio.Hover(); });
-            grid.Add(b);
+            row.Add(b);
             tiles.Add(new Tile { id = id, button = b });
             return b;
         }

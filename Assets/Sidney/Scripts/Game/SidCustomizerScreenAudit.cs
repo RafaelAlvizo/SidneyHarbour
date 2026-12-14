@@ -14,12 +14,16 @@ namespace SidneyHarbor.Game
     /// creation, puts on the look the approved design frames show (the first character with black hair and a platinum beard) and draws
     /// each of the five tabs at 1920 x 1080 for Tools/compare_character.py; it checks where the panel, the tabs, the tiles and the
     /// buttons sit against the frames, the tabs and the keys, that every choice is worn at once and saved only by Done (a failed save
-    /// included), and the closet: the same screen, Undo changes, leaving without Done, and Done.  Writes checks.txt and the PNGs.</summary>
+    /// included), and the closet: the same screen, Undo changes, leaving without Done, and Done.  It also checks that the dressing
+    /// room is the game's own sharp picture, and that the tiles of every tab stand in straight rows and columns at the window's own
+    /// size and at seven others.  With -sidneyOnlineHostLan it does all of that while hosting a town (the multiplayer game) instead of
+    /// starting a solo one.  Writes checks.txt and the PNGs.</summary>
     public sealed class SidCustomizerScreenAudit : MonoBehaviour
     {
         readonly List<string> lines = new List<string>();
         string folder; int failures, errors;
         RenderTexture mainRt;
+        Texture2D lastShot;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -113,7 +117,68 @@ namespace SidneyHarbor.Game
             tex.ReadPixels(new Rect(0, 0, mainRt.width, mainRt.height), 0, 0); tex.Apply();
             RenderTexture.active = active;
             try { File.WriteAllBytes(Path.Combine(folder, name + ".png"), tex.EncodeToPNG()); } catch (Exception e) { Info("could not save " + name + ": " + e.Message); }
-            Destroy(tex);
+            if (lastShot) Destroy(lastShot);
+            lastShot = tex;
+        }
+
+        /// <summary>How much fine detail a part of the last picture has: the mean step in brightness from one pixel to the next
+        /// (0-255).  The sharp dressing room measures about 2.1 left of the character and 1.0 right of it; out of focus, 0.3 and 0.1.</summary>
+        float Detail(int x0, int y0, int x1, int y1)
+        {
+            if (!lastShot) return -1;
+            double sum = 0; int n = 0;
+            for (int y = y0; y < y1; y += 2)
+                for (int x = x0; x < x1; x++)
+                {
+                    var a = lastShot.GetPixel(x, lastShot.height - 1 - y); var b = lastShot.GetPixel(x + 1, lastShot.height - 1 - y);
+                    sum += Mathf.Abs((a.r - b.r) * 0.299f + (a.g - b.g) * 0.587f + (a.b - b.b) * 0.114f); n++;
+                }
+            return n == 0 ? -1 : (float)(sum / n * 255.0);
+        }
+
+        /// <summary>Do the tiles of the open tab stand in straight rows and columns: <paramref name="columns"/> to a row, all the same
+        /// size, each under the one above it, the same distance apart?  (Within a screen pixel: positions are set on whole pixels.)</summary>
+        bool GridAligned(int columns, out string what)
+        {
+            var grid = S ? S.Element("cc-grid") : null;
+            var tiles = grid != null ? grid.Query<Button>().ToList() : new List<Button>();
+            what = tiles.Count + " tiles";
+            if (tiles.Count == 0) return false;
+            var whole = S.Root.worldBound;
+            float pixel = whole.height > 1 ? whole.height / (mainRt ? mainRt.height : Screen.height) : 1;      // one screen pixel, in panel units
+            float tol = Mathf.Max(0.75f, pixel * 1.1f);
+            var first = tiles[0].worldBound;
+            int inFirstRow = tiles.Count(t => Mathf.Abs(t.worldBound.yMin - first.yMin) <= tol);
+            if (inFirstRow != Mathf.Min(columns, tiles.Count)) { what = inFirstRow + " tiles in the first row, not " + Mathf.Min(columns, tiles.Count); return false; }
+            float stepX = tiles.Count > 1 ? tiles[1].worldBound.xMin - first.xMin : 0, stepY = tiles.Count > columns ? tiles[columns].worldBound.yMin - first.yMin : 0;
+            for (int i = 0; i < tiles.Count; i++)
+            {
+                var r = tiles[i].worldBound; int col = i % columns, line = i / columns;
+                bool ok = Mathf.Abs(r.xMin - (first.xMin + col * stepX)) <= tol * 2 && Mathf.Abs(r.xMin - tiles[col].worldBound.xMin) <= tol
+                    && Mathf.Abs(r.yMin - (first.yMin + line * stepY)) <= tol * 2 && Mathf.Abs(r.yMin - tiles[i - col].worldBound.yMin) <= tol
+                    && Mathf.Abs(r.width - first.width) <= tol && Mathf.Abs(r.height - first.height) <= tol;
+                if (!ok) { what = "tile " + i + " (" + tiles[i].name + ") is at " + F(r) + "; the first is at " + F(first) + ", steps " + stepX.ToString("0.#") + " and " + stepY.ToString("0.#"); return false; }
+            }
+            if (first.xMin < whole.xMin || tiles[Mathf.Min(columns, tiles.Count) - 1].worldBound.xMax > S.Element("cc-panel-face").worldBound.xMax) { what = "the row leaves the panel"; return false; }
+            what = tiles.Count + " tiles, " + columns + " to a row, " + first.width.ToString("0.#") + " x " + first.height.ToString("0.#") + ", " + stepX.ToString("0.#") + " and " + stepY.ToString("0.#") + " apart";
+            return true;
+        }
+        /// <summary>Open each colour tab the character has and check its tiles; then the characters.</summary>
+        IEnumerator CheckGrids(string label, bool characters)
+        {
+            foreach (var t in new[] { SidCustomizer.Tab.Hair, SidCustomizer.Tab.Beard, SidCustomizer.Tab.Eyes, SidCustomizer.Tab.Skin })
+            {
+                if (!SidCustomizer.HasTab(t)) continue;
+                SidCustomizer.TestTab(t); yield return null; yield return null;
+                if (SidCustomizer.TileCount == 0) continue;                 // (a part this character has no map for)
+                bool ok = GridAligned(5, out var what);
+                Check(ok, label + ": the " + t + " tiles are in line (" + what + ")");
+            }
+            if (!characters) yield break;
+            SidCustomizer.TestTab(SidCustomizer.Tab.Character); yield return null; yield return null;
+            int columns = Mathf.Clamp(SidCustomizer.TileCount, 4, 5);
+            bool cards = GridAligned(columns, out var which);
+            Check(cards, label + ": the character cards are in line (" + which + ")");
         }
 
         // ------------------------------------------------------------ run
@@ -124,8 +189,12 @@ namespace SidneyHarbor.Game
             Check(SidAvatarCatalog.Ready, "the character catalog is installed");
             if (!SidAvatarCatalog.Ready || !Game) yield break;
             var cast = SidAvatarCatalog.Characters; var first = cast[0];
-            Game.NewGame("Look check", new SidLook());
-            yield return Until(() => Game.Started, 120);
+            // the multiplayer game: the town this copy hosts (SidOnline starts it from -sidneyOnlineHostLan); otherwise a solo one
+            bool online = Environment.GetCommandLineArgs().Contains("-sidneyOnlineHostLan");
+            if (!online) Game.NewGame("Look check", new SidLook());
+            yield return Until(() => Game.Started, online ? 240 : 120);
+            if (online) Check(Game.Started && SidOnline.InSession, "multiplayer: this copy is hosting a town");
+            else Check(Game.Started && !SidOnline.InSession, "single player: a solo game");
             yield return Until(() => S != null && S.Ready, 30);
             Check(S != null && S.Ready && SidCustomizer.Creating, "a new life opens the UI Toolkit character screen as creation");
             if (S == null || !S.Ready) yield break;
@@ -136,6 +205,9 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.SelectedTile == first.id && A(SidCustomizer.Showing).character == first.id, "the first character is chosen to start with");
             Check(!SidCustomizer.CanUndo && !(S.Element("cc-undo")?.enabledSelf ?? true), "nothing to undo yet: Undo changes is switched off");
             Check(!SidAppearance.Created(SidSave.State.look), "nothing is marked created yet");
+            // ---- at the window's own size, as a player has it: every tab's tiles in straight rows and columns
+            yield return Wait(1f);
+            yield return CheckGrids("window " + Screen.width + "x" + Screen.height, true);
             yield return Target(1920, 1080);
             yield return Wait(2f);
 
@@ -156,6 +228,16 @@ namespace SidneyHarbor.Game
             else Check(!SidCustomizer.HasTab(SidCustomizer.Tab.Beard) && !Shown("cc-tab-beard"), "no Beard tab for a character without a beard");
 
             SidCustomizer.TestTab(SidCustomizer.Tab.Character); yield return Shot("character");
+            // ---- the dressing room: the game's own picture, sharp, where the design has it
+            var room = S.Element("cc-bg");
+            var picture = room != null ? room.resolvedStyle.backgroundImage.texture : null;
+            Check(picture && picture.name == "background_costumization", "the dressing room is the game's own picture (" + (picture ? picture.name + " " + picture.width + "x" + picture.height : "none") + ")");
+            Expect("cc-bg", "the dressing room", -388, 0, 1920, 1080.6f, 2f);
+            if (CanRender && lastShot)
+            {
+                float left = Detail(10, 180, 290, 960), right = Detail(740, 60, 930, 960);
+                Check(left > 1.2f && right > 0.5f, "the dressing room is sharp either side of the character (detail " + left.ToString("0.00") + " left, " + right.ToString("0.00") + " right; out of focus it was 0.30 and 0.07)");
+            }
             Check(Shown("cc-info") && (S.Element("cc-info-text") as Label).text.Contains(first.name), "the note under the characters names the chosen one");
             Expect("cc-panel-face", "the panel", 951.5f, 39.5f, 929, 1001);
             Expect("cc-look-face", "the \"Your look\" card", 39.5f, 39.5f, 240, 105, 3f);
@@ -188,6 +270,8 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.TileCount == SidAppearance.Eyes.Length + 1 && SidCustomizer.SelectedTile == SidAppearance.Natural, "Eyes lists the original colour and every eye colour (" + SidCustomizer.TileCount + ")");
             SidCustomizer.TestTab(SidCustomizer.Tab.Skin); yield return Shot("skin");
             Check(SidCustomizer.TileCount == SidAppearance.Skins.Length + 1 && SidCustomizer.SelectedTile == SidAppearance.Natural, "Skin lists the original colour and every skin tone (" + SidCustomizer.TileCount + ")");
+            yield return CheckGrids("1920x1080", true);
+            SidCustomizer.TestTab(SidCustomizer.Tab.Skin);
 
             // ---- Q and E walk the tabs and stop at the ends
             SidCustomizer.TestStepTab(1); Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Skin, "E on the last tab stays there");
@@ -209,6 +293,8 @@ namespace SidneyHarbor.Game
                 Check(other.character == cast[1].id && other.hair == "black" && other.skin == "tan" && other.eyes == "green", "another character keeps the chosen colours (" + other + ")");
                 Check(cast[1].hasBeard || (!SidCustomizer.HasTab(SidCustomizer.Tab.Beard) && !Shown("cc-tab-beard")), "a character without a beard has no Beard tab");
                 yield return Shot("second-character");
+                yield return CheckGrids("1920x1080, " + cast[1].id, false);
+                SidCustomizer.TestTab(SidCustomizer.Tab.Character);
                 SidCustomizer.TestChoose(first.id); yield return Wait(0.6f);
             }
             SidCustomizer.TestUndo(); yield return Wait(0.4f);
@@ -255,7 +341,7 @@ namespace SidneyHarbor.Game
             var changed = A(SidCustomizer.Showing);
 
             // ---- other window shapes: the design is whole, the panel on the right, the character clear of it
-            foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(1024, 768), new Vector2Int(1366, 768), new Vector2Int(2560, 1080), new Vector2Int(1920, 1200) })
+            foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(1024, 768), new Vector2Int(1366, 768), new Vector2Int(1600, 900), new Vector2Int(1917, 992), new Vector2Int(2560, 1080), new Vector2Int(1920, 1200) })
             {
                 if (!CanRender) break;
                 yield return Target(size.x, size.y);
@@ -265,6 +351,8 @@ namespace SidneyHarbor.Game
                     label + ": the panel is whole, 39.5 from the right (" + F(panel) + " in " + whole.width.ToString("0") + "x" + whole.height.ToString("0") + ")");
                 Check(sc.xMin <= 0.5f && sc.yMin <= 0.5f && sc.xMax >= whole.width - 0.5f && sc.yMax >= whole.height - 0.5f, label + ": the dressing room covers the screen (" + F(sc) + ")");
                 Check(pv.center.x < panel.xMin, label + ": the character stands left of the panel (" + pv.center.x.ToString("0") + " < " + panel.xMin.ToString("0") + ")");
+                yield return CheckGrids(label, true);
+                SidCustomizer.TestTab(SidCustomizer.Tab.Hair);
                 yield return Shot("closet-" + label);
             }
             yield return Target(1920, 1080);

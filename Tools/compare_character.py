@@ -6,7 +6,8 @@ The audit (SidCustomizerScreenAudit, -sidneyCustomizerAudit) writes character.pn
 1920 x 1080; the frames are in Docs/character-creation/reference.  For each pair this prints the mean difference per colour channel
 (0-255) over the whole picture and over the parts that are meant to be the same, and writes a side-by-side picture and a
 difference picture.  Not everything can match: the game has no "None" tile and no "Your look so far" row, lists its own
-characters and colours, and the 3D character is alive (it breathes), so read the numbers of the chrome, not of the tiles.
+characters and colours, the 3D character is alive (it breathes), and since the review of 2026-12-14 the dressing room is
+sharp where the frames have it out of focus, so read the numbers of the chrome, not of the tiles or the backdrop.
 
 Needs Pillow.
 """

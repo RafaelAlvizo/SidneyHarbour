@@ -15,19 +15,27 @@
     background-color: rgb(190, 132, 98);
 }
 
-/* ------------------------------------------------------------ the dressing room: a 1920 x 1080 picture SidCustomizer scales to cover
-   the screen, keeping the rug at 29.8 % of the width.  The preview (the stage camera's 720 x 980 picture, drawn 660 x 898 as the old
-   screen did) and the shadow are placed in the picture's own pixels, as percentages, so the character always stands on the rug. */
+/* ------------------------------------------------------------ the dressing room: a 1920 x 1080 scene SidCustomizer scales to cover the
+   screen, keeping the rug at 29.8 % of the width.  The preview (the stage camera's 720 x 980 picture, drawn 660 x 898 as the old
+   screen did) and the shadow are placed in the scene's own pixels, as percentages, so the character always stands on the rug. */
 .cc-scene {
     position: absolute;
     left: 0; top: 0;
     width: 1920px; height: 1080px;
 }
+/* the game's own picture of the room (1672 x 941), sharp, at the size the old screen drew it (1920 wide) and 388 px to the left, so
+   the lamp and the rug are at x 572, under and over the character.  That leaves 388 px on the right, nearly all of it behind the
+   panel: the same picture goes on there, mirrored, so the wall, the floor and the ceiling carry on without a seam. */
 .cc-bg {
     position: absolute;
-    left: 0; top: 0; right: 0; bottom: 0;
-    background-image: resource("UI/Customizer/background");
+    left: -20.20833%; top: 0;
+    width: 100%; height: 100.05383%;
+    background-image: url("/Assets/Sidney/Resources/Avatars/background_costumization.png");
     -unity-background-scale-mode: stretch-to-fill;
+}
+.cc-bg--rest {
+    left: 79.79167%;
+    scale: -1 1;
 }
 /* 310 x 58 around 572, 925 (drawn as an ellipse by SidCustomizer, in the element's colour) */
 .cc-shadow {
@@ -288,7 +296,7 @@
     left: 31.5px; right: 7.5px; top: 250px; bottom: 121px;
 }
 .cc-scroll .unity-scroll-view__content-viewport { margin: 0; padding: 0; }
-.cc-scroll .unity-scroll-view__content-container { margin: 0; padding: 0 0 8px 0; width: 860px; flex-grow: 0; }
+.cc-scroll .unity-scroll-view__content-container { margin: 0; padding: 0 0 8px 0; width: 860px; flex-grow: 0; flex-shrink: 0; }
 .cc-scroll .unity-scroll-view__vertical-scroller {
     width: 8px;
     margin: 2px 0 10px 8px;
@@ -318,16 +326,23 @@
 }
 .cc-scroll .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgb(56, 82, 117); }
 .cc-scroll .unity-scroller--vertical .unity-base-slider__dragger-border { display: none; }
+/* the tiles stand in rows SidCustomizer builds (five colours, or four or five characters, to a row): a row never wraps, so every
+   tile is in line with the one above it whatever the size of the window */
 .cc-grid {
-    width: 861px;                       /* 860: the last tile of a row has no gap after it (SidCustomizer) */
+    width: 860px;
+    flex-shrink: 0;
+}
+.cc-row {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    margin-bottom: 18px;
 }
 
 /* ------------------------------------------------------------ colour tiles: 158.4 x 202, 17 apart, rows 18 apart; a 96 px swatch, the name,
    "Original" under the character's own colour.  Selected: blue on a navy lip, a white ring round the swatch, a tick before the name. */
 .cc-tile, .cc-tile:hover, .cc-tile:active, .cc-tile:focus {
-    margin: 0 17px 18px 0; padding: 0;
+    margin: 0 17px 0 0; padding: 0;
     width: 158.4px; height: 202px;
     flex-shrink: 0;
     border-width: 0;
@@ -409,7 +424,7 @@
 /* ------------------------------------------------------------ character cards: four across are 202.25 x 365, 17 apart (SidCustomizer sets
    the width: five across are as wide as the colour tiles); the picture 9 px in, 290 high, the name under it */
 .cc-card, .cc-card:hover, .cc-card:active, .cc-card:focus {
-    margin: 0 17px 18px 0; padding: 0;
+    margin: 0 17px 0 0; padding: 0;
     width: 202.25px; height: 365px;
     flex-shrink: 0;
     border-width: 0;
