@@ -47,7 +47,7 @@ Create Account · the Terms line · "Already have an Account?" + Sign In · Back
 | Errors from the account system | "already an account" → under the email; "already taken" → under the username with the suggestion link; weak password → under the password; missing age → on the notice; anything else (no connection, too many tries...) → one line under the terms text |
 | Terms of Service. | Opens `SidRegisterScreen.TermsUrl` when one is set; there is none yet, so it says "The Terms of Service page isn't available yet." |
 | Back, Sign In | The login screen (Sign In carries the typed email over) |
-| Esc | Closes an open Country list first, then the gate (back to the title) |
+| Esc | Closes the Country list while keeping the registration form open. Use Back or Sign In to leave the form. |
 | Enter | In a text field: Create Account. Tab / Shift+Tab walk the form (email, password, eye, username, link, Country, age box, newsletter box, Create, Terms, Sign In, Back) |
 
 **Duplicate submissions**: `busy` is set synchronously before the request leaves; Enter arriving as both a key and a "submit" event is
@@ -153,8 +153,8 @@ countries, open / close / pick, 8 px under the field, 319 px high, 44 px rows, s
 to the choice, all border / text / row colours, the list actually drawn); busy state and form lock; **double press registers once**; the
 account system receives username, email, password, the age confirmation and the country (optional: also tested empty); how each
 registration error is placed (email in use, username taken meanwhile, no connection, age); a successful answer leaves nothing stuck; in the
-game: the title underneath with no way to play, Sign Up opens the screen, Back and Sign In return to login (email carried), Esc order (Country
-list, then the gate), the title's Log In reopens the gate, and **the real `SidAccount.Register` without the age confirmation** returns the
+game: the title underneath with no way to play, Sign Up opens the screen, Back and Sign In return to login (email carried), the Country list closes on Esc and
+the form retains its values on a repeated Esc, the title's Log In reopens the gate, and **the real `SidAccount.Register` without the age confirmation** returns the
 age message with nobody signed in and no request sent.
 
 **Not verified:**

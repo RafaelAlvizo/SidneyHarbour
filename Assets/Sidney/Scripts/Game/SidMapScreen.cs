@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace SidneyHarbor.Game
 {
     /// <summary>The Map screen (M in town), built with UI Toolkit from Resources/UI/Map/SidMap.uxml and SidMap.uss: the approved "Map v3"
-    /// design (see Docs/MAP_SCREEN.md).  The illustrated town map sits in a frame in the middle of the screen, with the ten places you can
+    /// design (see Docs/MAP_SCREEN.md).  The illustrated town map sits in a frame in the middle of the screen, with the places you can
     /// travel to listed either side of it and pinned on the map.  The map pans (drag, with a little inertia) and zooms (wheel about the
     /// pointer, the + and - buttons); Locate Me brings your marker back to the middle.  Hovering a place in the list highlights its pin and
     /// pans to it, and the other way round.  Clicking a place asks "You are about to be teleported to ..." and Confirm takes you to its
@@ -21,11 +21,13 @@ namespace SidneyHarbor.Game
     /// (directions, routes, the legend) is unchanged.</summary>
     public sealed class SidMapScreen : MonoBehaviour
     {
-        // ------------------------------------------------------------ the ten places of the design (order: left column, then right)
+        // ------------------------------------------------------------ town destinations (order: left column, then right)
         public sealed class Place
         {
             public string id, label, phrase, icon, store;
             public bool left;
+            internal Vector3? landmark;
+            internal float yaw;
             // what the town says about it right now
             public bool available; public Vector3 world, pinWorld; public Vector2 map;      // world: its street door; pinWorld / map: where its pin is drawn
             internal bool pinKnown; internal Vector3 pinFor;
@@ -33,8 +35,10 @@ namespace SidneyHarbor.Game
         }
         static Place P(string id, string label, string phrase, string icon, string store, bool left) =>
             new Place { id = id, label = label, phrase = phrase, icon = icon, store = store, left = left };
-        static List<Place> NewPlaces() => new List<Place>
+        static List<Place> NewPlaces()
         {
+            var list = new List<Place>
+            {
             P("home", "My Home", "My Home", "home", null, true),
             P("arcade", "Arcade", "the Arcade", "gamepad", "arcade", true),
             P("bank", "Bank", "the Bank", "banknote", "bank", true),
@@ -45,7 +49,35 @@ namespace SidneyHarbor.Game
             P("stitchery", "The Stitchery", "The Stitchery", "scissors", "stitchery", false),
             P("market", "Fresh Market", "the Fresh Market", "apple", "market", false),
             P("realty", "Homes Realty", "Homes Realty", "key", "realestate", false),
-        };
+            };
+            // Each registered public entrance is also a map destination. Preserve the
+            // illustrated shortcuts and their stable ids for saved routes and audits.
+            foreach (var s in SidStore.All.Where(s => s && s.outside && s.kind != SidStore.Kind.Home &&
+                !string.IsNullOrEmpty(s.id) && !string.IsNullOrWhiteSpace(s.label)).OrderBy(s => s.label, StringComparer.Ordinal))
+            {
+                if (list.Exists(p => p.store == s.id || p.id == s.id)) continue;
+                string icon = s.kind == SidStore.Kind.Apartment || s.kind == SidStore.Kind.Residence ? "home" :
+                    s.id == "restaurant" ? "coffee" : s.id == "flowers" ? "sparkle" : "store";
+                list.Add(P(s.id,s.label,s.label,icon,s.id,list.Count % 2 == 0));
+            }
+            var town = SidWorld.I;
+            if (town && town.layout != null)
+            {
+                var outdoors = SidMapMarkers.Landmarks(town).Concat(town.Pois("fishing"))
+                    .Concat(town.Pois("npc_spot").Where(p => p.S("id") == "park_lawn"));
+                foreach (var poi in outdoors)
+                {
+                    var id = poi.S("id");
+                    var label = poi.S("label");
+                    if (string.IsNullOrEmpty(label) || list.Exists(p => p.id == id || p.store == id || p.label == label)) continue;
+                    var place = P(id,label,label,id == "wharfcafe" ? "coffee" : "sparkle",null,list.Count % 2 == 0);
+                    place.landmark = poi.V3("pos");
+                    place.yaw = poi.F("yaw");
+                    list.Add(place);
+                }
+            }
+            return list;
+        }
 
         public enum Phase { Hud, Opening, Open, Closing }
 
@@ -77,7 +109,7 @@ namespace SidneyHarbor.Game
         Label modalTitle, modalNote, noteText;
         VisualElement modalThumb;
         Button zoomIn, zoomOut, locate, closeBtn, cancelBtn, confirmBtn;
-        readonly List<Place> places = NewPlaces();
+        List<Place> places;
         readonly List<VisualElement> chrome = new List<VisualElement>();
         readonly List<int> chromeOrder = new List<int>();
         readonly Dictionary<string, VisualElement> peers = new Dictionary<string, VisualElement>();
@@ -111,7 +143,7 @@ namespace SidneyHarbor.Game
         {
             var game = SidGame.I;
             if (Current || !game || !game.Started || game.Mode != SidGame.GameMode.Play) return;
-            if (SidTutorial.Active) { SidTutorial.NotHere(); return; }           // the practice meadow has no town to show
+            if (SidTutorial.Active) return;
             var screen = Create(SidUI.RootRT, SidWindows.CloseTop);
             screen.CaptureHudRect();
             SidWindows.Push(screen.gameObject, null);
@@ -218,6 +250,7 @@ namespace SidneyHarbor.Game
             closeBtn = root.Q<Button>("close-button"); cancelBtn = root.Q<Button>("modal-cancel"); confirmBtn = root.Q<Button>("modal-confirm");
             root.EnableInClassList("no-motion", ReduceMotion);
 
+            places = NewPlaces();
             BuildLists();
             BuildPins();
             AddChrome(root.Q("mp-title"), 0); AddChrome(root.Q("mp-controls"), 6); AddChrome(closeBtn, 7);
@@ -254,6 +287,20 @@ namespace SidneyHarbor.Game
         void BuildLists()
         {
             var left = root.Q("mp-left"); var right = root.Q("mp-right");
+            if (places.Count > 12)
+            {
+                root.AddToClassList("mp-expanded");
+                VisualElement Column(VisualElement side)
+                {
+                    var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+                    scroll.AddToClassList("mp-destinations");
+                    scroll.contentContainer.style.alignItems = Align.Center;
+                    side.Add(scroll);
+                    return scroll;
+                }
+                left = Column(left);
+                right = Column(right);
+            }
             var leftPlaces = places.Where(p => p.left).ToList(); var rightPlaces = places.Where(p => !p.left).ToList();
             for (int i = 0; i < leftPlaces.Count; i++)
             {
@@ -284,6 +331,11 @@ namespace SidneyHarbor.Game
             var thumb = Ve("mp-loc__thumb"); thumb.name = "loc-" + p.id + "-thumb";
             var art = Art(p.id);
             if (art) thumb.style.backgroundImage = new StyleBackground(art);
+            else
+            {
+                thumb.AddToClassList("mp-venue");
+                thumb.Add(Ve("mp-icon mp-icon--" + p.icon + " mp-pin__icon"));
+            }
             b.Add(thumb);
 
             b.RegisterCallback<PointerEnterEvent>(_ => { if (interactive && !modalOpen) SetHover(p.id, true); });
@@ -331,6 +383,7 @@ namespace SidneyHarbor.Game
         static Vector3? DoorOf(Place p)
         {
             if (PlaceOverride != null) return PlaceOverride(p.id);
+            if (p.landmark.HasValue) return p.landmark;
             if (p.store == null) return SidMapMarkers.HomeDoor();
             var store = SidStore.Get(p.store);
             return store && store.isActiveAndEnabled ? store.DoorPosition : (Vector3?)null;
@@ -340,7 +393,7 @@ namespace SidneyHarbor.Game
         /// shops of Beacon Avenue face each other across the street, so pins at the doors themselves would crowd the roadway).</summary>
         static Vector3 PinOf(Place p, Vector3 door)
         {
-            if (PlaceOverride != null) return door;
+            if (PlaceOverride != null || p.landmark.HasValue) return door;
             if (p.pinKnown && (p.pinFor - door).sqrMagnitude < 0.01f) return p.pinWorld;
             var step = p.store == null ? SidTownOverview.HomeDoorstep() : SidTownOverview.Doorstep(SidStore.Get(p.store));
             var pin = door;
@@ -529,6 +582,7 @@ namespace SidneyHarbor.Game
             modalId = p.id;
             modalTitle.text = "You are about to be teleported to " + p.phrase;
             var art = Art(p.id);
+            if (!art) art = Resources.Load<Texture2D>("UI/Map/icon-" + p.icon);
             modalThumb.style.backgroundImage = art ? new StyleBackground(art) : new StyleBackground(StyleKeyword.None);
             string why = Blocked();
             modalNote.text = why ?? ""; modalNote.EnableInClassList("is-shown", why != null);
@@ -578,6 +632,22 @@ namespace SidneyHarbor.Game
             if (TravelOverride != null) { TravelOverride(placeId); return; }
             var game = SidGame.I; var pl = SidPlayer.I;
             if (!game || !pl || game.Mode != SidGame.GameMode.Play || Blocked() != null) return;
+            if (place.landmark.HasValue)
+            {
+                Vector3 point = place.landmark.Value;
+                var forward = Quaternion.Euler(0,place.yaw,0) * Vector3.forward;
+                if (place.id == "roundabout")
+                {
+                    // Look towards the island from the corner, outside both travel lanes.
+                    forward = new Vector3(-1,0,-1).normalized;
+                    point -= forward * (SidCozyData.RoundaboutR + 6);
+                }
+                var landing = SidHousing.SafeSpot(point,-forward,point.y);
+                landing = SidVehiclePlacement.KeepOutsideCars(SidVehiclePlacement.KeepOutsidePeople(landing));
+                game.EnterSharedHouse(new SidSpawn { pos = landing, yaw = Quaternion.LookRotation(forward).eulerAngles.y });
+                game.StartCoroutine(Arrived(place.phrase));
+                return;
+            }
             var step = place.store == null ? SidTownOverview.HomeDoorstep() : SidTownOverview.Doorstep(SidStore.Get(place.store));
             if (step == null || !step.outside) { SidHUD.I?.Toast("That place can't be reached right now.", SidUI.Coral, 3); return; }
             var spot = step.outside.position; var look = step.faces - spot; look.y = 0;
@@ -601,6 +671,11 @@ namespace SidneyHarbor.Game
             if (id == null) fromList = false;
             if (hoverId == id && hoverFromList == fromList) return;
             hoverId = id; hoverFromList = fromList;
+            if (id != null && !fromList)
+            {
+                var item = places.FirstOrDefault(x => x.id == id)?.item;
+                item?.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(item);
+            }
             if (id != null && fromList)
             {
                 var p = places.FirstOrDefault(x => x.id == id);

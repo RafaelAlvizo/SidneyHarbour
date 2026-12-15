@@ -122,7 +122,7 @@ namespace SidneyHarbor.Game
                 yield return Ask(SidHouseAction.Enter, true, true);
                 yield return Ask(SidHouseAction.Closet, true);
                 yield return Ask(SidHouseAction.Decorate, false);
-                Check(!SidHouseSecurity.PromptVisible, "Visitor never gets owner settings prompt");
+                Check(!SidHouseSecurity.OwnerAtDoor, "Visitor has no owner permissions");
                 Signal("rejoin-done");
                 yield return Wait(() => !SidOnline.InSession, "Host departure ends the visit (back to the title: online only)", 90);
                 Check(SidHomes.Current == null || !SidHomes.Current.guest, "No stranded guest room after owner departure");
@@ -247,7 +247,7 @@ namespace SidneyHarbor.Game
                     yield return Ask(SidHouseAction.Enter, canEnter, canEnter);
                     if (canEnter)
                     {
-                        Check(!SidHouseSecurity.PromptVisible, "Non-owner settings prompt hidden");
+                        Check(!SidHouseSecurity.OwnerAtDoor, "Non-owner cannot open house security");
                         foreach (var action in new[] { SidHouseAction.Decorate, SidHouseAction.Chores, SidHouseAction.Closet, SidHouseAction.Other })
                             yield return Ask(action, step == "all" || step == "edit" && (action == SidHouseAction.Decorate || action == SidHouseAction.Closet));
                         if (step == "public")
@@ -589,7 +589,7 @@ namespace SidneyHarbor.Game
             SidGame.I.PlaceAt(new SidSpawn { pos = exit.transform.position - Vector3.up * .8f, room = home.room, interior = true });
             SidGame.I.SetMode(SidGame.GameMode.Play);
             yield return new WaitForSecondsRealtime(.7f);
-            Check(SidHouseSecurity.PromptVisible, "Owner F prompt appears only near the inside door");
+            Check(SidHouseSecurity.OwnerAtDoor && !SidUI.RootRT.Find("House settings chip"), "Owner at door without a settings prompt");
             Screen.SetResolution(1100, 760, false); yield return new WaitForSecondsRealtime(1);
             yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "-door-prompts.png"));
             foreach (var size in new[] { new Vector2Int(1024, 768), new Vector2Int(1280, 720), new Vector2Int(1920, 1080) })
@@ -613,7 +613,7 @@ namespace SidneyHarbor.Game
                 SidWindows.CloseTop(); yield return new WaitForSecondsRealtime(.2f);
             }
             Check(SidGame.I.Mode == SidGame.GameMode.Play && !SidHouseSecurity.IsOpen, "Closing security restores gameplay");
-            Check(SidHouseSecurity.ExitNear == exit, "E exit remains available beside F settings");
+            Check(SidHouseSecurity.ExitNear == exit, "E exit remains available at the door");
             Check(SidHousing.I.TestExit(), "Owner uses the real E exit interaction");
             yield return Wait(() => !SidPlayer.I.InInterior && SidGame.I.Mode == SidGame.GameMode.Play, "Owner door transition returns to street");
             Screen.SetResolution(1024, 768, false);

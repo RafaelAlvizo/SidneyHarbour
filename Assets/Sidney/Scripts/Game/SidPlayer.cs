@@ -364,8 +364,7 @@ namespace SidneyHarbor.Game
             }
             // the sea: once the floor drops away below chest height we float and swim
             float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
-            // the tutorial's practice meadow lies far outside the town's bounds (it keeps you in with its own fence)
-            var area = SidTutorial.Active ? null : SidWorld.I?.NavigationArea;
+            var area = SidWorld.I?.NavigationArea;
             bool outdoors = !InInterior && !Indoors && !SidHomeGarden.InGarden;     // (a house's garden is its own space, not the town)
             // Validate before entering the swim branch; otherwise the old fall rescue
             // was never reached by someone swimming outside or underneath the town.
@@ -426,9 +425,8 @@ namespace SidneyHarbor.Game
             var taxiDoor = SidTaxi.DoorNear(transform.position);      // anywhere near a waiting taxi, E hops in
             if (taxiDoor) Target = taxiDoor;
             // (the E that just got us out of the car must not count again here, or we'd hop straight back in)
-            bool houseSettingsKey = control && Input.GetKeyDown(KeyCode.F) && SidHouseSecurity.PromptVisible;
-            if (houseSettingsKey) SidHouseSecurity.Open();
-            else if (control && reached && Time.frameCount > SidVehicle.ExitFrame + 2) UseNow(reached);     // what a click walked us up to
+            if (control && reached && Time.frameCount > SidVehicle.ExitFrame + 2) UseNow(reached);     // what a click walked us up to
+            else if (control && !Target && Input.GetKeyDown(KeyCode.E) && SidFieldKit.Cast()) return;
             else if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) game.Interact(Target);
             if (control && game.Mode == SidGame.GameMode.Play)
             {

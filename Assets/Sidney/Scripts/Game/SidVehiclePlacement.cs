@@ -20,6 +20,27 @@ namespace SidneyHarbor.Game
         static SidVehiclePlacement instance;
         BoxCollider probe;
         float retryAt;
+        Transform[] streetParking;
+        bool frontageChanged;
+        internal static void FrontageChanged()
+        {
+            if (instance) instance.frontageChanged = true;
+        }
+        void LateUpdate()
+        {
+            if (!frontageChanged || streetParking == null) return;
+            frontageChanged = false;
+            // Frontages can be built after the authored cars were admitted. Move
+            // only unclaimed scenery cars that now obstruct a driveway opening.
+            foreach (var t in streetParking)
+            {
+                if (!t || !t.gameObject.activeInHierarchy || !vehicles.TryGetValue(t, out var shape) ||
+                    pending.ContainsKey(t) || t.TryGetComponent<SidVehicle>(out _)) continue;
+                var b = Scaled(shape,t);
+                if (SidDriveway.BlocksEntrance(t.position+t.rotation*b.center,t.forward,b.extents.z))
+                    Place(t,t.position,t.eulerAngles.y);
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { vehicles.Clear(); pending.Clear(); retryOrder.Clear(); fleetHalf = default; instance = null; }
@@ -63,6 +84,7 @@ namespace SidneyHarbor.Game
                 SidTownCar.Attach(go, (ulong)(1000 + i), model);
                 if (coastalPilot) coastalPilot.FollowParkedCar(source, go.transform);
             }
+            streetParking = parked;
             foreach (var t in parked) Place(t, t.position, t.eulerAngles.y);
         }
         void Update()
@@ -185,19 +207,81 @@ namespace SidneyHarbor.Game
             Mathf.Abs(Vector3.Dot(axis, rotation * Vector3.right)) * half.x + Mathf.Abs(Vector3.Dot(axis, rotation * Vector3.forward)) * half.z
                 + Mathf.Abs(Vector3.Dot(axis, rotation * Vector3.up)) * half.y;
         static bool Touching(Bounds a, Vector3 p, Quaternion q, Bounds b, Vector3 other, Quaternion rotation, float gap)
+            => Penetration(a, p, q, b, other, rotation, gap) > 0;
+
+        internal static float Penetration(Bounds a, Vector3 p, Quaternion q, Bounds b, Vector3 other, Quaternion rotation, float gap)
         {
+            float depth = float.MaxValue;
             var d = other + rotation * b.center - p - q * a.center; d.y = 0;
             for (int i = 0; i < 4; i++)
             {
                 var axis = (i < 2 ? q : rotation) * (i % 2 == 0 ? Vector3.right : Vector3.forward);
                 axis.y = 0; axis.Normalize();
-                if (Mathf.Abs(Vector3.Dot(d, axis)) >= Radius(axis, q, a.extents) + Radius(axis, rotation, b.extents) + gap) return false;
+                float overlap = Radius(axis, q, a.extents) + Radius(axis, rotation, b.extents) + gap - Mathf.Abs(Vector3.Dot(d, axis));
+                if (overlap <= 0) return 0;
+                depth = Mathf.Min(depth, overlap);
             }
-            return true;
+            return depth;
         }
         internal static bool PersonTouches(Bounds shape, Vector3 p, Quaternion q, Vector3 at) =>
             Mathf.Abs(at.y - p.y) < 3 && Touching(shape, p, q,
                 new Bounds(Vector3.up * .8f, new Vector3(.8f, 1.6f, .8f)), at, Quaternion.identity, Gap);
+        // Resolve a pedestrian capsule against every registered vehicle, including the
+        // animated traffic on Ignore Raycast and town cars without a driver.
+        internal static Vector3 KeepOutsideCars(Vector3 at, float radius = .36f)
+        {
+            foreach (var pair in vehicles)
+            {
+                var car = pair.Key;
+                if (!car || (at - car.position).sqrMagnitude > 36 || !car.gameObject.activeInHierarchy || pending.ContainsKey(car)) continue;
+                at = Outside(at, radius, Scaled(pair.Value, car), car.position, car.rotation);
+            }
+            return at;
+        }
+
+        internal static Vector3 Outside(Vector3 at, float radius, Bounds b, Vector3 centre, Quaternion rotation)
+        {
+            var right = rotation * Vector3.right;
+            var forward = rotation * Vector3.forward;
+            var delta = at - centre - rotation * b.center;
+            float y = Vector3.Dot(delta,rotation * Vector3.up);
+            if (y > b.extents.y || y < -b.extents.y - 1.6f) return at;
+            float x = Vector3.Dot(delta,right), z = Vector3.Dot(delta,forward);
+            float dx = b.extents.x + radius - Mathf.Abs(x), dz = b.extents.z + radius - Mathf.Abs(z);
+            if (dx <= 0 || dz <= 0) return at;
+            var correction = dx < dz ? right * (Mathf.Sign(x) * dx) : forward * (Mathf.Sign(z) * dz);
+            correction.y = 0;
+            return at + correction;
+        }
+
+        internal static Vector3 KeepOutsidePeople(Vector3 at)
+        {
+            void Avoid(Vector3 p)
+            {
+                if (Mathf.Abs(p.y - at.y) > 1.35f) return;
+                var away = at - p; away.y = 0;
+                if (away.sqrMagnitude >= .68f * .68f) return;
+                at += (away.sqrMagnitude < .00001f ? Vector3.forward : away.normalized) * (.68f - away.magnitude);
+            }
+            foreach (var n in SidNPC.All) if (n && n.isActiveAndEnabled && !n.atHome && !n.Knocked) Avoid(n.transform.position);
+            foreach (var w in SidWalker.All) if (w && w.isActiveAndEnabled && w.Visible && !w.Knocked) Avoid(w.transform.position);
+            foreach (var a in SidJobActor.All) if (a && a.OnFoot) Avoid(a.transform.position);
+            return at;
+        }
+
+        internal static bool LegalParking(Transform car, Bounds shape)
+        {
+            var p = car.position;
+            if (InDriveway(car, shape)) return true;
+            if (!ParkingClear(car, shape, p, car.rotation) || !OnRoad(car, shape, p, car.rotation)) return false;
+            foreach (var bay in Bays(car, shape, p, 2.2f))
+            {
+                if (Mathf.Abs(Mathf.DeltaAngle(car.eulerAngles.y, bay.yaw)) > 4) continue;
+                if (Mathf.Abs(Vector3.Dot(car.right, p - bay.pos)) < .36f) return true;
+            }
+            return false;
+        }
+
         static Vector2 fleetHalf;
         static Vector2 TrafficExtents()
         {
@@ -274,7 +358,7 @@ namespace SidneyHarbor.Game
             Mathf.Abs(position.y-other.position.y)<2.5f && Touching(car,position,rotation,other.body,other.position,other.rotation,.035f);
 
         // Spawns need room to settle; existing traffic can pass through smaller, still positive gaps.
-        public static bool VehiclesClear(Transform self, Bounds shape, Vector3 p, Quaternion q, float gap = Gap)
+        public static bool VehiclesClear(Transform self, Bounds shape, Vector3 p, Quaternion q, float gap = Gap, bool allowSeparation = false)
         {
             shape = Scaled(shape, self);
             foreach (var entry in vehicles)
@@ -284,7 +368,13 @@ namespace SidneyHarbor.Game
                 var at = other.position;
                 if ((at - p).sqrMagnitude > 256 && shape.size.sqrMagnitude < 100 && entry.Value.size.sqrMagnitude < 100 &&
                     other.lossyScale.sqrMagnitude < 4) continue;
-                if (Touching(shape, p, q, Scaled(entry.Value, other), at, other.rotation, gap)) return false;
+                var body = Scaled(entry.Value, other);
+                float depth = Penetration(shape, p, q, body, at, other.rotation, gap);
+                if (depth <= 0) continue;
+                // Two overlapping cars after a network correction can separate, but
+                // moving out of one must never give permission to enter another.
+                if (!allowSeparation || depth >= Penetration(shape, self.position, self.rotation, body, at, other.rotation, gap))
+                    return false;
             }
             // Player/visitor bodies can be on Ignore Raycast or have no physical collider.
             var player = SidPlayer.I;
@@ -364,7 +454,11 @@ namespace SidneyHarbor.Game
                     {
                         var p = a + dir * distance + right * Mathf.Lerp(outer, inner, band * .5f) - offset;
                         p.y = near.y;
-                        if ((p - near).sqrMagnitude <= reach * reach)
+                        if ((p - near).sqrMagnitude > reach * reach || SidDriveway.BlocksEntrance(p + offset,dir,body.extents.z)) continue;
+                        bool front = false;
+                        foreach (var venue in SidStore.All)
+                            if (venue && venue.outside && (venue.DoorPosition-p).sqrMagnitude < 81) { front=true; break; }
+                        if (!front)
                             result.Add(new Bay { pos = p, yaw = q.eulerAngles.y, u = u, v = v, s = distance });
                     }
                 }
@@ -380,6 +474,8 @@ namespace SidneyHarbor.Game
             foreach (var door in FindObjectsByType<SidGarageDoor>(FindObjectsSortMode.None))
                 if (door.InGarage(position)) return true;
             var b = Scaled(shape, root);
+            foreach (var drive in SidDriveway.All)
+                if (drive && drive.Contains(b, position, rotation)) return true;
             foreach (int x in new[] { -1, 1 })
             foreach (int z in new[] { -1, 1 })
             {

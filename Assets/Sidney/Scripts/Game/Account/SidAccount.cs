@@ -638,8 +638,16 @@ namespace SidneyHarbor.Game
         {
             if (!string.IsNullOrEmpty(idToken) && Time.realtimeSinceStartup < tokenUntil - 60) yield break;
             if (string.IsNullOrEmpty(refreshToken)) { op.error = "Please sign in again."; yield break; }
+            // Profile sync, verification and registration can all need a fresh token.
+            // A late response for an earlier session must never replace the new login.
+            string requested = refreshToken, account = stored.uid, previous = idToken;
             SidFirebase.Reply r = null;
-            yield return SidFirebase.Refresh(refreshToken, x => r = x);
+            yield return SidFirebase.Refresh(requested, x => r = x);
+            if (requested != refreshToken || previous != idToken || account != stored.uid)
+            {
+                if (account != stored.uid || string.IsNullOrEmpty(idToken)) op.error = "Your account changed. Please try again.";
+                yield break;
+            }
             if (r.Ok) { TakeRefresh(r); yield break; }
             op.error = SidFirebase.Friendly(r); op.network = r.Network;
             if (SidFirebase.SessionGone(r))
@@ -753,9 +761,12 @@ namespace SidneyHarbor.Game
             while (Current == Status.Ready && Offline && !string.IsNullOrEmpty(refreshToken))
             {
                 yield return new WaitForSecondsRealtime(30);
+                if (Current != Status.Ready || !Offline || string.IsNullOrEmpty(refreshToken)) break;
                 if (Busy) continue;
+                string requested = refreshToken, account = stored.uid;
                 SidFirebase.Reply r = null;
-                yield return SidFirebase.Refresh(refreshToken, x => r = x);
+                yield return SidFirebase.Refresh(requested, x => r = x);
+                if (Busy || requested != refreshToken || account != stored.uid || !Offline || Current != Status.Ready) continue;
                 if (r.Ok)
                 {
                     TakeRefresh(r);

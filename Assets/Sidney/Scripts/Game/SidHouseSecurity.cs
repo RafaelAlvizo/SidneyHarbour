@@ -73,14 +73,15 @@ namespace SidneyHarbor.Game
             && (ctx == SidHousing.I.HouseContext || ctx.garden && SidHomeGarden.Own != null && SidHomeGarden.Own.ctx == ctx);      // (your garden is yours too)
         /// <summary>This screen's view of whether you may do this in that shared house (feedback only: the host decides).</summary>
         public static bool Allows(string houseId, SidHouseAction action) { var h = Get(houseId); return h != null && LocalAllowed(h, action); }
-        public static bool PromptVisible
+        internal static SidInteractable CurrentExit
         {
             get
             {
-                var g = SidGame.I; var pl = SidPlayer.I; var ctx = SidHomes.Current;
-                if (!g || !g.CanUseGameplayInput || !pl || pl.IsSeated || pl.InVehicle || pl.RidingIn || !IsOwner(ctx)) return false;
-                var door = SidHousing.I.Mine?.plot.exitDoor;
-                return door && (pl.transform.position - door.transform.position).sqrMagnitude <= door.radius * door.radius;
+                var pl = SidPlayer.I;
+                if (!pl || !pl.InInterior) return null;
+                var ctx = SidHomes.Current;
+                if (ctx == null || ctx.garden) return null;
+                return ctx.guest ? SidHouseSession.Exit(ctx.sharedId) : IsOwner(ctx) ? SidHousing.I.Mine?.plot.exitDoor : null;
             }
         }
 
@@ -88,16 +89,24 @@ namespace SidneyHarbor.Game
         {
             get
             {
-                var ctx = SidHomes.Current; var pl = SidPlayer.I;
-                if (ctx == null || !pl) return null;
-                var door = ctx.guest ? SidHouseSession.Exit(ctx.sharedId) : IsOwner(ctx) ? SidHousing.I.Mine?.plot.exitDoor : null;
-                return door && (pl.transform.position - door.transform.position).sqrMagnitude <= door.radius * door.radius ? door : null;
+                var door = CurrentExit;
+                return door && (SidPlayer.I.transform.position - door.transform.position).sqrMagnitude <= door.radius * door.radius ? door : null;
+            }
+        }
+
+        internal static bool OwnerAtDoor
+        {
+            get
+            {
+                var g = SidGame.I; var pl = SidPlayer.I;
+                return g && g.CanUseGameplayInput && pl && !pl.IsSeated && !pl.InVehicle && !pl.RidingIn
+                    && ExitNear && IsOwner(SidHomes.Current);
             }
         }
 
         public static void Open()
         {
-            if (!PromptVisible || panel || Policy == null) return;
+            if (!OwnerAtDoor || panel || Policy == null) return;
             var body = SidUI.Modal("House security", out panel, 1120, 940,
                 "Your home, your rules. Choose who can visit and what they can do.", SidWindows.CloseTop);
             SidWindows.Track(panel); panel.AddComponent<SidHouseSecurityView>().Build(body);

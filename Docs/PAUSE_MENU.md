@@ -51,10 +51,8 @@ The copy changes with where "home" is:
 | your own house | Unstuck me · Back to my house | Go back to your house? | Go home |
 | the cottage | Unstuck me · Back to my cottage | Go back to your cottage? | Go home |
 | no home yet | Unstuck me · Back to Bevan Avenue | Go back to Bevan Avenue? | Go there |
-| the tutorial | Unstuck me · Start of this step | Start this step again? | Go back |
 
-In the tutorial the card also shows **Skip this step** and **Leave the tutorial** under Unstuck me (Secondary buttons, 16 px apart),
-and the subtitle reads "Tutorial · practice meadow". The card grows by 208 px and stays clear of the key hints.
+The mayor follows the player’s actions. **Skip tour** returns control to the player. Pressing **Esc** in play opens the pause menu, where **Restart tour** returns to the greeting and **Leave the tutorial** ends the guide.
 
 ## Keys and focus
 
@@ -112,11 +110,11 @@ while the keyboard is in use. Moving the mouse hides it, and the buttons then sh
 
 | Change | File |
 |---|---|
-| The tutorial's "game menu" step describes the new menu | `SidTutorial.cs` |
+| The tour can be restarted or ended from the pause menu | `SidTutorial.cs` |
 | "Leave this online session first (Esc, Exit Game, Back to Title)." (was "Esc, Back to title") | `Online/SidOnline.cs` |
 | Audits that pressed the old uGUI buttons by name now use `SidPauseScreen.Press` / `Has`, or open the window directly | `SidMenuLayoutAudit`, `SidInterfaceFlowAudit`, `SidClickMoveAudit`, `SidPolishAudit`, `SidPhotoModeAudit`, `SidExpansionAudit`, `SidTutorialAudit`, `Online/SidOnlineTestSleep`, `Account/SidAccountTest` |
 
-`SidTutorial.FromPause` (the old "Play tutorial" button) is no longer called; it was left in place.
+Replay the mayor's tour from the title screen.
 
 ## Verification
 

@@ -381,7 +381,7 @@ namespace SidneyHarbor.Game
             // the design has no "confirm password" box (the eye shows what was typed), so the password is its own confirmation
             (RegisterOverride ?? SidAccount.Register)(tag, mail, pass, pass, adultOn, country.Value, SidAccount.Remember, error =>
             {
-                if (error != null) SidAccount.MarketingOptIn = wasOn;       // nothing was created: forget the choice
+                if (error != null && SidAccount.Current == SidAccount.Status.SignedOut) SidAccount.MarketingOptIn = wasOn;       // nothing was created: forget the choice
                 if (!this || !bound) return;                          // the title was rebuilt (signed in) or closed meanwhile
                 SetBusy(false);
                 if (error == null) return;

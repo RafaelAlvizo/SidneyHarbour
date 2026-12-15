@@ -181,7 +181,10 @@ namespace SidneyHarbor.Game
                 else
                 {
                     var dir = to.normalized;
-                    transform.position += dir * step;
+                    if (Mathf.Abs(transform.position.y) < 5 && SidSignal.WaitAtKerb(transform.position,dir))
+                    { body.Move(0); return; }
+                    var next = transform.position + dir * step;
+                    transform.position = Mathf.Abs(next.y) < 5 ? SidVehiclePlacement.KeepOutsideCars(next) : next;
                     var y = Mathf.Lerp(transform.position.y, target.y, Mathf.Clamp01(Time.deltaTime * 4));
                     transform.position = new Vector3(transform.position.x, y, transform.position.z);
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), 540 * Time.deltaTime);

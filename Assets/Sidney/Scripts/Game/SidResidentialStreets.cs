@@ -83,6 +83,7 @@ namespace SidneyHarbor.Game
             }
             SidNeighbourLife.PublicSpaces(world);
             SidBeachCrab.Populate(world, root);
+            SidButterfly.Populate(world, root);
         }
 
         static void Cable(Transform root, Vector3 a, Vector3 b)
