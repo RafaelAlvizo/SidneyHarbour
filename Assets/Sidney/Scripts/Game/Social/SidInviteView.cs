@@ -156,7 +156,7 @@ namespace SidneyHarbor.Game
                 : "You'll arrive next to " + friend + ". No code needed. Your own save comes with you.";
             SidUI.Label(col, note, 21, SidUI.Body, SidOnline.InSession ? SidUI.Coral : SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 60);
             var others = SidInvites.IncomingCount - 1;
-            if (others > 0) SidUI.Label(col, (others == 1 ? "1 more invitation" : others + " more invitations") + " in People & friends (P).", 19, SidUI.Bold, SidUI.InkSoft).rectTransform.Size(0, 30);
+            if (others > 0) SidUI.Label(col, (others == 1 ? "1 more invitation" : others + " more invitations") + " in People & friends (Tab).", 19, SidUI.Bold, SidUI.InkSoft).rectTransform.Size(0, 30);
             var row = SidUI.HStack(body, 16, 0, TextAnchor.MiddleRight); row.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 70));
             SidUI.Button(row, "Later", () => { SidInvites.Dismiss(inv); SidWindows.CloseTop(); }, SidUI.Style.Ghost, 23, 150, 62);
             SidUI.New("Gap", row).Flex(1);
@@ -258,7 +258,7 @@ namespace SidneyHarbor.Game
                 v.padding = new RectOffset(0, 12, 0, 8);
                 SidUI.Fit(list);
                 if (!SidFriends.Loaded) SidUI.Label(list, "Loading your friends...", 23, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Size(0, 140);
-                else if (friends.Count == 0) SidUI.Label(list, "No friends yet. Add players you meet in town, or find them by nametag in People & friends (P).", 23, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Size(0, 140);
+                else if (friends.Count == 0) SidUI.Label(list, "No friends yet. Add players you meet in town, or find them by username with the phone's Add Friends (P).", 23, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Size(0, 140);
                 foreach (var f in friends.OrderByDescending(Selectable).ThenByDescending(f => f.online).ThenBy(f => f.name, System.StringComparer.OrdinalIgnoreCase)) Row(list, f, room);
                 // the footer: how many are chosen, and send
                 var foot = SidUI.HStack(body, 16, 0, TextAnchor.MiddleRight); foot.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 70));

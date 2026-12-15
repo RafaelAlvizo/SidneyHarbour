@@ -2,7 +2,7 @@
    Reference: the approved interactive prototype (sidney-multiplayer-menu.vercel.app, styles.css), a 1920 x 1080 stage whose Figma values
    (file zCzvjVCu2T98WzEOjVVImR, page "Ready to review") are multiplied by 1.6 for 50+ readability.  Every number below is the prototype's.
    Colours: card paper #F7F4E2, button face #F8F6E7, outline / lip navy #2D4361, text navy #2E4563, primary blue #2A75D4 with cream text
-   #FAF9EE, focus ring #6AA0F4, badge teal #4DBC9D, hint bar #1A3355 at 90 %.
+   #FAF9EE, focus ring #6AA0F4, badge teal #4DBC9D.
    Fonts: Sour Gummy SemiBold for headings and town names, Quicksand for everything else (Medium body, SemiBold counts, Bold buttons).
    Text boxes are given the prototype's line heights (single lines: a fixed height; wrapped text: a <line-height> tag set in code). */
 
@@ -91,7 +91,7 @@
     -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
     -unity-text-align: middle-left;
 }
-/* at most three rows show at a time (the card then just fits a 1080 p screen above the key hints); more scroll */
+/* at most three rows show at a time (the card then fits a 1080 p screen); more scroll */
 .pt-towns {
     margin-top: 18px;
     max-height: 372px;
@@ -316,18 +316,17 @@
 .pt-btn--right { margin-left: 28px; }
 .pt-btn--visit { width: 210px; height: 76px; }
 
-/* the corner cross and the round refresh */
+/* the corner cross */
 .pt-btn--icon { width: 70.4px; height: 70.4px; }
 .pt-btn--icon .pt-btn__icon { width: 38.4px; height: 38.4px; margin-right: 0; }
 .pt-corner { position: absolute; }
 .pt-corner--card { top: 30px; right: 34px; }
 .pt-corner--dlg { top: 41.6px; right: 41.6px; }
-.pt-btn--round { width: 68px; height: 68px; }
-.pt-btn--round > .pt-btn__face { border-width: 3px; border-radius: 34px; }
-.pt-btn--round > .pt-btn__lip { top: 5px; bottom: -5px; border-radius: 34px; }
-.pt-btn--round > .pt-btn__ring { border-radius: 43.6px; }
-.pt-btn--round > .pt-btn__outline { border-radius: 41.2px; }
-.pt-btn--round .pt-btn__icon { width: 34px; height: 34px; }
+/* "Refresh list": the prototype's round arrow button, given words at review so it reads plainly.  The arrow still turns while the
+   list is being looked up. */
+.pt-btn--refresh { width: 280px; height: 68px; }
+.pt-btn--refresh .pt-btn__icon { width: 32px; height: 32px; margin-right: 12px; }
+.pt-btn--refresh .pt-btn__label { font-size: 28.8px; }
 
 /* the prototype's line icons (rendered from its SVGs, white, tinted here) */
 .pt-icon--x { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-x.png"); }
@@ -337,8 +336,6 @@
 .pt-icon--users-badge { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-users_badge.png"); }
 .pt-icon--boat { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-boat.png"); }
 .pt-icon--shield { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-shield.png"); }
-.pt-icon--chev-up { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-chev_up.png"); }
-.pt-icon--chev-down { background-image: url("/Assets/Sidney/Resources/UI/PlayTogether/pt-chev_down.png"); }
 
 /* ------------------------------------------------------------ toast: top centre, 26 px down */
 .pt-toast-row {
@@ -361,45 +358,3 @@
     padding: 12px 32px 12px 32px;
 }
 .pt-toast__text { font-size: 28px; white-space: normal; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
-
-/* ------------------------------------------------------------ key hints: a navy pill 22 px above the bottom */
-.pt-prompts-row {
-    position: absolute;
-    left: 0; right: 0; bottom: 22px;
-    align-items: center;
-}
-.pt-prompts {
-    flex-direction: row;
-    align-items: center;
-    padding: 8px 30px 8px 30px;
-    border-radius: 40px;
-    background-color: rgba(26, 51, 85, 0.9);
-}
-.pt-kbd { flex-shrink: 0; height: 40px; min-width: 40px; }
-.pt-kbd__lip {
-    position: absolute;
-    left: 0; right: 0; top: 3px; bottom: -3px;
-    border-radius: 12px;
-    background-color: rgb(45, 67, 97);
-}
-.pt-kbd__face {
-    height: 40px;
-    min-width: 40px;
-    padding: 0 10px 0 10px;
-    border-width: 2px;
-    border-color: rgb(45, 67, 97);
-    border-radius: 12px;
-    background-color: rgb(248, 246, 231);
-    align-items: center;
-    justify-content: center;
-}
-.pt-kbd--icon .pt-kbd__face { width: 40px; padding: 0; }
-.pt-kbd--pair { margin-left: 10px; }
-.pt-kbd__icon {
-    width: 24px; height: 24px;
-    -unity-background-image-tint-color: rgb(45, 67, 97);
-    -unity-background-scale-mode: scale-to-fit;
-}
-.pt-kbd__text { font-size: 22px; color: rgb(45, 67, 97); -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
-.pt-pr__text { margin-left: 10px; font-size: 24px; color: rgb(250, 249, 238); -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
-.pt-pr--group { margin-left: 34px; }

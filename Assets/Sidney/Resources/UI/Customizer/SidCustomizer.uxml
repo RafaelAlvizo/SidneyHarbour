@@ -1,0 +1,134 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- The character screen (creation and the closet), authored for the approved design frames in Docs/character-creation/reference
+         (see Docs/CHARACTER_CREATION.md): the dressing room with the character standing in it, the "Your look" card, the two Turn
+         buttons, and the panel with its five tabs (Character, Hair, Beard, Eyes, Skin), the choices of the open tab, and Undo changes /
+         Done.  SidCustomizer fills in the copy, builds the tiles of the open tab (rows of them in cc-grid), draws the icons (empty elements with
+         .cc-icon) and shows the 3D preview in cc-preview.  Tabs, tiles and buttons share one build: a navy lip under a face. -->
+    <Style src="SidCustomizer.uss" />
+    <ui:VisualElement name="cc-root" class="cc-root">
+
+        <!-- ================================================================ the dressing room (scaled to cover the screen by SidCustomizer) -->
+        <ui:VisualElement name="cc-scene" picking-mode="Ignore" class="cc-scene">
+            <ui:VisualElement name="cc-bg" picking-mode="Ignore" class="cc-bg" />
+            <ui:VisualElement name="cc-bg-rest" picking-mode="Ignore" class="cc-bg cc-bg--rest" />
+            <ui:VisualElement name="cc-shadow" picking-mode="Ignore" class="cc-shadow" />
+            <ui:VisualElement name="cc-preview" picking-mode="Ignore" class="cc-preview" />
+        </ui:VisualElement>
+        <!-- drag here to turn the character -->
+        <ui:VisualElement name="cc-drag" class="cc-drag" />
+
+        <!-- ================================================================ "Your look" -->
+        <ui:VisualElement name="cc-look" picking-mode="Ignore" class="cc-look">
+            <ui:VisualElement picking-mode="Ignore" class="cc-look__lip" />
+            <ui:VisualElement name="cc-look-face" picking-mode="Ignore" class="cc-look__face">
+                <ui:Label name="cc-look-title" text="Your look" picking-mode="Ignore" class="cc-text cc-look__title" />
+                <ui:Label name="cc-look-name" text="Woodland Wanderer" picking-mode="Ignore" class="cc-text cc-look__name" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================================================================ Turn left / Turn right -->
+        <ui:VisualElement name="cc-turn" picking-mode="Ignore" class="cc-turn">
+            <ui:Button name="cc-turn-left" focusable="false" class="cc-turn__btn">
+                <ui:VisualElement picking-mode="Ignore" class="cc-turn__shade" />
+                <ui:VisualElement picking-mode="Ignore" class="cc-turn__face">
+                    <ui:Label text="Turn left" picking-mode="Ignore" class="cc-text cc-turn__text" />
+                    <ui:VisualElement picking-mode="Ignore" class="cc-key cc-key--turn"><ui:Label text="A" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:Button>
+            <ui:Button name="cc-turn-right" focusable="false" class="cc-turn__btn cc-turn__btn--right">
+                <ui:VisualElement picking-mode="Ignore" class="cc-turn__shade" />
+                <ui:VisualElement picking-mode="Ignore" class="cc-turn__face">
+                    <ui:Label text="Turn right" picking-mode="Ignore" class="cc-text cc-turn__text" />
+                    <ui:VisualElement picking-mode="Ignore" class="cc-key cc-key--turn"><ui:Label text="D" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:Button>
+        </ui:VisualElement>
+
+        <!-- ================================================================ the panel -->
+        <ui:VisualElement name="cc-stage" picking-mode="Ignore" class="cc-stage">
+            <ui:VisualElement name="cc-panel" class="cc-panel">
+                <ui:VisualElement picking-mode="Ignore" class="cc-panel__lip" />
+                <ui:VisualElement name="cc-panel-face" class="cc-panel__face">
+
+                    <!-- the tabs, between the Q and E key caps -->
+                    <ui:VisualElement name="cc-tabs" picking-mode="Ignore" class="cc-tabs">
+                        <ui:Button name="cc-key-prev" focusable="false" class="cc-key cc-key--tab"><ui:Label text="Q" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:Button>
+                        <ui:VisualElement name="cc-tab-row" picking-mode="Ignore" class="cc-tab-row">
+                            <ui:Button name="cc-tab-character" focusable="false" class="cc-tab cc-tab--first">
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__lip" />
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__face">
+                                    <ui:VisualElement name="icon-user" picking-mode="Ignore" class="cc-icon cc-tab__icon" />
+                                    <ui:Label text="Character" picking-mode="Ignore" class="cc-text cc-tab__text" />
+                                </ui:VisualElement>
+                            </ui:Button>
+                            <ui:Button name="cc-tab-hair" focusable="false" class="cc-tab">
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__lip" />
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__face">
+                                    <ui:VisualElement name="icon-scissors" picking-mode="Ignore" class="cc-icon cc-tab__icon" />
+                                    <ui:Label text="Hair" picking-mode="Ignore" class="cc-text cc-tab__text" />
+                                    <ui:VisualElement name="cc-dot-hair" picking-mode="Ignore" class="cc-tab__dot" />
+                                </ui:VisualElement>
+                            </ui:Button>
+                            <ui:Button name="cc-tab-beard" focusable="false" class="cc-tab">
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__lip" />
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__face">
+                                    <ui:VisualElement name="icon-razor" picking-mode="Ignore" class="cc-icon cc-tab__icon" />
+                                    <ui:Label text="Beard" picking-mode="Ignore" class="cc-text cc-tab__text" />
+                                    <ui:VisualElement name="cc-dot-beard" picking-mode="Ignore" class="cc-tab__dot" />
+                                </ui:VisualElement>
+                            </ui:Button>
+                            <ui:Button name="cc-tab-eyes" focusable="false" class="cc-tab">
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__lip" />
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__face">
+                                    <ui:VisualElement name="icon-eye" picking-mode="Ignore" class="cc-icon cc-tab__icon" />
+                                    <ui:Label text="Eyes" picking-mode="Ignore" class="cc-text cc-tab__text" />
+                                    <ui:VisualElement name="cc-dot-eyes" picking-mode="Ignore" class="cc-tab__dot" />
+                                </ui:VisualElement>
+                            </ui:Button>
+                            <ui:Button name="cc-tab-skin" focusable="false" class="cc-tab">
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__lip" />
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__face">
+                                    <ui:VisualElement name="icon-hand" picking-mode="Ignore" class="cc-icon cc-tab__icon" />
+                                    <ui:Label text="Skin" picking-mode="Ignore" class="cc-text cc-tab__text" />
+                                    <ui:VisualElement name="cc-dot-skin" picking-mode="Ignore" class="cc-tab__dot" />
+                                </ui:VisualElement>
+                            </ui:Button>
+                        </ui:VisualElement>
+                        <ui:Button name="cc-key-next" focusable="false" class="cc-key cc-key--tab cc-key--next"><ui:Label text="E" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:Button>
+                    </ui:VisualElement>
+
+                    <!-- the open tab: its name, one line of help, its choices -->
+                    <ui:Label name="cc-title" text="Characters" picking-mode="Ignore" class="cc-text cc-title" />
+                    <ui:Label name="cc-help" text="Choose who you play. You can come back and switch any time." picking-mode="Ignore" class="cc-text cc-help" />
+                    <ui:ScrollView name="cc-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto" class="cc-scroll">
+                        <ui:VisualElement name="cc-grid" class="cc-grid" />
+                        <ui:VisualElement name="cc-info" picking-mode="Ignore" class="cc-info">
+                            <ui:VisualElement name="icon-info" picking-mode="Ignore" class="cc-icon cc-info__icon" />
+                            <ui:Label name="cc-info-text" picking-mode="Ignore" class="cc-text cc-info__text" />
+                        </ui:VisualElement>
+                    </ui:ScrollView>
+
+                    <!-- the way out -->
+                    <ui:VisualElement picking-mode="Ignore" class="cc-divider" />
+                    <ui:VisualElement name="cc-footer" picking-mode="Ignore" class="cc-footer">
+                        <ui:Label name="cc-note" text="Nothing is saved until you press Done." picking-mode="Ignore" class="cc-text cc-note" />
+                        <ui:Button name="cc-undo" focusable="false" class="cc-btn cc-btn--undo">
+                            <ui:VisualElement picking-mode="Ignore" class="cc-btn__lip" />
+                            <ui:VisualElement picking-mode="Ignore" class="cc-btn__face">
+                                <ui:VisualElement name="icon-undo" picking-mode="Ignore" class="cc-icon cc-btn__icon cc-btn__icon--lead" />
+                                <ui:Label text="Undo changes" picking-mode="Ignore" class="cc-text cc-btn__text" />
+                            </ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="cc-done" focusable="false" class="cc-btn cc-btn--primary cc-btn--done">
+                            <ui:VisualElement picking-mode="Ignore" class="cc-btn__lip" />
+                            <ui:VisualElement picking-mode="Ignore" class="cc-btn__face">
+                                <ui:Label name="cc-done-text" text="Done" picking-mode="Ignore" class="cc-text cc-btn__text" />
+                                <ui:VisualElement name="icon-check" picking-mode="Ignore" class="cc-icon cc-btn__icon cc-btn__icon--trail" />
+                            </ui:VisualElement>
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

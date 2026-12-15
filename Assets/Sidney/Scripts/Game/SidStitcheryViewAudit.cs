@@ -212,7 +212,7 @@ namespace SidneyHarbor.Game
             var exit = view.ExitButton;
             var exitRect = exit ? (RectTransform)exit.transform : null;
             Check(exit && exit.gameObject.activeInHierarchy && exit.interactable && exit.GetComponentInChildren<Text>().text == "Exit", "an Exit button is on the HUD");
-            Check(exitRect && exitRect.anchorMin == new Vector2(1, 0) && exitRect.anchorMax == new Vector2(1, 0) && Mathf.Abs(exitRect.anchoredPosition.x + 28) < 0.5f && Mathf.Abs(exitRect.anchoredPosition.y - 24) < 0.5f
+            Check(exitRect && exitRect.anchorMin == new Vector2(1, 0) && exitRect.anchorMax == new Vector2(1, 0) && Vector2.Distance(exitRect.anchoredPosition, SidHUD.CornerButton) < 0.5f
                 && Mathf.Abs(exitRect.rect.width - 166) < 0.5f && Mathf.Abs(exitRect.rect.height - 56) < 0.5f, "Exit stands in the bottom right corner (166 x 56), as in Morning Tide");
             int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Length;
             Check(buttonsNow == buttonsBefore + 1, "Exit is the only button added (" + buttonsBefore + " HUD buttons before, " + buttonsNow + " now): no button for the display");

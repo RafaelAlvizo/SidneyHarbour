@@ -105,17 +105,28 @@ namespace SidneyHarbor.Game
             EventBase pe = type == EventType.MouseDown ? PointerDownEvent.GetPooled(e) : type == EventType.MouseUp ? PointerUpEvent.GetPooled(e) : (EventBase)PointerMoveEvent.GetPooled(e);
             using (pe) panel.visualTree.SendEvent(pe);
         }
+        /// <summary>The refresh button says "Refresh list" in full, inside its face, and touches neither <paramref name="beside"/> nor the cross.</summary>
+        void Worded(string id, string beside)
+        {
+            var b = S.ButtonOf(id); var l = b?.Q<Label>(className: "pt-btn__label"); var f = b?.Q(className: "pt-btn__face");
+            if (l == null || f == null) { Check(false, id + ": no words on the refresh button"); return; }
+            Rect lr = l.worldBound, fr = f.worldBound, br = b.worldBound;
+            Check(l.text == "Refresh list" && lr.xMin >= fr.xMin + 8 && lr.xMax <= fr.xMax - 8, id + " reads \"" + l.text + "\" in full (words " + lr.width.ToString("0") + " wide in a " + fr.width.ToString("0") + " face)");
+            var other = S.Element(beside); var close = S.ButtonOf("close");
+            Check(other != null && !other.worldBound.Overlaps(br) && (close == null || !close.worldBound.Overlaps(br)), id + " touches neither " + beside + " nor the cross");
+        }
         static bool Same(Rect a, Rect b) => Mathf.Abs(a.x - b.x) < 0.3f && Mathf.Abs(a.y - b.y) < 0.3f && Mathf.Abs(a.width - b.width) < 0.3f && Mathf.Abs(a.height - b.height) < 0.3f;
 
         /// <summary>One view's buttons under a real (synthetic) pointer, as a player's mouse would: hovering and pressing must only lift /
         /// sink the face (3.2 / 1.6 px, the prototype's .fbtn) and show the dots; the button, its neighbours and the card stay where they are.
-        /// Also: the card stays clear of the key hints.  <paramref name="shot"/>: a picture while the first button is hovered.</summary>
+        /// Also: the card fits the window whole, and there is no key-hint bar.  <paramref name="shot"/>: a picture while the first button is hovered.</summary>
         IEnumerator Steady(string cardName, string shot, string pressShot, params string[] ids)
         {
-            var cardEl = S.Element(cardName); var bar = S.Element("pt-prompts");
+            var cardEl = S.Element(cardName); var stage = S.Element("pt-root");
             yield return Wait(0.35f);
-            float bottom = cardEl.worldBound.yMax + 6.4f, top = bar.worldBound.yMin;
-            Check(bottom <= top, cardName + " stays clear of the key hints (card and lip end at " + bottom.ToString("0.#") + ", hints start at " + top.ToString("0.#") + ")");
+            Check(S.Element("pt-prompts") == null, "no key-hint bar (removed at review)");
+            float bottom = cardEl.worldBound.yMax + 6.4f, top = cardEl.worldBound.yMin;
+            Check(top >= stage.worldBound.yMin && bottom <= stage.worldBound.yMax, cardName + " fits the window whole (card and lip " + top.ToString("0.#") + " to " + bottom.ToString("0.#") + ", window " + stage.worldBound.yMin.ToString("0.#") + " to " + stage.worldBound.yMax.ToString("0.#") + ")");
             for (int i = 0; i < ids.Length; i++)
             {
                 var id = ids[i]; var b = S.ButtonOf(id);
@@ -193,6 +204,7 @@ namespace SidneyHarbor.Game
             Check(S.RowIds.SequenceEqual(new[] { "visit:sunny", "visit:light", "visit:blossom" }), "three towns, in order: " + string.Join(",", S.RowIds));
             Check(Texts().Contains("Sunny Cove") && Texts().Contains("3 of 8 people") && Texts().Contains("5 of 8 people") && Texts().Contains("1 of 8 people"), "names and \"n of 8 people\"");
             Check(S.Has("open-mine") && S.Has("refresh") && S.Has("close") && !S.EmptyShown, "Open Your Town, refresh and the cross; not the empty state");
+            Worded("refresh", "pt-list-title");
             Check(S.Focused == "visit:sunny" && !S.FocusRingShown, "the first Visit is focused, no ring until a key is used (" + S.Focused + ")");
             var card = S.Element("pt-main-card").worldBound;
             Info("Play Together card " + F(card) + " (panel 1920 x 1080)");
@@ -260,6 +272,7 @@ namespace SidneyHarbor.Game
             S.RedrawForAudit();
             yield return Wait(0.6f);
             Check(S.EmptyShown && S.Has("empty-open") && S.Has("refresh-empty") && !S.Has("open-mine"), "the empty state, with its own Open Your Town");
+            Worded("refresh-empty", "pt-empty-art");
             Check(S.TextOf("pt-empty-title") == "No towns are open right now." && S.TextOf("pt-empty-body") == "Open yours so others can visit.", "its copy");
             yield return Shot("11-empty");
             yield return Steady("pt-main-card", "11b-hover-open", null, "empty-open", "refresh-empty", "close");

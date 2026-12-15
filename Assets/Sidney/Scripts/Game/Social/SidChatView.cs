@@ -132,7 +132,7 @@ namespace SidneyHarbor.Game
             var cr = ((RectTransform)card.transform).At(Vector2.zero, new Vector2(34, 124), new Vector2(780, 520));
             var title = SidUI.Label(cr, "Chat", 30, SidUI.Title, SidUI.Ink, TextAnchor.MiddleLeft, "Title");
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(26, -62), new Vector2(-300, -10));
-            var people = SidUI.Button(cr, "People · P", SidPeople.Open, SidUI.Style.Secondary, 19, 170, 46);
+            var people = SidUI.Button(cr, "People", SidPeople.Open, SidUI.Style.Secondary, 19, 170, 46);
             ((RectTransform)people.transform).At(new Vector2(1, 1), new Vector2(-86, -12), new Vector2(170, 46));
             var x = SidUI.CloseButton(cr, SidWindows.CloseTop, 46); ((RectTransform)x.transform).At(new Vector2(1, 1), new Vector2(-16, -12), new Vector2(46, 46));
             var view = SidUI.Scroll(cr, out list); view.Place(Vector2.zero, Vector2.one, new Vector2(18, 86), new Vector2(-18, -70));

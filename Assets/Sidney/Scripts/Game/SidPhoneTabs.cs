@@ -7,8 +7,10 @@ using Cat = SidneyHarbor.Game.SidMapMarkers.Cat;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The player's phone: Map, Journal, Friends, Bag, Jobs and Actions tabs.</summary>
-    public static class SidPhone
+    /// <summary>The phone's tabbed window (before SH-051 it was the whole phone): Map, Journal, Jobs, Mystery and Actions.  The new
+    /// phone (<see cref="SidPhoneScreen"/>) opens it for its Quests app, and the keys and buttons that ask for one of these tabs still
+    /// land here (<see cref="SidPhone"/> routes them); Friends and the bag are the new phone's pages now.</summary>
+    public static class SidPhoneTabs
     {
         static GameObject root; static RectTransform content; static string tab;
         static readonly Dictionary<string, Button> tabsById = new Dictionary<string, Button>();
@@ -28,7 +30,7 @@ namespace SidneyHarbor.Game
             var screen = SidUI.Panel(br, SidUI.Paper, SidUI.RoundLg, "Screen"); var sr = ((RectTransform)screen.transform).Fill(16);
             var tabs = SidUI.HStack(sr, 10, 0, TextAnchor.MiddleLeft); tabs.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -86), new Vector2(-90, -16));
             tabsById.Clear();
-            foreach (var (id, label) in new[] { ("map", "Map"), ("journal", "Journal"), ("friends", "Friends"), ("bag", "Bag"), ("jobs", "Jobs"), ("mystery", "Mystery"), ("actions", "Actions") })
+            foreach (var (id, label) in new[] { ("map", "Map"), ("journal", "Journal"), ("jobs", "Jobs"), ("mystery", "Mystery"), ("actions", "Actions") })
             {
                 // Profile and Settings live in the pause menu, so the phone no longer duplicates them as tabs.
                 var k = id;
@@ -77,8 +79,6 @@ namespace SidneyHarbor.Game
             {
                 case "map": Map(); break;
                 case "journal": Journal(); break;
-                case "friends": Friends(); break;
-                case "bag": Bag(); break;
                 case "jobs": SidJobs.PhonePage(content); break;
                 case "mystery": SidMysteryPhone.Page(content); break;
                 case "actions": Actions(); break;
@@ -404,59 +404,6 @@ namespace SidneyHarbor.Game
             var p = SidUI.Panel(parent, c, SidUI.RoundLg, "Card"); StackLayout((RectTransform)p.transform, 8, 20);
             SidUI.Label(p.transform, title, 26, SidUI.Title);
             SidUI.Label(p.transform, text, 23, SidUI.Body, SidUI.Ink, TextAnchor.UpperLeft);
-        }
-
-        static void Friends()
-        {
-            var s = SidSave.State;
-            var view = SidUI.Scroll(content, out var c); view.Fill();
-            var grid = c.gameObject.AddComponent<GridLayoutGroup>(); grid.cellSize = new Vector2(690, 150); grid.spacing = new Vector2(16, 16); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 2;
-            SidUI.Fit(c);
-            // players: your friends list and voice/chat controls live in the People window
-            {
-                var card = SidUI.Panel(c, SidUI.Hex("#E3F0EC"), SidUI.RoundLg, "Players & friends");
-                string line = SidFriends.Available ? SidFriends.OnlineCount + " friends online" + (SidFriends.RequestCount > 0 ? " · " + SidFriends.RequestCount + " friend requests" : "")
-                    : SidAccount.SignedIn ? "Friends are offline right now" : "Sign in with an account to keep friends";
-                var t = SidUI.Label(card.transform, "<b>Players & friends</b>\n<size=19>" + line + "</size>", 24, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft);
-                ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(24, 8), new Vector2(-250, -8));
-                var b = SidUI.Button(card.transform, "People · P", () => SidPeople.Open(), SidUI.Style.Primary, 21, 200, 54);
-                ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(200, 54));
-            }
-            // players first: friends online and anyone visiting now
-            foreach (var e in SidPhoneFriends.Roster(SidSave.Settings.playerFriends))
-            {
-                var here = SidNetPlayer.All.FirstOrDefault(p => p && p.IsSpawned && !p.IsOwner && p.Key == e.id);
-                bool account = here && SidFriends.Available && !string.IsNullOrEmpty(here.AccountId);
-                bool friend = account ? SidFriends.IsFriend(here.AccountId) : SidSave.Settings.IsFriend(e.id);
-                var card = SidUI.Panel(c, SidUI.Cream, SidUI.RoundLg, "Player " + e.name);
-                var mono = SidUI.Monogram(card.transform, e.name, 110, SidUI.SoftTint(e.id));
-                ((RectTransform)mono.transform).At(new Vector2(0, 0.5f), new Vector2(20, 0), new Vector2(110, 110));
-                var t = SidUI.Label(card.transform, "<b>" + e.name + "</b>\n<size=19>" + (e.here ? "Playing in town now" : "Not in town right now") + "</size>" + (friend ? "\n<color=#D9656B>♥</color> <size=19>Friend</size>" : ""), 24, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft);
-                ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(156, 8), new Vector2(-230, -8));
-                var id = e.id; var name = e.name;
-                var b = account
-                    ? SidUI.Button(card.transform, friend ? "Friend ♥" : SidFriends.RelationTo(here.AccountId) == SidFriends.Relation.Sent ? "Request sent" : "More...", () => SidSocial.ShowCard(here), SidUI.Style.Secondary, 21, 190, 54)
-                    : SidUI.Button(card.transform, friend ? "Friend ♥" : "Add friend", () => { SidPhoneFriends.SetFriend(id, name, !friend); Show("friends"); }, SidUI.Style.Secondary, 21, 190, 54);
-                ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(190, 54));
-                SidUI.SetChoice(b, friend);
-            }
-        }
-
-        static void Bag()
-        {
-            var s = SidSave.State;
-            var view = SidUI.Scroll(content, out var c); view.Fill();
-            var grid = c.gameObject.AddComponent<GridLayoutGroup>(); grid.cellSize = new Vector2(200, 220); grid.spacing = new Vector2(14, 14); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 6;
-            SidUI.Fit(c);
-            if (s.inventory.Count == 0) SidUI.Label(c, "Your bag is empty.", 26);
-            foreach (var st in s.inventory.OrderBy(i => SidCatalog.Get(i.id)?.category))
-            {
-                var it = SidCatalog.Get(st.id);
-                var card = SidUI.Panel(c, SidUI.Cream, SidUI.RoundLg, st.id);
-                var ic = SidUI.Icon(card.transform, SidUI.ItemIcon(st.id), Color.white, 120); ((RectTransform)ic.transform).At(new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(120, 120));
-                var t = SidUI.Label(card.transform, (it?.name ?? st.id) + "\n<b>×" + st.count + "</b>", 20, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter);
-                ((RectTransform)t.transform).Place(Vector2.zero, new Vector2(1, 0), new Vector2(6, 6), new Vector2(-6, 84));
-            }
         }
     }
 }

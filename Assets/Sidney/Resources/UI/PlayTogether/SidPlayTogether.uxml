@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
     <!-- Play Together (SH-044), authored from the approved interactive prototype (sidney-multiplayer-menu.vercel.app, a 1920 x 1080 stage;
          see Docs/PLAY_TOGETHER.md): the open towns with Visit, Open Your Town, the empty state, the two one-click dialogs ("Your town is
-         open!", "Heading to …"), the "How Play Together Works" page, toasts and the key hints.  SidPlayTogetherScreen fills in the towns,
+         open!", "Heading to …"), the "How Play Together Works" page, and toasts.  SidPlayTogetherScreen fills in the towns,
          dresses every .pt-btn (focus ring, lip, face, shade, icon, label), runs the keyboard focus and the animations. -->
     <Style src="SidPlayTogether.uss" />
     <ui:VisualElement name="pt-root" picking-mode="Ignore" class="pt-root">
@@ -21,7 +21,7 @@
                     <ui:VisualElement name="pt-list-area" picking-mode="Ignore" class="pt-list-area">
                         <ui:VisualElement picking-mode="Ignore" class="pt-sec-head">
                             <ui:Label name="pt-list-title" text="Towns you can visit" picking-mode="Ignore" class="pt-text pt-h2" />
-                            <ui:Button name="pt-refresh" class="pt-btn pt-btn--icon pt-btn--round" />
+                            <ui:Button name="pt-refresh" class="pt-btn pt-btn--refresh" />
                         </ui:VisualElement>
                         <ui:ScrollView name="pt-towns" mode="Vertical" class="pt-towns" />
                         <ui:Label name="pt-note" text="Looking for open towns…" picking-mode="Ignore" class="pt-text pt-note" />
@@ -36,7 +36,7 @@
                         <ui:Label name="pt-empty-title" text="No towns are open right now." picking-mode="Ignore" class="pt-text pt-h3" />
                         <ui:Label name="pt-empty-body" text="Open yours so others can visit." picking-mode="Ignore" class="pt-text pt-empty__p" />
                         <ui:Button name="pt-empty-open" class="pt-btn pt-btn--wide pt-btn--primary" />
-                        <ui:Button name="pt-refresh-empty" class="pt-btn pt-btn--icon pt-btn--round pt-refresh-empty" />
+                        <ui:Button name="pt-refresh-empty" class="pt-btn pt-btn--refresh pt-refresh-empty" />
                     </ui:VisualElement>
 
                     <ui:Button name="pt-close" class="pt-btn pt-btn--icon pt-corner pt-corner--card" />
@@ -121,7 +121,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- ================================================================ toast (top centre) and key hints (bottom centre) -->
+        <!-- ================================================================ toast (top centre).  No key-hint bar: removed at review. -->
         <ui:VisualElement name="pt-toast-row" picking-mode="Ignore" class="pt-toast-row">
             <ui:VisualElement name="pt-toast" picking-mode="Ignore" class="pt-toast">
                 <ui:VisualElement picking-mode="Ignore" class="pt-toast__lip" />
@@ -131,16 +131,5 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="pt-prompts-row" picking-mode="Ignore" class="pt-prompts-row">
-            <ui:VisualElement name="pt-prompts" picking-mode="Ignore" class="pt-prompts">
-                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-kbd--icon"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__icon pt-icon--chev-up" /></ui:VisualElement></ui:VisualElement>
-                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-kbd--icon pt-kbd--pair"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__icon pt-icon--chev-down" /></ui:VisualElement></ui:VisualElement>
-                <ui:Label text="Move" picking-mode="Ignore" class="pt-text pt-pr__text" />
-                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-pr--group"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:Label text="Enter" picking-mode="Ignore" class="pt-text pt-kbd__text" /></ui:VisualElement></ui:VisualElement>
-                <ui:Label text="Select" picking-mode="Ignore" class="pt-text pt-pr__text" />
-                <ui:VisualElement picking-mode="Ignore" class="pt-kbd pt-pr--group"><ui:VisualElement picking-mode="Ignore" class="pt-kbd__lip" /><ui:VisualElement picking-mode="Ignore" class="pt-kbd__face"><ui:Label text="Esc" picking-mode="Ignore" class="pt-text pt-kbd__text" /></ui:VisualElement></ui:VisualElement>
-                <ui:Label name="pt-prompt-back" text="Close" picking-mode="Ignore" class="pt-text pt-pr__text" />
-            </ui:VisualElement>
-        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

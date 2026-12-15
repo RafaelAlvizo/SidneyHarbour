@@ -181,7 +181,7 @@ namespace SidneyHarbor.Game
             }
             Check(!HudShows("View controls"), "no turn arrows or View button (the view can't be turned or swapped)");
             Check(!HudShows("Minimap"), "the minimap is put away (the room fills the screen)");
-            Check(HudShows("Clock") && HudShows("Coins"), "the clock and coins stay");
+            Check(SidPhoneScreen.HudShowing, "the quest card and clock stay (the phone HUD, SH-051)");
             yield return Capture("01-arcade-fixed-view", 0.8f);
 
             // ---------------------------------------------------------------- the camera stays put
@@ -378,7 +378,7 @@ namespace SidneyHarbor.Game
                 N + "each marker floats over its own section's floor");
             Check(!HudShows("View controls"), N + "no turn arrows or View button");
             Check(!HudShows("Minimap"), N + "the minimap is put away");
-            Check(HudShows("Clock") && HudShows("Coins"), N + "the clock and coins stay");
+            Check(SidPhoneScreen.HudShowing, N + "the quest card and clock stay (the phone HUD, SH-051)");
             yield return Capture("11-department-store-arriving", 0.6f);
             yield return Capture("12-department-store-fixed-view", 4.0f);          // (once the note with its name has gone)
 

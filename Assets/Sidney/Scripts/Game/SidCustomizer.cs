@@ -1,26 +1,26 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.EventSystems;
+using UnityEngine.UIElements;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The character screen, one screen for two occasions:
-    ///  - Create: a new life (or a save with no finished character) opens it before the town appears.  Nothing is saved
-    ///    until "Confirm" - and creation only counts as done once that save reached the disk.
-    ///  - Closet: the dresser at home, Coastal Threads and the phone's Actions open it.  Every choice is put on the
-    ///    playable character and saved at once ("Undo changes" goes back to how you came in).
-    /// It has two steps.  Pick: the character selector, one tile a playable character.  Edit: the things that can be
-    /// changed on the chosen character - hair colour, beard colour (when it has a beard), skin colour, eye colour - each
-    /// a tab of colour tiles, used in any order, any number of times.  Changing character keeps the chosen colours.
-    /// The state is one SidAppearance; the preview (SidAvatarStage), the player's body (SidPlayer.SetModel), other
-    /// players (SidNetPlayer) and the save all receive its key.</summary>
-    public class SidCustomizer : MonoBehaviour, IDragHandler
+    /// <summary>The character screen, one screen for two occasions, built with UI Toolkit from Resources/UI/Customizer/SidCustomizer.uxml
+    /// and SidCustomizer.uss: the approved design frames (Docs/CHARACTER_CREATION.md, Docs/character-creation/reference).
+    ///  - Create: a new life (or a save with no finished character) opens it before the town appears.
+    ///  - Closet: the dresser at home, Coastal Threads and the phone's Actions open it.
+    /// One panel with a tab for everything that can be chosen: the Character (one tile a playable character) and its Hair, Beard (when
+    /// it has one), Eyes and Skin colour (each a grid of colour tiles), used in any order, any number of times.  Changing character keeps
+    /// the chosen colours.  Every choice is shown at once on the preview (SidAvatarStage) and on the playable character, but nothing is
+    /// saved until "Done": that writes the look to the save, the profile and the other players, and creation only counts as done once
+    /// that save reached the disk.  "Undo changes" goes back to how you came in; leaving the closet without Done does too.
+    /// The state is one SidAppearance; the preview, the player's body (SidPlayer.SetModel), other players (SidNetPlayer) and the save
+    /// all receive its key.</summary>
+    public class SidCustomizer : MonoBehaviour
     {
         public enum Kind { Create, Closet }
-        public enum Step { Pick, Edit }
-        public enum Tab { Hair, Beard, Skin, Eyes }
+        public enum Tab { Character, Hair, Beard, Eyes, Skin }
         public static SidCustomizer Current { get; private set; }
         public static bool IsOpen => Current;
         /// <summary>A new character is being made (the player has no body of their own yet).</summary>
@@ -35,35 +35,55 @@ namespace SidneyHarbor.Game
         }
 
         const string Classic = "classic";
-        static readonly Color SelectedFill = SidUI.Hex("#E3F0DC");
-        static readonly string[] TabNames = { "Hair colour", "Beard colour", "Skin colour", "Eye colour" };
+        const int Tabs = 5;
+        const float DesignWidth = 1920f, DesignHeight = 1080f;
+        const float RugX = 572f;                       // where the character stands in the 1920 x 1080 dressing room
+        const float GridWidth = 860f, Gap = 17f;
+        const string NothingSaved = "Nothing is saved until you press Done.";
+        const string LineHeight = "<line-height=24.5px>";
+        static readonly string[] TabIds = { "character", "hair", "beard", "eyes", "skin" };
+        static readonly string[] TabTitles = { "Characters", "Hair colour", "Beard colour", "Eye colour", "Skin tone" };
+        static readonly string[] TabParts = { "character", "hair colour", "beard colour", "eye colour", "skin tone" };
         static readonly string[] TabHelp = {
-            "Pick a hair colour. The eyebrows change with it.",
-            "Pick a beard colour. It can match the hair or not.",
-            "Pick a skin colour.",
-            "Pick an eye colour." };
-        const int Tabs = 4;
+            "Choose who you play. You can come back and switch any time.",
+            "Pick a colour. The eyebrows follow the hair colour.",
+            "Pick a colour. It can match the hair or not.",
+            "Pick an eye colour.",
+            "Pick a skin tone." };
 
-        class Tile { public string id; public Button button; public Image face; public Outline ring; public GameObject badge; public Text badgeText; }
+        class Tile { public string id; public Button button; }
 
-        Kind kind; Step step = Step.Pick; Tab tab = Tab.Hair; string place;
+        Kind kind; Tab tab = Tab.Character;
         SidAppearance cur;                 // the character being shown (also while the classic look is worn)
         bool wearingClassic; string classicModel;      // an older save's catalog look, offered as one "classic look" tile
-        string openedWith;                 // the model worn when the closet opened (Undo changes)
+        string openedWith;                 // the model worn when the screen opened (the closet leaves in it unless Done was pressed)
+        SidAppearance startLook; bool startClassic;    // what the screen opened on (Undo changes)
         SidAvatarStage stage; bool closing, done;
-        RectTransform optionsContent, leftColumn, footer; ScrollRect scroll; GridLayoutGroup grid;
-        Text headerT, helpT, statusT, titleT, subT; Button confirm, undo;
-        readonly Button[] tabButtons = new Button[Tabs]; readonly Text[] tabValues = new Text[Tabs];
-        readonly List<Tile> tiles = new List<Tile>();
-        readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
         Func<bool> escape;
+        string status = NothingSaved; int statusTone;  // 0 plain, 1 good news, 2 trouble
+
+        // the document (rebuilt by the UIDocument whenever the window is shown again, so everything is bound from the state above)
+        static PanelSettings panelSettings;
+        UIDocument doc; bool bound;
+        VisualElement root, scene, preview, grid, info;
+        Label lookName, title, help, infoText, note;
+        Button undo, confirm;
+        ScrollView scroll;
+        readonly Button[] tabButtons = new Button[Tabs];
+        readonly VisualElement[] tabDots = new VisualElement[Tabs];
+        readonly List<Tile> tiles = new List<Tile>();
+        VisualElement row; int rowCount;               // the row of tiles being filled
+        readonly List<VisualElement> tinted = new List<VisualElement>();
+        int turnHeld; float turnHeldSince; bool turnRepeated;
+        int openedFrame = -1;
+        bool dragging; int dragPointer;
 
         // ------------------------------------------------------------ opening
         /// <summary>First-time creation.  It cannot be closed without confirming a character.</summary>
         public static void OpenCreate()
         {
             if (Current || !SidPlayer.I || !SidGame.I || !SidUI.RootRT || !SidAvatarCatalog.Ready) return;
-            Make().Build(Kind.Create, null);
+            Make(Kind.Create);
         }
 
         /// <summary>The closet (dresser, clothes shop, phone): the same screen, opened on the worn character's colours.</summary>
@@ -74,19 +94,61 @@ namespace SidneyHarbor.Game
             if (!pl || !SidGame.I || Current || !SidUI.RootRT) return;
             if (!SidAvatarCatalog.Ready) { SidHUD.I?.Toast("The closet is empty: the characters are not installed in this build.", SidUI.Coral, 5); return; }
             if (pl.Swimming || pl.InVehicle || pl.Aboard || pl.RidingIn) { SidHUD.I?.Toast("Find a dry spot on solid ground to change your look.", SidUI.Sea, 3); return; }
-            Make().Build(Kind.Closet, place);
+            Make(Kind.Closet);
         }
 
-        static SidCustomizer Make()
+        static void Make(Kind k)
         {
-            var go = new GameObject("Customizer", typeof(RectTransform));
+            var go = new GameObject("Customizer");
+            go.SetActive(false);
             go.transform.SetParent(SidUI.RootRT, false);
-            return go.AddComponent<SidCustomizer>();
+            var asset = Resources.Load<VisualTreeAsset>("UI/Customizer/SidCustomizer");
+            if (!asset) Debug.LogError("character screen: Resources/UI/Customizer/SidCustomizer.uxml is missing");
+            var document = go.AddComponent<UIDocument>();
+            document.panelSettings = Settings();
+            document.visualTreeAsset = asset;
+            var screen = go.AddComponent<SidCustomizer>();
+            screen.doc = document;
+            screen.Begin(k);
+            go.SetActive(true);
+            screen.Opened();
         }
 
-        void Build(Kind k, string where)
+        /// <summary>The panel is the window in design pixels: 1920 x 1080, or more of one of them on a window of another shape (FitMatch),
+        /// so the design always fits and nothing is scaled with a transform.  Above the uGUI canvas (10), below the pause menu (15).</summary>
+        internal static PanelSettings Settings()
         {
-            Current = this; kind = k; place = where;
+            if (panelSettings) return panelSettings;
+            panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            panelSettings.name = "Character screen panel settings";
+            panelSettings.hideFlags = HideFlags.HideAndDontSave;
+            panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panelSettings.referenceResolution = new Vector2Int((int)DesignWidth, (int)DesignHeight);
+            panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panelSettings.match = 0.5f;
+            panelSettings.sortingOrder = 12;
+            panelSettings.themeStyleSheet = Resources.Load<ThemeStyleSheet>("UI/Customizer/SidCustomizerTheme");
+            FitMatch(panelSettings);
+            return panelSettings;
+        }
+        internal static PanelSettings PanelSettingsForAudit => Settings();
+
+        /// <summary>Scale by whichever of the window's width and height is the tighter fit for 1920 x 1080.</summary>
+        internal static void FitMatch(PanelSettings s)
+        {
+            if (!s) return;
+            float w = s.targetTexture ? s.targetTexture.width : Screen.width, h = s.targetTexture ? s.targetTexture.height : Screen.height;
+            if (w <= 0 || h <= 0) return;
+            float m = w / DesignWidth < h / DesignHeight ? 0f : 1f;
+            if (!Mathf.Approximately(s.match, m)) s.match = m;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { panelSettings = null; Current = null; }
+
+        void Begin(Kind k)
+        {
+            Current = this; kind = k; openedFrame = Time.frameCount;
             var pl = SidPlayer.I; var look = SidSave.State.look ?? (SidSave.State.look = new SidLook());
             openedWith = string.IsNullOrEmpty(pl.ModelId) ? SidLooks.DefaultModel : pl.ModelId;
             classicModel = !string.IsNullOrEmpty(look.legacyModel) && SidCharacterCatalog.IsWearable(look.legacyModel) ? look.legacyModel : null;
@@ -97,256 +159,262 @@ namespace SidneyHarbor.Game
                 cur = SidAppearance.Of(SidAvatarCatalog.Default.id);
                 if (kind == Kind.Closet) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
             }
-            // creation starts at the selector; the closet opens on the colours of the character being worn
-            step = kind == Kind.Closet && !wearingClassic ? Step.Edit : Step.Pick;
-
-            ((RectTransform)transform).Fill();
-            BuildScreen();
+            startLook = cur; startClassic = wearingClassic;
+            // creation starts on the characters; the closet opens on the colours of the character being worn
+            tab = kind == Kind.Closet && !wearingClassic ? Tab.Hair : Tab.Character;
             stage = SidAvatarStage.Create();
-            preview.texture = stage.Texture;
+        }
+
+        void Opened()
+        {
             SidWindows.Push(gameObject, Closed);
             SidGame.I.SetMode(SidGame.GameMode.Window);
             SidGame.OnModeChanged += ModeChanged;
-            // Esc never abandons a character half made; in the closet it closes the screen (the choices are already worn)
+            // Esc never abandons a character half made; in the closet it closes the screen (nothing was saved: the look you came in is back)
             escape = () =>
             {
                 if (!this || closing || kind != Kind.Create) return false;
-                if (step == Step.Edit) { ShowStep(Step.Pick); return true; }
-                Status("Choose a character, then \"" + ConfirmLabel + "\" when you're happy with it.", SidUI.Sea); return true;
+                Status("Choose your character, then press Done when you're happy with it.", 0); return true;
             };
             SidGame.EscapeHandlers.Add(escape);
-            ShowStep(step);
-            Apply(false);
+            Apply();
+            Refresh();
             SidAudio.Play("ui_open", 0.5f, true);
         }
 
-        string ConfirmLabel => kind == Kind.Create ? "Confirm and start playing" : "Done";
+        // ------------------------------------------------------------ binding
+        void OnEnable() { bound = false; TryBind(); }
+        void OnDisable() { bound = false; tiles.Clear(); tinted.Clear(); turnHeld = 0; dragging = false; }
 
-        // ------------------------------------------------------------ the screen
-        RawImage preview;
-        void BuildScreen()
+        void TryBind()
         {
-            // the dressing room, filling the screen whatever its shape
-            var back = SidUI.Panel(transform, SidUI.Hex("#C9A27C"), null, "Background"); back.sprite = null;
-            ((RectTransform)back.transform).Fill();
-            var tex = Resources.Load<Texture2D>("Avatars/background_costumization");
-            if (tex)
+            root = doc ? doc.rootVisualElement?.Q("cc-root") : null;
+            if (root == null) return;
+            bound = true;
+            scene = root.Q("cc-scene"); preview = root.Q("cc-preview");
+            grid = root.Q("cc-grid"); info = root.Q("cc-info"); scroll = root.Q<ScrollView>("cc-scroll");
+            lookName = root.Q<Label>("cc-look-name"); title = root.Q<Label>("cc-title"); help = root.Q<Label>("cc-help");
+            infoText = root.Q<Label>("cc-info-text"); note = root.Q<Label>("cc-note");
+            undo = root.Q<Button>("cc-undo"); confirm = root.Q<Button>("cc-done");
+            tinted.Clear();
+            for (int i = 0; i < Tabs; i++)
             {
-                var art = SidUI.Panel(back.transform, Color.white, null, "Dressing room");
-                art.sprite = MakeSprite("background", tex); art.type = Image.Type.Simple; art.preserveAspect = false; art.raycastTarget = false;
-                var ar = (RectTransform)art.transform; ar.anchorMin = ar.anchorMax = new Vector2(0.5f, 0.5f); ar.pivot = new Vector2(0.5f, 0.5f);
-                var fit = art.gameObject.AddComponent<AspectRatioFitter>(); fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; fit.aspectRatio = (float)tex.width / tex.height;
+                var t = (Tab)i;
+                var b = root.Q<Button>("cc-tab-" + TabIds[i]);
+                tabButtons[i] = b; tabDots[i] = root.Q("cc-dot-" + TabIds[i]);
+                if (b == null) { Debug.LogError("character screen: no tab cc-tab-" + TabIds[i]); continue; }
+                b.clicked += () => { if (CanOpen(t) && t != tab) { SidAudio.Click(); SetTab(t); } };
+                b.RegisterCallback<PointerEnterEvent>(_ => { if (CanOpen(t) && t != tab) SidAudio.Hover(); });
             }
-            // the character, standing on the rug
-            var shadow = SidUI.Panel(transform, new Color(0.25f, 0.15f, 0.08f, 0.2f), SidUI.Circle, "Shadow");
-            shadow.type = Image.Type.Simple; shadow.preserveAspect = false; shadow.raycastTarget = false;
-            ((RectTransform)shadow.transform).At(new Vector2(0.5f, 0), new Vector2(0, 126), new Vector2(310, 58));
-            var pv = SidUI.New("Preview", transform); pv.At(new Vector2(0.5f, 0), new Vector2(0, 92), new Vector2(660, 898));
-            preview = pv.gameObject.AddComponent<RawImage>(); preview.raycastTarget = false;
-            var turn = SidUI.HStack(transform, 16, 0, TextAnchor.MiddleCenter);
-            turn.At(new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(520, 64));
-            HoldButton(turn, "◀  Turn", -1); HoldButton(turn, "Turn  ▶", 1);
-
-            // left: the step we are on - who you are, or what can be changed
-            var left = SidUI.Panel(transform, new Color(1f, 0.973f, 0.925f, 0.96f), SidUI.RoundLg, "Categories", true);
-            var lr = ((RectTransform)left.transform).At(new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(520, 980));
-            var lfit = left.gameObject.AddComponent<SidScreenFit>(); lfit.designSize = lr.sizeDelta; lfit.Refresh();
-            titleT = SidUI.Label(lr, "", 44, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft, "Title");
-            titleT.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(34, -96), new Vector2(-30, -30));
-            titleT.resizeTextForBestFit = true; titleT.resizeTextMinSize = 28; titleT.resizeTextMaxSize = 44;
-            subT = SidUI.Label(lr, "", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft, "Subtitle");
-            subT.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(34, -196), new Vector2(-30, -100));
-            leftColumn = SidUI.VStack(lr, 14); leftColumn.Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(30, 150), new Vector2(-30, -210));
-            var hint = SidUI.Label(lr, "Drag the character, or hold the Turn buttons, to look all round.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.LowerLeft, "Hint");
-            hint.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(34, 30), new Vector2(-30, 130));
-
-            // right: the choices of the step, and the way on
-            var right = SidUI.Panel(transform, new Color(1f, 0.973f, 0.925f, 0.96f), SidUI.RoundLg, "Choices", true);
-            var rr = ((RectTransform)right.transform).At(new Vector2(1, 0.5f), new Vector2(-36, 0), new Vector2(660, 980));
-            var rfit = right.gameObject.AddComponent<SidScreenFit>(); rfit.designSize = rr.sizeDelta; rfit.Refresh();
-            headerT = SidUI.Label(rr, "", 36, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft, "Header");
-            headerT.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(34, -84), new Vector2(-30, -28));
-            helpT = SidUI.Label(rr, "", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft, "Help");
-            helpT.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(34, -150), new Vector2(-30, -86));
-            var view = SidUI.Scroll(rr, out optionsContent);
-            view.Place(Vector2.zero, Vector2.one, new Vector2(26, 196), new Vector2(-22, -160));
-            scroll = view.GetComponent<ScrollRect>();
-            grid = optionsContent.gameObject.AddComponent<GridLayoutGroup>();
-            grid.spacing = new Vector2(14, 14); grid.padding = new RectOffset(6, 16, 6, 10); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            SidUI.Fit(optionsContent);
-            statusT = SidUI.Label(rr, "", 21, SidUI.Bold, SidUI.Sea, TextAnchor.MiddleLeft, "Status");
-            statusT.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(34, 112), new Vector2(-30, 188));
-            statusT.resizeTextForBestFit = true; statusT.resizeTextMinSize = 15; statusT.resizeTextMaxSize = 21;
-            footer = SidUI.HStack(rr, 16, 0, TextAnchor.MiddleRight); footer.Place(Vector2.zero, new Vector2(1, 0), new Vector2(30, 28), new Vector2(-30, 104));
-        }
-
-        void HoldButton(Transform parent, string label, int dir)
-        {
-            var b = SidUI.Button(parent, label, () => { if (stage) stage.Yaw += dir * 30; }, SidUI.Style.Secondary, 24, 230, 60);
-            var h = b.gameObject.AddComponent<SidHoldRepeat>(); h.onHeld = dt => { if (stage) stage.Yaw += dir * 150 * dt; };
-        }
-
-        Sprite MakeSprite(string key, Texture2D tex)
-        {
-            if (sprites.TryGetValue(key, out var s) && s) return s;
-            s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f)); s.name = "Customizer " + key;
-            sprites[key] = s; return s;
-        }
-        Sprite Thumb(string path)
-        {
-            if (string.IsNullOrEmpty(path)) return null;
-            var tex = Resources.Load<Texture2D>(path);
-            return tex ? MakeSprite(path, tex) : null;
-        }
-
-        // ------------------------------------------------------------ the two steps
-        SidAvatarCatalog.CharacterEntry Entry => SidAvatarCatalog.Character(cur.character);
-
-        void ShowStep(Step s)
-        {
-            step = s;
-            SidUI.Clear(leftColumn); SidUI.Clear(footer); undo = null; confirm = null;
-            for (int i = 0; i < Tabs; i++) { tabButtons[i] = null; tabValues[i] = null; }
-            if (step == Step.Pick)
+            Bind("cc-key-prev", () => StepTab(-1)); Bind("cc-key-next", () => StepTab(1));
+            if (undo != null) undo.clicked += () => { SidAudio.Click(); Undo(); };
+            if (confirm != null) confirm.clicked += () => { SidAudio.Click(); Confirm(); };
+            TurnButton("cc-turn-left", -1); TurnButton("cc-turn-right", 1);
+            var drag = root.Q("cc-drag");
+            if (drag != null)
             {
-                titleT.text = kind == Kind.Create ? "Choose a character" : "Your character";
-                subT.text = kind == Kind.Create ? "Pick who you'll be in Sidney. Next you can change the hair, skin and eye colours."
-                    : string.IsNullOrEmpty(place) ? "Pick a character, then change its hair, skin and eye colour." : place + ": pick a character, then change its hair, skin and eye colour.";
-                var who = SidUI.Label(leftColumn, "", 34, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Who");
-                who.gameObject.AddComponent<LayoutElement>().preferredHeight = 96; who.resizeTextForBestFit = true; who.resizeTextMinSize = 22; who.resizeTextMaxSize = 34;
-                var about = SidUI.Label(leftColumn, "", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft, "About");
-                about.gameObject.AddComponent<LayoutElement>().preferredHeight = 200;
-                if (kind == Kind.Closet) undo = SidUI.Button(footer, "Undo changes", Undo, SidUI.Style.Secondary, 24, 230, 72);
-                confirm = SidUI.Button(footer, "", Proceed, SidUI.Style.Primary, 26, 340, 72);
-                confirm.name = "Proceed";
-                headerT.text = "Characters";
-                BuildTiles();
+                drag.RegisterCallback<PointerDownEvent>(e => { if (closing || e.button != 0) return; dragging = true; dragPointer = e.pointerId; drag.CapturePointer(e.pointerId); });
+                drag.RegisterCallback<PointerMoveEvent>(e => { if (dragging && e.pointerId == dragPointer && stage) stage.Yaw -= e.deltaPosition.x * 0.4f; });
+                drag.RegisterCallback<PointerUpEvent>(e => { if (e.pointerId != dragPointer) return; dragging = false; if (drag.HasPointerCapture(e.pointerId)) drag.ReleasePointer(e.pointerId); });
+                drag.RegisterCallback<PointerCaptureOutEvent>(_ => dragging = false);
             }
-            else
-            {
-                titleT.text = kind == Kind.Create ? "Make it yours" : "Your look";
-                subT.text = kind == Kind.Create ? "Change the hair, skin and eye colour, in any order, as often as you like."
-                    : string.IsNullOrEmpty(place) ? "Change your hair, skin and eye colour." : place + ": change your hair, skin and eye colour.";
-                // (the beard tab only for a character that has one)
-                if (!Has(tab)) tab = Tab.Hair;
-                for (int i = 0; i < Tabs; i++)
-                {
-                    var t = (Tab)i;
-                    if (t == Tab.Beard && !Has(t)) continue;
-                    var b = SidUI.Button(leftColumn, "", () => SetTab(t), SidUI.Style.Secondary, 26, 0, 96);
-                    b.name = "Tab " + t;
-                    var name = SidUI.Label(b.transform, TabNames[i], 27, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Name");
-                    name.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(26, 46), new Vector2(-20, -12)); name.raycastTarget = false;
-                    var val = SidUI.Label(b.transform, "", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.LowerLeft, "Value");
-                    val.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(26, 12), new Vector2(-20, -50)); val.raycastTarget = false;
-                    val.resizeTextForBestFit = true; val.resizeTextMinSize = 15; val.resizeTextMaxSize = 22;
-                    tabButtons[i] = b; tabValues[i] = val;
-                }
-                var change = SidUI.Button(leftColumn, "◀  Change character", () => ShowStep(Step.Pick), SidUI.Style.Secondary, 24, 0, 72);
-                change.name = "Change character";
-                if (kind == Kind.Closet) undo = SidUI.Button(footer, "Undo changes", Undo, SidUI.Style.Secondary, 24, 230, 72);
-                confirm = SidUI.Button(footer, ConfirmLabel, Confirm, SidUI.Style.Primary, 26, kind == Kind.Create ? 420 : 240, 72);
-                confirm.name = "Confirm";
-                SetTab(tab);
-            }
+            Paint("icon-user", SidCustomizerIcons.Glyph.User); Paint("icon-scissors", SidCustomizerIcons.Glyph.Scissors);
+            Paint("icon-razor", SidCustomizerIcons.Glyph.Razor); Paint("icon-eye", SidCustomizerIcons.Glyph.Eye);
+            Paint("icon-hand", SidCustomizerIcons.Glyph.Hand); Paint("icon-info", SidCustomizerIcons.Glyph.Info);
+            Paint("icon-undo", SidCustomizerIcons.Glyph.Undo); Paint("icon-check", SidCustomizerIcons.Glyph.Check);
+            Paint("cc-shadow", SidCustomizerIcons.Glyph.Ellipse);
+            if (preview != null && stage) preview.style.backgroundImage = Background.FromRenderTexture(stage.Texture);
+            root.RegisterCallback<GeometryChangedEvent>(_ => FitScene());
+            FitScene();
+            BuildTiles();
             Refresh();
         }
 
-        /// <summary>The selector's way on: to the colours of the chosen character (the classic look has none to change).</summary>
-        void Proceed()
+        void Bind(string name, Action act)
         {
-            if (closing || step != Step.Pick) return;
-            if (wearingClassic) { Confirm(); return; }
-            if (!Apply(false)) return;
-            ShowStep(Step.Edit);
-            SidAudio.Play("ui_open", 0.4f, true);
+            var b = root.Q<Button>(name);
+            if (b != null) b.clicked += () => { SidAudio.Click(); act(); };
         }
+        void Paint(string name, SidCustomizerIcons.Glyph glyph)
+        {
+            var e = root.Q(name);
+            if (e == null) return;
+            SidCustomizerIcons.Paint(e, glyph); tinted.Add(e);
+        }
+
+        /// <summary>A Turn button: a click is a step of 30 degrees, holding it turns the character steadily.</summary>
+        void TurnButton(string name, int dir)
+        {
+            var b = root.Q<Button>(name);
+            if (b == null) return;
+            b.RegisterCallback<PointerDownEvent>(e => { if (e.button != 0) return; turnHeld = dir; turnHeldSince = Time.unscaledTime; turnRepeated = false; b.AddToClassList("is-held"); }, TrickleDown.TrickleDown);
+            b.RegisterCallback<PointerUpEvent>(_ => { turnHeld = 0; b.RemoveFromClassList("is-held"); }, TrickleDown.TrickleDown);
+            b.RegisterCallback<PointerCaptureOutEvent>(_ => { turnHeld = 0; b.RemoveFromClassList("is-held"); });
+            b.clicked += () => { if (stage && !turnRepeated) stage.Yaw += dir * 30; turnRepeated = false; };
+        }
+
+        /// <summary>The dressing room covers the screen whatever its shape, with the rug kept at the same share of the width (29.8 %), so
+        /// the character stands clear of the panel on a wide screen and on a narrow one.</summary>
+        void FitScene()
+        {
+            if (scene == null || root == null) return;
+            float w = root.resolvedStyle.width, h = root.resolvedStyle.height;
+            if (float.IsNaN(w) || float.IsNaN(h) || w < 1 || h < 1) return;
+            float s = Mathf.Max(w / DesignWidth, h / DesignHeight);
+            float sw = DesignWidth * s, sh = DesignHeight * s;
+            scene.style.width = sw; scene.style.height = sh;
+            scene.style.left = Mathf.Clamp(RugX / DesignWidth * w - RugX * s, w - sw, 0);
+            scene.style.top = (h - sh) / 2;
+        }
+
+        // ------------------------------------------------------------ tabs
+        SidAvatarCatalog.CharacterEntry Entry => SidAvatarCatalog.Character(cur.character);
 
         /// <summary>Can this colour be changed on the chosen character (is that part of it mapped)?</summary>
         bool Has(Tab t)
         {
             var e = Entry; if (e == null) return false;
-            return t == Tab.Hair ? e.hasHair : t == Tab.Beard ? e.hasBeard : t == Tab.Skin ? e.hasSkin : e.hasIris;
+            return t == Tab.Character || (t == Tab.Hair ? e.hasHair : t == Tab.Beard ? e.hasBeard : t == Tab.Skin ? e.hasSkin : e.hasIris);
         }
+        /// <summary>Is the tab offered at all?  The beard tab only for a character that has one.</summary>
+        bool Offered(Tab t) => t != Tab.Beard || (Entry != null && Entry.hasBeard);
+        /// <summary>The classic look has no colours to change: its tabs are shown switched off.</summary>
+        bool CanOpen(Tab t) => !closing && Offered(t) && (t == Tab.Character || !wearingClassic);
         Color Own(Tab t) { var e = Entry; var c = t == Tab.Hair ? e.hairRef : t == Tab.Beard ? e.beardRef : t == Tab.Skin ? e.skinRef : e.eyeRef; c.a = 1; return c; }
         static SidAppearance.Tone[] Tones(Tab t) => t == Tab.Skin ? SidAppearance.Skins : t == Tab.Eyes ? SidAppearance.Eyes : SidAppearance.Hairs;
-        string Chosen(Tab t) => t == Tab.Hair ? cur.hair : t == Tab.Beard ? cur.beard : t == Tab.Skin ? cur.skin : cur.eyes;
+        string Chosen(Tab t) => t == Tab.Hair ? cur.hair : t == Tab.Beard ? cur.beard : t == Tab.Skin ? cur.skin : t == Tab.Eyes ? cur.eyes : cur.character;
+        /// <summary>The colour a tab is set to: the chosen one, or the character's own.</summary>
+        Color Worn(Tab t)
+        {
+            string id = Chosen(t);
+            if (id != SidAppearance.Natural) foreach (var tone in Tones(t)) if (tone.id == id) return tone.color;
+            return Own(t);
+        }
 
         void SetTab(Tab t)
         {
-            tab = Has(t) || t != Tab.Beard ? t : Tab.Hair;
-            if (step != Step.Edit) return;
-            headerT.text = TabNames[(int)t];
+            if (!CanOpen(t)) t = Tab.Character;
+            tab = t;
+            if (!bound) return;
             BuildTiles();
             Refresh();
         }
 
+        /// <summary>Q / E: the tab before / after the open one (the ones that can be opened), stopping at the ends.</summary>
+        void StepTab(int dir)
+        {
+            for (int i = (int)tab + dir; i >= 0 && i < Tabs; i += dir)
+                if (CanOpen((Tab)i)) { SetTab((Tab)i); return; }
+        }
+
+        // ------------------------------------------------------------ the tiles of the open tab
         void BuildTiles()
         {
-            SidUI.Clear(optionsContent); tiles.Clear();
-            if (step == Step.Pick)
+            if (grid == null) return;
+            grid.Clear(); tiles.Clear(); row = null; rowCount = 0;
+            string empty = null;
+            if (tab == Tab.Character)
             {
-                Layout(2, 286, 400);
+                var cast = SidAvatarCatalog.Characters;
+                int count = cast.Count + (classicModel != null ? 1 : 0);
+                int columns = Mathf.Clamp(count, 4, 5);
+                float width = (GridWidth - (columns - 1) * Gap) / columns;
                 if (classicModel != null)
                 {
                     var e = SidCharacterCatalog.Find(classicModel);
-                    PictureTile(Classic, "Classic look" + (e != null ? " · " + e.displayName : ""), SidUI.Portrait(classicModel), 286);
+                    CardTile(Classic, "Classic look" + (e != null ? " · " + e.displayName : ""), null, SidUI.Portrait(classicModel), width, columns);
                 }
-                foreach (var c in SidAvatarCatalog.Characters) PictureTile(c.id, c.name, Thumb(c.thumb), 286);
+                foreach (var c in cast) CardTile(c.id, c.name, string.IsNullOrEmpty(c.thumb) ? null : Resources.Load<Texture2D>(c.thumb), null, width, columns);
             }
+            else if (wearingClassic) empty = "The classic look stays exactly as it is. Pick a character to change its colours.";
+            else if (!Has(tab)) empty = "This character's " + TabParts[(int)tab] + " can't be changed. Your choice is kept for your other characters.";
             else
             {
-                Layout(3, 188, 200);
-                if (Has(tab))
-                {
-                    SwatchTile(SidAppearance.Natural, "Original", Own(tab));
-                    foreach (var s in Tones(tab)) SwatchTile(s.id, s.name, s.color);
-                }
+                SwatchTile(SidAppearance.Natural, "Original", Own(tab));
+                foreach (var s in Tones(tab)) SwatchTile(s.id, s.name, s.color);
             }
-            if (scroll) scroll.verticalNormalizedPosition = 1;
+            if (empty != null)
+            {
+                var l = new Label(empty) { name = "cc-empty", pickingMode = PickingMode.Ignore };
+                l.AddToClassList("cc-text"); l.AddToClassList("cc-empty");
+                grid.Add(l);
+            }
+            info?.EnableInClassList("is-hidden", tab != Tab.Character);
+            if (scroll != null) scroll.scrollOffset = Vector2.zero;
         }
-        void Layout(int cols, float w, float h) { grid.constraintCount = cols; grid.cellSize = new Vector2(w, h); }
 
-        Tile NewTile(string id, string label)
+        Button NewTile(string id, string kindClass, int columns)
         {
-            var t = new Tile { id = id };
-            t.button = SidUI.Button(optionsContent, "", () => Choose(id), SidUI.Style.Tile);
-            t.button.name = "Choice " + id;
-            t.face = (Image)t.button.targetGraphic;
-            t.ring = t.face.GetComponent<Outline>(); if (!t.ring) t.ring = t.face.gameObject.AddComponent<Outline>();
-            var n = SidUI.Label(t.face.transform, label, 22, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter, "Name");
-            n.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(8, 8), new Vector2(-8, 62)); n.raycastTarget = false;
-            n.resizeTextForBestFit = true; n.resizeTextMinSize = 15; n.resizeTextMaxSize = 22;
-            var badge = SidUI.Panel(t.face.transform, SidUI.SageDark, SidUI.Pill, "Selected");
-            ((RectTransform)badge.transform).At(new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(150, 32)); badge.raycastTarget = false;
-            t.badgeText = SidUI.Label(badge.transform, "✓ Selected", 16, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); t.badgeText.rectTransform.Fill(); t.badgeText.raycastTarget = false;
-            t.badge = badge.gameObject;
-            tiles.Add(t);
+            var b = new Button { name = "cc-choice-" + id, focusable = false };
+            b.AddToClassList(kindClass);
+            // tiles stand in rows of their own, <columns> to a row: a row cannot wrap, so the tiles stay in line at every window size
+            if (row == null || rowCount >= columns) { row = Part(grid, "cc-row"); rowCount = 0; }
+            if (++rowCount == columns) b.style.marginRight = 0;                          // (the row's last tile ends at the grid's edge)
+            b.clicked += () => Choose(id);
+            b.RegisterCallback<PointerEnterEvent>(_ => { if (Selected() != id) SidAudio.Hover(); });
+            row.Add(b);
+            tiles.Add(new Tile { id = id, button = b });
+            return b;
+        }
+        static VisualElement Part(VisualElement parent, string cls)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            e.AddToClassList(cls); parent.Add(e);
+            return e;
+        }
+        static Label Text(VisualElement parent, string text, string cls)
+        {
+            var l = new Label(text) { pickingMode = PickingMode.Ignore };
+            l.AddToClassList("cc-text"); l.AddToClassList(cls); parent.Add(l);
+            return l;
+        }
+        VisualElement Tick(VisualElement parent, string cls)
+        {
+            var t = Part(parent, cls);
+            t.AddToClassList("cc-icon");
+            SidCustomizerIcons.Paint(t, SidCustomizerIcons.Glyph.Check);
             return t;
         }
-        void PictureTile(string id, string label, Sprite picture, float width)
+
+        /// <summary>A character: its picture (a playable character's whole-body tile picture is shown from the hair to the hips, as the
+        /// design crops it; the classic look's portrait fills the frame) and its name.</summary>
+        void CardTile(string id, string label, Texture2D picture, Sprite portrait, float width, int columns)
         {
-            var t = NewTile(id, label);
+            var b = NewTile(id, "cc-card", columns);
+            b.style.width = width;
+            Part(b, "cc-card__lip");
+            var face = Part(b, "cc-card__face");
+            var frame = Part(face, "cc-card__picture");
+            var art = Part(frame, "cc-card__art");
             if (picture)
             {
-                var ic = SidUI.Icon(t.face.transform, picture, Color.white, width - 24); ic.preserveAspect = true; ic.raycastTarget = false;
-                ((RectTransform)ic.transform).Place(Vector2.zero, Vector2.one, new Vector2(10, 64), new Vector2(-10, -14));
-                ic.transform.SetAsFirstSibling();
+                // 448 x 560 in the design's 184 px frame (smaller in a narrower one), the character's middle (48.7 % across) in the frame's middle
+                float frameWidth = width - 18f, k = Mathf.Min(1f, frameWidth / 184.25f);
+                art.style.backgroundImage = new StyleBackground(picture);
+                art.style.width = 448f * k; art.style.height = 560f * k;
+                art.style.left = frameWidth / 2f - 218.3f * k; art.style.top = -23f * k;
             }
             else
             {
-                var m = SidUI.Monogram(t.face.transform, label, 110, SidUI.SoftTint(id)); m.raycastTarget = false;
-                ((RectTransform)m.transform).At(new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(110, 110)); m.transform.SetAsFirstSibling();
+                art.AddToClassList("cc-card__art--fit");
+                if (portrait) art.style.backgroundImage = new StyleBackground(portrait);
             }
+            var row = Part(face, "cc-card__label");
+            Tick(row, "cc-card__tick");
+            Text(row, label, "cc-card__name");
         }
+
         void SwatchTile(string id, string label, Color colour)
         {
-            var t = NewTile(id, label);
-            var disc = SidUI.Icon(t.face.transform, SidUI.Circle, colour, 104); disc.raycastTarget = false;
-            ((RectTransform)disc.transform).At(new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(104, 104));
-            var rim = SidUI.Icon(t.face.transform, SidUI.Ring, new Color(0.3f, 0.22f, 0.18f, 0.35f), 110); rim.raycastTarget = false;
-            ((RectTransform)rim.transform).At(new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(110, 110));
-            disc.transform.SetAsFirstSibling();
+            var b = NewTile(id, "cc-tile", 5);
+            Part(b, "cc-tile__lip");
+            var face = Part(b, "cc-tile__face");
+            var ring = Part(face, "cc-tile__ring");
+            var disc = Part(ring, "cc-tile__swatch");
+            colour.a = 1; disc.style.backgroundColor = colour;
+            var row = Part(face, "cc-tile__label");
+            Tick(row, "cc-tile__tick");
+            Text(row, label, "cc-tile__name");
         }
 
         // ------------------------------------------------------------ choosing
@@ -354,7 +422,7 @@ namespace SidneyHarbor.Game
         {
             if (closing || string.IsNullOrEmpty(id)) return;
             var before = cur; bool wasClassic = wearingClassic;
-            if (step == Step.Pick)
+            if (tab == Tab.Character)
             {
                 if (id == Classic) wearingClassic = classicModel != null;
                 else { cur.character = id; wearingClassic = false; }          // (the chosen colours carry over to the new character)
@@ -371,30 +439,30 @@ namespace SidneyHarbor.Game
                 wearingClassic = false;
             }
             cur = cur.Valid();
-            if (!Apply(kind == Kind.Closet))
+            if (!Apply())
             {
                 // could not be shown or worn: put the choice back (the message is already up)
-                cur = before; wearingClassic = wasClassic; Apply(false);
+                cur = before; wearingClassic = wasClassic; Apply(true);
             }
-            else SidAudio.Play(step == Step.Pick ? "fabric" : "pop", 0.45f, true);
+            else
+            {
+                Status(NothingSaved, 0);
+                SidAudio.Play(tab == Tab.Character ? "fabric" : "pop", 0.45f, true);
+            }
             Refresh();
         }
 
         string WornId => wearingClassic && classicModel != null ? classicModel : cur.Key;
+        string StartId => startClassic && classicModel != null ? classicModel : startLook.Key;
 
-        /// <summary>Show the current choice on the preview and on the playable character; in the closet also save it and
-        /// tell the other players.  False when the look could not be made (nothing changes then).</summary>
-        bool Apply(bool commit)
+        /// <summary>Show the current choice on the preview and on the playable character.  Nothing is saved here (see Save).  False when
+        /// the look could not be made: the status line says why, unless <paramref name="quiet"/>.</summary>
+        bool Apply(bool quiet = false)
         {
             string id = WornId;
-            if (stage && !stage.Show(id)) { Status("That one can't be shown right now (" + stage.LastError + ").", SidUI.Coral); SidAudio.Play("ui_error", 0.5f, true); return false; }
+            if (stage && !stage.Show(id)) { if (!quiet) { Status("That one can't be shown right now (" + stage.LastError + ").", 2); SidAudio.Play("ui_error", 0.5f, true); } return false; }
             var pl = SidPlayer.I;
-            if (pl)
-            {
-                if (!pl.SetModel(id, false)) { Status("That one doesn't fit right now (" + pl.LastModelError + ").", SidUI.Coral); SidAudio.Play("ui_error", 0.5f, true); return false; }
-                if (commit && !Save()) return true;          // worn, but not saved: the status line says so and Done tries again
-            }
-            if (commit) Status(wearingClassic ? "Wearing your classic look. Saved." : "Saved. That's your look now.", SidUI.SageDark);
+            if (pl && !pl.SetModel(id, false)) { if (!quiet) { Status("That one doesn't fit right now (" + pl.LastModelError + ").", 2); SidAudio.Play("ui_error", 0.5f, true); } return false; }
             return true;
         }
 
@@ -405,19 +473,20 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I; if (!pl) return false;
             pl.SetModel(pl.ModelId, true);
             if (SidSave.LastSaveOk) return true;
-            Status("Your character couldn't be saved. Check that the disk isn't full, then choose \"" + ConfirmLabel + "\" to try again.", SidUI.Coral);
+            Status("Your character couldn't be saved. Check that the disk isn't full, then press Done to try again.", 2);
             SidAudio.Play("ui_error", 0.5f, true);
             return false;
         }
 
+        /// <summary>Done: wear the look for good.  It is saved now, and only now.</summary>
         void Confirm()
         {
             if (closing) return;
             var look = SidSave.State.look ?? (SidSave.State.look = new SidLook());
-            if (!Apply(false)) return;
+            if (!Apply()) return;
             bool was = look.created;
             look.created = true;                                   // written with this save; taken back if the save fails
-            if (!Save()) { look.created = was; return; }
+            if (!Save()) { look.created = was; Refresh(); return; }
             done = true;
             if (kind == Kind.Create)
             {
@@ -427,83 +496,115 @@ namespace SidneyHarbor.Game
             SidWindows.CloseTop();
         }
 
+        /// <summary>Undo changes: back to the look the screen opened on.</summary>
         void Undo()
         {
-            if (closing || kind != Kind.Closet) return;
-            if (SidAppearance.TryParse(SidAppearance.Normalize(openedWith), out var a)) { cur = a; wearingClassic = false; }
-            else if (classicModel != null) wearingClassic = true;
-            if (Apply(true)) Status("Back to how you came in.", SidUI.Sea);
-            if (step == Step.Edit && wearingClassic) ShowStep(Step.Pick); else { BuildTiles(); Refresh(); }
+            if (closing || WornId == StartId) return;
+            var before = cur; bool wasClassic = wearingClassic;
+            cur = startLook; wearingClassic = startClassic;
+            if (Apply()) Status("Back to how you came in.", 0);
+            else { cur = before; wearingClassic = wasClassic; Apply(true); }
+            if (!CanOpen(tab)) tab = Tab.Character;
+            BuildTiles();
+            Refresh();
         }
 
-        void Status(string text, Color c) { if (statusT) { statusT.text = text; statusT.color = c; } }
+        void Status(string text, int tone)
+        {
+            status = text; statusTone = tone;
+            if (note == null) return;
+            note.text = text;
+            note.EnableInClassList("is-good", tone == 1);
+            note.EnableInClassList("is-error", tone == 2);
+        }
 
         string Selected()
         {
-            if (step == Step.Pick) return wearingClassic ? Classic : cur.character;
-            if (wearingClassic) return null;
-            return Chosen(tab);
+            if (tab == Tab.Character) return wearingClassic ? Classic : cur.character;
+            return wearingClassic ? null : Chosen(tab);
         }
-        static string ToneName(SidAppearance.Tone t, string id) => id == SidAppearance.Natural ? "Original" : t != null ? t.name : "";
 
+        /// <summary>Bring every part of the document in line with the state: the open tab, the dots, the marked tile, the copy.</summary>
         void Refresh()
         {
-            string sel = Selected();
-            foreach (var t in tiles)
-            {
-                bool on = t.id == sel;
-                t.face.color = on ? SelectedFill : SidUI.Cream;
-                t.ring.effectColor = on ? SidUI.SageDark : new Color(0.42f, 0.36f, 0.3f, 0.12f);
-                t.ring.effectDistance = on ? new Vector2(4, -4) : new Vector2(1.5f, -1.5f);
-                t.badge.SetActive(on);
-            }
+            if (!bound || root == null) return;
             var entry = Entry; var classic = classicModel != null ? SidCharacterCatalog.Find(classicModel) : null;
-            if (undo) undo.interactable = WornId != openedWith;
-            if (step == Step.Pick)
-            {
-                string name = wearingClassic ? "Classic look" + (classic != null ? " · " + classic.displayName : "") : entry != null ? entry.name : "";
-                foreach (var x in leftColumn.GetComponentsInChildren<Text>(true))
-                {
-                    if (x.name == "Who") x.text = name;
-                    else if (x.name == "About") x.text = wearingClassic ? "The look this save had before characters. It stays exactly as it is: its colours can't be changed."
-                        : "A complete character: body, clothes and hair. You can change the hair, skin and eye colour, and come back here to change character whenever you like.";
-                }
-                helpT.text = SidAvatarCatalog.Characters.Count > 1 || classicModel != null ? "Tap a character to try it on." : "More characters will join this one.";
-                if (confirm) SidUI.SetLabel(confirm, wearingClassic ? (kind == Kind.Create ? ConfirmLabel : "Keep this look") : "Customize  ▶");
-                return;
-            }
+            if (!CanOpen(tab)) { tab = Tab.Character; BuildTiles(); }
             for (int i = 0; i < Tabs; i++)
             {
-                if (!tabButtons[i]) continue;
-                bool on = (Tab)i == tab; string chosen = Chosen((Tab)i);
-                tabButtons[i].targetGraphic.color = on ? SidUI.SageDark : SidUI.Cream;
-                foreach (var x in tabButtons[i].GetComponentsInChildren<Text>()) x.color = on ? Color.white : x.name == "Value" ? SidUI.InkSoft : SidUI.Ink;
-                SidAppearance.Tone tone = null; foreach (var t in Tones((Tab)i)) if (t.id == chosen) tone = t;
-                tabValues[i].text = ToneName(tone, chosen);
+                var b = tabButtons[i]; if (b == null) continue;
+                var t = (Tab)i;
+                b.EnableInClassList("is-hidden", !Offered(t));
+                b.EnableInClassList("is-off", Offered(t) && !CanOpen(t));
+                b.EnableInClassList("is-on", t == tab);
+                var dot = tabDots[i]; if (dot == null) continue;
+                bool shown = !wearingClassic && entry != null && Has(t);
+                dot.EnableInClassList("is-hidden", !shown);
+                if (shown) dot.style.backgroundColor = Worn(t);
             }
-            bool mapped = Has(tab);
-            helpT.text = mapped ? TabHelp[(int)tab] : "This character's " + TabNames[(int)tab].ToLowerInvariant() + " can't be changed. Your choice is kept for your other characters.";
+            string sel = Selected();
+            foreach (var t in tiles) t.button.EnableInClassList("is-on", t.id == sel);
+            string name = wearingClassic ? "Classic look" + (classic != null ? " · " + classic.displayName : "") : entry != null ? entry.name : "";
+            if (lookName != null) lookName.text = name;
+            if (title != null) title.text = TabTitles[(int)tab];
+            if (help != null) help.text = tab == Tab.Character && SidAvatarCatalog.Characters.Count <= 1 && classicModel == null ? "More characters will join this one." : TabHelp[(int)tab];
+            if (infoText != null) infoText.text = LineHeight + About(name);
+            if (undo != null) undo.SetEnabled(WornId != StartId);
+            Status(status, statusTone);
+            foreach (var e in tinted) e.MarkDirtyRepaint();
+        }
+
+        /// <summary>The note under the characters: what the chosen one is, and what can be changed on it.</summary>
+        string About(string name)
+        {
+            string who = "<b><color=#1A2432>" + name + "</color></b>";
+            if (wearingClassic) return who + " is the look this save had before characters. It stays exactly as it is: its colours can't be changed.";
+            var parts = new List<string>();
+            if (Has(Tab.Hair)) parts.Add("hair");
+            if (Has(Tab.Beard)) parts.Add("beard");
+            if (Has(Tab.Eyes)) parts.Add("eyes");
+            if (Has(Tab.Skin)) parts.Add("skin");
+            string what = parts.Count == 0 ? "" : parts.Count == 1 ? parts[0] : string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
+            return who + " comes with its own body, clothes and hair." + (what == "" ? "" : " Change the " + what + " in the next tabs.");
         }
 
         // ------------------------------------------------------------ every frame
         void Update()
         {
+            FitMatch(panelSettings);
+            if (!bound) { TryBind(); if (!bound) return; }
             if (closing || !stage) return;
+            // a window opened over this one covers it (SidWindows hides uGUI windows with a CanvasGroup, which a document does not have)
+            bool covered = SidWindows.IsTracked(gameObject) && !SidWindows.IsTop(gameObject);
+            root.style.display = covered ? DisplayStyle.None : DisplayStyle.Flex;
+            if (covered || Time.frameCount == openedFrame) return;          // (the E that opened a closet is not a tab key)
+            if (Input.GetKeyDown(KeyCode.Q)) { SidAudio.Click(); StepTab(-1); }
+            else if (Input.GetKeyDown(KeyCode.E)) { SidAudio.Click(); StepTab(1); }
+            float dt = Time.unscaledDeltaTime;
             float steer = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1 : 0);
-            if (steer != 0) stage.Yaw += steer * 140f * Time.unscaledDeltaTime;
+            if (steer != 0) stage.Yaw += steer * 140f * dt;
+            if (turnHeld != 0 && Time.unscaledTime - turnHeldSince > 0.3f) { stage.Yaw += turnHeld * 150f * dt; turnRepeated = true; }
         }
-        public void OnDrag(PointerEventData e) { if (!closing && stage) stage.Yaw -= e.delta.x * 0.4f; }
 
         // ------------------------------------------------------------ closing
-        /// <summary>SidWindows closes us (Done, Confirm, Esc in the closet, or the game moving on).  The closet's
-        /// choices are already worn and saved.  A creation that was not confirmed leaves no character behind: the
-        /// player is still on their way in, and the screen opens again next time.</summary>
+        /// <summary>SidWindows closes us (Done, Esc in the closet, or the game moving on).  Without Done nothing was saved, so the player
+        /// goes back to the look they came in: the closet's is the one they wore, and a creation that was not confirmed leaves no
+        /// character behind (the player is still on their way in, and the screen opens again next time).</summary>
         void Closed()
         {
             if (closing) return;
             closing = true;
             var pl = SidPlayer.I;
-            if (pl && kind == Kind.Create && !done) pl.SetModel(SidLooks.ModelId(SidSave.State.look), false);
+            if (pl && !done)
+            {
+                if (kind == Kind.Create) pl.SetModel(SidLooks.ModelId(SidSave.State.look), false);
+                else
+                {
+                    // (a save that failed half-way may have left the new look in the save's memory: put the old one back there too)
+                    var look = SidSave.State != null ? SidSave.State.look : null;
+                    pl.SetModel(openedWith, look != null && look.modelId != openedWith && !string.IsNullOrEmpty(look.modelId));
+                }
+            }
             Cleanup();
         }
 
@@ -517,31 +618,160 @@ namespace SidneyHarbor.Game
         {
             SidGame.OnModeChanged -= ModeChanged;
             if (escape != null) SidGame.EscapeHandlers.Remove(escape);
+            if (preview != null) preview.style.backgroundImage = StyleKeyword.None;
             if (stage) stage.Dispose(); stage = null;
-            foreach (var s in sprites.Values) if (s) Destroy(s);
-            sprites.Clear();
             if (Current == this) Current = null;
         }
         void OnDestroy() { if (!closing) { closing = true; Cleanup(); } }
 
-        // ------------------------------------------------------------ automated test hooks
+        // ------------------------------------------------------------ automated test and audit hooks
         public static Kind Mode => Current ? Current.kind : Kind.Closet;
-        public static Step OpenStep => Current ? Current.step : Step.Pick;
-        public static Tab OpenTab => Current ? Current.tab : Tab.Hair;
+        public static Tab OpenTab => Current ? Current.tab : Tab.Character;
         /// <summary>The model id the screen is showing and the player is wearing.</summary>
         public static string Showing => Current ? Current.WornId : null;
         public static string PreviewShowing => Current && Current.stage ? Current.stage.Showing : null;
         public static int TileCount => Current ? Current.tiles.Count : 0;
-        public static string SelectedTile { get { if (!Current) return null; string s = Current.Selected(); foreach (var t in Current.tiles) if (t.id == s && t.badge.activeSelf) return t.id; return null; } }
+        /// <summary>The tile of the open tab that is marked as chosen (null when none is).</summary>
+        public static string SelectedTile { get { if (!Current) return null; string s = Current.Selected(); foreach (var t in Current.tiles) if (t.id == s && t.button.ClassListContains("is-on")) return t.id; return null; } }
         public static bool HasTile(string id) { if (Current) foreach (var t in Current.tiles) if (t.id == id) return true; return false; }
-        public static string StatusText => Current && Current.statusT ? Current.statusT.text : "";
-        public static void TestStep(Step s) { if (Current && !Current.closing) Current.ShowStep(s); }
-        /// <summary>Press the selector's "Customize" button.</summary>
-        public static void TestProceed() { if (Current) Current.Proceed(); }
-        public static void TestTab(Tab t) { if (Current) Current.SetTab(t); }
-        /// <summary>Click a tile of the open step (a character) or tab (a colour) by id; false when there is no such tile.</summary>
+        /// <summary>Is this tab offered (the beard tab only for a character with a beard) and can it be opened?</summary>
+        public static bool HasTab(Tab t) => Current && Current.CanOpen(t);
+        public static string StatusText => Current ? Current.status : "";
+        public static bool CanUndo => Current && Current.WornId != Current.StartId;
+        public static void TestTab(Tab t) { if (Current && !Current.closing) Current.SetTab(t); }
+        /// <summary>Q / E as the keyboard would.</summary>
+        public static void TestStepTab(int dir) { if (Current && !Current.closing) Current.StepTab(dir); }
+        /// <summary>Click a tile of the open tab (a character, or a colour) by id; false when there is no such tile.</summary>
         public static bool TestChoose(string id) { if (!HasTile(id)) return false; Current.Choose(id); return true; }
+        /// <summary>Press Done.</summary>
         public static void TestConfirm() { if (Current) Current.Confirm(); }
         public static void TestUndo() { if (Current) Current.Undo(); }
+        /// <summary>Audits: the document is bound and showing the state.</summary>
+        public bool Ready => bound;
+        public VisualElement Element(string name) => root?.Q(name);
+        public VisualElement Root => root;
+        internal SidAvatarStage StageForAudit => stage;
+    }
+
+    /// <summary>The character screen's line icons (the design uses Lucide's user, scissors, eye, hand, check, undo-2 and info, ISC licence;
+    /// the razor is drawn to match the design's), stroked with Painter2D from their path data in a 24 x 24 box scaled to the element and
+    /// tinted by its colour, so they stay sharp at any size.  Ellipse fills the element (the character's shadow).</summary>
+    public static class SidCustomizerIcons
+    {
+        public enum Glyph { User, Scissors, Razor, Eye, Hand, Check, Undo, Info, Ellipse }
+
+        static readonly Dictionary<Glyph, string[]> Paths = new Dictionary<Glyph, string[]>
+        {
+            { Glyph.User, new[] { "M 19 21 v -2 a 4 4 0 0 0 -4 -4 H 9 a 4 4 0 0 0 -4 4 v 2", "M 8 7 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 Z" } },
+            { Glyph.Scissors, new[] { "M 3 6 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z", "M 8.12 8.12 L 12 12", "M 20 4 L 8.12 15.88", "M 3 18 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z", "M 14.8 14.8 L 20 20" } },
+            { Glyph.Razor, new[] { "M 6.5 3.5 H 17.5 V 7.5 H 6.5 Z", "M 12 7.5 V 10.5", "M 10 12.5 a 2 2 0 0 1 4 0 V 18.5 a 2 2 0 0 1 -4 0 Z" } },
+            { Glyph.Eye, new[] { "M 2.062 12.348 a 1 1 0 0 1 0 -0.696 a 10.75 10.75 0 0 1 19.876 0 a 1 1 0 0 1 0 0.696 a 10.75 10.75 0 0 1 -19.876 0", "M 9 12 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" } },
+            { Glyph.Hand, new[] { "M 18 11 V 6 a 2 2 0 0 0 -2 -2 a 2 2 0 0 0 -2 2", "M 14 10 V 4 a 2 2 0 0 0 -2 -2 a 2 2 0 0 0 -2 2 v 2", "M 10 10.5 V 6 a 2 2 0 0 0 -2 -2 a 2 2 0 0 0 -2 2 v 8",
+                "M 18 8 a 2 2 0 1 1 4 0 v 6 a 8 8 0 0 1 -8 8 h -2 c -2.8 0 -4.5 -0.86 -5.99 -2.34 l -3.6 -3.6 a 2 2 0 0 1 2.83 -2.82 L 7 15" } },
+            { Glyph.Check, new[] { "M 20 6 L 9 17 l -5 -5" } },
+            { Glyph.Undo, new[] { "M 9 14 L 4 9 l 5 -5", "M 4 9 h 10.5 a 5.5 5.5 0 0 1 5.5 5.5 a 5.5 5.5 0 0 1 -5.5 5.5 H 11" } },
+            { Glyph.Info, new[] { "M 2 12 a 10 10 0 1 0 20 0 a 10 10 0 1 0 -20 0 Z", "M 12 16 v -4", "M 12 8 h 0.01" } },
+        };
+
+        public static void Paint(VisualElement e, Glyph glyph)
+        {
+            e.generateVisualContent += ctx => Draw(ctx, e, glyph);
+            e.RegisterCallback<CustomStyleResolvedEvent>(_ => e.MarkDirtyRepaint());
+            e.MarkDirtyRepaint();
+        }
+
+        static void Draw(MeshGenerationContext ctx, VisualElement e, Glyph glyph)
+        {
+            var r = e.contentRect;
+            if (r.width < 1 || r.height < 1) return;
+            var p = ctx.painter2D;
+            var c = e.resolvedStyle.color;
+            if (glyph == Glyph.Ellipse)
+            {
+                // four quarter curves
+                const float k = 0.5523f;
+                float rx = r.width / 2, ry = r.height / 2; var m = r.center;
+                p.fillColor = c;
+                p.BeginPath();
+                p.MoveTo(new Vector2(m.x + rx, m.y));
+                p.BezierCurveTo(new Vector2(m.x + rx, m.y + ry * k), new Vector2(m.x + rx * k, m.y + ry), new Vector2(m.x, m.y + ry));
+                p.BezierCurveTo(new Vector2(m.x - rx * k, m.y + ry), new Vector2(m.x - rx, m.y + ry * k), new Vector2(m.x - rx, m.y));
+                p.BezierCurveTo(new Vector2(m.x - rx, m.y - ry * k), new Vector2(m.x - rx * k, m.y - ry), new Vector2(m.x, m.y - ry));
+                p.BezierCurveTo(new Vector2(m.x + rx * k, m.y - ry), new Vector2(m.x + rx, m.y - ry * k), new Vector2(m.x + rx, m.y));
+                p.ClosePath();
+                p.Fill();
+                return;
+            }
+            float s = Mathf.Min(r.width, r.height) / 24f;
+            var o = new Vector2(r.x + (r.width - 24 * s) / 2, r.y + (r.height - 24 * s) / 2);
+            p.strokeColor = c;
+            // (Lucide's 2 px line; the tick and the undo arrow are drawn small, and heavier, as the design has them)
+            p.lineWidth = (glyph == Glyph.Check ? 2.7f : glyph == Glyph.Undo ? 2.3f : 2f) * s; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
+            foreach (var d in Paths[glyph]) Stroke(p, d, o, s);
+        }
+
+        /// <summary>Stroke one SVG path (M L H V C A Z, absolute or relative, every number separated by a space).</summary>
+        static void Stroke(Painter2D p, string d, Vector2 o, float s)
+        {
+            var t = d.Split(' ');
+            int i = 0; char cmd = 'M';
+            Vector2 cur = Vector2.zero, start = Vector2.zero;
+            Vector2 P(Vector2 v) => o + v * s;
+            float N() => float.Parse(t[i++], CultureInfo.InvariantCulture);
+            p.BeginPath();
+            while (i < t.Length)
+            {
+                if (t[i].Length == 0) { i++; continue; }
+                if (t[i].Length == 1 && char.IsLetter(t[i][0])) cmd = t[i++][0];
+                bool rel = char.IsLower(cmd);
+                switch (char.ToUpperInvariant(cmd))
+                {
+                    case 'M': { var v = new Vector2(N(), N()); cur = rel ? cur + v : v; start = cur; p.MoveTo(P(cur)); cmd = rel ? 'l' : 'L'; break; }
+                    case 'L': { var v = new Vector2(N(), N()); cur = rel ? cur + v : v; p.LineTo(P(cur)); break; }
+                    case 'H': { float x = N(); cur.x = rel ? cur.x + x : x; p.LineTo(P(cur)); break; }
+                    case 'V': { float y = N(); cur.y = rel ? cur.y + y : y; p.LineTo(P(cur)); break; }
+                    case 'C':
+                    {
+                        var a = new Vector2(N(), N()); var b = new Vector2(N(), N()); var e = new Vector2(N(), N());
+                        if (rel) { a += cur; b += cur; e += cur; }
+                        p.BezierCurveTo(P(a), P(b), P(e)); cur = e; break;
+                    }
+                    case 'A':
+                    {
+                        float rx = N(), ry = N(), rot = N(); bool large = N() != 0, sweep = N() != 0;
+                        var e = new Vector2(N(), N()); if (rel) e += cur;
+                        Arc(p, o, s, cur, e, rx, ry, rot, large, sweep); cur = e; break;
+                    }
+                    case 'Z': p.ClosePath(); cur = start; break;
+                    default: return;
+                }
+            }
+            p.Stroke();
+        }
+
+        /// <summary>An SVG elliptical arc from <paramref name="a"/> to <paramref name="b"/>, as short straight pieces (15 degrees each).</summary>
+        static void Arc(Painter2D p, Vector2 o, float s, Vector2 a, Vector2 b, float rx, float ry, float rotation, bool large, bool sweep)
+        {
+            rx = Mathf.Abs(rx); ry = Mathf.Abs(ry);
+            if (rx < 1e-5f || ry < 1e-5f || a == b) { p.LineTo(o + b * s); return; }
+            float phi = rotation * Mathf.Deg2Rad, cos = Mathf.Cos(phi), sin = Mathf.Sin(phi);
+            float dx = (a.x - b.x) / 2, dy = (a.y - b.y) / 2;
+            float x1 = cos * dx + sin * dy, y1 = -sin * dx + cos * dy;
+            float lam = x1 * x1 / (rx * rx) + y1 * y1 / (ry * ry);
+            if (lam > 1) { float k = Mathf.Sqrt(lam); rx *= k; ry *= k; }
+            float num = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1, den = rx * rx * y1 * y1 + ry * ry * x1 * x1;
+            float co = den <= 0 ? 0 : Mathf.Sqrt(Mathf.Max(0, num / den)) * (large == sweep ? -1 : 1);
+            float cx1 = co * rx * y1 / ry, cy1 = -co * ry * x1 / rx;
+            float cx = cos * cx1 - sin * cy1 + (a.x + b.x) / 2, cy = sin * cx1 + cos * cy1 + (a.y + b.y) / 2;
+            float t1 = Mathf.Atan2((y1 - cy1) / ry, (x1 - cx1) / rx), t2 = Mathf.Atan2((-y1 - cy1) / ry, (-x1 - cx1) / rx);
+            float dt = t2 - t1;
+            if (sweep && dt < 0) dt += 2 * Mathf.PI; else if (!sweep && dt > 0) dt -= 2 * Mathf.PI;
+            int n = Mathf.Max(4, Mathf.CeilToInt(Mathf.Abs(dt) / (Mathf.PI / 12)));
+            for (int k = 1; k <= n; k++)
+            {
+                float t = t1 + dt * k / n, ex = rx * Mathf.Cos(t), ey = ry * Mathf.Sin(t);
+                p.LineTo(o + new Vector2(cos * ex - sin * ey + cx, sin * ex + cos * ey + cy) * s);
+            }
+        }
     }
 }

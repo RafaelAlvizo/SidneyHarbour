@@ -1,0 +1,996 @@
+/* Sidney Harbour · the Phone and the HUD (SH-051): styles for the elements SidPhoneScreen builds.
+   Reference: the approved phone prototype (React, a 1920 x 1080 stage; src/styles/tokens.css, components/buttons.css,
+   screens/hud.css, phone.css, pages.css), and for Add Friends the three attached 1920 x 1080 design frames.
+   Every number below is the prototype's (px on the 1920 x 1080 stage); colours are the Figma tokens it names.
+   Motion that CSS did with springs is driven from C# (SidPhoneMotion); the hover / press feedback stays here as transitions
+   (the prototype's CSS spring curves become ease-out-back, its 70 ms press-in stays 70 ms).
+   Fonts: Sour Gummy (headings: Medium 500, SemiBold 600), Quicksand (body: Medium 500, Bold 700). */
+
+.ph-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    /* tokens (Mapped -> Alias -> Brand, resolved) */
+    --primary-50: #e8f1fc; --primary-100: #d1e2f7; --primary-200: #a3c5f0; --primary-300: #74a7e8; --primary-400: #468ae1; --primary-500: #186dd9; --primary-600: #1357ae;
+    --secondary-300: #94d7c4; --secondary-400: #71c9b1; --secondary-600: #3e967e;
+    --tertiary-50: #fef7ee; --tertiary-100: #fceedc; --tertiary-200: #f9deb9; --tertiary-300: #f5cd96; --tertiary-400: #f2bd72; --tertiary-500: #efac4f; --tertiary-600: #bf8a3f; --tertiary-800: #604520;
+    --neutral-100: #d5d9df; --neutral-200: #abb4c0; --neutral-300: #818ea0; --neutral-400: #576981; --neutral-500: #2d4361; --neutral-600: #24364e; --neutral-700: #1b283a;
+    --error-600: #c23834;
+    --success-200: #b5d699; --success-300: #91c166; --success-400: #6cad33; --success-500: #479800;
+}
+
+/* ------------------------------------------------------------ text (Figma text styles) */
+.ph-t {
+    margin: 0; padding: 0;
+    color: #2d4361;
+    white-space: nowrap;
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-font-style: normal;
+}
+.t-p-lg-bold { font-size: 20px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.t-p-lg { font-size: 20px; }
+.t-p-md { font-size: 16px; }
+.t-p-md-bold { font-size: 16px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.t-h6-bold { font-size: 24px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.t-h6-md { font-size: 24px; }
+.t-h6-alt { font-size: 24px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Medium.ttf"); }
+.t-h5 { font-size: 32px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Medium.ttf"); }
+.t-h4 { font-size: 40px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf"); }
+.t-h3 { font-size: 48px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf"); }
+.t-wrap { white-space: normal; }
+
+/* icons: white pictures tinted like the prototype's currentColor */
+.ph-icon {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.ph-icon--16 { width: 16px; height: 16px; }
+.ph-icon--20 { width: 20px; height: 20px; }
+.ph-pic { -unity-background-scale-mode: scale-and-crop; }
+.ph-pic--contain { -unity-background-scale-mode: scale-to-fit; }
+
+/* the Figma dot pattern (7 px squares at 0.5 scale, vertical-hexagonal tiling), baked into tiles */
+.dots {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-repeat: repeat repeat;
+    background-size: 28px 17.5px;
+    background-position-x: 4px; background-position-y: 4px;
+}
+.dots--ink { background-image: url("/Assets/Sidney/Resources/UI/Phone/dots-ink.png"); }
+.dots--blue { background-image: url("/Assets/Sidney/Resources/UI/Phone/dots-blue.png"); }
+.dots--amber { background-image: url("/Assets/Sidney/Resources/UI/Phone/dots-amber.png"); }
+
+/* ------------------------------------------------------------ Button (Figma: Type x State x Size)
+   A depth layer (Border/Action) under the face; Pressed moves the face down 3 px onto it. */
+.btn {
+    flex-shrink: 0;
+    padding-bottom: 5px;
+    border-radius: 20px;
+}
+.btn__lip {
+    position: absolute;
+    left: 0; right: 0; top: 5px; bottom: 0;
+    border-radius: 20px;
+    background-color: var(--neutral-500);
+}
+.btn__face {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    overflow: hidden;
+    border-radius: 20px;
+    border-width: 2px;
+    border-color: var(--neutral-500);
+    transition-property: translate, background-color;
+    transition-duration: 0.42s, 0.14s;
+    transition-timing-function: ease-out-back, ease-out;
+}
+.btn__pattern {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+.btn__label { }
+.btn__face > .ph-icon.lead { margin-right: 12px; }
+.btn__face > .ph-icon.trail { margin-left: 12px; }
+.btn--large .btn__face { height: 52px; }
+.btn--large .btn__label { font-size: 20px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.btn--medium .btn__face { height: 48px; }
+.btn--medium .btn__label { font-size: 16px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.btn--large .btn__lip { height: 52px; bottom: auto; }
+.btn--medium .btn__lip { height: 48px; bottom: auto; }
+
+.btn--primary .btn__face { background-color: var(--primary-500); }
+.btn--primary .btn__label { color: #ffffff; }
+.btn--primary .ph-icon { -unity-background-image-tint-color: #ffffff; }
+.btn--secondary .btn__face { background-color: var(--tertiary-50); }
+.btn--secondary .btn__label { color: var(--neutral-500); }
+.btn--secondary .ph-icon { -unity-background-image-tint-color: var(--neutral-500); }
+/* Outline: no stroke, no visible depth until hover */
+.btn--outline { padding-bottom: 0; }
+.btn--outline .btn__lip { top: 0; opacity: 0; }
+.btn--outline .btn__face { border-width: 0; background-color: #ffffff; }
+.btn--outline .btn__label { color: var(--neutral-500); }
+.btn--outline .ph-icon { -unity-background-image-tint-color: var(--neutral-500); }
+
+.btn--primary:hover .btn__face { background-color: var(--primary-400); }
+.btn--secondary:hover .btn__face { background-color: var(--tertiary-100); }
+.btn--outline:hover .btn__face { background-color: var(--tertiary-100); translate: 0 -5px; }
+.btn--outline:hover .btn__lip { opacity: 1; }
+.btn--primary:hover .btn__pattern, .btn--secondary:hover .btn__pattern { opacity: 1; }
+/* State=Pressed */
+.btn:active .btn__face {
+    translate: 0 3px;
+    transition-duration: 0.07s, 0.14s;
+    transition-timing-function: ease-in-out, ease-out;
+}
+.btn--outline:active .btn__face { translate: 0 -2px; }
+/* State=Disabled */
+.btn:disabled .btn__lip { background-color: var(--neutral-400); }
+.btn:disabled .btn__face { border-color: var(--neutral-400); }
+.btn--primary:disabled .btn__face { background-color: var(--primary-50); }
+.btn--primary:disabled .btn__label { color: var(--neutral-300); }
+.btn--primary:disabled .ph-icon { -unity-background-image-tint-color: var(--neutral-300); }
+.btn:disabled:hover .btn__pattern { opacity: 0; }
+.btn:disabled:active .btn__face { translate: 0 0; }
+.btn--primary:disabled:hover .btn__face { background-color: var(--primary-50); }
+.btn--secondary:disabled:hover .btn__face { background-color: var(--tertiary-50); }
+/* keyboard focus: the 2 px Border/Focus ring, 2 px out */
+.ph-focus-ring {
+    position: absolute;
+    left: -4px; top: -4px; right: -4px; bottom: -4px;
+    border-width: 2px;
+    border-color: var(--primary-500);
+    border-radius: 24px;
+    display: none;
+}
+.is-focused > .ph-focus-ring { display: flex; }
+
+/* ------------------------------------------------------------ Button Icon */
+.btn--icon .btn__face { padding: 0; }
+.btn--sm .btn__face { width: 49px; height: 44px; }
+.btn--sm .btn__lip { height: 44px; bottom: auto; }
+.btn--md .btn__face { width: 53px; height: 48px; }
+.btn--md .btn__lip { height: 48px; bottom: auto; }
+.btn--lg .btn__face { width: 57px; height: 52px; }
+.btn--lg .btn__lip { height: 52px; bottom: auto; }
+
+/* ------------------------------------------------------------ Alternative Button (Default | Hover | State3) */
+.altbtn {
+    flex-shrink: 0;
+    height: 60px;
+    justify-content: flex-end;
+    border-radius: 20px;
+}
+.altbtn__lip {
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 56px;
+    border-radius: 20px;
+    background-color: var(--neutral-500);
+    opacity: 0;
+}
+.altbtn__face {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 8px 8px 12px;
+    border-radius: 20px;
+    background-color: #ffffff;
+    transition-property: translate;
+    transition-duration: 0.42s;
+    transition-timing-function: ease-out-back;
+}
+.altbtn__label {
+    height: 28px;
+    margin-right: 12px;
+    overflow: hidden;
+}
+.altbtn__key {
+    min-width: 40px;
+    height: 40px;
+    padding: 8px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: var(--neutral-500);
+    overflow: hidden;
+}
+.morph { height: 100%; }
+.morph__text {
+    position: absolute;
+    left: 0; top: 0;
+}
+.altbtn__label .morph__text { font-size: 24px; height: 28px; color: var(--neutral-500); -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Medium.ttf"); }
+.altbtn__key .morph__text { font-size: 20px; height: 24px; color: #ffffff; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
+.altbtn__key .morph { height: 24px; }
+.altbtn:hover .altbtn__face { translate: 0 -4px; }
+.altbtn:hover .altbtn__lip { opacity: 1; }
+.altbtn:active .altbtn__face { translate: 0 -2px; transition-duration: 0.07s; transition-timing-function: ease-in-out; }
+.altbtn:active .altbtn__lip { opacity: 1; }
+
+/* ------------------------------------------------------------ HUD (padding 60 / 60 / 32 / 60): quest, clock; the phone toggle */
+.hud {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    padding: 60px 60px 32px 60px;
+}
+.hud__top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.quest {
+    flex-direction: row;
+    align-items: center;
+    min-height: 77px;
+    padding-left: 32px;
+}
+.quest__description {
+    width: 384px;
+    padding-bottom: 4px;
+    border-top-right-radius: 24px; border-bottom-right-radius: 24px;
+    background-color: var(--neutral-200);
+}
+.quest__surface {
+    justify-content: center;
+    min-height: 73px;
+    padding: 8px 10px 8px 64px;
+    border-width: 4px;
+    border-left-width: 0;
+    border-color: #ffffff;
+    border-top-right-radius: 20px; border-bottom-right-radius: 20px;
+    background-color: var(--primary-50);
+}
+.quest__text { width: 304px; color: var(--neutral-700); white-space: normal; }
+.quest__icon {
+    position: absolute;
+    left: 0; top: 0;
+    width: 82px; height: 82px;
+    padding: 4px;
+    border-bottom-width: 4px;
+    border-color: var(--neutral-200);
+    border-radius: 20px;
+    background-color: #ffffff;
+}
+.quest__icon-fill {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background-color: var(--primary-500);
+}
+.quest__icon-fill .ph-icon { width: 48px; height: 48px; -unity-background-image-tint-color: #ffffff; }
+.quest__badge {
+    position: absolute;
+    left: 57px; top: -19px;
+    min-width: 40px; height: 40px;
+    padding: 0 8px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: var(--error-600);
+}
+.quest__badge .ph-t { color: #ffffff; -unity-text-align: middle-center; }
+
+.clock {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 24px;
+    border-radius: 20px;
+    background-color: #ffffff;
+}
+.clock__sun { width: 45px; height: 45px; overflow: hidden; margin-right: 10px; }
+.clock__sun-img { position: absolute; left: -7.6px; top: -7.1px; width: 60px; height: 60px; background-image: url("/Assets/Sidney/Resources/UI/Phone/img-sun.png"); }
+.clock__time { height: 48px; color: var(--neutral-500); }
+
+/* the HUD inset: 60 px from the right, 32 px from the bottom */
+.phone-toggle {
+    position: absolute;
+    right: 60px; bottom: 32px;
+}
+
+/* ------------------------------------------------------------ banner (car arrived, wave, request sent) */
+.banner-slot {
+    position: absolute;
+    left: 0; right: 0; bottom: 32px;
+    align-items: center;
+}
+.banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 32px 8px 8px;
+    overflow: hidden;
+    border-bottom-width: 6px;
+    border-color: var(--neutral-600);
+    border-radius: 32px;
+    background-color: var(--tertiary-50);
+}
+.banner__tile {
+    width: 80px; height: 80px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 24px;
+    margin-right: 16px;
+}
+.banner__tile--green { background-color: var(--success-300); }
+.banner__tile--blue { background-color: #74a7e8; }
+.banner__art { width: 50px; height: 50px; }
+.banner__copy { justify-content: center; }
+.banner__title { color: var(--neutral-700); height: 28px; margin-bottom: 8px; }
+.banner__sub { color: var(--neutral-500); height: 20px; }
+/* while the phone is up the banner speaks from the top (the phone fills the bottom); on a page, 40 px over its bottom edge */
+.banner-slot--top { top: 40px; bottom: auto; }
+.banner-slot--page { bottom: 40px; }
+.banner__wave { width: 50px; height: 50px; transform-origin: 60% 90%; }
+
+/* ------------------------------------------------------------ the phone */
+.phone-dim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.03);
+}
+.phone-anchor {
+    position: absolute;
+    left: -1px; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+.phone {
+    padding-bottom: 16px;
+    border-radius: 80px;
+    background-color: var(--neutral-700);
+    transform-origin: 50% 100%;
+}
+.phone__screen {
+    width: 535px; height: 970px;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 24px 40px 32px 40px;
+    border-width: 12px;
+    border-color: var(--neutral-500);
+    border-radius: 80px;
+    background-color: var(--tertiary-50);
+}
+.phone__content {
+    flex-grow: 1;
+    width: 100%;
+    align-items: center;
+    margin-bottom: 48px;
+}
+.phone__status {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 16px;
+    margin-bottom: 64px;
+}
+.phone__carrier { width: 93px; color: var(--neutral-400); -unity-text-align: middle-center; }
+.phone__notch { width: 121px; height: 32px; border-radius: 12px; background-color: var(--neutral-500); }
+.phone__status-icons { flex-direction: row; align-items: center; }
+.phone__status-icons .ph-icon { -unity-background-image-tint-color: var(--neutral-400); margin-right: 12px; }
+.phone__status-icons .ph-icon.last { margin-right: 0; }
+.phone__view { flex-grow: 1; width: 100%; }
+.phone__apps {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    transition-property: opacity, scale;
+    transition-duration: 0.2s, 0.46s;
+    transition-delay: 0.08s, 0.06s;
+    transition-timing-function: ease-out, ease-out-back;
+}
+/* an app is open: the grid zooms past the viewer and clears */
+.phone__apps--away {
+    opacity: 0;
+    scale: 1.1 1.1;
+    transition-duration: 0.12s, 0.2s;
+    transition-delay: 0s, 0s;
+    transition-timing-function: ease-in, ease-in;
+}
+.phone__home { flex-shrink: 0; }
+.phone__home .ph-icon { -unity-background-image-tint-color: var(--neutral-500); }
+.phone__side-buttons {
+    position: absolute;
+    left: -17px; top: 279px;
+    width: 5px;
+}
+.phone__side-button {
+    height: 89px;
+    margin-bottom: 32px;
+    border-top-left-radius: 6px; border-bottom-left-radius: 6px;
+    background-color: var(--neutral-600);
+}
+
+/* the eight apps: 3 columns of 120 across 431 px, rows 184 px apart */
+.app-slot { position: absolute; width: 120px; }
+.app {
+    width: 120px;
+    align-items: center;
+}
+.app__wobble { width: 120px; height: 120px; }
+.app__icon {
+    width: 120px; height: 120px;
+    padding: 12px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom-width: 6px;
+    border-radius: 40px;
+    transition-property: scale, background-color, border-bottom-width;
+    transition-duration: 0.48s, 0.15s, 0.3s;
+    transition-timing-function: ease-out-back, ease-out, ease-out-back;
+}
+.app__art { width: 70px; height: 70px; overflow: hidden; }
+.app__art-pic { position: absolute; left: 0; top: 0; width: 70px; height: 70px; }
+.app__label {
+    margin-top: 8px;
+    height: 24px;
+    color: var(--neutral-500);
+    -unity-text-align: middle-center;
+    transition-property: translate;
+    transition-duration: 0.48s;
+    transition-timing-function: ease-out-back;
+}
+.app__badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    min-width: 40px; height: 40px;
+    padding: 0 8px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background-color: var(--error-600);
+}
+.app__badge .ph-t { color: #ffffff; -unity-text-align: middle-center; }
+.app--blue .app__icon { background-color: var(--primary-300); border-color: var(--primary-500); }
+.app--yellow .app__icon { background-color: var(--tertiary-500); border-color: var(--tertiary-600); }
+.app--green .app__icon { background-color: var(--success-300); border-color: var(--success-400); }
+.app--mint .app__icon { background-color: var(--secondary-400); border-color: var(--secondary-600); }
+/* Property 1=Hover: the icon grows 120 -> 126 and takes the lighter fill */
+.app--blue:hover .app__icon { background-color: var(--primary-200); }
+.app--yellow:hover .app__icon { background-color: var(--tertiary-400); }
+.app--green:hover .app__icon { background-color: var(--success-200); }
+.app--mint:hover .app__icon { background-color: var(--secondary-300); }
+.app:hover .app__icon { scale: 1.05 1.05; }
+.app:hover .app__label { translate: 0 3px; }
+/* Property 1=Pressed: back to 120, the bottom edge sinks from 6 px to 2 px */
+.app:active .app__icon {
+    scale: 0.97 0.97;
+    border-bottom-width: 2px;
+    transition-duration: 0.07s, 0.08s, 0.07s;
+    transition-timing-function: ease-in-out, ease-out, ease-in-out;
+}
+.app--blue:active .app__icon { background-color: var(--primary-300); }
+.app--yellow:active .app__icon { background-color: var(--tertiary-500); }
+.app--green:active .app__icon { background-color: var(--success-300); }
+.app--mint:active .app__icon { background-color: var(--secondary-400); }
+.app:active .app__label { translate: 0 0; }
+.app__ring {
+    position: absolute;
+    left: -5px; top: -5px; width: 130px; height: 130px;
+    border-width: 2px;
+    border-color: var(--primary-500);
+    border-radius: 44px;
+    display: none;
+}
+.app.is-focused .app__ring { display: flex; }
+
+/* ------------------------------------------------------------ apps inside the phone */
+.phone-app {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+.phone-app .btn { flex-grow: 1; flex-basis: 0; }
+
+/* Call My Car */
+.car-scene {
+    flex-shrink: 0;
+    height: 318px;
+    overflow: hidden;
+    border-width: 6px;
+    border-color: var(--neutral-500);
+    border-radius: 32px;
+    background-color: var(--primary-50);
+    margin-bottom: 32px;
+}
+.car-scene__walk { position: absolute; left: 0; right: 0; top: 212px; height: 22px; background-color: var(--neutral-100); }
+.car-scene__curb { position: absolute; left: 0; right: 0; top: 234px; height: 8px; background-color: var(--neutral-200); }
+.car-scene__road { position: absolute; left: 0; right: 0; top: 242px; bottom: 0; background-color: var(--neutral-500); }
+.car-scene__dashes { position: absolute; left: -64px; top: 274px; height: 3px; width: 640px; flex-direction: row; }
+.car-scene__dash { width: 32px; height: 3px; margin-right: 32px; background-color: #ffffff; }
+.car-scene__car { position: absolute; left: 50%; margin-left: -76px; top: 168px; width: 152px; height: 152px; }
+.car-scene__car-pic { position: absolute; left: 0; top: 0; width: 152px; height: 152px; background-image: url("/Assets/Sidney/Resources/UI/Phone/img-car.png"); }
+.carapp__title { color: var(--neutral-700); margin-bottom: 8px; }
+.carapp__place { flex-direction: row; align-items: center; }
+.carapp__place .ph-icon { -unity-background-image-tint-color: var(--neutral-500); margin-right: 8px; }
+.carapp__place-text { color: var(--neutral-500); }
+.carapp__place-text--problem { color: var(--error-600); white-space: normal; }
+.carapp__copy { margin-bottom: 32px; }
+.carapp__actions .btn { flex-grow: 0; flex-basis: auto; width: 100%; margin-bottom: 16px; }
+
+/* Wallet */
+.wallet__title { color: var(--neutral-700); height: 40px; margin-bottom: 24px; }
+.wallet__card {
+    padding: 24px;
+    border-radius: 32px;
+    background-color: var(--primary-500);
+    margin-bottom: 16px;
+}
+.wallet__card .ph-t { color: #ffffff; }
+.wallet__balance-label { height: 28px; margin-bottom: 12px; }
+.wallet__amount { height: 56px; }
+.wallet__coin { position: absolute; right: 32px; top: 71px; width: 40px; height: 40px; overflow: hidden; }
+.wallet__coin-pic { position: absolute; left: -2.7px; top: -4.5px; width: 45.4px; height: 45.4px; background-image: url("/Assets/Sidney/Resources/UI/Phone/img-coin.png"); }
+.wallet__actions { flex-direction: row; margin-bottom: 24px; }
+.wallet__note { color: var(--neutral-400); white-space: normal; margin-top: -12px; margin-bottom: 16px; }
+.wallet__heading { color: var(--neutral-700); height: 24px; margin-bottom: 16px; }
+.activity {
+    flex-direction: row;
+    align-items: center;
+    height: 77px;
+    padding: 0 16px 0 20px;
+    border-radius: 24px;
+    background-color: #ffffff;
+    margin-bottom: 8px;
+}
+.activity__dot { width: 45px; height: 45px; border-radius: 23px; background-color: var(--primary-100); margin-right: 24px; flex-shrink: 0; align-items: center; justify-content: center; }
+.activity__line { width: 117px; height: 20px; border-radius: 8px; background-color: var(--primary-100); }
+.activity__amount { width: 70px; height: 20px; border-radius: 8px; background-color: var(--primary-100); }
+.activity__spacer { flex-grow: 1; }
+.activity__dot .ph-icon { -unity-background-image-tint-color: var(--primary-500); }
+.activity__what { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
+.activity__what-name { color: var(--neutral-500); height: 20px; overflow: hidden; text-overflow: ellipsis; }
+.activity__what-where { color: var(--neutral-400); height: 18px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.activity__spent { color: var(--error-600); margin-left: 12px; }
+.wallet__empty { color: var(--neutral-400); -unity-text-align: middle-center; height: 77px; }
+
+/* ------------------------------------------------------------ pages (Inventory / Friends) */
+.page {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+.page__backdrop {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+/* tiled stitch pattern: Figma IMAGE fill, TILE at 501.6 px, its 8 % opacity baked into the picture */
+.page__pattern {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: url("/Assets/Sidney/Resources/UI/Phone/img-pattern.png");
+    background-repeat: repeat repeat;
+    background-size: 501.6px 501.6px;
+}
+.page--inventory .page__backdrop { background-color: var(--tertiary-400); }
+.page--friends .page__backdrop { background-color: var(--primary-300); }
+.page__content {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    padding-top: 134px;
+}
+.page__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    width: 1760px; height: 76px;
+    margin-bottom: 40px;
+}
+.page__header-end { width: 178px; flex-direction: row; justify-content: flex-end; }
+.page__back .btn__face { width: 178px; }
+/* the title tab hanging from the top edge (460 x 94 with its 6 px edge) */
+.page-title {
+    position: absolute;
+    left: 50%; top: 0;
+    margin-left: -230px;
+    width: 460px; height: 94px;
+}
+.page-title__edge {
+    position: absolute;
+    left: 0; right: 0; top: 6px; height: 88px;
+    border-bottom-left-radius: 48px; border-bottom-right-radius: 48px;
+}
+.page-title__face {
+    position: absolute;
+    left: 0; right: 0; top: 0; height: 88px;
+    align-items: center;
+    justify-content: center;
+    padding-top: 4px;
+    overflow: hidden;
+    border-bottom-left-radius: 48px; border-bottom-right-radius: 48px;
+}
+.page-title__text { color: #ffffff; height: 56px; -unity-text-align: middle-center; }
+.page-title--friends .page-title__face { background-color: var(--primary-400); }
+.page-title--friends .page-title__edge { background-color: var(--primary-600); }
+.page-title--inventory .page-title__face { background-color: var(--tertiary-500); }
+.page-title--inventory .page-title__edge { background-color: var(--tertiary-600); }
+.page__body { flex-direction: row; align-items: stretch; flex-grow: 1; flex-shrink: 0; width: 1760px; }
+.panel { border-radius: 40px; background-color: var(--tertiary-50); }
+/* Close sits over the page's bottom-right corner */
+.page__close { position: absolute; right: 80px; bottom: 40px; }
+/* the prototype lifts it off the white panel with drop-shadow(0 4px 14px rgb(27 40 58 / .22)): UI Toolkit has no shadows, a soft rim stands in */
+.page__close .altbtn__face { border-width: 1.5px; border-color: rgba(27, 40, 58, 0.14); }
+
+/* ------------------------------------------------------------ tabs: segmented, a pill glides between them */
+.tabs {
+    flex-direction: row;
+    padding: 8px;
+    border-radius: 24px;
+    background-color: var(--tertiary-50);
+}
+.tabs__pill {
+    position: absolute;
+    left: 0; top: 8px; height: 60px; width: 10px;
+    border-radius: 24px;
+    background-color: var(--primary-500);
+}
+.tab {
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 24px;
+    border-radius: 20px;
+    transition-property: background-color, scale;
+    transition-duration: 0.15s, 0.42s;
+    transition-timing-function: ease-out, ease-out-back;
+}
+.tab .ph-icon { -unity-background-image-tint-color: var(--neutral-300); margin-right: 12px; transition-property: -unity-background-image-tint-color; transition-duration: 0.15s; }
+.tab__label { color: var(--neutral-500); height: 28px; transition-property: color; transition-duration: 0.15s; }
+.tab.is-selected .ph-icon { -unity-background-image-tint-color: #ffffff; }
+.tab.is-selected .tab__label { color: #ffffff; }
+.tab:hover { background-color: var(--tertiary-100); }
+.tab:hover .ph-icon { -unity-background-image-tint-color: var(--neutral-500); }
+.tab.is-selected:hover { background-color: rgba(0, 0, 0, 0); }
+.tab.is-selected:hover .ph-icon { -unity-background-image-tint-color: #ffffff; }
+.tab.gap { margin-left: 8px; }
+.tab:active { scale: 0.95 0.95; transition-duration: 0.15s, 0.07s; transition-timing-function: ease-out, ease-in-out; }
+.tab__badge {
+    position: absolute;
+    top: -24px; right: -24px;
+    min-width: 40px; height: 40px;
+    padding: 0 8px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: var(--error-600);
+}
+.tab__badge .ph-t { color: #ffffff; -unity-text-align: middle-center; }
+
+/* ------------------------------------------------------------ Inventory */
+.inv-grid-panel {
+    flex-direction: row;
+    flex-shrink: 0;
+    width: 1138px; height: 1023px;
+    padding: 32px 32px 0 32px;
+    margin-right: 40px;
+}
+.inv-scroll { width: 1040px; flex-shrink: 0; }
+/* the scrollbar beside the grid (10 x 416, Tertiary 400); it moves with the grid when there is more to see */
+.inv-bar { width: 10px; height: 416px; margin-left: 24px; border-radius: 16px; background-color: var(--tertiary-400); }
+.inv-scroll .unity-scroller { display: none; }
+.inv-grid { width: 1040px; }
+.inv-ring {
+    position: absolute;
+    left: 0; top: 0; width: 160px; height: 160px;
+    border-width: 4px;
+    border-color: var(--primary-500);
+    border-radius: 24px;
+}
+.slot-wrap { position: absolute; width: 160px; height: 160px; }
+.slot {
+    width: 160px; height: 160px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    background-color: var(--tertiary-200);
+    transition-property: background-color;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out;
+}
+.slot.is-selected { background-color: var(--primary-200); }
+.slot--empty { background-color: rgba(0, 0, 0, 0); background-image: url("/Assets/Sidney/Resources/UI/Phone/slot-empty.png"); }
+.slot__art { width: 100px; height: 100px; }
+.slot__img {
+    width: 100px; height: 100px;
+    -unity-background-scale-mode: scale-to-fit;
+    transition-property: scale;
+    transition-duration: 0.46s;
+    transition-timing-function: ease-out-back;
+}
+.slot:hover .slot__img { scale: 1.1 1.1; }
+.slot:active .slot__img { scale: 0.92 0.92; transition-duration: 0.07s; transition-timing-function: ease-in-out; }
+.slot__qty {
+    position: absolute;
+    left: 112px; top: 112px;
+    width: 32px; height: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background-color: var(--tertiary-800);
+}
+.slot__qty .ph-t { color: #ffffff; -unity-text-align: middle-center; }
+.slot__qty--wide { width: auto; min-width: 32px; padding: 0 6px; left: auto; right: 16px; }
+.inv-detail {
+    align-self: flex-start;
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 32px;
+}
+.inv-detail > * { margin-bottom: 24px; }
+.inv-preview {
+    width: 100%; height: 280px;
+    flex-shrink: 0;
+    border-radius: 40px;
+    background-color: var(--primary-200);
+}
+.inv-preview__art {
+    position: absolute;
+    left: 50%; top: 38px;
+    margin-left: -102px;
+    width: 204px; height: 204px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.inv-chip {
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    padding: 8px 24px;
+    border-radius: 20px;
+    background-color: #ffffff;
+}
+.inv-chip .ph-t { color: var(--neutral-700); height: 24px; }
+.inv-chip__dot { width: 4px; height: 4px; border-radius: 1px; background-color: var(--neutral-500); margin: 0 8px; }
+.inv-copy__name { color: var(--neutral-500); height: 48px; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; }
+.inv-copy__desc { color: var(--neutral-500); height: 69px; white-space: normal; overflow: hidden; }
+.inv-rule {
+    height: 2px;
+    background-image: url("/Assets/Sidney/Resources/UI/Phone/dash.png");
+    background-repeat: repeat no-repeat;
+    background-size: 23.5px 2px;
+}
+.inv-value__row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+}
+.inv-value__row .ph-t { color: var(--neutral-500); }
+.inv-value__amount { flex-direction: row; align-items: center; }
+.inv-value__coin { width: 30px; height: 30px; overflow: hidden; margin-right: 9px; }
+.inv-value__coin-pic { position: absolute; left: -2px; top: -3.3px; width: 34px; height: 34px; background-image: url("/Assets/Sidney/Resources/UI/Phone/img-coin.png"); }
+.inv-actions { flex-direction: row; width: 100%; }
+.inv-actions .btn { flex-grow: 1; flex-basis: 0; }
+.inv-note { color: var(--neutral-400); white-space: normal; margin-top: -12px; }
+.inv-empty { color: var(--neutral-400); white-space: normal; -unity-text-align: middle-center; }
+
+/* ------------------------------------------------------------ Friends */
+/* one panel under the tabs: on "Friends" it runs to the bottom edge and scrolls; on "Friend Request" it is a closed card */
+.friends-panel {
+    flex-shrink: 0;
+    width: 1760px; height: 830px;
+    overflow: hidden;
+    border-top-left-radius: 40px; border-top-right-radius: 40px;
+    border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+    background-color: var(--tertiary-50);
+    transition-property: height, border-bottom-left-radius, border-bottom-right-radius;
+    transition-duration: 0.56s, 0.3s, 0.3s;
+    transition-timing-function: ease-out-cubic, ease-out, ease-out;
+}
+.friends-panel--requests { height: 782px; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; }
+.friends-pane {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    padding: 32px;
+}
+.friends-scroll { flex-grow: 1; }
+.friends-scroll .unity-scroller { display: none; }
+.friends-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    margin-bottom: 16px;
+}
+.section-title { flex-direction: row; align-items: center; }
+.section-title .ph-t { color: var(--neutral-500); height: 28px; }
+.section-title__dot { width: 4px; height: 4px; border-radius: 1px; background-color: var(--neutral-500); margin: 0 16px; }
+.section-title .section-title__total { color: var(--neutral-300); }
+.sort {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 178px; height: 52px;
+    border-width: 2px;
+    border-color: var(--neutral-500);
+    border-radius: 16px;
+    background-color: var(--tertiary-50);
+    transition-property: background-color, scale;
+    transition-duration: 0.14s, 0.42s;
+    transition-timing-function: ease-out, ease-out-back;
+}
+.sort .ph-t { margin-right: 36px; }
+.sort .ph-icon { -unity-background-image-tint-color: var(--neutral-500); transition-property: rotate; transition-duration: 0.46s; transition-timing-function: ease-out-back; }
+.sort--za .ph-icon { rotate: 180deg; }
+.sort:hover { background-color: var(--tertiary-100); }
+.sort:active { scale: 0.96 0.96; transition-duration: 0.14s, 0.07s; }
+.friend-grid { }
+.friend-cell {
+    position: absolute;
+    left: 0; top: 0;
+    width: 412px; height: 340px;
+    transition-property: translate;
+    transition-duration: 0.62s;
+    transition-timing-function: ease-out-cubic;
+}
+.friend {
+    height: 100%;
+    align-items: center;
+    padding: 32px 24px;
+    border-radius: 24px;
+    background-color: #ffffff;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+.friend:hover, .request:hover { background-color: var(--primary-50); }
+.friend__avatar { flex-shrink: 0; margin-bottom: 24px; }
+.friend__status { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; background-image: url("/Assets/Sidney/Resources/UI/Phone/icon-online.png"); }
+.friend__text { align-items: center; margin-bottom: 24px; }
+.friend__name { color: var(--neutral-500); height: 24px; margin-bottom: 4px; }
+.friend__place { flex-direction: row; align-items: center; }
+.friend__place .ph-icon { -unity-background-image-tint-color: var(--neutral-400); margin-right: 4px; }
+.friend__place .ph-t { color: var(--neutral-400); height: 20px; }
+.friend__actions { flex-direction: row; align-items: center; }
+.friends-empty { color: var(--neutral-300); white-space: normal; -unity-text-align: middle-center; }
+
+.avatar { flex-shrink: 0; background-color: var(--primary-200); overflow: hidden; }
+.avatar__pic {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+    background-position-y: top;
+    transform-origin: 50% 30%;
+    transition-property: scale;
+    transition-duration: 0.46s;
+    transition-timing-function: ease-out-back;
+}
+.avatar__pic--stock {
+    left: -6%; top: 5.4%; right: auto; bottom: auto;
+    width: 111.82%; height: 167.73%;
+    background-image: url("/Assets/Sidney/Resources/UI/Phone/img-avatar.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.avatar__ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-color: var(--primary-400); }
+.avatar--lg { width: 130px; height: 130px; border-radius: 40px; }
+.avatar--lg .avatar__ring { border-width: 4px; border-radius: 40px; }
+.avatar--md { width: 80px; height: 80px; border-radius: 24px; }
+.avatar--md .avatar__ring { border-width: 2px; border-radius: 24px; }
+.avatar--sm { width: 50px; height: 50px; border-radius: 12px; }
+.avatar--sm .avatar__ring { border-width: 2px; border-radius: 12px; }
+.friend:hover .avatar__pic, .request:hover .avatar__pic, .find-row:hover .avatar__pic { scale: 1.06 1.06; }
+
+/* friend requests: two columns of rows */
+.req-cell {
+    position: absolute;
+    left: 0; top: 0;
+    width: 836px; height: 112px;
+    transition-property: translate;
+    transition-duration: 0.62s;
+    transition-timing-function: ease-out-cubic;
+}
+.request {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 112px;
+    padding: 16px 24px 16px 16px;
+    border-radius: 24px;
+    background-color: #ffffff;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+.request__who { flex-direction: row; align-items: center; flex-shrink: 1; }
+.request__who > .avatar { margin-right: 24px; }
+.request__country { flex-direction: row; align-items: center; margin-bottom: 8px; height: 20px; }
+.request__flag { width: 30px; height: 20px; margin-right: 4px; border-radius: 3px; -unity-background-scale-mode: scale-to-fit; }
+.request__country .ph-t { color: var(--neutral-400); }
+.request__name { color: var(--neutral-500); height: 24px; }
+.request__actions { flex-direction: row; flex-shrink: 0; }
+
+/* ------------------------------------------------------------ Add Friends (the attached frames: a 900 x 610 card, centred, over the page) */
+.addf-layer {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+.addf {
+    width: 900px; height: 610px;
+    margin-top: 0;
+    padding: 40px 39px 0 39px;
+    overflow: hidden;
+    border-radius: 64px;
+    background-color: var(--tertiary-50);
+}
+.addf__head { flex-direction: row; justify-content: space-between; align-items: flex-start; margin-bottom: 33px; }
+.addf__title { color: var(--neutral-500); height: 56px; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Bold.ttf"); }
+.addf__sub { color: var(--neutral-500); height: 20px; margin-top: 2px; }
+.addf__close { margin-top: -4px; }
+.addf__close .ph-icon { -unity-background-image-tint-color: var(--neutral-500); }
+.addf__field {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    padding-left: 18px;
+    border-width: 2px;
+    border-color: var(--neutral-100);
+    border-radius: 16px;
+    background-color: #ffffff;
+    transition-property: border-color;
+    transition-duration: 0.14s;
+}
+.addf__field.is-active { border-color: var(--primary-500); }
+.addf__field > .ph-icon { width: 20px; height: 20px; -unity-background-image-tint-color: var(--neutral-500); margin-right: 8px; }
+.addf__input { flex-grow: 1; margin: 0; padding: 0; height: 100%; }
+.addf__input > .unity-text-field__input, .addf__input .unity-base-text-field__input {
+    margin: 0; padding: 0 12px 0 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 16px;
+    color: var(--neutral-500);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    --unity-cursor-color: var(--neutral-500);
+    --unity-selection-color: var(--primary-100);
+    /* the text and the caret on the field's middle line, like the placeholder: UI Toolkit draws the caret of an empty field
+       at the top whatever the alignment, so the line is placed with padding (52 px inside the border, a 20 px line) */
+    flex-grow: 1;
+    padding-top: 15px;
+    -unity-text-align: upper-left;
+}
+.addf__input .unity-text-element { -unity-text-align: upper-left; }
+.addf__placeholder { position: absolute; left: 46px; top: 0; bottom: 0; color: var(--neutral-300); }
+.addf__empty { flex-grow: 1; align-items: center; padding-top: 69px; }
+.addf__empty-pic { width: 128px; height: 128px; opacity: 0.5; background-image: url("/Assets/Sidney/Resources/UI/Phone/img-add-friends.png"); -unity-background-scale-mode: scale-to-fit; }
+.addf__note { color: var(--neutral-400); white-space: normal; -unity-text-align: middle-center; margin-top: 16px; width: 600px; }
+.addf__list { flex-grow: 1; margin-top: 16px; flex-direction: row; }
+.addf__scroll { flex-grow: 1; margin-right: 10px; }
+.addf__scroll .unity-scroller { display: none; }
+.addf__bar { width: 7px; height: 100%; }
+.addf__thumb { position: absolute; left: 0; width: 7px; top: 0; height: 178px; border-radius: 4px; background-color: var(--primary-200); }
+.find-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 84px;
+    padding: 0 24px 0 16px;
+    border-radius: 24px;
+    background-color: #ffffff;
+    margin-bottom: 16px;
+}
+.find-row__who { flex-direction: row; align-items: center; }
+.find-row__who > .avatar { margin-right: 24px; }
+.find-row .request__country { margin-bottom: 4px; }
+
+/* spacing between siblings (USS has no gap or :first-child) */
+.mr-8 { margin-right: 8px; }
+.mr-16 { margin-right: 16px; }
+
+/* Add Friends: the page behind dims (sampled from the frames: Neutral 700 at 25 %) */
+.addf-dim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(27, 40, 58, 0.25);
+}
+.addf__close .btn__face { background-color: #ffffff; }
+.find-row .btn--icon { margin-left: 16px; }
+.friends-empty--pane { position: absolute; left: 32px; right: 32px; top: 0; bottom: 0; }
+.quest--none { display: none; }
+.ph-pic--fill { -unity-background-scale-mode: stretch-to-fill; }
+/* while a page drops in, nothing on it can be pressed yet (the prototype's pointer-events: none until it lands) */
+.page__veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }

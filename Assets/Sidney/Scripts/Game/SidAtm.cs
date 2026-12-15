@@ -31,6 +31,7 @@ namespace SidneyHarbor.Game
 
         GameObject root;
         bool closing;
+        bool remote;                // opened from the phone's Wallet: the daily bonus is collected at the bank itself
         Text balanceText, bonusStatus, connectionText;
         Button collectButton, sendButton, closeButton, crossButton;
         RectTransform dayRow, expenseList, transferBody;
@@ -44,14 +45,15 @@ namespace SidneyHarbor.Game
         string query = "", amountText = "", searchNote = "", sendNote = "";
         bool searching, sendOk;
 
-        /// <summary>Open the ATM screen (null when one is already open or no game is running).</summary>
-        public static SidAtm Open()
+        /// <summary>Open the ATM screen (null when one is already open or no game is running).  <paramref name="remote"/>: from the
+        /// phone's Wallet (Send), away from the bank: everything works but collecting the daily bonus, which waits at the bank.</summary>
+        public static SidAtm Open(bool remote = false)
         {
             if (IsOpen || !SidGame.I || !SidGame.I.Started || SidSave.State == null) return null;
             var bg = SidUI.Panel(SidUI.RootRT, PageBg, null, "Bank ATM"); bg.sprite = null; bg.raycastTarget = true;
             var rt = ((RectTransform)bg.transform).Fill(); rt.SetAsLastSibling();
             var atm = bg.gameObject.AddComponent<SidAtm>();
-            atm.root = bg.gameObject; Current = atm;
+            atm.root = bg.gameObject; Current = atm; atm.remote = remote;
             atm.Build(rt);
             SidWindows.Push(bg.gameObject, atm.OnClosed);
             SidAudio.Play("ui_open", 0.5f, true);
@@ -253,12 +255,14 @@ namespace SidneyHarbor.Game
             else status = "Collected today. Come back tomorrow for day " + (b.filled + 1) + (b.filled + 1 == SidBankAccount.RunLength ? " and " + Coins(SidBankAccount.RunCoins) + "!" : ".");
             bonusStatus.text = status;
             bonusStatus.color = b.ready ? SidUI.Ink : SidUI.SageDark;
-            Ready(collectButton, b.ready);
-            SidUI.SetLabel(collectButton, b.ready ? "Collect " + Coins(b.coins) : "Come back tomorrow");
+            if (remote && b.ready) { status = "Today's " + Coins(b.coins) + " wait at the Harbour Bank ATM: collect them there."; bonusStatus.text = status; }
+            Ready(collectButton, b.ready && !remote);
+            SidUI.SetLabel(collectButton, remote && b.ready ? "Collect at the bank" : b.ready ? "Collect " + Coins(b.coins) : "Come back tomorrow");
         }
 
         void Collect()
         {
+            if (remote) return;
             var before = SidBankAccount.TodaysBonus;
             int got = SidBankAccount.CollectBonus();
             if (got <= 0) { SidAudio.Play("ui_error", 0.45f, true); RefreshBonus(); return; }

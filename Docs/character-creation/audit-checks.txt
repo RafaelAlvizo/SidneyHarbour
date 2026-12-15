@@ -1,0 +1,141 @@
+INFO window 1917x992, graphics Direct3D11
+PASS the character catalog is installed
+PASS single player: a solo game
+PASS a new life opens the UI Toolkit character screen as creation
+PASS it owns input: window mode
+PASS it is the "Customizer" window under the interface root
+PASS creation opens on the Character tab
+PASS every playable character has a tile (5)
+PASS the first character is chosen to start with
+PASS nothing to undo yet: Undo changes is switched off
+PASS nothing is marked created yet
+PASS window 1917x992: the Hair tiles are in line (17 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS window 1917x992: the Beard tiles are in line (17 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS window 1917x992: the Eyes tiles are in line (9 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS window 1917x992: the Skin tiles are in line (7 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS window 1917x992: the character cards are in line (5 tiles, 5 to a row, 159 x 364.7, 176.4 and 0 apart)
+PASS choose woodland_wanderer
+PASS Hair lists the original colour and every hair colour, the original marked (17)
+PASS choose black hair: shown and marked
+PASS the preview and the playable character wear it at once
+PASS Undo changes is switched on
+PASS Beard lists the same colours for a character with a beard
+PASS choose a platinum beard: the hair stays black
+PASS the dressing room is the game's own picture (background_costumization 1672x941)
+PASS the dressing room sits where the design has it (-388,0 1920x1081 vs -388,0 1920x1080.6)
+PASS the dressing room is sharp either side of the character (detail 1.83 left, 0.78 right; out of focus it was 0.30 and 0.07)
+PASS the note under the characters names the chosen one
+PASS the panel sits where the design has it (952,40 929x1001 vs 951.5,39.5 929x1001)
+PASS the "Your look" card sits where the design has it (40,40 241x105 vs 39.5,39.5 240x105)
+PASS "Your look" names the character (Woodland Wanderer)
+PASS the Q key cap sits where the design has it (986,98 40x40 vs 986,98 40x40)
+PASS the E key cap sits where the design has it (1806,98 40x40 vs 1806,98 40x40)
+PASS the Character tab sits where the design has it (1042,74 144x88 vs 1042,74 144x88)
+PASS the Hair tab sits where the design has it (1193,74 144x88 vs 1193,74 144x88)
+PASS the Skin tab sits where the design has it (1646,74 144x88 vs 1646,74 144x88)
+PASS Turn left sits where the design has it (310,988 174x48 vs 313,988 171x48)
+PASS Turn right sits where the design has it (500,988 189x48 vs 500,988 187x48)
+PASS Undo changes sits where the design has it (1474,949 222x52 vs 1473.5,948.5 222x52)
+PASS Done sits where the design has it (1711,949 135x52 vs 1710.5,948.5 135x52)
+PASS the first character card sits where the design has it (986,293 158x365 vs 986,292.5 158.4x365)
+PASS the note sits under the cards (986,679 860x87 vs 986,678.5 860x88)
+PASS there is no "Your look so far" section
+PASS the first colour tile sits where the design has it (986,293 158x202 vs 986,292.5 158.4x202)
+PASS the second colour tile sits where the design has it (1161,293 159x202 vs 1161.4,292.5 158.4x202)
+PASS the tab's name is its title
+PASS the characters' note is only on the Character tab
+PASS Eyes lists the original colour and every eye colour (9)
+PASS Skin lists the original colour and every skin tone (7)
+PASS 1920x1080: the Hair tiles are in line (17 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1080: the Beard tiles are in line (17 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1080: the Eyes tiles are in line (9 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1080: the Skin tiles are in line (7 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1080: the character cards are in line (5 tiles, 5 to a row, 158 x 365, 175 and 0 apart)
+PASS E on the last tab stays there
+PASS Q: the tab before
+PASS Q all the way: Character, and it stays there
+PASS E: Hair
+PASS choose a tan skin
+PASS choose green eyes: the other colours stay
+PASS choose autumn_charm
+PASS another character keeps the chosen colours (av2/autumn_charm/tan/green/black/platinum)
+PASS a character without a beard has no Beard tab
+PASS 1920x1080, autumn_charm: the Hair tiles are in line (17 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1080, autumn_charm: the Eyes tiles are in line (9 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1080, autumn_charm: the Skin tiles are in line (7 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS Undo changes goes back to how the screen opened (av2/woodland_wanderer/natural/natural/natural/natural)
+PASS on the preview and the playable character too
+PASS Esc does not abandon creation
+PASS nothing is saved until Done (on disk: no save)
+PASS a failed save keeps creation open and unfinished
+PASS a failed save says so (Your character couldn't be saved. Check that the disk isn't full, then press Done to try again.)
+PASS Done closes the screen and play begins
+PASS the character is on disk (av2/woodland_wanderer/natural/blue/ginger/natural)
+PASS the player wears the character (av2/woodland_wanderer/natural/blue/ginger/natural)
+PASS the closet opens the same screen
+PASS it opens on the worn character's hair colour, the worn one marked
+PASS a colour from the closet is worn at once
+PASS but it is not saved
+PASS Undo changes goes back to the look worn on opening
+PASS Esc closes the closet and play resumes
+PASS leaving without Done keeps the look you came in (av2/woodland_wanderer/natural/blue/ginger/natural)
+PASS 1280x720: the panel is whole, 39.5 from the right (951,39 930x1002 in 1920x1080)
+PASS 1280x720: the dressing room covers the screen (0,0 1920x1080)
+PASS 1280x720: the character stands left of the panel (572 < 951)
+PASS 1280x720: the Hair tiles are in line (17 tiles, 5 to a row, 159 x 202.5, 175.5 and 220.5 apart)
+PASS 1280x720: the Beard tiles are in line (17 tiles, 5 to a row, 159 x 202.5, 175.5 and 220.5 apart)
+PASS 1280x720: the Eyes tiles are in line (9 tiles, 5 to a row, 159 x 202.5, 175.5 and 220.5 apart)
+PASS 1280x720: the Skin tiles are in line (7 tiles, 5 to a row, 159 x 202.5, 175.5 and 220.5 apart)
+PASS 1280x720: the character cards are in line (5 tiles, 5 to a row, 159 x 364.5, 175.5 and 0 apart)
+PASS 1024x768: the panel is whole, 39.5 from the right (950.6,219.4 930x1001.3 in 1920x1440)
+PASS 1024x768: the dressing room covers the screen (-191.3,0 2561.3x1440)
+PASS 1024x768: the character stands left of the panel (572 < 951)
+PASS 1024x768: the Hair tiles are in line (17 tiles, 5 to a row, 159.4 x 202.5, 176.3 and 221.3 apart)
+PASS 1024x768: the Beard tiles are in line (17 tiles, 5 to a row, 159.4 x 202.5, 176.3 and 221.3 apart)
+PASS 1024x768: the Eyes tiles are in line (9 tiles, 5 to a row, 159.4 x 202.5, 176.3 and 221.3 apart)
+PASS 1024x768: the Skin tiles are in line (7 tiles, 5 to a row, 159.4 x 202.5, 176.3 and 221.3 apart)
+PASS 1024x768: the character cards are in line (5 tiles, 5 to a row, 159.4 x 365.6, 176.3 and 0 apart)
+PASS 1366x768: the panel is whole, 39.5 from the right (952,39.4 929.5x1001.3 in 1921x1080)
+PASS 1366x768: the dressing room covers the screen (0,0 1920.9x1080)
+PASS 1366x768: the character stands left of the panel (572 < 952)
+PASS 1366x768: the Hair tiles are in line (17 tiles, 5 to a row, 157.5 x 202.5, 174.4 and 220.8 apart)
+PASS 1366x768: the Beard tiles are in line (17 tiles, 5 to a row, 157.5 x 202.5, 174.4 and 220.8 apart)
+PASS 1366x768: the Eyes tiles are in line (9 tiles, 5 to a row, 157.5 x 202.5, 174.4 and 220.8 apart)
+PASS 1366x768: the Skin tiles are in line (7 tiles, 5 to a row, 157.5 x 202.5, 174.4 and 220.8 apart)
+PASS 1366x768: the character cards are in line (5 tiles, 5 to a row, 157.5 x 364.2, 174.4 and 0 apart)
+PASS 1600x900: the panel is whole, 39.5 from the right (951.6,39.6 928.8x1000.8 in 1920x1080)
+PASS 1600x900: the dressing room covers the screen (0,0 1920x1080)
+PASS 1600x900: the character stands left of the panel (572 < 952)
+PASS 1600x900: the Hair tiles are in line (17 tiles, 5 to a row, 158.4 x 202.8, 175.2 and 220.8 apart)
+PASS 1600x900: the Beard tiles are in line (17 tiles, 5 to a row, 158.4 x 202.8, 175.2 and 220.8 apart)
+PASS 1600x900: the Eyes tiles are in line (9 tiles, 5 to a row, 158.4 x 202.8, 175.2 and 220.8 apart)
+PASS 1600x900: the Skin tiles are in line (7 tiles, 5 to a row, 158.4 x 202.8, 175.2 and 220.8 apart)
+PASS 1600x900: the character cards are in line (5 tiles, 5 to a row, 158.4 x 364.8, 175.2 and 0 apart)
+PASS 1917x992: the panel is whole, 39.5 from the right (1118.1,39.2 929.8x1001.6 in 2087x1080)
+PASS 1917x992: the dressing room covers the screen (0,-46.8 2087.1x1173.6)
+PASS 1917x992: the character stands left of the panel (622 < 1118)
+PASS 1917x992: the Hair tiles are in line (17 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS 1917x992: the Beard tiles are in line (17 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS 1917x992: the Eyes tiles are in line (9 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS 1917x992: the Skin tiles are in line (7 tiles, 5 to a row, 159 x 201.4, 176.4 and 219.9 apart)
+PASS 1917x992: the character cards are in line (5 tiles, 5 to a row, 159 x 364.7, 176.4 and 0 apart)
+PASS 2560x1080: the panel is whole, 39.5 from the right (1592,40 929x1001 in 2560x1080)
+PASS 2560x1080: the dressing room covers the screen (0,-180 2560x1440)
+PASS 2560x1080: the character stands left of the panel (763 < 1592)
+PASS 2560x1080: the Hair tiles are in line (17 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 2560x1080: the Beard tiles are in line (17 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 2560x1080: the Eyes tiles are in line (9 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 2560x1080: the Skin tiles are in line (7 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 2560x1080: the character cards are in line (5 tiles, 5 to a row, 158 x 365, 175 and 0 apart)
+PASS 1920x1200: the panel is whole, 39.5 from the right (952,100 929x1001 in 1920x1200)
+PASS 1920x1200: the dressing room covers the screen (-64,0 2134x1200)
+PASS 1920x1200: the character stands left of the panel (572 < 952)
+PASS 1920x1200: the Hair tiles are in line (17 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1200: the Beard tiles are in line (17 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1200: the Eyes tiles are in line (9 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1200: the Skin tiles are in line (7 tiles, 5 to a row, 158 x 202, 175 and 220 apart)
+PASS 1920x1200: the character cards are in line (5 tiles, 5 to a row, 158 x 365, 175 and 0 apart)
+PASS Done closes the closet
+PASS and saves its choice: worn and on disk (av2/woodland_wanderer/deep/blue/pink/natural)
+INFO errors logged: 0
+RESULT PASS failures=0

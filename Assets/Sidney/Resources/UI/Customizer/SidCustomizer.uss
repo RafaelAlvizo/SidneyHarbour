@@ -1,0 +1,604 @@
+/* Sidney Harbour character screen (creation and the closet): styles for SidCustomizer.uxml.
+   Reference: the approved design frames in Docs/character-creation/reference (1920 x 1080).  Every number was measured from those
+   pictures (Docs/CHARACTER_CREATION.md lists them).  Colours: paper #FEF7EE, outline / lip / key caps navy #2D4361, selected blue
+   #186DD9, tile and tab rim #D7D9DB on white, titles ink #16202A, labels #1A2432, help #5B636C, note #5C6269.
+   Fonts: Sour Gummy for the titles and the Turn buttons, Quicksand for everything else.  Unity sets Sour Gummy about 5 % smaller than
+   the design tool does, so its sizes here are the design's times 1.05 (30 -> 31.5, 22 -> 23.3), and draws Quicksand Bold a little
+   lighter, so the bold labels carry a 0.3 px outline in their own colour.
+   Tabs, tiles, cards and buttons are built alike: a navy lip that shows 5 px under a face (tabs, tiles and cards only when selected).
+   Positions inside the panel are design pixels minus its top-left corner (951.5, 39.5) and its 3 px outline. */
+
+.cc-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    background-color: rgb(190, 132, 98);
+}
+
+/* ------------------------------------------------------------ the dressing room: a 1920 x 1080 scene SidCustomizer scales to cover the
+   screen, keeping the rug at 29.8 % of the width.  The preview (the stage camera's 720 x 980 picture, drawn 660 x 898 as the old
+   screen did) and the shadow are placed in the scene's own pixels, as percentages, so the character always stands on the rug. */
+.cc-scene {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1920px; height: 1080px;
+}
+/* the game's own picture of the room (1672 x 941), sharp, at the size the old screen drew it (1920 wide) and 388 px to the left, so
+   the lamp and the rug are at x 572, under and over the character.  That leaves 388 px on the right, nearly all of it behind the
+   panel: the same picture goes on there, mirrored, so the wall, the floor and the ceiling carry on without a seam. */
+.cc-bg {
+    position: absolute;
+    left: -20.20833%; top: 0;
+    width: 100%; height: 100.05383%;
+    background-image: url("/Assets/Sidney/Resources/Avatars/background_costumization.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.cc-bg--rest {
+    left: 79.79167%;
+    scale: -1 1;
+}
+/* 310 x 58 around 572, 925 (drawn as an ellipse by SidCustomizer, in the element's colour) */
+.cc-shadow {
+    position: absolute;
+    left: 21.71875%; top: 82.96296%;
+    width: 16.14583%; height: 5.37037%;
+    color: rgba(64, 38, 20, 0.2);
+}
+/* 660 x 898 at 242, 90 */
+.cc-preview {
+    position: absolute;
+    left: 12.60417%; top: 8.33333%;
+    width: 34.375%; height: 83.14815%;
+}
+/* everything left of the panel turns the character when dragged */
+.cc-drag {
+    position: absolute;
+    left: 0; top: 0; bottom: 0; right: 968px;
+}
+
+/* ------------------------------------------------------------ text */
+.cc-text, .cc-text:hover {
+    margin: 0; padding: 0;
+    color: rgb(26, 36, 50);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: upper-left;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ "Your look": 240 x 105 at 39.5, 39.5 (wider for a longer name) */
+.cc-look {
+    position: absolute;
+    left: 39.5px; top: 39.5px;
+    min-width: 240px; height: 105px;
+}
+.cc-look__lip {
+    position: absolute;
+    left: 0; right: 0; top: 5px; bottom: -5px;
+    border-radius: 24px;
+    background-color: rgb(45, 67, 97);
+}
+.cc-look__face {
+    height: 105px;
+    border-width: 3px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 24px;
+    background-color: rgb(254, 247, 238);
+    padding-left: 28px; padding-right: 28px;
+}
+.cc-look__title {
+    margin-top: 15.5px;
+    height: 40px;
+    font-size: 31.5px;
+    color: rgb(18, 32, 48);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Bold.ttf");
+}
+.cc-look__name {
+    margin-top: 2.5px;
+    font-size: 18px;
+    color: rgb(46, 60, 78);
+}
+
+/* ------------------------------------------------------------ key caps: navy, 40 x 40, a white letter */
+.cc-key, .cc-key:hover, .cc-key:active, .cc-key:focus {
+    margin: 0; padding: 0;
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    border-width: 0;
+    border-radius: 10px;
+    background-color: rgb(45, 67, 97);
+    align-items: center;
+    justify-content: center;
+}
+.cc-key--tab:hover { background-color: rgb(56, 82, 117); }
+.cc-key--tab:active { background-color: rgb(36, 54, 79); }
+.cc-key__text, .cc-key__text:hover {
+    font-size: 20px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+
+/* ------------------------------------------------------------ Turn left / Turn right: white pills 48 high, 44 px above the bottom, centred
+   between the left edge (47) and the panel */
+.cc-turn {
+    position: absolute;
+    left: 47px; right: 968px; bottom: 44px;
+    height: 48px;
+    flex-direction: row;
+    justify-content: center;
+}
+.cc-turn__btn, .cc-turn__btn:hover, .cc-turn__btn:active, .cc-turn__btn:focus {
+    margin: 0; padding: 0;
+    height: 48px;
+    flex-shrink: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    overflow: visible;
+}
+.cc-turn__btn--right, .cc-turn__btn--right:hover, .cc-turn__btn--right:active, .cc-turn__btn--right:focus { margin-left: 16px; }
+.cc-turn__shade {
+    position: absolute;
+    left: 1px; right: 1px; top: 2px; bottom: -2px;
+    border-radius: 20px;
+    background-color: rgba(92, 46, 22, 0.55);
+}
+.cc-turn__face {
+    height: 48px;
+    border-radius: 20px;
+    background-color: rgb(255, 255, 255);
+    flex-direction: row;
+    align-items: center;
+    padding-left: 17px; padding-right: 8px;
+}
+.cc-turn__btn:hover > .cc-turn__face { background-color: rgb(246, 250, 255); }
+.cc-turn__btn:active > .cc-turn__face, .cc-turn__btn.is-held > .cc-turn__face { background-color: rgb(226, 236, 250); top: 1px; }
+.cc-turn__text, .cc-turn__text:hover {
+    font-size: 23.3px;
+    color: rgb(44, 62, 84);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
+    -unity-text-align: middle-left;
+}
+.cc-key--turn { margin-left: 14px; }
+
+/* ------------------------------------------------------------ the panel: 929 x 1001 at 951.5, 39.5 (centred in the height, 39.5 from the
+   right); a 3 px navy outline, a 5 px lip, corner radius 44 */
+.cc-stage {
+    position: absolute;
+    top: 0; bottom: 0; right: 39.5px;
+    width: 929px;
+    justify-content: center;
+}
+.cc-panel {
+    height: 1001px;
+    flex-shrink: 0;
+}
+.cc-panel__lip {
+    position: absolute;
+    left: 0; right: 0; top: 5px; bottom: -5px;
+    border-radius: 44px;
+    background-color: rgb(45, 67, 97);
+}
+.cc-panel__face {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    border-width: 3px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 44px;
+    background-color: rgb(254, 247, 238);
+}
+
+/* ------------------------------------------------------------ tabs: Q, five tabs 144 x 88 (7 apart), E; from 986, 74 */
+.cc-tabs {
+    position: absolute;
+    left: 31.5px; right: 31.5px; top: 31.5px;
+    height: 88px;
+    flex-direction: row;
+    align-items: center;
+}
+.cc-tab-row {
+    flex-grow: 1;
+    height: 88px;
+    margin-left: 16px; margin-right: 16px;
+    flex-direction: row;
+}
+.cc-tab, .cc-tab:hover, .cc-tab:active, .cc-tab:focus, .cc-tab:disabled {
+    margin: 0 0 0 7px; padding: 0;
+    flex-grow: 1; flex-basis: 0;
+    height: 88px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    overflow: visible;
+    opacity: 1;
+}
+.cc-tab--first, .cc-tab--first:hover, .cc-tab--first:active, .cc-tab--first:focus, .cc-tab--first:disabled { margin-left: 0; }
+.cc-tab.is-hidden { display: none; }
+.cc-tab.is-off, .cc-tab.is-off:hover, .cc-tab.is-off:active { opacity: 0.45; }
+.cc-tab__lip {
+    position: absolute;
+    left: 0; right: 0; top: 4.5px; bottom: -4.5px;
+    border-radius: 18px;
+    background-color: rgb(45, 67, 97);
+    display: none;
+}
+.cc-tab__face {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    border-width: 2px;
+    border-color: rgb(215, 217, 219);
+    border-radius: 18px;
+    background-color: rgb(255, 255, 255);
+    align-items: center;
+}
+.cc-tab:hover > .cc-tab__face { border-color: rgb(150, 164, 184); }
+.cc-tab.is-on > .cc-tab__lip { display: flex; }
+.cc-tab.is-on > .cc-tab__face, .cc-tab.is-on:hover > .cc-tab__face {
+    border-color: rgb(45, 67, 97);
+    background-color: rgb(24, 109, 217);
+}
+.cc-tab.is-off:hover > .cc-tab__face { border-color: rgb(215, 217, 219); }
+/* line icons drawn by SidCustomizerIcons (Painter2D), tinted by their colour */
+.cc-icon {
+    flex-shrink: 0;
+    color: rgb(46, 69, 99);
+}
+.cc-tab__icon {
+    position: absolute;
+    top: 13px;
+    width: 28px; height: 28px;
+}
+.cc-tab__text, .cc-tab__text:hover {
+    position: absolute;
+    left: 0; right: 0; top: 46px;
+    font-size: 20px;
+    color: rgb(36, 57, 80);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: upper-center;
+    -unity-text-outline-width: 0.3px;
+    -unity-text-outline-color: rgb(36, 57, 80);
+}
+.cc-tab.is-on .cc-tab__text { color: rgb(255, 255, 255); -unity-text-outline-color: rgb(255, 255, 255); }
+.cc-tab.is-on .cc-tab__icon { color: rgb(255, 255, 255); }
+/* what the tab is set to: a 16 px dot in the top right corner, ringed navy (white on the open tab) */
+.cc-tab__dot {
+    position: absolute;
+    right: 11px; top: 9.5px;
+    width: 16px; height: 16px;
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 8px;
+    background-color: rgb(255, 255, 255);
+}
+.cc-tab.is-on .cc-tab__dot { border-color: rgb(255, 255, 255); }
+.cc-tab__dot.is-hidden { display: none; }
+.cc-key--next, .cc-key--next:hover, .cc-key--next:active, .cc-key--next:focus { margin-left: 0; }
+
+/* ------------------------------------------------------------ the open tab's name and help */
+.cc-title, .cc-title:hover {
+    position: absolute;
+    left: 31.5px; top: 147px;
+    font-size: 31.5px;
+    color: rgb(22, 32, 42);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Bold.ttf");
+}
+.cc-help, .cc-help:hover {
+    position: absolute;
+    left: 31.5px; right: 31.5px; top: 195px;
+    font-size: 20px;
+    color: rgb(91, 99, 108);
+}
+
+/* ------------------------------------------------------------ the choices: from 986, 292.5, 860 wide; more than fit scroll (the bar sits in
+   the panel's right margin) */
+.cc-scroll {
+    position: absolute;
+    left: 31.5px; right: 7.5px; top: 250px; bottom: 121px;
+}
+.cc-scroll .unity-scroll-view__content-viewport { margin: 0; padding: 0; }
+.cc-scroll .unity-scroll-view__content-container { margin: 0; padding: 0 0 8px 0; width: 860px; flex-grow: 0; flex-shrink: 0; }
+.cc-scroll .unity-scroll-view__vertical-scroller {
+    width: 8px;
+    margin: 2px 0 10px 8px;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.cc-scroll .unity-scroller__low-button,
+.cc-scroll .unity-scroller__high-button { display: none; }
+.cc-scroll .unity-scroller--vertical > .unity-base-slider { margin: 0; padding: 0; width: 8px; }
+.cc-scroll .unity-scroller--vertical > .unity-base-slider > .unity-base-slider__input { margin: 0; padding: 0; width: 8px; }
+.cc-scroll .unity-scroller--vertical .unity-base-slider__drag-container { margin: 0; padding: 0; width: 8px; }
+.cc-scroll .unity-scroller--vertical .unity-base-slider__tracker {
+    width: 8px;
+    margin: 0;
+    background-color: rgb(236, 228, 218);
+    border-width: 0;
+    border-radius: 4px;
+}
+.cc-scroll .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 8px;
+    margin: 0;
+    background-color: rgb(45, 67, 97);
+    border-width: 0;
+    border-radius: 4px;
+    transition-duration: 0s;
+}
+.cc-scroll .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgb(56, 82, 117); }
+.cc-scroll .unity-scroller--vertical .unity-base-slider__dragger-border { display: none; }
+/* the tiles stand in rows SidCustomizer builds (five colours, or four or five characters, to a row): a row never wraps, so every
+   tile is in line with the one above it whatever the size of the window */
+.cc-grid {
+    width: 860px;
+    flex-shrink: 0;
+}
+.cc-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    margin-bottom: 18px;
+}
+
+/* ------------------------------------------------------------ colour tiles: 158.4 x 202, 17 apart, rows 18 apart; a 96 px swatch, the name,
+   "Original" under the character's own colour.  Selected: blue on a navy lip, a white ring round the swatch, a tick before the name. */
+.cc-tile, .cc-tile:hover, .cc-tile:active, .cc-tile:focus {
+    margin: 0 17px 0 0; padding: 0;
+    width: 158.4px; height: 202px;
+    flex-shrink: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    overflow: visible;
+}
+.cc-tile__lip {
+    position: absolute;
+    left: 0; right: 0; top: 5px; bottom: -5px;
+    border-radius: 18px;
+    background-color: rgb(45, 67, 97);
+    display: none;
+}
+.cc-tile__face {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    border-width: 2px;
+    border-color: rgb(215, 217, 219);
+    border-radius: 18px;
+    background-color: rgb(255, 255, 255);
+    align-items: center;
+}
+.cc-tile:hover > .cc-tile__face { border-color: rgb(150, 164, 184); }
+.cc-tile:active > .cc-tile__face { background-color: rgb(244, 248, 254); }
+.cc-tile.is-on > .cc-tile__lip { display: flex; }
+.cc-tile.is-on > .cc-tile__face, .cc-tile.is-on:hover > .cc-tile__face, .cc-tile.is-on:active > .cc-tile__face {
+    border-color: rgb(45, 67, 97);
+    background-color: rgb(24, 109, 217);
+}
+.cc-tile__ring {
+    position: absolute;
+    top: 19.5px;
+    width: 104px; height: 104px;
+    border-radius: 52px;
+    background-color: rgba(255, 255, 255, 0);
+    align-items: center;
+    justify-content: center;
+}
+.cc-tile.is-on .cc-tile__ring { background-color: rgb(255, 255, 255); }
+.cc-tile__swatch {
+    width: 96px; height: 96px;
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 48px;
+}
+.cc-tile__label {
+    position: absolute;
+    left: 4px; right: 4px; top: 132.5px;
+    height: 25px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+.cc-tile__tick {
+    width: 22px; height: 22px;
+    margin-right: 5px; margin-top: 1px;
+    color: rgb(255, 255, 255);
+    display: none;
+}
+.cc-tile.is-on .cc-tile__tick { display: flex; }
+.cc-tile__name, .cc-tile__name:hover {
+    font-size: 20px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: upper-center;
+    -unity-text-outline-width: 0.3px;
+    -unity-text-outline-color: rgb(26, 36, 50);
+}
+.cc-tile.is-on .cc-tile__name { color: rgb(255, 255, 255); -unity-text-outline-color: rgb(255, 255, 255); }
+.cc-tile__note, .cc-tile__note:hover {
+    position: absolute;
+    left: 0; right: 0; top: 164.5px;
+    font-size: 13.5px;
+    color: rgb(98, 101, 109);
+    -unity-text-align: upper-center;
+}
+.cc-tile.is-on .cc-tile__note { color: rgb(255, 255, 255); }
+
+/* ------------------------------------------------------------ character cards: four across are 202.25 x 365, 17 apart (SidCustomizer sets
+   the width: five across are as wide as the colour tiles); the picture 9 px in, 290 high, the name under it */
+.cc-card, .cc-card:hover, .cc-card:active, .cc-card:focus {
+    margin: 0 17px 0 0; padding: 0;
+    width: 202.25px; height: 365px;
+    flex-shrink: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    overflow: visible;
+}
+.cc-card__lip {
+    position: absolute;
+    left: 0; right: 0; top: 5px; bottom: -5px;
+    border-radius: 22px;
+    background-color: rgb(45, 67, 97);
+    display: none;
+}
+.cc-card__face {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    border-width: 2px;
+    border-color: rgb(217, 219, 223);
+    border-radius: 22px;
+    background-color: rgb(255, 255, 255);
+}
+.cc-card:hover > .cc-card__face { border-color: rgb(150, 164, 184); }
+.cc-card.is-on > .cc-card__lip { display: flex; }
+.cc-card.is-on > .cc-card__face, .cc-card.is-on:hover > .cc-card__face {
+    border-color: rgb(45, 67, 97);
+    background-color: rgb(24, 109, 217);
+}
+.cc-card__picture {
+    position: absolute;
+    left: 7px; right: 7px; top: 7px;
+    height: 290px;
+    border-radius: 14px;
+    background-color: rgb(255, 255, 255);
+    overflow: hidden;
+}
+/* a character's tile picture is its whole body, 512 x 640: shown from the top of the hair to the hips, as the design crops it */
+.cc-card__art {
+    position: absolute;
+    top: -23px;
+    width: 448px; height: 560px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.cc-card__art--fit {
+    left: 0; top: 0; right: 0; bottom: 0;
+    width: auto; height: auto;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.cc-card__label {
+    position: absolute;
+    left: 8px; right: 8px; top: 297px; bottom: 4px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+.cc-card__tick {
+    width: 20px; height: 20px;
+    margin-right: 8px;
+    color: rgb(255, 255, 255);
+    display: none;
+}
+.cc-card.is-on .cc-card__tick { display: flex; }
+.cc-card__name, .cc-card__name:hover {
+    flex-shrink: 1;
+    font-size: 19px;
+    white-space: normal;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 0.3px;
+    -unity-text-outline-color: rgb(26, 36, 50);
+}
+.cc-card.is-on .cc-card__name { color: rgb(255, 255, 255); -unity-text-outline-color: rgb(255, 255, 255); }
+
+/* ------------------------------------------------------------ the note under the characters: white, 860 wide, 21 px below the cards */
+.cc-info {
+    width: 860px;
+    margin-top: 3px;
+    border-radius: 18px;
+    background-color: rgb(255, 255, 255);
+    padding: 19px 28px 21px 64px;
+}
+.cc-info.is-hidden { display: none; }
+.cc-info__icon {
+    position: absolute;
+    left: 25px; top: 20px;
+    width: 22px; height: 22px;
+    color: rgb(46, 69, 99);
+}
+.cc-info__text, .cc-info__text:hover {
+    font-size: 18px;
+    color: rgb(75, 85, 101);
+    white-space: normal;
+}
+/* a tab with nothing to choose (a part this character has no map for, the classic look) */
+.cc-empty, .cc-empty:hover {
+    width: 860px;
+    margin-top: 6px;
+    font-size: 20px;
+    color: rgb(91, 99, 108);
+    white-space: normal;
+}
+
+/* ------------------------------------------------------------ the rule and the way out: Undo changes 222 x 52, Done 135 x 52, 15 apart */
+.cc-divider {
+    position: absolute;
+    left: 31.5px; right: 31.5px; top: 881px;
+    height: 2px;
+    background-color: rgb(218, 217, 220);
+}
+.cc-footer {
+    position: absolute;
+    left: 31.5px; right: 31.5px; top: 906px;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+}
+.cc-note, .cc-note:hover {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0;
+    margin-right: 20px; margin-top: 4px;
+    font-size: 16px;
+    color: rgb(92, 98, 105);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+.cc-note.is-error { color: rgb(194, 56, 52); }
+.cc-note.is-good { color: rgb(46, 125, 80); }
+.cc-btn, .cc-btn:hover, .cc-btn:active, .cc-btn:focus, .cc-btn:disabled {
+    margin: 0; padding: 0;
+    height: 52px;
+    flex-shrink: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    overflow: visible;
+    opacity: 1;
+}
+.cc-btn--undo, .cc-btn--undo:hover, .cc-btn--undo:active, .cc-btn--undo:focus, .cc-btn--undo:disabled { width: 222px; }
+.cc-btn--done, .cc-btn--done:hover, .cc-btn--done:active, .cc-btn--done:focus, .cc-btn--done:disabled { width: 135px; margin-left: 15px; }
+.cc-btn.is-hidden { display: none; }
+.cc-btn__lip {
+    position: absolute;
+    left: 0; right: 0; top: 5px; bottom: -5px;
+    border-radius: 18px;
+    background-color: rgb(45, 67, 97);
+}
+.cc-btn__face {
+    height: 52px;
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 18px;
+    background-color: rgb(255, 250, 240);
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    top: 0;
+    transition-property: top;
+    transition-duration: 0.06s;
+}
+.cc-btn:hover > .cc-btn__face { top: -2px; }
+.cc-btn:active > .cc-btn__face { top: 3px; }
+.cc-btn:disabled > .cc-btn__face, .cc-btn:disabled:hover > .cc-btn__face { top: 0; }
+.cc-btn:disabled .cc-btn__text, .cc-btn:disabled .cc-btn__icon { opacity: 0.4; }
+.cc-btn--primary > .cc-btn__face { background-color: rgb(24, 109, 217); }
+.cc-btn--done > .cc-btn__face { padding-right: 4px; }
+.cc-btn__text, .cc-btn__text:hover {
+    font-size: 20px;
+    color: rgb(46, 63, 85);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 0.3px;
+    -unity-text-outline-color: rgb(46, 63, 85);
+}
+.cc-btn--primary .cc-btn__text { color: rgb(255, 255, 255); -unity-text-outline-color: rgb(255, 255, 255); }
+.cc-btn__icon { width: 20px; height: 20px; }
+.cc-btn__icon--lead { margin-right: 14px; }
+.cc-btn__icon--trail { margin-left: 12px; width: 19px; height: 19px; }
+.cc-btn--primary .cc-btn__icon { color: rgb(255, 255, 255); }
