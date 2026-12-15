@@ -860,7 +860,7 @@ namespace SidneyHarbor.Game
         {
             bool closed = false;
             cardWanted = false;
-            SidAudio.Play("bell", 0.5f, true);
+            SidAudio.Play(SidAudio.Done, 0.5f, true);
             info = SidTutorialCard.Info("You did it, " + SidSave.Settings.playerName + "!", "Everything you need to enjoy Sidney Harbour", c =>
             {
                 var cols = SidUI.HStack(c, 30, 0, TextAnchor.UpperLeft); cols.Size(0, 330);

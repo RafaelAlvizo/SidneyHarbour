@@ -114,7 +114,7 @@ namespace SidneyHarbor.Game
             LastAnnouncement = text;
             SidHUD.I?.Toast("Harbour Office: " + text, pendingImportant ? SidUI.Coral : SidUI.Sea, pendingImportant ? 10 : 7);
             SidChat.Note("Harbour Office: " + text);
-            SidAudio.Play("bell", 0.5f, true);
+            SidAudio.Play(SidAudio.Done, 0.5f, true);
         }
 
         // ------------------------------------------------------------ maintenance

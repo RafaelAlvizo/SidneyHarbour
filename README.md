@@ -98,7 +98,7 @@ Your personal car parks near your home. Press **E** at the driver’s door of yo
 
 **Shared cars online.** Only the owner drives a personal car. Once a player takes the wheel, friends can press **E** to take a passenger seat and get out when the car stops. Passengers stay seated when the driver gets out. Public cars are available to any player, and the host assigns each seat. Multiplayer assigns a home lot for each visit. You arrive at its front door and your personal car parks nearby. Your single-player address stays in your save. Cars stop for friends on foot. A moving car can knock a friend over, and a slow car nudges them along.
 
-Red crabs scuttle along the beach. Walk up and press **E** to pick one up. Surf follows the shoreline, birds and evening crickets favour leafy neighbourhoods, and the soundtrack plays in Town Overview.
+Red crabs scuttle along the beach. Walk up and press **E** to pick one up. Surf follows the shoreline, birds and evening crickets favour leafy neighbourhoods, and the soundtrack, one slow jazz theme, plays throughout the game: in town, indoors, in menus and in the minigames.
 
 Choose your playable character during creation or at the wardrobe. **C** switches camera views; **B** opens actions and gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** opens the journal.
 
@@ -196,6 +196,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | In the sea · playing together | |
 | --- | --- |
 | W A S D / Space | Swim / climb out at a ledge |
+| **Go to Shore** button (while swimming) | Swim to the nearest place to climb out, and climb out |
 | T | Chat with everyone in town |
 | V (hold) · N | Talk to players near you · mute your microphone |
 | P | People & friends: mute, block, friend requests, join friends (see `Docs/SOCIAL.md`) |

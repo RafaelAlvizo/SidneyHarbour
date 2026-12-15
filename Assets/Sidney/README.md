@@ -136,7 +136,7 @@ A new life starts without a house: explore the green lots and build the cottage 
 * Text chat, plus push-to-talk voice that comes from the speaker's avatar in 3D.
 
 ### Audio
-Everything is synthesised: piano and music-box music for each time of day, sea, birdsong, crickets, rain and town ambience, and the effects.
+Everything is synthesised: one slow jazz theme that plays throughout the game (`Tools/art_scripts/audio/cozy_jazz.py`), sea, birdsong, crickets, rain and town ambience, and the effects.
 
 ## How it's made
 

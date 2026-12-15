@@ -347,7 +347,7 @@ namespace SidneyHarbor.Game
                         Broadcast(Msg.Look, w => { w.Write(newcomer.id); WriteLook(w, newcomer.look); }, newcomer.id);
                         foreach (var q in peers.Values) if (q.id != newcomer.id) { var other = q; Send(from, Msg.Look, w => { w.Write(other.id); WriteLook(w, other.look); }); }
                         SidHUD.I?.Toast(p.name + " has come to visit!", SidUI.Coral, 5);
-                        SidAudio.Play("bell", 0.6f);
+                        SidAudio.Play(SidAudio.Done, 0.6f);
                         break;
                     }
                     case Msg.Welcome when !IsHost:

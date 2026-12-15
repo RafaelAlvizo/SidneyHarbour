@@ -1060,6 +1060,8 @@ namespace SidneyHarbor.Game
             // the lot's interior plan for this kind of house (House 1 has its own rooms; the kit cottages share one)
             plot.UseInterior(type.interior);
             if (!plot.frame || !plot.arrive) return null;
+            // one room per view in every house: the kit cottages' shared plan gets the view Houses 1-3 were built with
+            try { SidCottageRooms.Ensure(plot.frame); } catch (Exception e) { Debug.LogException(e); }
             SetBuildOnlyYard(plot, true);
             var site = plot.Site(type);          // a two-lot house stands on both lots together
             var h = new House { save = save, plot = plot, site = site, type = type, rising = rise, resident = resident };

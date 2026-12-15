@@ -53,7 +53,7 @@ namespace SidneyHarbor.Game
             bool inside = PlayerInside;
             if (inside && !wasInside)
             {
-                SidAudio.Play("bell", 0.35f);
+                SidAudio.Play(SidAudio.Done, 0.35f);
                 nextSound = Time.time + Random.Range(6f, 14f);
                 UpdateWindows();
             }

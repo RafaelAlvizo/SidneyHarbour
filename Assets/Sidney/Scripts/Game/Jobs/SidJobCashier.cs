@@ -321,7 +321,7 @@ namespace SidneyHarbor.Game
         {
             current = null; waiting = 0;
             var v = CurrentVenue; CurrentVenue = null;
-            if (v != null) SidAudio.Play("bell", 0.3f);
+            if (v != null) SidAudio.Play(SidAudio.Done, 0.3f);
         }
 
         // ------------------------------------------------------------ serving (E at the till)

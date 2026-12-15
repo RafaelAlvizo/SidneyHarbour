@@ -126,6 +126,18 @@ namespace SidneyHarbor.Game
             var settingsButton = housePanel.gameObject.AddComponent<Button>(); settingsButton.transition = Selectable.Transition.None;
             settingsButton.onClick.AddListener(() => { if (PointerPlay && SidHouseSecurity.PromptVisible) SidHouseSecurity.Open(); });
             houseSettingsChip.gameObject.SetActive(false);
+            // SH-053: "Go to Shore", only while you swim (LateUpdate): the nearest place to climb out, and out you get
+            shoreButton = SidUI.Button(root, "Go to Shore", () =>
+            {
+                var pl = SidPlayer.I;
+                if (!pl || !pl.Swimming || !SidGame.I || !SidGame.I.CanUseGameplayInput) return;
+                if (pl.Shore.Active) pl.Shore.Cancel(); else pl.Shore.Begin();
+            }, SidUI.Style.Primary, 25, 250, 62);
+            shoreButton.name = "Button Go to Shore";
+            ((RectTransform)shoreButton.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(250, 62));
+            shoreButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            shoreLabel = shoreButton.GetComponentInChildren<Text>();
+            shoreButton.gameObject.SetActive(false);
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
@@ -249,6 +261,9 @@ namespace SidneyHarbor.Game
             hoverTip.anchoredPosition = at + new Vector2(flip ? -22 : 30, -30);
         }
 
+        Button shoreButton; Text shoreLabel; bool shoreGoing;
+        /// <summary>The "Go to Shore" button (the checks).</summary>
+        public Button ShoreButton => shoreButton;
         SidInteractable displayedTarget;
         string shownKey = "E";
         /// <summary>The key badge on the prompt pill ("" hides it).  Wider keys ("Space") get a wider badge.</summary>
@@ -587,12 +602,15 @@ namespace SidneyHarbor.Game
             if (pointing && tgt && (tgt.kind == SidKind.Mailbox || tgt.kind == SidKind.Vehicle))
                 showPrompt &= SidPlayer.I.Click.Hover == tgt || (promptCard.gameObject.activeSelf && displayedTarget == tgt && SidPov.PointerOverUI);
             displayedTarget = showPrompt ? tgt : null;
+            // swimming: no line of instructions (SH-053); the pill shows only beside your own boat ("Get in your boat")
+            bool swimming = SidPlayer.I && SidPlayer.I.Swimming;
+            bool boatBeside = swimming && SidPlayerBoat.Boardable(SidPlayer.I);
             bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
             bool riding = SidVehicle.Riding && game && game.Mode == SidGame.GameMode.Play;
             // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
             //  only repeat or contradict it, right over the front of the room)
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
-            bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
+            bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || boatBeside) && game.Mode == SidGame.GameMode.Play);
             promptCard.gameObject.SetActive(promptShown && !cinematic);
             ((RectTransform)promptCard.transform).anchoredPosition = new Vector2(0, 150);
             string keyText = "E";
@@ -608,11 +626,15 @@ namespace SidneyHarbor.Game
             bool houseChip = SidHouseSecurity.PromptVisible;
             if (houseSettingsChip.gameObject.activeSelf != houseChip) houseSettingsChip.gameObject.SetActive(houseChip);
             if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
-            else if (SidPlayer.I && SidPlayer.I.Swimming)
+            else if (boatBeside) { prompt.text = "Get in your boat"; keyText = "E"; }
+            // "Go to Shore": there while you swim and gone the frame you are out; above the boat's pill when that shows
+            bool shore = shown && swimming && game && game.Mode == SidGame.GameMode.Play && !cinematic;
+            if (shoreButton.gameObject.activeSelf != shore) shoreButton.gameObject.SetActive(shore);
+            if (shore)
             {
-                if (SidPlayerBoat.Boardable(SidPlayer.I)) { prompt.text = "Get in your boat"; keyText = "E"; }
-                else if (pointing) { prompt.text = "Swimming  ·  click on the shore, by a ledge, to climb out"; keyText = ""; }
-                else { prompt.text = "Swimming  ·  press Space near a ledge or boat to climb out"; keyText = "Space"; }
+                ((RectTransform)shoreButton.transform).anchoredPosition = new Vector2(0, boatBeside ? 235 : 150);
+                bool going = SidPlayer.I.Shore.Active;
+                if (going != shoreGoing || shoreLabel.text.Length == 0) { shoreGoing = going; shoreLabel.text = going ? "Going to shore…" : "Go to Shore"; }
             }
             // point and click: the prompt itself is the button (E still works)
             if (pointing && keyText == "E") keyText = "Click";

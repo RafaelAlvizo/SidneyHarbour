@@ -242,7 +242,7 @@ namespace SidneyHarbor.Game
                 {
                     SidHUD.I?.Toast(PlayerName + " has come to visit!", SidUI.Coral, 5);
                     SidChat.Arrived(this);
-                    SidAudio.Play("bell", 0.6f);
+                    SidAudio.Play(SidAudio.Done, 0.6f);
                 }
             }
             if (active && body && bodyModel != ModelId && SidAppearance.IsKey(ModelId))
