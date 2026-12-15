@@ -532,7 +532,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ chat & voice
         public static void OpenChat()
         {
-            if (SidTutorial.Active) { SidTutorial.OpenChat(); return; }     // the tutorial's practice chat
+            if (SidTutorial.Active) { SidTutorial.NotHere(); return; }
             if (SidMystery.Team != null) { MysChat.Open(); return; }        // on a Mystery Club team: the team's chat (it leads on to the town's)
             if (SidOnline.InSession) { SidOnline.OpenChat(); return; }      // Netcode sessions have their own chat
             if ((!I || !I.Connected) && SidChatCommands.Available) { SidChat.Open(); return; }     // admins: chat commands alone in town

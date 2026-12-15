@@ -20,7 +20,7 @@ namespace SidneyHarbor.Game
             internal readonly SidInteractable door;
             readonly Transform outside;
             internal Vector3 position => outside.position;
-            internal bool Available => outside && IsEntrance(door);
+            internal bool Available => outside && outside.gameObject.activeInHierarchy && (!door || IsEntrance(door));
 
             internal Place(string label, string icon, SidInteractable door, Transform outside)
             {
@@ -42,6 +42,9 @@ namespace SidneyHarbor.Game
                 if (IsEntrance(door)) yield return new Place("My home", "house", door, housing.HouseOutside);
             }
 
+            foreach (var counter in SidStore.All)
+                if (counter && counter.kind == SidStore.Kind.Counter && counter.outside)
+                    yield return new Place(counter.label, "basket", null, counter.outside);
             var entrances = SidInteractable.All.Where(IsEntrance).ToLookup(d => SidRoom.Of(d.target));
             var stores = SidStore.All.Where(s => s && s.outside && s.room && !string.IsNullOrWhiteSpace(s.label) &&
                 (s.kind == SidStore.Kind.Shop || s.kind == SidStore.Kind.Residence || s.kind == SidStore.Kind.Apartment))
@@ -99,6 +102,13 @@ namespace SidneyHarbor.Game
                 picture.uvRect = new Rect(0, .40f - crop * .5f, 1, crop);
                 picture.rectTransform.Fill(); picture.raycastTarget = false;
             }
+            if (SidTutorial.Active)
+            {
+                var portrait = SidUI.New("Mayor", banner.transform).gameObject.AddComponent<RawImage>();
+                portrait.texture = Resources.Load<Texture2D>("Harbour/mayor2");
+                portrait.rectTransform.At(Vector2.zero, new Vector2(22,-114), new Vector2(168,252));
+                portrait.raycastTarget = false;
+            }
             var headline = SidUI.Label(panel, title, 42, Resources.Load<Font>("Fonts/Fredoka-Bold"), Navy);
             Box(headline, 33, 168, Width - 66, 58);
             var close = SidUI.CloseButton(panel, SidWindows.CloseTop, 44);
@@ -138,9 +148,79 @@ namespace SidneyHarbor.Game
             return button;
         }
 
+        static RectTransform roadBar;
+        static Button routes, park;
+        static Text speedLabel;
+        static int shownSpeed;
+        internal static void UpdateBar(RectTransform hud, bool visible)
+        {
+            var car = SidVehicle.Inside;
+            bool on = visible && car && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && !SidTutorial.Active;
+            if (roadBar && roadBar.gameObject.activeSelf != on) roadBar.gameObject.SetActive(on);
+            if (!on) return;
+
+            const float exitWidth = 245, fullWidth = 675;
+            if (!roadBar)
+            {
+                roadBar = SidUI.New("Driving controls", hud).At(new Vector2(.5f, 0), new Vector2(0, 110), new Vector2(fullWidth, 66));
+                Tile(roadBar, "Get out of the car", null, 0, 0, exitWidth, 62, LeaveCar);
+                routes = Tile(roadBar, "Destinations", null, 257, 0, 241, 62, () => Destinations(SidVehicle.Driving));
+                park = Tile(roadBar, "Park", null, 510, 0, 165, 62, Park);
+                var speed = SidUI.Panel(roadBar, Navy, SidUI.Pill, "Speed");
+                speed.raycastTarget = false;
+                speed.rectTransform.At(new Vector2(1,.5f), new Vector2(130,2), new Vector2(114,42));
+                speedLabel = SidUI.Label(speed.transform, "", 19, SidUI.Bold, Color.white, TextAnchor.MiddleCenter);
+                speedLabel.rectTransform.Fill();
+                speedLabel.resizeTextForBestFit = true;
+                speedLabel.resizeTextMaxSize = speedLabel.fontSize;
+                shownSpeed = -1;
+            }
+            bool driver = SidVehicle.Driving;
+            if (routes.gameObject.activeSelf != driver)
+            {
+                routes.gameObject.SetActive(driver);
+                park.gameObject.SetActive(driver);
+                roadBar.sizeDelta = new Vector2(driver ? fullWidth : exitWidth, 66);
+            }
+            int kmh = Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f);
+            if (kmh != shownSpeed)
+            {
+                shownSpeed = kmh;
+                speedLabel.text = kmh + " km/h";
+                speedLabel.transform.parent.gameObject.SetActive(kmh > 1);
+            }
+        }
+
+        static void LeaveCar()
+        {
+            if (SidTutorial.Active || !SidGame.I || !SidGame.I.CanUseGameplayInput) return;
+            lastClose = Time.frameCount;
+            if (SidVehicle.Driving) SidVehicle.Driving.Exit();
+            else if (SidVehicle.Riding) SidVehicle.Riding.GetOut();
+        }
+
+        internal static void Park()
+        {
+            var car = SidVehicle.Driving;
+            if (!car || SidTutorial.Active) return;
+            if (SidVehiclePlacement.LegalParking(car.transform, car.Footprint) && Mathf.Abs(car.Speed) < .2f) car.Exit();
+            else if (SidCarCall.DriveTo(car, car.transform.position, true))
+                SidHUD.I?.Toast("Parking nearby. Steer to cancel.", SidUI.Sea, 2);
+        }
+
         internal static void Open(SidVehicle car)
         {
             if (!car || SidVehicle.Driving != car) return;
+            if (SidTutorial.Active)
+            {
+                var guided = Sheet("Click “Choose a destination”", 340);
+                Tile(guided, "Choose a destination", "round_pushpin", 195, 233, 402, 76, () =>
+                {
+                    SidWindows.CloseTop();
+                    Destinations(car);
+                });
+                return;
+            }
             var panel = Sheet("Where to?", 340);
             Tile(panel,"Drive around","wheel",32,233,352,76,SidWindows.CloseTop);
             Tile(panel,"Choose a destination","round_pushpin",398,233,362,76,() =>
@@ -153,6 +233,16 @@ namespace SidneyHarbor.Game
         internal static void Destinations(SidVehicle car)
         {
             if (!car || SidVehicle.Driving != car) return;
+            if (SidTutorial.Active)
+            {
+                var guided = Sheet("Let’s visit the bank", 340);
+                Tile(guided, "Sidney Harbour Bank", "round_pushpin", 195, 233, 402, 76, () =>
+                {
+                    SidWindows.CloseTop();
+                    SidTutorial.DriveToBank();
+                });
+                return;
+            }
             var panel = Sheet("Pick a destination", 592);
             var content = SidUI.New("Destinations", panel).Fill();
             var places = Places().ToList();

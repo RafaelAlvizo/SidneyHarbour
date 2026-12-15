@@ -10,7 +10,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $rsp = Get-ChildItem -Path (Join-Path $root 'Library/Bee/artifacts') -Recurse -Filter ($Assembly + '.rsp') -ErrorAction SilentlyContinue |
-    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    # A standalone build often wrote the most recent file. Editor-only checks need the editor defines.
+    Sort-Object @{ Expression = { $_.Directory.Name -like '*E.dag' } }, LastWriteTime -Descending | Select-Object -First 1
 if (-not $rsp) { throw "No $Assembly.rsp under Library/Bee/artifacts: open the project in Unity once first." }
 $out = Join-Path $root 'LocalToolData/CompileCheck'
 New-Item -ItemType Directory -Force -Path $out | Out-Null

@@ -46,6 +46,7 @@ namespace SidneyHarbor.Game
         public int JunctionsPassed { get; private set; }
         public float NoProgressFor => Parked ? 0 : Time.time - progressAt;
         public bool HasRoute => route != null;
+        internal Bounds Footprint => footprint;
         public float HalfWidth => body ? body.size.x * .5f : .92f;
         public float HalfLength => body ? body.size.z * .5f : 1.75f;
         public string HeldJunction => heldNode ?? (reserved ? to : null);
@@ -65,6 +66,7 @@ namespace SidneyHarbor.Game
         {
             net = n; from = a; to = b; rng = new System.Random(seed);
             diagnosticName = name;
+            parkCheck = Time.time + 12 + rng.Next(40);
             cruise = 7.2f + (float)rng.NextDouble() * 2.2f;
             foreach (var r in GetComponentsInChildren<Transform>(true)) r.gameObject.layer = 2;
             var bounds = SidVehiclePlacement.Measure(transform);
@@ -162,6 +164,7 @@ namespace SidneyHarbor.Game
                 if (!net.ValidEdge(previous, next)) { Debug.LogWarning("Rejected disconnected traffic route: " + previous + " -> " + next); return false; }
                 previous = next;
             }
+            visiting = false;
             route = planned; stopT = Mathf.Clamp01(stopAt); onArrive = arrived; arriving = false; pullOver = false;
             upcoming = null;
             if (Parked) return true;                                    // Depart() plans the way out
@@ -355,7 +358,7 @@ namespace SidneyHarbor.Game
         public void Bumped(Vector3 dir)
         {
             // A visible reaction must not push the car through the vehicle in front.
-            speed = 0;
+            speed *= Mathf.Clamp01(.48f + Vector3.Dot(transform.forward,dir) * .35f);
             if (tootAt < 0) tootAt = Time.time + 0.35f;
         }
 
@@ -376,6 +379,47 @@ namespace SidneyHarbor.Game
             SetLamps(false, 0, 0);
             if (engine) engine.volume = 0;
         }
+        // A short visit on the current block. Reserve no junction while parked.
+        // The same tests used for the player's parking button apply along the pull-in.
+        float parkCheck, departAt;
+        bool visiting;
+        void LookForParking()
+        {
+            parkCheck = Time.time + 15 + rng.Next(30);
+            if (route != null || reserved || heldNode != null || arriving || !OnStraight || pullOver ||
+                speed < 3 || rng.Next(4) != 0 || !TryGetComponent<SidTownCar>(out var town) || town.Model == -3) return;
+            var dir = (SidCozyData.Nodes[to] - SidCozyData.Nodes[from]).normalized;
+            float start = EdgeT()*EdgeLength;
+            float target = start + Mathf.Max(15, speed*speed/5.2f + 4);
+            if (target > EdgeLength - 16) return;
+            var look = SidCozyData.Nodes[from]+dir*target;
+            foreach (var bay in SidVehiclePlacement.Bays(transform,footprint,look,9))
+            {
+                if (bay.u != from || bay.v != to || bay.s < target || bay.s > EdgeLength-16) continue;
+                if (!SidVehiclePlacement.TryPose(transform,footprint,bay.pos,bay.yaw,out var parked,out var rotation) ||
+                    !SidVehiclePlacement.ParkingClear(transform,footprint,parked,rotation)) continue;
+                const float pull = 9;
+                var first = Lane(from,to,(bay.s-pull)/EdgeLength,out _);
+                var points = new List<Vector3>{first};
+                bool clear = true;
+                for (int i=1;i<=8;i++)
+                {
+                    float t = i/8f;
+                    var p = first + dir*(pull*t) + (parked-first-dir*pull)*Mathf.SmoothStep(0,1,t);
+                    var tangent = p - points[points.Count-1]; tangent.y = 0;
+                    var q = i == 8 ? rotation : Quaternion.LookRotation(tangent);
+                    if (!SidVehiclePlacement.VehiclesClear(transform,footprint,p,q,.25f) ||
+                        !SidVehiclePlacement.OnRoad(transform,footprint,p,q)) { clear = false; break; }
+                    points.Add(p);
+                }
+                if (!clear) continue;
+                path.Clear(); path.AddRange(points); idx = turnEnds = 0;
+                visiting = arriving = true; pendingSignal = signal = 1; upcoming = null;
+                onArrive = () => { transform.rotation = rotation; departAt = Time.time + 12 + rng.Next(14); };
+                break;
+            }
+        }
+
         void Update()
         {
             if (mirroring && SidOnline.InSession && !SidOnline.IsHost)
@@ -395,11 +439,22 @@ namespace SidneyHarbor.Game
             if (tootAt > 0 && Time.time > tootAt) { tootAt = -1; SidAudio.PlayAt("car_horn", transform.position, 0.45f); }
             if (Parked)
             {
-                speed = 0; SetLamps(true, 2, dt);
+                if (visiting && Time.time >= departAt)
+                {
+                    var lane = Lane(from,to,EdgeT(),out _);
+                    if (SidVehiclePlacement.VehiclesClear(transform,footprint,lane,transform.rotation,1.4f))
+                    {
+                        visiting = false; Depart();
+                        progressAt = Time.time; progressAnchor = transform.position;
+                    }
+                    else departAt = Time.time+1;
+                }
+                speed = 0; SetLamps(true, visiting ? 0 : 2, dt);
                 if (engine) engine.pitch = 0.7f;
                 return;
             }
             while (idx < path.Count && Vector3.Distance(transform.position, path[idx]) < .03f) idx++;
+            if (!visiting && Time.time >= parkCheck && (!SidOnline.InSession || SidOnline.IsHost)) LookForParking();
             if (pullOver) TryPullOver();
             if (idx >= path.Count)
             {
@@ -451,6 +506,12 @@ namespace SidneyHarbor.Game
                 if (cleared > SidTraffic.CrossHalf(heldNode, outDir, net.Adj) + HalfLength + .4f)
                 { net.ReleaseJunction(heldNode, this); heldNode = null; }
             }
+            // A reservation made several metres early must not survive a full
+            // cycle when an obstruction prevents us reaching the line.
+            if (reserved && NoProgressFor > 5 && dn > net.approach + HalfLength + 1 && obstacleGap < .6f)
+            {
+                reserved = false; net.ReleaseJunction(to,this);
+            }
             if (!reserved && heldNode == null && !arriving && idx >= turnEnds)
             {
                 var inDir = (node - SidCozyData.Nodes[from]).normalized;
@@ -465,9 +526,15 @@ namespace SidneyHarbor.Game
                     if (!exit && route == null && Time.time>=checkExitAt && !reserved)
                     {
                         checkExitAt = Time.time + 2f;
-                        var alternative = ChooseNext(to,from,false);
-                        if (alternative!=null && net.ExitClear(to,alternative,this))
-                        { upcoming=alternative; pendingSignal=SignalFor(upcoming); exit=true; }
+                        // Try every connected exit, not another random choice of the blocked one.
+                        int load = int.MaxValue;
+                        foreach (var alternative in net.Adj[to])
+                        {
+                            if (alternative == from && net.Adj[to].Count > 1) continue;
+                            int n = net.LaneLoad(to,alternative);
+                            if (n >= load || !net.ExitClear(to,alternative,this)) continue;
+                            load = n; upcoming = alternative; pendingSignal = SignalFor(upcoming); exit = true;
+                        }
                     }
                     // A follower cannot reserve a box while its own leader blocks the
                     // approach: that would make each wait permanently for the other.

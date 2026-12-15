@@ -1,17 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using UnityEngine.UI;
 using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Opt-in (-sidneyTutorialAudit &lt;dir&gt; -sidneySaveDir &lt;dir&gt;) play-through of the tutorial: the title's
-    /// buttons, the newcomer offer, then all ten steps driven the way a player would (walking with the movement keys,
-    /// turning the camera, jumping, E on each thing, the chat, the menu, the emotes, the car), a screenshot of each,
-    /// and the way out to the title's Play window.  Writes checks.txt (PASS / FAIL lines) and quits with 0 when everything passed.
-    /// Run by Tools/test_tutorial.ps1.  With -sidneyClickMove (test_tutorial.ps1 -ClickMove) the tutorial is played with
-    /// the point and click controls instead, the way its own words then say: clicking where to walk, clicking on each
-    /// thing to use it, and clicking past the log to hop it.</summary>
+    /// <summary>Play through the guided tour, including skip and replay.</summary>
     public sealed class SidTutorialAudit : MonoBehaviour
     {
         readonly List<string> lines = new List<string>();
@@ -42,264 +38,240 @@ namespace SidneyHarbor.Game
             Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
         }
 
-        static SidTutorialWorld World => SidTutorial.I ? SidTutorial.I.TestWorld : null;
-        static int Step => SidTutorial.I ? SidTutorial.I.TestStep : -2;
-        static Vector3 Here => SidTutorialWorld.Local(SidPlayer.I.transform.position);
-        static bool Playing => SidGame.I.Mode == SidGame.GameMode.Play;
-
+        static SidTutorial.Step Step => SidTutorial.I ? SidTutorial.I.Current : (SidTutorial.Step)(-1);
         IEnumerator Until(System.Func<bool> p, float s = 30) { float end = Time.realtimeSinceStartup + s; while (!p() && Time.realtimeSinceStartup < end) yield return null; }
         IEnumerator Shot(string name)
         {
-            yield return new WaitForSecondsRealtime(0.6f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(folder, (++shot).ToString("00") + "-" + name + ".png"));
-            yield return new WaitForEndOfFrame();
-            yield return new WaitForSecondsRealtime(0.3f);
-        }
-        IEnumerator StepIs(int i, string label) { yield return Until(() => Step == i && Playing, 40); Check(Step == i, "step " + (i + 1) + " begins: " + label); }
-
-        /// <summary>Walk there the way a player does: turn the camera towards it and hold W.</summary>
-        IEnumerator WalkTo(Vector3 local, float within, float seconds = 25, bool jog = false)
-        {
-            float end = Time.realtimeSinceStartup + seconds;
-            SidPlayer.TestRun = jog;
-            while (Time.realtimeSinceStartup < end)
+            yield return new WaitForSecondsRealtime(.6f);
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;
+            var camera = SidCamera.I.cam;
+            var canvas = SidUI.RootRT.GetComponent<Canvas>();
+            var mode = canvas.renderMode;
+            var previous = canvas.worldCamera;
+            var active = RenderTexture.active;
+            var dest = camera.targetTexture;
+            float plane = canvas.planeDistance;
+            var rt = RenderTexture.GetTemporary(Screen.width, Screen.height, 24);
+            var image = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            try
             {
-                var d = local - Here; d.y = 0;
-                if (d.magnitude < within) break;
-                if (Playing)
-                {
-                    SidCamera.I.yaw = Mathf.MoveTowardsAngle(SidCamera.I.yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 240 * Time.deltaTime);
-                    SidPlayer.TestInput = new Vector3(0, 0, 1);
-                }
-                else SidPlayer.TestInput = Vector3.zero;
-                yield return null;
+                camera.targetTexture = rt;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = camera.nearClipPlane + .05f;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = rt;
+                image.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+                image.Apply();
+                File.WriteAllBytes(Path.Combine(folder, (++shot).ToString("00") + "-" + name + ".png"), image.EncodeToPNG());
             }
-            SidPlayer.TestInput = Vector3.zero; SidPlayer.TestRun = false;
-            yield return new WaitForSecondsRealtime(0.25f);
-        }
-        static bool Pointing => SidPov.Click;
-        /// <summary>Point and click: turn the view towards a spot, point at it and click, as the mouse would.</summary>
-        IEnumerator ClickOn(Vector3 world)
-        {
-            var d = world - SidPlayer.I.transform.position; d.y = 0;
-            if (d.sqrMagnitude > 1f)
+            finally
             {
-                float target = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-                for (float t = 0; t < 0.8f; t += Time.deltaTime) { SidCamera.I.yaw = Mathf.MoveTowardsAngle(SidCamera.I.yaw, target, 240 * Time.deltaTime); yield return null; }
+                camera.targetTexture = dest; RenderTexture.active = active;
+                canvas.renderMode = mode; canvas.worldCamera = previous; canvas.planeDistance = plane;
+                RenderTexture.ReleaseTemporary(rt); Destroy(image);
             }
-            yield return new WaitForSecondsRealtime(0.5f);
-            var mover = SidPlayer.I.Click;
-            mover.TestPointer = SidCamera.I.cam.WorldToScreenPoint(world);
             yield return null;
-            mover.TestPress = true;
-            yield return null; yield return null;
-            mover.TestPointer = null;
-        }
-        /// <summary>Click on a spot of the meadow and wait for the walk there to end.</summary>
-        IEnumerator ClickWalk(Vector3 local, float seconds = 20)
-        {
-            yield return ClickOn(SidTutorialWorld.World(new Vector3(local.x, 0.02f, local.z)));
-            yield return new WaitForSecondsRealtime(0.2f);
-            yield return Until(() => !SidPlayer.I.Click.Active, seconds);
-            yield return new WaitForSecondsRealtime(0.3f);
         }
 
-        IEnumerator Hold(Vector3 input, float seconds) { SidPlayer.TestInput = input; yield return new WaitForSecondsRealtime(seconds); SidPlayer.TestInput = Vector3.zero; yield return new WaitForSecondsRealtime(0.2f); }
+        void Press(Button b, string label)
+        {
+            bool ok = b && b.isActiveAndEnabled && b.interactable;
+            Check(ok, label);
+            if (ok) b.onClick.Invoke();
+        }
+
+        Button Find(string label) => SidUI.RootRT.GetComponentsInChildren<Button>()
+            .FirstOrDefault(b => b.GetComponentInChildren<Text>()?.text == label);
+
+        IEnumerator At(SidTutorial.Step step, float limit = 12)
+        {
+            yield return Until(() => SidTutorial.Active && Step == step, limit);
+            yield return null; yield return null;
+            Check(SidTutorial.Active && Step == step, "Reached " + step + " (now " + Step + ", " + SidGame.I.Mode + ")");
+            if (Step != step) Finish();
+        }
 
         IEnumerator Run()
         {
             yield return Until(() => SidGame.I && SidPlayer.I && SidUI.RootRT, 60);
             yield return new WaitForSecondsRealtime(2);
-            // the title: Play tutorial under Play
-            Check(SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), "the title screen has a Play tutorial link");
-            yield return Shot("title");
-            // the newcomer's offer (an automated run is never offered it by itself)
-            Check(!SidTutorial.IsNewcomer, "automated runs are never offered the tutorial on Play");
-            bool skipped = false;
-            SidTutorial.TestOffer(() => skipped = true);
-            yield return Shot("offer");
-            SidWindows.CloseTop();
-            yield return null;
-            Check(skipped, "No thanks (or Esc) on the offer carries on to Play");
-
-            // Play tutorial: a new life, straight into the meadow
+            Check(SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), "Play tutorial on title screen");
             SidTutorial.StartFromTitle();
-            yield return Until(() => SidTutorial.Active, 90);
-            Check(SidTutorial.Active, "Play tutorial opens the practice meadow");
-            if (!SidTutorial.Active) { Finish(); yield break; }
-            Check(SidTutorialWorld.Inside(SidPlayer.I.transform.position), "the player stands in the meadow");
-            yield return Until(() => SidWindows.HasOpen, 10);
-            yield return Shot("intro");
+            yield return At(SidTutorial.Step.Welcome, 90);
+            if (finished) yield break;
+            var tour = SidTutorial.I;
+            var house = SidHousing.I.Mine;
+            Check(!SidStore.Get("police") && !Resources.Load<GameObject>("Harbour/patrol"), "Removed station and patrol assets");
+            yield return Shot("welcome");
+            Press(tour.StartButton, "Show me my home");
+            yield return At(SidTutorial.Step.Home);
+            yield return Shot("house");
+            Press(tour.TargetButton, "Enter home");
+            yield return At(SidTutorial.Step.Decorate);
+            if (finished) yield break;
+            Check(SidLocationView.On && SidLocationView.Active.home == house.ctx, "Home has location POV");
+            Write("Home " + house.type.id + " rooms " + house.ctx.layout.rooms.Count);
+            yield return Shot("decorate");
+            Button Action(string id) => SidLocationHud.I.Actions.FirstOrDefault(a => a.action.id == id).button;
+            Check(!SidLocationHud.I.ExitButton.interactable, "No early exit");
+            Press(Action(SidHomeRooms.Decor),"Decorate");
+            yield return Until(() => SidDecor.Active, 3);
+            yield return new WaitForSecondsRealtime(.5f);
+            Check(SidDecor.Active, "Decorating");
+            SidHome.Exit();
+            yield return At(SidTutorial.Step.Avatar);
+            Press(Action(SidHomeRooms.Avatar), "Open closet");
+            yield return new WaitForSecondsRealtime(.6f);
+            Check(SidCustomizer.IsOpen, "Changing avatar");
             SidWindows.CloseTop();
-
-            // 1. look around: turn the camera to each balloon
-            yield return StepIs(0, "look around");
-            yield return Shot("step1-look");
-            float clock = SidSave.State.minutes;
-            foreach (var b in World.Balloons)
+            yield return At(SidTutorial.Step.Rooms);
+            if (finished) yield break;
+            int first = SidHomeRooms.Current(house.ctx);
+            for (int j=1; j<=Mathf.Max(1,house.ctx.layout.rooms.Count); j++)
             {
-                var d = SidTutorialWorld.Local(b.position) - Here;
-                float target = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-                for (float t = 0; t < 1.2f; t += Time.deltaTime) { SidCamera.I.yaw = Mathf.MoveTowardsAngle(SidCamera.I.yaw, target, 200 * Time.deltaTime); yield return null; }
-                yield return new WaitForSecondsRealtime(0.3f);
+                var n = (first + j) % Mathf.Max(1,house.ctx.layout.rooms.Count);
+                Press(Action(SidHomeRooms.Rooms),"Open room picker");
+                yield return new WaitForSecondsRealtime(.3f);
+                var label = SidHomeRooms.Name(house.ctx,n) + (n == SidHomeRooms.Current(house.ctx) ? "  ·  Here" : "");
+                Press(Find(label), label);
+                yield return new WaitForSecondsRealtime(.3f);
+                Check(SidLocationView.On && SidHomeRooms.Current(house.ctx) == n, "Room " + n);
+                yield return Shot("room-" + n);
             }
-            Check(Mathf.Abs(SidSave.State.minutes - clock) < 0.01f, "the town clock waits while you're in the meadow");
-            SidCamera.I.yaw = 0;
-
-            // 2. W A S D
-            yield return StepIs(1, "walk with W A S D");
-            yield return Shot("step2-walk");
-            if (Pointing)
+            yield return At(SidTutorial.Step.LeaveHome);
+            Press(SidLocationHud.I.ExitButton, "Exit home");
+            yield return At(SidTutorial.Step.Car);
+            if (finished) yield break;
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Shot("car");
+            Press(tour.TargetButton, "Enter car");
+            yield return At(SidTutorial.Step.Choose, 16);
+            if (finished) yield break;
+            Check(!Find("Drive around"), "Manual option hidden");
+            yield return Shot("destinations");
+            SidWindows.CloseTop(); yield return null; yield return null;
+            Press(tour.TargetButton, "Reopen driving menu");
+            yield return null;
+            Press(Find("Choose a destination"),"Choose a destination");
+            yield return null;
+            Press(Find("Sidney Harbour Bank"),"Bank");
+            yield return null;
+            Write("Bank " + SidBank.I.store.DoorPosition + " destination " + SidCarCall.Destination + " route " + SidCarCall.Outcome + " " + SidCarCall.Debug);
+            if (Step == SidTutorial.Step.Ride)
             {
-                Check(Cursor.lockState == CursorLockMode.None, "point and click: the cursor is free in the meadow");
-                foreach (var hop in new[] { new Vector3(0, 0, 3.5f), new Vector3(2.5f, 0, 2f), new Vector3(-3f, 0, 2.5f) })
-                    yield return ClickWalk(Here + hop);
-            }
-            else
-            {
-                yield return Hold(new Vector3(0, 0, 1), 1.6f);
-                yield return Hold(new Vector3(-1, 0, 0), 0.8f);
-                yield return Hold(new Vector3(0, 0, -1), 0.8f);
-                yield return Hold(new Vector3(1, 0, 0), 0.8f);
-                yield return Hold(new Vector3(0, 0, 1), 1.2f);
-            }
-
-            // 3. through the three arches
-            yield return StepIs(2, "walk and steer through the arches");
-            yield return Shot("step3-arches");
-            foreach (var a in SidTutorialWorld.ArchSpots)
-            {
-                if (Pointing) { yield return ClickWalk(a); continue; }       // (a click on the green glow under the arch)
-                yield return WalkTo(a + new Vector3(0, 0, -1.8f), 0.4f);
-                yield return WalkTo(a, 0.35f);
-            }
-
-            // 4. to the green square by the hedge
-            yield return StepIs(3, "walk to the next stop");
-            yield return Shot("step4-go");
-            if (Pointing) yield return ClickWalk(SidTutorialWorld.GatePad); else yield return WalkTo(SidTutorialWorld.GatePad, 0.5f);
-
-            // 5. jump, then over the log
-            yield return StepIs(4, "jump");
-            yield return Shot("step5-jump");
-            SidPlayer.I.TestJump();
-            yield return new WaitForSecondsRealtime(1.0f);
-            if (Pointing)
-            {
-                // a click on the grass beyond the log: the walk goes straight at it and hops over by itself
-                yield return ClickOn(SidTutorialWorld.World(new Vector3(0, 0.02f, SidTutorialWorld.LogZ + 3.5f)));
-                yield return Until(() => Here.z > SidTutorialWorld.LogZ + 1.2f, 15);
-                Check(Here.z > SidTutorialWorld.LogZ + 0.7f, "a click beyond the log hops over it");
-                yield return Until(() => !SidPlayer.I.Click.Active, 6);
-            }
-            else
-            {
-                SidPlayer.TestRun = true; SidCamera.I.yaw = 0;
-                SidPlayer.TestInput = new Vector3(0, 0, 1);
-                yield return Until(() => Here.z > SidTutorialWorld.LogZ - 1.1f, 10);
-                SidPlayer.I.TestJump();
-                yield return Until(() => Here.z > SidTutorialWorld.LogZ + 1.2f, 6);
-                SidPlayer.TestInput = Vector3.zero; SidPlayer.TestRun = false;
-                Check(Here.z > SidTutorialWorld.LogZ + 0.7f, "a jump carries you over the log");
-            }
-
-            // 6. E on the neighbour, the bench, the mailbox and the flowers
-            yield return StepIs(5, "use things with E");
-            yield return Shot("step6-use");
-            var w = World;
-            foreach (var it in new[] { w.NeighbourSpot, w.BenchSeat, w.Mailbox, w.FlowerBox })
-            {
-                if (Pointing)
+                yield return Shot("ride");
+                Check(!Find("Get out of the car") && !Find("Park"), "No manual driving controls on guided trip");
+                Press(SidHUD.I.cinemaButton,"Cinematic");
+                yield return new WaitForSecondsRealtime(.5f);
+                Check(SidCamera.CinematicActive, "Cinematic during ride");
+                Time.timeScale = 2;
+                float last = Time.time;
+                while (Step == SidTutorial.Step.Ride && !finished)
                 {
-                    // a click on the thing itself: walk up to it and use it
-                    yield return ClickOn(it.transform.position + Vector3.up * 0.4f);
-                    if (it == w.NeighbourSpot) yield return Shot("step6-prompt");
-                    yield return Until(() => !SidPlayer.I.Click.Active, 15);
-                    yield return new WaitForSecondsRealtime(0.8f);
-                    if (it == w.BenchSeat)
+                    if (Time.time-last > 6)
                     {
-                        Check(SidPlayer.I.IsSeated, "the click sits on the bench"); yield return Shot("step6-bench");
-                        // and a click on the grass stands up again
-                        yield return ClickOn(SidPlayer.I.transform.position + SidPlayer.I.transform.forward * 2.5f);
-                        yield return Until(() => !SidPlayer.I.IsSeated, 3);
-                        Check(!SidPlayer.I.IsSeated, "a click on the grass stands up from the bench");
-                        yield return Until(() => !SidPlayer.I.Click.Active, 8);
+                        Write(SidCarCall.Debug); last = Time.time;
+                        var car = SidVehicle.Driving;
+                        if (car && car.Speed < .1f && SidTraffic.I)
+                            foreach (var traffic in SidTraffic.I.Cars.Where(t => t && (t.transform.position - car.transform.position).sqrMagnitude < 30*30))
+                                Write("  " + traffic.Describe());
                     }
-                    if (it == w.Mailbox) { yield return Until(() => SidWindows.HasOpen, 3); Check(SidWindows.HasOpen, "the click opens the letter"); yield return Shot("step6-letter"); SidWindows.CloseTop(); }
-                    if (it == w.FlowerBox) yield return Shot("step6-flowers");
-                    yield return new WaitForSecondsRealtime(0.4f);
-                    continue;
+                    yield return null;
                 }
-                var spot = SidTutorialWorld.Local(it.transform.position);
-                yield return WalkTo(new Vector3(spot.x, 0, spot.z), 0.6f);
-                var face = it.transform.position - SidPlayer.I.transform.position; face.y = 0;
-                if (face.sqrMagnitude > 0.01f) SidPlayer.I.transform.rotation = Quaternion.LookRotation(face);
-                yield return null;
-                Check(SidPlayer.I.Target == it, "the E prompt shows at the " + it.id);
-                if (it == w.NeighbourSpot) yield return Shot("step6-prompt");
-                SidGame.I.Interact(it);
-                yield return new WaitForSecondsRealtime(0.8f);
-                if (it == w.BenchSeat) { Check(SidPlayer.I.IsSeated, "E sits on the bench"); yield return Shot("step6-bench"); SidPlayer.I.Stand(); }
-                if (it == w.Mailbox) { yield return Shot("step6-letter"); SidWindows.CloseTop(); }
-                if (it == w.FlowerBox) yield return Shot("step6-flowers");
-                yield return new WaitForSecondsRealtime(0.4f);
+                Time.timeScale = 1;
             }
-
-            // 7. the practice chat
-            yield return StepIs(6, "chat");
-            SidNet.OpenChat();
-            yield return Until(() => SidTutorialChat.IsOpen, 3);
-            Check(SidTutorialChat.IsOpen, "T opens the practice chat in the meadow");
-            SidTutorialChat.TestSend("Hello everyone!");
-            yield return new WaitForSecondsRealtime(1.5f);
-            yield return Shot("step7-chat");
-            SidWindows.CloseTop();
-
-            // 8. Esc: the game menu
-            yield return StepIs(7, "the game menu");
-            SidMenu.ShowPause();
-            yield return Until(() => SidMenu.PauseOpen, 3);
-            Check(SidPauseScreen.Current != null && SidPauseScreen.Current.Has("skip-step") && SidPauseScreen.Current.Has("leave-tutorial"), "the menu offers Skip this step and Leave the tutorial");
-            yield return Shot("step8-menu");
-            SidMenu.HidePause();
-
-            // 9. emotes on the stage
-            yield return StepIs(8, "emotes");
-            yield return WalkTo(SidTutorialWorld.StageCentre, 0.6f);
-            yield return new WaitForSecondsRealtime(0.8f);
-            for (int e = 1; e <= 5; e++) { SidPlayer.I.PlayEmote(e); yield return new WaitForSecondsRealtime(e == 3 ? 0.1f : 1.2f); if (e == 3) yield return Shot("step9-dance"); }
-
-            // 10. the car
-            yield return StepIs(9, "driving");
-            yield return Shot("step10-car");
-            var door = SidTutorialWorld.Local(w.CarDoor);
-            if (Pointing)
+            Check(Step == SidTutorial.Step.Bank && !SidVehicle.Inside, "Parked and exited at bank " + SidCarCall.Outcome + " " + SidCarCall.Debug);
+            // Keep exercising the indoor and Town view steps after a route failure. The failure above still fails this run.
+            if (Step != SidTutorial.Step.Bank)
             {
-                yield return ClickOn(w.Car.transform.position + Vector3.up * 0.4f);       // a click on the driver's door
-                yield return Until(() => SidWindows.HasOpen, 20);
-                Check(SidWindows.HasOpen, "a click on the driver's door walks over and opens it");
+                if (!tour.ParkNearBank()) { Finish(); yield break; }
             }
-            else
+            yield return new WaitForSecondsRealtime(1.25f);
+            yield return Shot("bank");
+            Press(tour.TargetButton, "Enter bank");
+            yield return At(SidTutorial.Step.Atm);
+            if (finished) yield break;
+            yield return Shot("atm");
+            Press(tour.TargetButton, "Open ATM");
+            yield return new WaitForSecondsRealtime(.5f);
+            if (!SidAtm.IsOpen) { Check(false,"ATM did not open"); Finish(); yield break; }
+            var bonus = SidBankAccount.TodaysBonus;
+            var balance = SidSave.State.coins;
+            if (bonus.ready)
             {
-                yield return WalkTo(new Vector3(door.x, 0, door.z), 0.5f);
-                SidGame.I.Interact(w.Car);
+                Press(SidAtm.Current.DoneButton,"Close before claiming");
+                yield return At(SidTutorial.Step.Atm);
+                Press(tour.TargetButton,"Reopen ATM");
+                yield return new WaitForSecondsRealtime(.5f);
+                Press(SidAtm.Current.CollectButton, "Collect daily reward");
+                yield return new WaitForSecondsRealtime(.4f);
             }
-            yield return Until(() => SidWindows.HasOpen, 3);
-            yield return Shot("step10-driving");
-            SidWindows.CloseTop();
-
-            // the farewell, and (the game is online only) back to the title's Play window to choose a town
-            yield return Until(() => SidWindows.HasOpen && SidTutorial.I.TestStep == SidTutorial.Steps, 10);
-            yield return Shot("farewell");
-            SidWindows.CloseTop();
-            yield return Until(() => !SidTutorial.Active && !SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Menu, 15);
-            yield return new WaitForSecondsRealtime(1.5f);
-            Check(!SidTutorial.Active, "the tutorial ends after the farewell");
-            Check(!SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Menu, "the tutorial ends on the title, not in a town of your own");
-            Check(SidPlayTogetherScreen.Current != null, "the Play window opens to choose a town");
-            Check(SidSave.State.Flag(SidTutorial.DoneFlag), "finishing marks the tutorial done in the save");
-            yield return Shot("play-window");
+            Check(!SidBankAccount.TodaysBonus.ready && SidSave.State.coins == balance + (bonus.ready ? bonus.coins : 0), "Daily reward credited once");
+            Press(SidAtm.Current.DoneButton,"ATM Done");
+            yield return At(SidTutorial.Step.LeaveBank);
+            Press(tour.TargetButton, "Exit bank");
+            yield return At(SidTutorial.Step.Town);
+            Press(SidHUD.I.viewButton,"Town view");
+            yield return At(SidTutorial.Step.HomePin);
+            yield return new WaitForSecondsRealtime(2.2f);
+            SidTownOverview.TestPan = Vector2.right * 4;
+            SidTownOverview.TestZoom = .3f;
+            yield return null; yield return null;
+            SidTownOverview.TestPan = Vector2.zero; SidTownOverview.TestZoom = 0;
+            yield return Shot("town");
+            Press(tour.TargetButton, "Select home in Town view");
+            yield return At(SidTutorial.Step.Teleport);
+            yield return Shot("teleport");
+            Check(SidTownOverview.TestButton(SidTownOverview.TeleportHome), "Teleport to front door");
+            yield return Until(() => !SidTutorial.Active && !SidTownOverview.Busy, 5);
+            Check(!SidTutorial.Active && SidSave.State.Flag(SidTutorial.DoneFlag) &&
+                Vector3.Distance(SidPlayer.I.transform.position, house.outside.position) < 2, "Completed at home");
+            SidTutorial.BeginAfterArrival(false);
+            yield return At(SidTutorial.Step.Welcome);
+            SidTutorial.Leave();
+            Check(!SidTutorial.Active && SidGame.I.Mode == SidGame.GameMode.Play, "Skipping releases controls");
+            yield return null;
+            yield return ExitActions();
             Finish();
+        }
+
+        IEnumerator ExitActions()
+        {
+            Check(SidHousing.I.TestEnter(), "Enter home in free play");
+            yield return Until(() => SidLocationView.On && SidGame.I.Mode == SidGame.GameMode.Play, 8);
+            yield return Shot("house-actions");
+            var homeExit = Find("Exit house");
+            var labels = SidUI.RootRT.GetComponentsInChildren<Text>();
+            Check(homeExit && homeExit == SidLocationHud.I.ExitButton && homeExit.transform.parent == SidLocationHud.I.Dock &&
+                labels.Count(t => t.text == "Exit house") == 1 && !labels.Any(t => t.text == "Change house settings"),
+                "One Exit house action in the room controls and no settings prompt");
+            Press(homeExit, "Exit house");
+            yield return Until(() => !SidPlayer.I.InInterior && SidGame.I.Mode == SidGame.GameMode.Play, 8);
+            Check(!SidPlayer.I.InInterior && !SidLocationView.On, "Back outside");
+            yield return null;
+            SidVehicle.Player.Enter();
+            yield return null;
+            Press(Find("Drive around"), "Drive around in free play");
+            yield return new WaitForSecondsRealtime(.3f);
+            SidVehicle.Player.TestDrive(.45f, 0, 1);
+            yield return Shot("driving-actions");
+            var leave = Find("Get out of the car");
+            var destinations = Find("Destinations");
+            var park = Find("Park");
+            Check(leave && destinations && park && leave.transform.parent == destinations.transform.parent &&
+                leave.transform.parent == park.transform.parent && Mathf.Abs(leave.transform.position.y - destinations.transform.position.y) < 1 &&
+                SidUI.RootRT.GetComponentsInChildren<Text>().Count(t => t.text.StartsWith("Get out of the car")) == 1,
+                "One car exit beside Destinations and Park");
+            Press(leave, "Get out of the car");
+            yield return null; yield return null;
+            Check(!SidVehicle.Inside && !SidPlayer.I.InVehicle && !Find("Get out of the car"), "Driver back on foot");
+            SidVehicle.Player.Board(1);
+            yield return null; yield return null;
+            Check(!Find("Destinations") && !Find("Park"), "Passenger has no driving actions");
+            Press(Find("Get out of the car"), "Passenger exit");
+            Check(!SidVehicle.Inside && !SidPlayer.I.InVehicle, "Passenger back on foot");
         }
     }
 }

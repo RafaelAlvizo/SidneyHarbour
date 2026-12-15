@@ -22,7 +22,7 @@ namespace SidneyHarbor.Game
         CanvasGroup bubbleGroup;
         Image bubbleIcon; Text bubbleText; RectTransform bubbleBody;
         SidLocationView built;
-        SidInteractable bubbleFor;
+        SidInteractable bubbleFor, builtHouseExit;
         float bubbleAlpha, bubbleAt;
         internal Button ExitButton { get; private set; }
         internal readonly List<(Button button, SidLocationView.LocationAction action)> Actions = new List<(Button, SidLocationView.LocationAction)>();
@@ -60,14 +60,15 @@ namespace SidneyHarbor.Game
         const float QuietAlpha = 0.9f;
         CanvasGroup dockGroup;
 
-        void Build(SidLocationView v)
+        void Build(SidLocationView v, SidInteractable houseExit)
         {
             if (dock) Destroy(dock.gameObject);
             if (markerRoot) Destroy(markerRoot.gameObject);
             dock = null; dockGroup = null; ExitButton = null; Actions.Clear(); markerRoot = null; Markers.Clear();
             built = v;
-            if (!v) return;
-            BuildMarkers(v);
+            builtHouseExit = houseExit;
+            if (!v && !houseExit) return;
+            if (v) BuildMarkers(v);
             dock = SidUI.New("Location buttons", root);
             dock.anchorMin = dock.anchorMax = dock.pivot = new Vector2(1, 0); dock.anchoredPosition = new Vector2(-216, 32);      // beside the HUD's Phone button, on its row (SH-051: Phone at right 60, 140 wide)
             dockGroup = dock.gameObject.AddComponent<CanvasGroup>(); dockGroup.alpha = QuietAlpha;
@@ -78,7 +79,7 @@ namespace SidneyHarbor.Game
             fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             const float h = 50;
-            foreach (var id in v.actions)
+            foreach (var id in v ? v.actions : System.Array.Empty<string>())
             {
                 var a = SidLocationView.Find(id);
                 if (a == null) { Debug.LogWarning("location view: no handler for the action '" + id + "' (" + v.title + ")"); continue; }
@@ -86,12 +87,14 @@ namespace SidneyHarbor.Game
                 var b = SidDesign.Button(dock, a.label, () => SidLocationView.Run(a), a.primary ? SidDesign.ButtonKind.Primary : SidDesign.ButtonKind.Secondary, w, a.icon?.Invoke(), height: h);
                 Actions.Add((b, a));
             }
-            ExitButton = SidDesign.Button(dock, "Exit", () => SidLocationView.Leave(), SidDesign.ButtonKind.Secondary, 118, SidDesign.LeaveIcon, name: "Exit location", height: h, type: SidDesign.Type.LargeBodyBold);
+            ExitButton = SidDesign.Button(dock, houseExit ? "Exit house" : "Exit", () => SidLocationView.Leave(),
+                SidDesign.ButtonKind.Secondary, houseExit ? 184 : 118, SidDesign.LeaveIcon,
+                name: "Exit location", height: h, type: SidDesign.Type.LargeBodyBold);
             LayoutRebuilder.ForceRebuildLayoutImmediate(dock);
             dock.SetAsLastSibling();
 
             // the place and what to do here, as you come in
-            if (!string.IsNullOrEmpty(v.title) && SidHUD.I)
+            if (v && !string.IsNullOrEmpty(v.title) && SidHUD.I)
                 SidHUD.I.Toast(string.IsNullOrEmpty(v.hint) ? v.title : v.title + "  \u00b7  " + v.hint, v.accent, 3.5f);
         }
 
@@ -263,10 +266,14 @@ namespace SidneyHarbor.Game
         void LateUpdate()
         {
             var v = SidLocationView.Active; var g = SidGame.I;
-            if (v != built) Build(v);
-            bool playing = v && g && g.Mode == SidGame.GameMode.Play;
+            // Guest interiors can have a front door without a fixed location camera.
+            var houseExit = v ? (v.home != null ? v.exit : null) : SidHouseSecurity.CurrentExit;
+            if (v != built || houseExit != builtHouseExit) Build(v, houseExit);
+            var exit = v ? v.exit : houseExit;
+            bool playing = (v || houseExit) && g && g.Mode == SidGame.GameMode.Play;
             if (dock && dock.gameObject.activeSelf != playing) dock.gameObject.SetActive(playing);
-            if (ExitButton) ExitButton.interactable = v && v.exit;
+            if (ExitButton) ExitButton.interactable = exit && SidTutorial.Allows(exit);
+            foreach (var entry in Actions) entry.button.interactable = SidTutorial.AllowsAction(entry.action.id);
             if (dockGroup && playing)
             {
                 // quiet until the pointer comes near it
@@ -276,9 +283,9 @@ namespace SidneyHarbor.Game
 
             // the bubble over what the pointer is on
             var pl = SidPlayer.I; var cam = SidCamera.I ? SidCamera.I.cam : Camera.main;
-            var hover = playing && pl && cam && g.CanUseGameplayInput && SidPov.Click && !pl.IsSeated ? pl.Click.Hover : null;
+            var hover = playing && v && pl && cam && g.CanUseGameplayInput && SidPov.Click && !pl.IsSeated ? pl.Click.Hover : null;
             UpdateMarkers(v, playing, cam, pl, hover);
-            if (hover) ShowBubble(hover, cam);
+            if (hover && hover != houseExit) ShowBubble(hover, cam);
             else { bubbleAlpha = 0; bubbleFor = null; }
             float a = Mathf.MoveTowards(bubbleGroup.alpha, bubbleAlpha, Time.unscaledDeltaTime * (bubbleAlpha > 0 ? 12f : 8f));
             bubbleGroup.alpha = a;

@@ -58,6 +58,7 @@ namespace SidneyHarbor.Game
             // over a button, or dragging the view round with the other button: not a click on the world
             bool busy = !testing && (SidPov.PointerOverUI || Input.GetMouseButton(1) || Input.GetMouseButton(2));
             var ray = cam.ScreenPointToRay(mouse);
+            if (pressed && !busy && SidTutorial.WorldPress(ray)) { held = steering = false; return true; }
             // a location's fixed view looks in from outside the room: the ray starts where it enters the room (past the
             // hidden front wall and ceiling); off the room it is on nothing, or on the entrance planks (the way out)
             SidInteractable direct = null;
@@ -121,7 +122,7 @@ namespace SidneyHarbor.Game
                 hit = h; found = true; distance = gone + h.distance;
                 break;
             }
-            bool outdoors = !pl.InInterior && !pl.Indoors && !SidTutorial.Active;
+            bool outdoors = !pl.InInterior && !pl.Indoors;
             var area = outdoors && SidWorld.I ? SidWorld.I.NavigationArea : null;
             float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
             // the sea: the pointer is on the water, not on the sea bed under it
@@ -310,7 +311,7 @@ namespace SidneyHarbor.Game
                 radius = cc.radius * Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.z)), height = cc.height * Mathf.Abs(s.y),
                 // furniture edges are not stairs (SidPlayerNavigation.Move): indoors only rugs are stepped over
                 step = strict ? 0.1f : interior ? Mathf.Min(step, 0.12f) : step,
-                outdoors = !interior && SidWorld.I && !SidTutorial.Active, sea = SidWorld.I ? SidWorld.I.seaY : -1.7f,
+                outdoors = !interior && SidWorld.I, sea = SidWorld.I ? SidWorld.I.seaY : -1.7f,
                 wet = pl.Swimming || goalWater, strict = strict, hop = HopOver,
             };
         }

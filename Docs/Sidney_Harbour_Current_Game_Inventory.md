@@ -313,7 +313,7 @@ Realty sells houses: with a home of your own it opens the house chooser on your 
 | Ownership | One home per solo adventure. The first home uses a welcome deed: the cheapest cottage that fits is free, and a dearer one costs the difference. Confirming populates the rest of the neighbourhood. The player cannot pick a different solo lot afterwards, but can have a different house built on their lot (Harbour Homes Realty or the mailbox flyer), paying the difference |
 | Types in data | Primrose Cottage, 350 coins, cream. Sagebrook Cottage, 450, sage. Rosehip Cottage, 520, blush. A new life starts with 150 coins, so Primrose is free and the other two cost 100 and 170 |
 | Online | On every join, the player chooses a lot again. The saved house (type, furniture, paint, security) is shown on that lot. The solo lot in the save is kept. One player per lot. Leaving restores a neighbour house on that lot. Narrow lots that cannot fit every cottage stay as neighbour houses |
-| Entry | Own door with **E**. Online, the host checks privacy. **F** inside, by the front door, opens House security. **E** exits |
+| Entry | Own door with **E**. Online, the host checks privacy. Click **Exit house** in the room controls or use **E** at the front door |
 | Privacy | Public, Friends, Selected players, or Private (owner only). Separate switches for decorate, chores, closet, and other household use. Sitting is allowed to anyone who may enter. Switches start off for visitors. Older saves start as Public |
 | Interior | One generated interior per house, template version 1, described as 10.8 × 9.6 m. The room exists under the town and is enabled on entry. Dollhouse camera while decorating |
 | Starter furniture | 27 pieces listed in `sidney_plots.json` `starter`, including bed, sewing table, sink, stove, and fridge |
@@ -408,7 +408,7 @@ Player identity for permissions is an id (account id when signed in, otherwise a
 | Map | Phone Map tab | Click places, legend (activities, shops, apartments, taxi stands, landmarks, friends), route, taxi |
 | Noticeboard, shops, mailbox, kitchen | **E** on that object | Modal windows |
 | Minigames | From the sewing table, fishing spot, Rosa, Evelyn, or the sink | Full-screen or, for fishing, in-world with a bottom prompt |
-| House security / car security | **F** at the interior door / beside the owned car | Permission panels |
+| Car security | **F** beside the owned car | Car permissions |
 | Profile | Title chip, pause, phone Profile tab | Nametag, motto, portrait, life stats |
 
 ### How a player finds an action

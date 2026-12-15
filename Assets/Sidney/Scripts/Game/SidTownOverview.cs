@@ -83,7 +83,7 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I; var pl = SidPlayer.I;
             if (!g || !g.Started || !SidCamera.I || !pl) return "Town Overview opens once you're in town.";
-            if (SidTutorial.Active) return "Town Overview opens once you're in Sidney Harbour.";
+            if (SidTutorial.Active && !SidTutorial.TownAllowed) return "We’ll try Town view after visiting the bank.";
             if (g.Mode != SidGame.GameMode.Play) return "Close what's open first, then press C for Town Overview.";
             if ((pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside) && !SidCarCall.DrivingRoute(SidVehicle.Driving)) return "Town view is available on foot or during auto-drive.";
             if (pl.InInterior || pl.Indoors || SidHomeGarden.InGarden) return "Step outside to look over the town.";
@@ -157,6 +157,11 @@ namespace SidneyHarbor.Game
             SidCozyData.Load();
             wantFocus = SidCozyData.Roundabout + new Vector3(-32f, 0, 18f);
             wantYaw = StartYaw; wantPitch = StartPitch; wantDist = StartDistance;
+            if (SidTutorial.TownAllowed && SidHousing.I && SidHousing.I.Mine?.outside)
+            {
+                wantFocus = SidHousing.I.Mine.outside.position;
+                wantDist = 75f;
+            }
             openFocus = focus; openYaw = yaw;
             openT = 0; openPitch = pitch; openDist = dist; openFov = fov;
             active = true; returning = false; arriving = false; dragPan = pressing = false; busy = false;

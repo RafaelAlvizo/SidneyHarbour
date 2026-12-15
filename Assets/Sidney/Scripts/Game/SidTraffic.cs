@@ -145,7 +145,8 @@ namespace SidneyHarbor.Game
             if (!queues.TryGetValue(node, out var q)) queues[node] = q = new List<MonoBehaviour>();
             if (!crossings.TryGetValue(node, out var inside)) crossings[node] = inside = new List<Passage>();
             for (int i = inside.Count-1; i>=0; i--)
-                if (!inside[i].driver || !inside[i].driver.isActiveAndEnabled) inside.RemoveAt(i);
+                if (!inside[i].driver || !inside[i].driver.isActiveAndEnabled ||
+                    inside[i].driver is SidTrafficCar holder && (holder.Parked || holder.HeldJunction != node)) inside.RemoveAt(i);
             if (inside.Count == 0) Reserved.Remove(node); else Reserved[node] = inside[0].driver;
             for (int i = q.Count - 1; i >= 0; i--)
                 if (!q[i] || !q[i].isActiveAndEnabled || q[i] is SidTrafficCar npc && (npc.Parked || npc.To != node)) q.RemoveAt(i);

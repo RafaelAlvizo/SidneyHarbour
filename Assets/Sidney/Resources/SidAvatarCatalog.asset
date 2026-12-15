@@ -88,3 +88,33 @@ MonoBehaviour:
     hasBeard: 0
     height: 1.5
     notes: idle height 1.45 m, reach 0.42 m, ground offset 0.016, human scale 0.58, 30000 triangles; Idle@0.4 edge 0.31, Walk@0.0 edge 0.29, Walk@0.5 edge 0.30, Jog@0.25 edge 0.33, Sitting_Idle@0.3 edge 0.33; posture within 0.4 deg of Alex
+  - id: cozy_grandpa
+    name: Cozy Grandpa
+    resource: Avatars/Characters/cozy_grandpa
+    thumb: Avatars/Thumbs/cozy_grandpa
+    passportPortrait:
+    skinRef: {r: 0.8118, g: 0.6392, b: 0.4667, a: 1}
+    eyeRef: {r: 0.451, g: 0.298, b: 0.1824, a: 1}
+    hairRef: {r: 0.6745, g: 0.6392, b: 0.6196, a: 1}
+    beardRef: {r: 0.8353, g: 0.8039, b: 0.7843, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.53
+    notes: idle height 1.49 m, reach 0.41 m, ground offset 0.015, human scale 0.55, 28000 triangles; Idle@0.4 edge 0.28, Walk@0.0 edge 0.29, Walk@0.5 edge 0.28, Jog@0.25 edge 0.29, Sitting_Idle@0.3 edge 0.21; posture within 0.3 deg of Alex
+  - id: grandma_daisy
+    name: Grandma Daisy
+    resource: Avatars/Characters/grandma_daisy
+    thumb: Avatars/Thumbs/grandma_daisy
+    passportPortrait:
+    skinRef: {r: 0.9882, g: 0.7216, b: 0.5333, a: 1}
+    eyeRef: {r: 0.502, g: 0.3765, b: 0.3137, a: 1}
+    hairRef: {r: 0.6745, g: 0.6275, b: 0.5922, a: 1}
+    beardRef: {r: 0.6745, g: 0.6275, b: 0.5922, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.48
+    notes: idle height 1.46 m, reach 0.37 m, ground offset 0.015, human scale 0.52, 28000 triangles; Idle@0.4 edge 0.32, Walk@0.0 edge 0.33, Walk@0.5 edge 0.34, Jog@0.25 edge 0.35, Sitting_Idle@0.3 edge 0.35; posture within 0.2 deg of Alex

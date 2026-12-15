@@ -209,7 +209,7 @@ namespace SidneyHarbor.Game
             // Q / R or C here; on the way out the orbit starts afresh where the door leaves you.
             if (SidLocationView.Drive(this))
             {
-                HideBody(null); ApplyCutaway(false);
+                HideBody(null); ApplyCutaway(SidLocationView.Active.home != null);
                 dragTurn = false; turnLeft = 0; liftNow = 0; cutawayBlend = 0; garageBlend = 0; snapped = false;
                 return;
             }

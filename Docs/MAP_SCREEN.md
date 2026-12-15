@@ -3,9 +3,9 @@
 Implements the approved Map screen of the "Map v3" design package (35 files: an interactive React prototype, its styles and tokens, the
 illustrated town map and the ten building pictures) with Unity UI Toolkit, connected to the town, the player and the online session.
 
-**M** in town opens it. The illustrated town sits in a 1080 x 870 frame in the middle of the screen; the ten places you can travel to are
-listed either side of it and pinned on the map; the red marker is you. Drag to pan, scroll or press **+** / **−** to zoom, the pin button
-brings you back to the middle. Click a place, confirm in the pop-up, and you are taken to its doorstep. **Esc** or **M** closes it.
+Press **M** in town to open the map. Scroll the lists on either side to see more destinations. The red marker shows your location.
+Drag the map to pan, use the wheel or **+** / **−** to zoom, and click the pin button to recenter.
+Select a destination and confirm the trip. **Esc** or **M** closes the map. The mayor’s tour uses Town view for the trip home. The full map opens after you finish or skip the tour.
 
 ## The package, and what each part became
 
@@ -56,7 +56,9 @@ markers), `SidMapView`, `SidMapMarkers` and the taxi are as they were.
 * **The picture is the town.** `map.png` covers exactly the world rectangle the other maps use (`SidMapMarkers.World`): its streets are the
   game's streets at 4.19 px per metre. `SidMapScreen.ToMap` turns a world point into a point of the map canvas, so everything drawn on it
   is where it really is.
-* **Pins** are at each place's street door (`SidStore.DoorPosition`), read from the town while the screen is open:
+* **Pins** use street entrances for buildings and the activity coordinates for outdoor sights. Each time the screen opens,
+  it collects public entrances from `SidStore.All`, sights from `SidMapMarkers.Landmarks`, fishing locations and the park lawn.
+  Hovering a pin scrolls its entry into view. The original illustrated destinations keep their identifiers.
 
   | Design | In town (`SidStore` id) |
   |---|---|

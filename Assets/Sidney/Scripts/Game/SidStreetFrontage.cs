@@ -257,18 +257,23 @@ namespace SidneyHarbor.Game
                         trunk.radius = .14f; trunk.height = 1.9f; trunk.center = Vector3.up * .95f;
                     }
                     // A vehicle can cross the pavement through its own opening in the front hedge.
-                    var kerb = layout.TransformPoint(new Vector3(bayX, .55f, curb));
-                    foreach (var col in Physics.OverlapBox(kerb, new Vector3(1.78f * sx, .95f, .95f), root.rotation))
-                        if (col.GetComponentInParent<SidNeighbourYard>() && col.name.StartsWith("hedge")) col.gameObject.SetActive(false);
-                    if (open && sx > .92f && sz > .90f && SidTraffic.I && SidTraffic.I.carPrefabs.Length > 0)
+                    var drive = SidDriveway.Add(layout,bayX,.4f,curb,3.55f);
+                    if ((open || curb > 4.8f) && sx > .92f && sz > .90f && SidTraffic.I && SidTraffic.I.carPrefabs.Length > 0)
                     {
                         ulong number = (1UL << 32) | seed;
                         if (!SidTownCar.Find(SidTownCar.TownBit | number))
                         {
                             int model = SidTownCar.ModelFor((int)(seed % 997), SidTraffic.I.carPrefabs.Length);
-                            var go = Object.Instantiate(SidTownCar.Prefab(model), layout.TransformPoint(new Vector3(bayX, slabY + .024f, -2.15f)), root.rotation);
-                            go.transform.SetParent(layout, true);
-                            SidTownCar.Attach(go, number, model);
+                            var prefab = SidTownCar.Prefab(model);
+                            var bounds = SidVehiclePlacement.Measure(prefab.transform);
+                            bool apron = drive.TryBay(prefab.transform,bounds,out var pos,out var rot);
+                            var stall = layout.TransformPoint(new Vector3(bayX,slabY,-2.15f));
+                            if (apron || (open && SidVehiclePlacement.TryPose(prefab.transform,bounds,stall,root.eulerAngles.y,out pos,out rot,false)))
+                            {
+                                var go = Object.Instantiate(prefab,pos,rot);
+                                go.transform.SetParent(layout, true);
+                                SidTownCar.Attach(go, number, model);
+                            }
                         }
                     }
                 }
@@ -278,6 +283,7 @@ namespace SidneyHarbor.Game
                     float pavingDepth = Mathf.Max(.8f,curb);
                     Pave(layout, new Vector3(0,.144f,curb-pavingDepth*.5f), new Vector3(1.4f,.04f,pavingDepth),
                         Surface(ref pavers,new Color(.57f,.55f,.51f)));
+                    SidDriveway.Add(layout,3.4f,curb-pavingDepth,curb,3.05f);
                     Pave(layout, new Vector3(3.4f,.14f,curb-pavingDepth*.5f), new Vector3(3.05f,.04f,pavingDepth),
                         Surface(ref concrete,new Color(.66f,.65f,.61f)));
                 }

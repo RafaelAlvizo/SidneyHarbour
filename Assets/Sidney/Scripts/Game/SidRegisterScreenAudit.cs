@@ -561,15 +561,23 @@ namespace SidneyHarbor.Game
             SidLoginScreen.Current.Press("signup-button"); yield return Settle();
             Check(R != null && R.Email == "", "a new visit to Sign Up starts with a clean form");
 
-            // Esc: the open Country list first, then the whole gate
+            // Both UI input systems can dispatch the same escape. A draft survives both.
             R.Email = "esc@example.com"; R.Password = "1234567890"; R.Username = "Esc Tester";
             yield return Wait(0.2f);
             R.Country.Open(); yield return Wait(0.3f);
             Check(R.Country.IsOpen, "(the Country list is open)");
             Check(SidMenu.Back() && R != null && !R.Country.IsOpen, "Esc closes the Country list and keeps the registration screen");
-            Check(SidMenu.Back(), "a second Esc is handled by the title");
+            var draft = R;
+            Check(SidMenu.Back(), "a repeated Esc is consumed");
+            SidMenu.RefreshMain();
             yield return Settle();
-            Check(R == null && SidLoginScreen.Current == null && SidTitleScreen.Current != null, "...and closes the gate, back to the title");
+            Check(R && R == draft && R.Email == "esc@example.com" && R.Username == "Esc Tester" &&
+                R.Password == "1234567890", "registration details survive Escape and title refresh");
+            if (R) R.Press("back-button");
+            yield return Settle();
+            Check(SidLoginScreen.Current && SidMenu.Back(), "Back followed by Esc leaves the login screen");
+            yield return Settle();
+            Check(R == null && SidLoginScreen.Current == null && SidTitleScreen.Current != null, "the title is available again");
             SidTitleScreen.Current?.Press("login-button"); yield return Settle();
             Check(SidRegisterScreen.Current != null || SidLoginScreen.Current != null, "the title's Log In button opens the gate again");
 

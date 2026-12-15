@@ -653,6 +653,7 @@ namespace SidneyHarbor.Game
             G("fish_sole", "Rock sole", "Fish", 0, "Flat and well camouflaged.", new Color(0.6f, 0.55f, 0.45f), 22);
             G("fish_salmon", "Pink salmon", "Fish", 0, "A lucky catch off the pier!", new Color(0.85f, 0.55f, 0.5f), 48);
             G("fish_lingcod", "Lingcod", "Fish", 0, "A big one.", new Color(0.5f, 0.55f, 0.45f), 60);
+            G("butterfly", "Harbour butterfly", "Nature", 0, "A flutter of colour from the park.", new Color(.3f, .7f, .9f), 0);
             G("crab", "Dungeness crab", "Fish", 0, "Check its size before you keep it!", new Color(0.75f, 0.45f, 0.3f), 40);
             // quests
             G("quilt", "Finished quilt", "Quilts", 0, "Made with love at your sewing table.", new Color(0.85f, 0.6f, 0.55f), 120);
