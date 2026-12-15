@@ -344,9 +344,9 @@ namespace SidneyHarbor.Game
         public const string Hint = "Click to walk · Click the register, the pastry case or the menu board to use them · Exit to leave · M map · B actions · Esc menu";
         Text hint;
 
-        /// <summary>The HUD's two turn arrows turn the Follow camera and its "Town view" button opens Town Overview; here
-        /// there is nothing to turn and no town to look over, so they step aside, and the hint line says what this room
-        /// has instead.  Leaving hands them all back to the HUD.</summary>
+        /// <summary>The HUD's "Town view" button opens Town Overview; here there is no town to look over, so it steps
+        /// aside, and the hint line says what this room has instead.  Leaving hands them back to the HUD.  (The HUD's
+        /// turn arrows are Town view's own since SH-053: they are not on the screen here or in the street.)</summary>
         void TurnButtons(bool shown)
         {
             if (!SidHUD.I) return;
@@ -365,12 +365,6 @@ namespace SidneyHarbor.Game
             {
                 if (hint.text == Hint) hint.text = "";         // (empty: the HUD writes its own hint again)
                 hint = null;
-            }
-            // (switched off outright, whatever they look like: the HUD only ever shows and hides the row they stand in)
-            foreach (var name in new[] { "View controls/Button Turn left", "View controls/Button Turn right" })
-            {
-                var b = SidHUD.I.transform.Find(name);
-                if (b && b.gameObject.activeSelf != shown) b.gameObject.SetActive(shown);
             }
         }
     }

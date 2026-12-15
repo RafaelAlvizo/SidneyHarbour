@@ -28,7 +28,6 @@ namespace SidneyHarbor.Game
         /// <summary>In the air after a jump or off a ledge.</summary>
         public bool Airborne => airborne;
         public const float SwimDepth = 0.08f;      // how far the root sits below the water surface while swimming
-        float strokeDist;
         Vector3 safeDry, safeWater;
         bool hasDry, hasWater;
         SidBoat standingBoat;
@@ -355,6 +354,7 @@ namespace SidneyHarbor.Game
                     if (shoreClimb) ledge = landing;
                 }
             }
+            else if (Swimming) Shore.Tick();                 // (looking the sea over meanwhile, so the button answers at once)
             if (ShakingHands) wish = HandshakeStep();
             float targetSpeed = wish.magnitude * (run && !Indoors && !ShakingHands ? jogSpeed : walkSpeed * (Indoors ? 0.85f : 1f));
             speedNow = Mathf.MoveTowards(speedNow, targetSpeed, (targetSpeed > speedNow ? 6f : 9f) * Time.deltaTime);
@@ -655,8 +655,8 @@ namespace SidneyHarbor.Game
             Swimming = on;
             if (on) standingBoat = null;
             body?.Swim(on);
-            if (on) { vy = 0; airborne = false; body?.SetGrounded(true); strokeDist = 0; SidAudio.SwimEnter(); }
-            else { shore?.Cancel(); SidAudio.SwimStop(); }       // out of the water: no stroke rings on, no route is left over
+            if (on) { vy = 0; airborne = false; body?.SetGrounded(true); SidAudio.SwimEnter(); }
+            else { shore?.Leave(); SidAudio.SwimStop(); }        // out of the water: no water sound rings on, no route is left over
         }
 
         void RememberBoatSupport()
@@ -734,9 +734,8 @@ namespace SidneyHarbor.Game
             safeWater = transform.position; hasWater = true;
             body?.Move(speedNow);
             if (body && body.animator) body.animator.speed = 1;
-            strokeDist += speedNow * dt;
-            // a stroke's sound each stroke's length of water (one at a time: SidAudio.SwimStroke), none while floating still
-            if (strokeDist > 1.6f && speedNow > 0.4f && SidAudio.SwimStroke()) strokeDist = 0;
+            // the water's sound follows the swimmer: louder the harder they swim, silent while they float still
+            SidAudio.SwimMove(speedNow > 0.3f ? 0.45f + 0.55f * Mathf.InverseLerp(0.3f, 2.9f, speedNow) : 0);
             Target = null;
             if (climbPressed)
             {

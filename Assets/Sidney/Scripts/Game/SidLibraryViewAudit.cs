@@ -166,7 +166,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.5f);
             var clear0 = Cam.cam.clearFlags; var bg0 = Cam.cam.backgroundColor; bool occ0 = Cam.cam.useOcclusionCulling;
             Check(!view.Active && Cam.mode == SidCamera.CamMode.Follow && SidClickMove.Areas == null, "on the street the camera is the Follow camera (no fixed view, no click areas)");
-            Check(turns.Length == 2 && turns.All(t => t.alpha > 0.5f && t.blocksRaycasts), "on the street the HUD's turn arrows are there");
+            Check(turns.Length == 2 && turns.All(t => !t.gameObject.activeInHierarchy), "on the street the HUD shows no turn arrows (they are Town view's own)");
             var townView = hudRoot.Find(SidLibraryView.TownViewButton);
             Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponentInChildren<Text>().text == "Town view", "and so is its \"Town view\" button");
 
@@ -454,7 +454,7 @@ namespace SidneyHarbor.Game
             Check(partR.All(r => r && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) && opens.All(o => o && !o.gameObject.activeSelf) && windowViews.All(r => !r.forceRenderingOff)
                 && !room.GetComponentsInChildren<Renderer>(true).Any(r => r.forceRenderingOff), when + ": the room is whole again (ceiling, front wall, windows, notice board)");
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
-            Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable), when + ": the HUD's turn arrows are back");
+            Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable && !t.gameObject.activeInHierarchy), when + ": the turn arrows are the HUD's again (shown in Town view only)");
             var townView = SidHUD.I.transform.Find(SidLibraryView.TownViewButton);
             Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponent<Button>().interactable && townView.GetComponentInChildren<Text>().text == "Town view", when + ": the \"Town view\" button is back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");

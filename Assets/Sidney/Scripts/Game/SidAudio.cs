@@ -8,7 +8,7 @@ namespace SidneyHarbor.Game
     public class SidAudio : MonoBehaviour
     {
         public static SidAudio I;
-        AudioSource music, sfx, ui, steps, swim;
+        AudioSource music, sfx, ui, steps, swim, plunge;
         readonly Dictionary<string, AudioSource> amb = new Dictionary<string, AudioSource>();
         // Ambience fades describe the world (near the sea, indoors, raining...), independently
         // of the player's volume.  Keeping that level separate lets a settings change rescale
@@ -30,8 +30,10 @@ namespace SidneyHarbor.Game
         public bool MusicPlaying => music && music.isPlaying;
         /// <summary>Where the theme is in its loop, seconds; a swimming sound is sounding (the checks).</summary>
         public float MusicTime => music ? music.time : 0;
-        public bool SwimPlaying => swim && swim.isPlaying;
-        int previousStroke = -1; float strokeAt = -9, swimFade = 1;
+        public bool SwimPlaying => (swim && swim.isPlaying && swimLevel > 0.01f) || (plunge && plunge.isPlaying);
+        /// <summary>How loud the water's sound is just now, 0 to 1 (the checks).</summary>
+        public float SwimLevel => swimLevel;
+        bool inWater; float swimLevel, swimWant, plungeFade = 1; int swimFrame = -99;
         readonly Calls birds = new Calls(13, 27, 2, 5);
         readonly Calls crickets = new Calls(18, 34, 3, 7);
         readonly Calls surf = new Calls(5, 12, 3, 6);
@@ -77,7 +79,7 @@ namespace SidneyHarbor.Game
             if (I) return;
             var go = new GameObject("Sidney Audio"); DontDestroyOnLoad(go);
             I = go.AddComponent<SidAudio>();
-            I.music = I.Src(true); I.sfx = I.Src(false); I.ui = I.Src(false); I.swim = I.Src(false);
+            I.music = I.Src(true); I.sfx = I.Src(false); I.ui = I.Src(false); I.swim = I.Src(true); I.plunge = I.Src(false);
             var feet = new GameObject("Footsteps");
             feet.transform.SetParent(go.transform, false);
             I.steps = feet.AddComponent<AudioSource>(); I.steps.playOnAwake = false;
@@ -125,7 +127,7 @@ namespace SidneyHarbor.Game
             source.Play();
         }
 
-        void Update() { PlayTheme(); FadeSwim(); ApplySettings(); }
+        void Update() { PlayTheme(); SwimSound(); ApplySettings(); }
 
         /// <summary>The one theme, looping.  Started once (it fades in over a few seconds) and looked after from here,
         /// not from the world's tick, so it also plays where the world stands still: menus, minigames, a paused game.</summary>
@@ -141,38 +143,49 @@ namespace SidneyHarbor.Game
         }
 
         // ---------------------------------------------------------------- swimming (SH-053)
-        /// <summary>Slipping into the water.</summary>
+        // The water's sound is one loop of soft strokes (swim_loop: Tools/art_scripts/audio/cozy_jazz.py) on a source of
+        // its own.  It fades in as the swimmer moves and out as they stop, so nothing starts with a splash, nothing is
+        // laid over itself however fast they swim, and it is gone within a breath of leaving the water.
+        /// <summary>Slipping into the water: one soft plunge.</summary>
         public static void SwimEnter()
         {
             if (!I) return;
+            I.inWater = true; I.swimWant = 0; I.swimFrame = Time.frameCount;
             var c = Clip("swim_enter"); if (!c) return;
-            I.swim.Stop(); I.swimFade = 1; I.swim.pitch = 1;
-            I.swim.clip = c; I.swim.volume = SidSave.Settings.sfx * 0.5f; I.swim.Play();
-            I.strokeAt = Time.unscaledTime;
+            I.plunge.Stop(); I.plungeFade = 1;
+            I.plunge.clip = c; I.plunge.volume = SidSave.Settings.sfx * 0.4f; I.plunge.Play();
         }
-        /// <summary>One stroke: water pushed aside.  One of three, never the same twice running, on a source of its own
-        /// that plays one at a time, so strokes never pile up however fast you swim.  False when it is too soon after
-        /// the last one.</summary>
-        public static bool SwimStroke(float vol = 0.34f)
+        /// <summary>Each frame in the water: how hard the swimmer is swimming, 0 (floating still) to 1.</summary>
+        public static void SwimMove(float effort)
         {
-            if (!I || Time.unscaledTime - I.strokeAt < 0.7f) return false;
-            int index = (I.previousStroke + Random.Range(1, 3)) % 3;
-            var c = Clip("swim_stroke_" + index); if (!c) return false;
-            I.previousStroke = index; I.strokeAt = Time.unscaledTime;
-            I.swim.Stop(); I.swimFade = 1;
-            I.swim.pitch = Random.Range(.94f, 1.05f);
-            I.swim.clip = c; I.swim.volume = SidSave.Settings.sfx * vol * Random.Range(.85f, 1f); I.swim.Play();
-            return true;
+            if (!I) return;
+            I.inWater = true; I.swimWant = Mathf.Clamp01(effort); I.swimFrame = Time.frameCount;
         }
-        /// <summary>Out of the water: whatever swimming sound is still ringing dies away at once (a short fade, no click).</summary>
-        public static void SwimStop() { if (I && I.swim.isPlaying) I.swimFade = 0.999f; }
-        void FadeSwim()
+        /// <summary>Out of the water: whatever water sound is still sounding dies away at once (a short fade, no click).</summary>
+        public static void SwimStop() { if (I) { I.inWater = false; I.swimWant = 0; } }
+        void SwimSound()
         {
-            if (swimFade >= 1 || !swim.isPlaying) return;
-            float before = swimFade;
-            swimFade = Mathf.MoveTowards(swimFade, 0, Time.unscaledDeltaTime / 0.12f);
-            if (swimFade <= 0) { swim.Stop(); swimFade = 1; return; }
-            swim.volume *= swimFade / before;
+            float dt = Time.unscaledDeltaTime;
+            // (nobody has spoken for the swimmer for a few frames: a window is open, the game is paused; the water falls quiet)
+            float want = inWater && Time.frameCount - swimFrame <= 3 ? swimWant : 0;
+            swimLevel = Mathf.MoveTowards(swimLevel, want, (!inWater ? 7f : want > swimLevel ? 2.2f : 1.4f) * dt);
+            if (swimLevel > 0.001f)
+            {
+                if (!swim.clip) { swim.clip = Clip("swim_loop"); swim.loop = true; }
+                if (swim.clip && !swim.isPlaying)
+                {
+                    // (not from the same stroke every time)
+                    swim.pitch = Random.Range(.96f, 1.04f); swim.time = Random.Range(0f, swim.clip.length * 0.9f); swim.Play();
+                }
+                swim.volume = SidSave.Settings.sfx * 0.34f * swimLevel;
+            }
+            else if (swim.isPlaying) swim.Stop();
+            if (!inWater && plunge.isPlaying)
+            {
+                plungeFade = Mathf.MoveTowards(plungeFade, 0, 7f * dt);
+                plunge.volume = SidSave.Settings.sfx * 0.4f * plungeFade;
+                if (plungeFade <= 0) plunge.Stop();
+            }
         }
 
         /// <summary>Apply the saved category levels to every live source now.  Update also calls this so sources

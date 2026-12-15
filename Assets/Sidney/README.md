@@ -136,7 +136,7 @@ A new life starts without a house: explore the green lots and build the cottage 
 * Text chat, plus push-to-talk voice that comes from the speaker's avatar in 3D.
 
 ### Audio
-Everything is synthesised: one slow jazz theme that plays throughout the game (`Tools/art_scripts/audio/cozy_jazz.py`), sea, birdsong, crickets, rain and town ambience, and the effects.
+Everything is synthesised: one slow jazz tune that plays throughout the game (`Tools/art_scripts/audio/cozy_jazz.py`: a 32-bar tune, a chorus of piano and one of guitar improvised by the script, walking bass, brushes), sea, birdsong, crickets, rain and town ambience, and the effects. The same script makes the soft notes that took the bells' place (`complete_cozy`, `ui_chime`, `chime_soft`) and the water's sound while swimming (`swim_loop`, `swim_enter`).
 
 ## How it's made
 

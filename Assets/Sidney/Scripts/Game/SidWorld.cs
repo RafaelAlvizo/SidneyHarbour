@@ -160,6 +160,7 @@ namespace SidneyHarbor.Game
             parkLawn = Poi("npc_spot", "park_lawn").V3("pos");
             seaY = layout.F("seaY", -1.7f);
             NavigationArea = new SidNavigationArea(layout.L("bounds"), FindObjectsByType<MeshFilter>(FindObjectsSortMode.None));
+            SidWharfDeck.Ensure(seaY);                 // the floating deck beside the wharf and its gangway are solid (SH-053)
             if (!sun) sun = FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
             // last, so the cottage footprint and the sea level are known when it sets up its shelters
             weather = GetComponent<SidWeather>(); if (!weather) weather = gameObject.AddComponent<SidWeather>();

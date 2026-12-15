@@ -98,7 +98,7 @@ Your personal car parks near your home. Press **E** at the driver’s door of yo
 
 **Shared cars online.** Only the owner drives a personal car. Once a player takes the wheel, friends can press **E** to take a passenger seat and get out when the car stops. Passengers stay seated when the driver gets out. Public cars are available to any player, and the host assigns each seat. Multiplayer assigns a home lot for each visit. You arrive at its front door and your personal car parks nearby. Your single-player address stays in your save. Cars stop for friends on foot. A moving car can knock a friend over, and a slow car nudges them along.
 
-Red crabs scuttle along the beach. Walk up and press **E** to pick one up. Surf follows the shoreline, birds and evening crickets favour leafy neighbourhoods, and the soundtrack, one slow jazz theme, plays throughout the game: in town, indoors, in menus and in the minigames.
+Red crabs scuttle along the beach. Walk up and press **E** to pick one up. Surf follows the shoreline, birds and evening crickets favour leafy neighbourhoods, and the soundtrack, one slow jazz tune for a small group (vibraphone, electric piano, guitar, walking bass and brushes; the tune, two improvised choruses and the tune again, six and a half minutes before it comes round), plays throughout the game: in town, indoors, in menus and in the minigames.
 
 Choose your playable character during creation or at the wardrobe. **C** switches camera views; **B** opens actions and gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** opens the journal.
 
@@ -136,7 +136,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | Click a person or thing | Walk up to it and talk, use, sit, open the door, get in |
 | Hold the button | Keep walking after the pointer |
 | Double click | Hurry there (longer trips are jogged anyway) |
-| Right-drag · Q / R | Turn the view (or the arrows at the bottom right) |
+| Right-drag · Q / R | Turn the view |
 | Wheel | Zoom the view in and out |
 | C | Camera view: Town Overview (C again, or Esc, comes back to Follow) |
 | W A S D · E · Space | The keys still walk, use and jump |
@@ -145,7 +145,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | --- | --- |
 | C · Esc · the View button | Back to the Follow view, down by your character |
 | Drag · W A S D / arrows | Pan across the town (Shift: faster) |
-| Right-drag · Q / R | Turn the view (drag up and down to tilt it) |
+| Right-drag · Q / R · the arrows at the sides of the screen | Turn the view (drag up and down to tilt it). The side arrows are Town view's own: they are on the screen only while it is open |
 | Wheel · + / - | Zoom in and out (only as far out as the town still reads well) |
 | Click a building | What you can do there: go into a shop; at your house go in, decorate or go to the front door; a neighbour's house just shows who lives there |
 | Camera menu | The panel at the bottom right: turn left / right, the compass (click: face north), Back to me |
