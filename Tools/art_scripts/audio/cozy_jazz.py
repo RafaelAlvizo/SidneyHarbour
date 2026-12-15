@@ -15,13 +15,17 @@
                  (1.6 kHz, struck hard); now two low, round notes, like a soft wooden block: no ring.
   chime_soft     picking something up, a small success.  It was a glockenspiel note (1 kHz); now two felted
                  mallet notes going up, low and short.
-                 (Both keep their file names, so every place in the game that played the bell now plays these.)
+  phone          the phone coming up, a call, a message.  It was a glockenspiel note too (1.6 kHz); now one soft
+                 low note that slides up a little, like a thumb on a wooden bar.
+  coin           coins earned or spent.  It was the highest of the bells (2 kHz); now three felted notes running
+                 up, quick and low: a small purse of them, not a till.
+                 (All four keep their file names, so every place in the game that played a bell now plays these.)
   swim_loop      moving through the water: a seamless loop of soft strokes.  Water sounds are made of bubbles
                  (van den Doel, "Physically based models for liquid sounds"): each stroke is a few hundred of
                  them, the big slow ones of water folded over and the small quick ones of drops falling back.
   swim_enter     slipping into the water (the same bubbles: a soft plunge and what rises after it).
 
-    python cozy_jazz.py [out dir] [sfx] [music] [bars=N]
+    python cozy_jazz.py [out dir] [sfx] [music] [bars=N] [only=name,name]
         ->  <out>/*.ogg   (default: Assets/Sidney/Resources/Audio of this project)
 """
 import os
@@ -838,6 +842,30 @@ def soft_pick():
     return x
 
 
+def soft_phone():
+    """phone: one round note that slides up a fourth as it sounds (E4 to A4) and is gone in a third of a second."""
+    n = int(SR * 0.5)
+    t = np.arange(n) / SR
+    f = hz(64) * (hz(69) / hz(64)) ** (np.clip(t / 0.10, 0, 1) ** 0.7)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    y = np.sin(ph) + 0.12 * np.sin(2 * ph) * np.exp(-t / 0.05) + 0.20 * np.sin(0.5 * ph)
+    y *= np.sin(np.pi / 2 * np.minimum(1, t / 0.018)) ** 2 * np.exp(-t / 0.12)
+    y = tilt(y, 1100, 9)
+    return y * np.minimum(1, (n - np.arange(n)) / (SR * 0.1))
+
+
+def soft_coin():
+    """coin: three felted notes running up a chord (A4, C#5, E5), a fifteenth of a second apart, the last left a moment longer."""
+    n = int(SR * 0.75)
+    x = np.zeros((n, 2))
+    for when, m, vel, ring, p in ((0.0, 69, 0.72, 0.10, -0.12), (0.068, 73, 0.84, 0.10, 0.0), (0.136, 76, 1.0, 0.17, 0.12)):
+        s = pan(felt(m, 0.55, vel, attack=0.010, ring=ring), p)
+        i = int(when * SR)
+        x[i:i + len(s)] += s[:n - i]
+    x = room(tilt(x, 1300, 9), wet=0.15, size=0.9, damp=3000)
+    return x * np.minimum(1, (n - np.arange(n)) / (SR * 0.15))[:, None]
+
+
 # ---------------------------------------------------------------- water
 def bubble_cloud(n, times, radii, loud, wrap=True):
     """Bubbles (van den Doel 2005): each one a sine that dies away, higher for a smaller bubble (3 / radius Hz) and
@@ -928,10 +956,20 @@ def swim_enter():
 if __name__ == '__main__':
     want = {a for a in ARGS if a in ('sfx', 'music')}
     limit = next((int(a.split('=')[1]) for a in ARGS if a.startswith('bars=')), None)
+    only = next((a.split('=')[1].split(',') for a in ARGS if a.startswith('only=')), None)
+    if only:
+        made = {'complete_cozy': (complete_cozy, 0.62, 0.5), 'ui_chime': (soft_notice, 0.62, 0.5), 'chime_soft': (soft_pick, 0.62, 0.5),
+                'phone': (soft_phone, 0.62, 0.5), 'coin': (soft_coin, 0.62, 0.5), 'swim_loop': (swim_loop, 0.55, 0.6), 'swim_enter': (swim_enter, 0.6, 0.5)}
+        for name in only:
+            make, peak, quality = made[name]
+            write(name, make(), peak=peak, quality=quality)
+        sys.exit(0)
     if not want or 'sfx' in want:
         write('complete_cozy', complete_cozy(), peak=0.62)
         write('ui_chime', soft_notice(), peak=0.62)
         write('chime_soft', soft_pick(), peak=0.62)
+        write('phone', soft_phone(), peak=0.62)
+        write('coin', soft_coin(), peak=0.62)
         write('swim_loop', swim_loop(), peak=0.55, quality=0.6)
         write('swim_enter', swim_enter(), peak=0.6)
     if not want or 'music' in want:

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace SidneyHarbor.Game
 {
@@ -96,8 +97,8 @@ namespace SidneyHarbor.Game
             Check(!Resources.Load<AudioClip>("Audio/bell"), "the bell is gone from the game");
             Check(SidAudio.Clip(SidAudio.Done), "the cosy completion sound is in (" + SidAudio.Done + ")");
             Check(SidAudio.Clip("swim_loop") && SidAudio.Clip("swim_enter") && !Resources.Load<AudioClip>("Audio/swim_stroke_0"), "the water's sounds are in (the loop of strokes, slipping in), the old strokes are gone");
-            // the two sounds that were glockenspiel notes (1.6 kHz and 1 kHz): low and round now
-            foreach (var name in new[] { "ui_chime", "chime_soft" })
+            // the sounds that were glockenspiel notes (1 kHz to 2 kHz): low and round now
+            foreach (var name in new[] { "ui_chime", "chime_soft", "phone", "coin" })
             {
                 float pitch = Pitch(SidAudio.Clip(name));
                 if (pitch < 0) Info(name + ": its samples cannot be read here");
@@ -117,6 +118,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(2);
             if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; Info("the guided tour was put away"); }
             yield return Arrows();
+            yield return Local();
             Check(SidAudio.I.MusicPlaying && sources.Count(s => s.isPlaying && s.clip && s.clip.name.StartsWith("music_")) == 1, "in town: the theme plays, and nothing else over it");
 
             // ---- a kit cottage: one room per view
@@ -145,6 +147,7 @@ namespace SidneyHarbor.Game
                 yield return Until(() => Playing && Housing.InsideHouse, 8);
                 yield return new WaitForSecondsRealtime(1);
                 Check(Housing.InsideHouse, "inside the cottage");
+                yield return Chores();
                 float musicIn = SidAudio.I.MusicTime;
                 Check(SidAudio.I.MusicPlaying && (musicIn > musicAt || musicIn < 1f), "the soundtrack plays on through the front door (" + musicAt.ToString("F1") + " s -> " + musicIn.ToString("F1") + " s)");
                 var f = lot.frame; var view = f.GetComponent<SidRoomView>(); var layout = f.GetComponent<SidInteriorLayout>();
@@ -170,6 +173,8 @@ namespace SidneyHarbor.Game
                 yield return Until(() => Playing && !Housing.InsideHouse, 8);
                 yield return new WaitForSecondsRealtime(1);
                 Check(SidAudio.I.MusicPlaying, "the soundtrack plays on out of the door");
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(!SidPhoneScreen.ChoresCanOpen && !SidPhoneScreen.ChoresOpen, "out of the house the quest card is no button and no list hangs under it");
             }
             else Check(false, "the cottage is built");
 
@@ -295,6 +300,100 @@ namespace SidneyHarbor.Game
             float camYaw = SidCamera.I.yaw; right.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return new WaitForSecondsRealtime(0.6f);
             Check(Mathf.Abs(Mathf.DeltaAngle(camYaw, SidCamera.I.yaw)) < 1f, "the arrows have no hold on the walking camera");
+        }
+
+        /// <summary>Inside a shop the room is the whole picture: no Town view button, no street map, no quest card; the
+        /// room's Exit, the clock and the Phone button stay.  All of it comes back in the street.</summary>
+        IEnumerator Local()
+        {
+            var store = SidStore.Get(SidStitchery.StoreId);
+            var door = store ? SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target && SidRoom.Of(i.target) == store.room && !SidRoom.Of(i.transform)) : null;
+            Check(store && door, "the Stitchery and its street door are there");
+            if (!store || !door) yield break;
+            var hud = SidHUD.I; var map = hud.transform.Find("Minimap");
+            Game.PlaceAt(new SidSpawn { pos = store.outside.position, yaw = store.outside.eulerAngles.y + 180 });
+            yield return new WaitForSecondsRealtime(2.5f);
+            var card = SidPhoneScreen.Element("Quest");
+            Check(!SidHUD.InLocal && hud.viewButton.gameObject.activeInHierarchy && map && map.gameObject.activeInHierarchy && !SidPhoneScreen.QuestAway,
+                "on the street: Town view, the street map and the quest card are on the screen");
+            // (the till's own guidance is a goal: put one in hand and the card must stay in the shop)
+            Check(!SidPhoneScreen.ChoresCanOpen && SidPhoneScreen.Press("quest") && !SidPhoneScreen.ChoresOpen, "on the street the quest card is no button (the list is for home)");
+            Game.Interact(door);
+            yield return Until(() => Player.InInterior && Playing, 8);
+            yield return new WaitForSecondsRealtime(1.5f);
+            Check(Player.InInterior && SidRoom.Current == store.room && SidHUD.InLocal, "inside the Stitchery");
+            Check(!hud.viewButton.gameObject.activeInHierarchy, "in the shop: no Town view button");
+            Check(map && !map.gameObject.activeInHierarchy, "in the shop: no street map");
+            bool goal = SidQuests.Current().Has;
+            Info("the quest card reads: " + (SidPhoneScreen.TextOf("Quest text") ?? "(nothing)") + (goal ? " (a goal in hand)" : " (the chores' reminder)"));
+            if (goal) Check(!SidPhoneScreen.QuestAway, "in the shop, with a goal in hand, the card stays to say what to do next");
+            else Check(SidPhoneScreen.QuestAway && card != null && card.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden, "in the shop: the chores' card is not on the screen");
+            var view = FindObjectsByType<SidFixedRoomView>(FindObjectsSortMode.None).FirstOrDefault(v => v && v.Active);
+            Check(view && view.ExitButton && view.ExitButton.gameObject.activeInHierarchy, "the shop's own Exit button stays");
+            Check(SidPhoneScreen.HudShowing && SidPhoneScreen.ButtonShowing, "and so do the clock and the Phone button");
+            yield return PanelShot("06-hud-in-the-shop");
+            if (view && view.ExitDoor) Game.Interact(view.ExitDoor); else Game.PlaceAt(new SidSpawn { pos = store.outside.position, yaw = store.outside.eulerAngles.y + 180 });
+            yield return Until(() => !Player.InInterior && Playing, 8);
+            yield return new WaitForSecondsRealtime(2f);
+            Check(!SidHUD.InLocal && hud.viewButton.gameObject.activeInHierarchy && map && map.gameObject.activeInHierarchy && !SidPhoneScreen.QuestAway
+                && card.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Visible, "back in the street they are all on the screen again");
+        }
+
+        /// <summary>At home a click on the quest card opens the chores still to do under it: one row each, as wide as the
+        /// card; a chore done takes its row away; a second click shuts it.</summary>
+        IEnumerator Chores()
+        {
+            yield return new WaitForSecondsRealtime(0.8f);
+            int left = SidChores.TodayCount - SidChores.DoneCount;
+            Check(left > 0, "today has chores still to do (" + left + ")");
+            Check(SidPhoneScreen.ChoresCanOpen && !SidPhoneScreen.ChoresOpen, "at home the quest card is a button, and its list is shut");
+            var card = SidPhoneScreen.Element("Quest"); var list = SidPhoneScreen.Element("Chore list");
+            Check(card != null && list != null && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, "nothing hangs under the card yet");
+            if (card == null || list == null) yield break;
+            SidPhoneScreen.Press("quest");
+            yield return Until(() => SidPhoneScreen.ChoresOpen && SidPhoneScreen.Animating == 0, 5);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.Flex && list.resolvedStyle.opacity > 0.95f, "a click on the card opens the list");
+            int rows = SidPhoneScreen.ChoreRows;
+            Check(rows == left, "one row for each chore still to do (" + rows + " rows, " + left + " chores)");
+            var titles = list.Query<UnityEngine.UIElements.Label>(className: "chore__title").ToList().Select(l => l.text).ToList();
+            Check(titles.SequenceEqual(SidChores.Today().Where(c => !SidChores.IsDone(c.id)).Select(c => c.title)), "they are today's chores, in the board's order (" + string.Join(", ", titles) + ")");
+            var lb = list.worldBound; var cb = card.worldBound;
+            Check(lb.yMin >= cb.yMax - 1 && lb.yMin - cb.yMax < 40 && Mathf.Abs(lb.xMin - cb.xMin) < 2 && Mathf.Abs(lb.width - cb.width) < 2,
+                "the list hangs just under the card and is as wide as it (card " + cb.xMin.ToString("F0") + ".." + cb.xMax.ToString("F0") + " down to " + cb.yMax.ToString("F0") + "; list " + lb.xMin.ToString("F0") + ".." + lb.xMax.ToString("F0") + " from " + lb.yMin.ToString("F0") + " to " + lb.yMax.ToString("F0") + ")");
+            var rowBoxes = list.Query(className: "chore").ToList().Select(r => r.worldBound).ToList();
+            Check(rowBoxes.Count == rows && rowBoxes.All(r => r.xMin >= lb.xMin && r.xMax <= lb.xMax && r.yMin >= lb.yMin && r.yMax <= lb.yMax && r.height > 30), "every row lies inside the list");
+            float tall = lb.height;
+            yield return PanelShot("07-chores-list-at-home");
+            // one chore done: one row fewer, a shorter list
+            var done = SidChores.Today().First(c => !SidChores.IsDone(c.id));
+            SidChores.MarkDone(done.id);
+            yield return Until(() => SidPhoneScreen.ChoreRows == left - 1, 5);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(SidPhoneScreen.ChoreRows == left - 1 && list.worldBound.height < tall - 20, "with " + done.title + " done its row is gone and the list is shorter (" + tall.ToString("F0") + " -> " + list.worldBound.height.ToString("F0") + ")");
+            SidPhoneScreen.Press("quest");
+            yield return Until(() => !SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, 5);
+            Check(!SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, "a second click shuts it");
+        }
+
+        /// <summary>A picture of the phone HUD's panel (the quest card, the clock, the Phone button and what hangs from
+        /// them), drawn at the design's 1920 x 1080 on a plain ground.</summary>
+        IEnumerator PanelShot(string name)
+        {
+            var stage = SidPhoneScreen.Stage;
+            var settings = stage != null && stage.panel is UnityEngine.UIElements.IRuntimePanel runtime ? runtime.panelSettings : null;
+            if (!settings || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { Info(name + ": no picture (the panel cannot be drawn here)"); yield break; }
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
+            bool clear = settings.clearColor; var ground = settings.colorClearValue;
+            settings.targetTexture = rt; settings.clearColor = true; settings.colorClearValue = new Color(0.78f, 0.72f, 0.60f, 1);
+            yield return null; yield return null; yield return new WaitForSecondsRealtime(0.4f);
+            var active = RenderTexture.active; RenderTexture.active = rt;
+            var t = new Texture2D(1920, 1080, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t.Apply();
+            RenderTexture.active = active;
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), t.EncodeToPNG()); Destroy(t);
+            settings.targetTexture = null; settings.clearColor = clear; settings.colorClearValue = ground;
+            yield return null; yield return null;
+            rt.Release(); Destroy(rt);
         }
 
         /// <summary>Walks the player the way <paramref name="dir"/> (world) for a while, with the movement keys.</summary>

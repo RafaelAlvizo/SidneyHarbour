@@ -138,6 +138,26 @@ namespace SidneyHarbor.Game
         RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview;
         /// <summary>How far above the bottom of the screen the row of view buttons stands ("Town view", and "Go to Shore" in the middle).</summary>
         const float ViewRowY = 32;
+
+        /// <summary>Inside a place of business (a shop, the bank, the library, a restaurant: any store's own room that is
+        /// not somebody's home).  In there the room is the whole picture (SH-053): no "Town view" button (it stood on top
+        /// of Exit), no street map and no quest card; the clock, the Phone button and the room's own Exit stay.</summary>
+        public static bool InLocal
+        {
+            get
+            {
+                var pl = SidPlayer.I; var room = SidRoom.Current;
+                if (!pl || !pl.InInterior || !room) return false;
+                if (room != localRoom || SidStore.Revision != localRevision)
+                {
+                    localRoom = room; localRevision = SidStore.Revision;
+                    var store = SidStore.All.FirstOrDefault(s => s && s.room == room);
+                    localIs = store && (store.kind == SidStore.Kind.Shop || store.kind == SidStore.Kind.Counter);
+                }
+                return localIs;
+            }
+        }
+        static SidRoom localRoom; static bool localIs; static int localRevision = -1;
         /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
         static bool PointerPlay => SidPov.Click && SidGame.I && SidGame.I.CanUseGameplayInput;
         /// <summary>The row of buttons works: in play, or looking round in Town Overview (not while it glides back down).</summary>
@@ -209,7 +229,8 @@ namespace SidneyHarbor.Game
             bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
-            bool canView = !SidTutorial.Active || SidTutorial.TownAllowed;
+            // (never inside a shop: the town is not looked over from in there, and Exit has that corner)
+            bool canView = (!SidTutorial.Active || SidTutorial.TownAllowed) && !InLocal;
             if (viewButton.gameObject.activeSelf != canView) viewButton.gameObject.SetActive(canView);
             // the side arrows: only while Town view is open (the "Town view" button), nowhere else in the game
             bool showTurns = bar && overview && !SidCamera.CinematicActive && canView;
@@ -655,8 +676,8 @@ namespace SidneyHarbor.Game
         /// you face and the cone where the camera looks; home, car, goal and destination stay on the rim.</summary>
         void UpdateMinimap(Camera cam)
         {
-            // (not in a location's fixed view: the room fills the screen, and the street map has nothing to show in it)
-            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !tour && !SidLocationView.On;
+            // (not in a location's fixed view, nor anywhere inside a shop: the room fills the screen, and the street map has nothing to show in it)
+            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !tour && !SidLocationView.On && !InLocal;
             // it leaves toward its corner (x -48, y +16, scale 0.94, fading: 0.18 s ease-in) and comes back from it, as the design's HUD does
             float dt = Time.unscaledDeltaTime;
             // a window, the pause menu or a scene taking over covers the screen at once: the map goes with it, no slide
