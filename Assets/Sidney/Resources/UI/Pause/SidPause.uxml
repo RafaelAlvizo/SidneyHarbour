@@ -33,7 +33,7 @@
                         <ui:Button name="pm-skip-step" focusable="false" class="pm-btn pm-tutorial">
                             <ui:VisualElement picking-mode="Ignore" class="pm-btn__ring" />
                             <ui:VisualElement picking-mode="Ignore" class="pm-btn__body"><ui:VisualElement picking-mode="Ignore" class="pm-btn__lip"><ui:VisualElement picking-mode="Ignore" class="pm-btn__face">
-                                <ui:Label text="Skip this step" picking-mode="Ignore" class="pm-btn__text" />
+                                <ui:Label text="Restart tour" picking-mode="Ignore" class="pm-btn__text" />
                             </ui:VisualElement></ui:VisualElement></ui:VisualElement>
                         </ui:Button>
                         <ui:Button name="pm-leave-tutorial" focusable="false" class="pm-btn pm-tutorial">

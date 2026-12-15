@@ -16,7 +16,7 @@ namespace SidneyHarbor.Game
         public SidPlayer player;
         // Solo time stands still while decorating and reading windows; it runs on while you take photos (the light changes
         // as it would in play).  Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only
-        // used while it isn't there.  The tutorial's practice meadow is outside town time: the clock waits until you're back.
+        // used while it isn't there.  The clock waits during the mayor’s welcome.
         public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || Mode == GameMode.Overview || inBed) && !SidTutorial.Active;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
@@ -231,8 +231,8 @@ namespace SidneyHarbor.Game
             if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
             // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
             bool creation = SidCustomizer.NeedsCreation(s);
-            // "Play tutorial" (title, or a new player's yes): the practice meadow follows once the character is made
-            bool tutorial = SidTutorial.TakePending();
+            // Greet first-time players once character creation and plot assignment are complete.
+            bool tutorial = SidTutorial.TakePending() || ((fresh || creation) && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag));
             // join intro: town overview → glide into Follow, HUD only after landing (skip for creation / tutorial / Reduce motion)
             bool arrival = !creation && !tutorial && SidTownOverview.BeginArrival();
             if (arrival)
@@ -266,7 +266,6 @@ namespace SidneyHarbor.Game
         public void SaveNow(bool toast = true)
         {
             var s = SidSave.State;
-            // (in the tutorial's meadow the save keeps where you were in town)
             if (player && !SidTutorial.Active) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.Aboard && !player.RidingIn && !player.InInterior && !SidHomeGarden.InGarden; }
             s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
             if (s.hasCar) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; }
@@ -289,22 +288,21 @@ namespace SidneyHarbor.Game
             // one route for Esc on every surface, the title screen included (hooks, dialogue, the top window, then the mode)
             if (Input.GetKeyDown(KeyCode.Escape) && !beginning) { SidWindows.Escape(); return; }
             if (!started || Time.frameCount == modeChangedFrame) return;
-            if (CanUseGameplayInput && SidTutorial.Active)
+            if (CanUseGameplayInput)
             {
-                // the practice meadow: T opens the practice chat; the town's own screens wait until you're back
-                if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
-                else if (Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.I)
-                    || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Y) || Input.GetKeyDown(KeyCode.K)) SidTutorial.NotHere();
-            }
-            else if (CanUseGameplayInput)
-            {
+                if (SidTutorial.Active) return;
                 if (Input.GetKeyDown(KeyCode.M)) SidMapScreen.Open();               // the Map screen (the phone keeps its own Map tab, with directions)
                 else if (Input.GetKeyDown(KeyCode.Tab)) SidTownPanel.Open();
                 else if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
-                else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("inventory");
+                else if (Input.GetKeyDown(KeyCode.I))
+                {
+                    var player = SidPlayer.I;
+                    if (player && !player.InInterior && !player.InVehicle && !player.RidingIn) SidFieldKit.Open();
+                    else SidPhone.Open("inventory");
+                }
                 else if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
                 else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
-                else if (Input.GetKeyDown(KeyCode.P)) SidPhone.Open();               // the phone (People & friends: the Tab panel, the chat)
+                else if (!SidVehicle.Driving && Input.GetKeyDown(KeyCode.P)) SidPhone.Open();               // the phone (People & friends: the Tab panel, the chat)
                 else if (Input.GetKeyDown(KeyCode.Y)) SidInviteView.Open();
                 else if (Input.GetKeyDown(KeyCode.K)) SidPhotoMode.Enter();      // (K again, Esc or Leave closes it: SidPhotoMode)
             }
@@ -316,6 +314,7 @@ namespace SidneyHarbor.Game
         public void Interact(SidInteractable t)
         {
             if (Mode != GameMode.Play || !t) return;
+            if (SidTutorial.Active && !SidTutorial.Allows(t)) return;
             if (SidHouseSecurity.Intercept(t)) return;
             var s = SidSave.State; var w = SidWorld.I;
             if (Handlers.TryGetValue(t.kind, out var handler)) { handler(t); return; }
@@ -353,6 +352,7 @@ namespace SidneyHarbor.Game
                 case SidKind.Garden: SidGarden.Use(t); break;
                 case SidKind.Wardrobe: SidWindows.Wardrobe(); break;
                 case SidKind.Landmark: SidWindows.Postcard(t); break;
+                case SidKind.Butterfly: t.GetComponent<SidButterfly>()?.Catch(); break;
                 case SidKind.Crab: t.GetComponent<SidBeachCrab>()?.Grab(); break;
                 case SidKind.Vehicle:
                     var boat = t.GetComponentInParent<SidPlayerBoat>();
@@ -519,7 +519,7 @@ namespace SidneyHarbor.Game
         /// <summary>Pause menu: if you're stuck or fell out of the world, pop back to your front path.</summary>
         public void ResetToHome()
         {
-            if (SidTutorial.Active) { SidTutorial.Unstuck(); return; }      // in the meadow: back to the start of the step
+            if (SidTutorial.Active) { SidTutorial.Unstuck(); return; }
             SidTaxi.Cancel();
             if (player.IsSeated) player.Stand();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
@@ -532,7 +532,7 @@ namespace SidneyHarbor.Game
         }
         public void QuitToMenu()
         {
-            SidTutorial.Abandon();                    // out of the practice meadow first: back where you were in town
+            SidTutorial.Abandon();                    // close the tour before unloading
             SidTaxi.Cancel(); SidRoute.End();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
             if (player.Aboard) player.Aboard.Abandon();

@@ -22,9 +22,10 @@ namespace SidneyHarbor.Game
         void OnDisable() { if (At.TryGetValue(node ?? "", out var s) && s == this) At.Remove(node); }
 
         /// <summary>0 green, 1 amber, 2 red for traffic arriving along the given axis.</summary>
-        public int State(int axis)
+        public int State(int axis) => StateAt(Time.time + offset, axis);
+        internal static int StateAt(float seconds, int axis)
         {
-            float t = Mathf.Repeat(Time.time + offset, Cycle);
+            float t = Mathf.Repeat(seconds, Cycle);
             if (axis == 1) t = Mathf.Repeat(t + Cycle / 2, Cycle);
             return t < Green ? 0 : t < Green + Amber ? 1 : 2;
         }
@@ -39,6 +40,48 @@ namespace SidneyHarbor.Game
             if (st == 0) return false;
             if (st == 1) return toLine > speed * speed / (2 * 5f) + 0.8f;    // amber: stop if we comfortably can
             return true;
+        }
+
+        // Test only entry at the kerb. A pedestrian already on the crossing must
+        // finish, even when a light changes behind them.
+        internal static bool WaitAtKerb(Vector3 p, Vector3 heading) => WaitAtKerb(p, heading, out _);
+        internal static bool WaitAtKerb(Vector3 p, Vector3 heading, out bool crossing)
+        {
+            crossing = false;
+            if (!SidTraffic.I || !SidCozyData.Load()) return false;
+            heading.y = 0; heading.Normalize();
+            foreach (var pair in At)
+            {
+                if (!pair.Value || !SidCozyData.Nodes.TryGetValue(pair.Key, out var centre)) continue;
+                Vector3 delta = p - centre; delta.y = 0;
+                if (delta.sqrMagnitude > 300 || !SidTraffic.I.Adj.TryGetValue(pair.Key, out var neighbours)) continue;
+                // At a corner the edge of one street may be in the middle of the other.
+                // Check both axes before deciding to wait, independent of road order.
+                foreach (var next in neighbours)
+                {
+                    var road = (SidCozyData.Nodes[next] - centre).normalized;
+                    float along = Vector3.Dot(delta, road);
+                    if (along < 0 || along > 13.5f) continue;
+                    float side = Mathf.Abs(Vector3.Dot(delta, Vector3.Cross(Vector3.up, road)));
+                    if (side < SidTraffic.HalfWidth(pair.Key, next) - .08f)
+                    {
+                        crossing = true;
+                        return false;
+                    }
+                }
+                foreach (string other in neighbours)
+                {
+                    Vector3 road = (SidCozyData.Nodes[other] - centre).normalized;
+                    float along = Vector3.Dot(delta, road);
+                    if (along < 0 || along > 13.5f) continue;
+                    Vector3 right = Vector3.Cross(Vector3.up, road);
+                    float side = Vector3.Dot(delta, right);
+                    float gap = Mathf.Abs(side) - SidTraffic.HalfWidth(pair.Key, other);
+                    if (gap < -.08f || gap > .85f || Vector3.Dot(heading, right) * Mathf.Sign(side) > -.35f) continue;
+                    if (pair.Value.State(Axis(road)) != 2) return true;
+                }
+            }
+            return false;
         }
 
         void Update()

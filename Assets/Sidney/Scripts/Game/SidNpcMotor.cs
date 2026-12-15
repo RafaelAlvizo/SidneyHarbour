@@ -46,6 +46,7 @@ namespace SidneyHarbor.Game
         public bool TurningInPlace => turnDir != 0;
         /// <summary>Speed this person walks at where you can see them.</summary>
         public float Cruise => cruise;
+        internal bool WaitingAtKerb { get; private set; }
 
         bool ready, hasTurn, hasStop, hasStart, errand, faceWanted, faceHad, stopArmed, startFired;
         Behaviour owner;
@@ -131,6 +132,33 @@ namespace SidneyHarbor.Game
             }
             var pos = transform.position;
             var pl = SidPlayer.I;
+            bool waiting = false, crossing = false;
+            if (Mathf.Abs(pos.y) < 5)
+            {
+                var safe = SidVehiclePlacement.KeepOutsideCars(pos);
+                if (pl && !pl.InVehicle && !pl.RidingIn && !pl.InInterior)
+                {
+                    var d = safe - pl.transform.position;
+                    if (Mathf.Abs(d.y) < 1.25f && d.sqrMagnitude < .68f*.68f)
+                    {
+                        d.y = 0;
+                        safe += (d.sqrMagnitude < .0001f ? transform.right : d.normalized) * (.68f - d.magnitude);
+                        safe = SidVehiclePlacement.KeepOutsideCars(safe);
+                    }
+                }
+                var correction = safe - pos;
+                if (correction.sqrMagnitude > .000001f)
+                {
+                    // Tangential movement helps a walker round the corner of a parked car.
+                    var side = Vector3.Cross(Vector3.up, correction.normalized);
+                    var along = Vector3.Dot(agent.steeringTarget - pos, side);
+                    if (agent.hasPath && !hold) correction += side * Mathf.Sign(along) * dt * .85f;
+                    agent.Move(correction);
+                }
+                waiting = agent.hasPath && SidSignal.WaitAtKerb(pos, agent.steeringTarget - pos, out crossing);
+                if (waiting && !agent.isStopped) agent.isStopped = true;
+            }
+            WaitingAtKerb = waiting;
             float d2 = pl ? (pl.transform.position - pos).sqrMagnitude : 0;
             if (Time.time > nextSlow) SlowChecks(d2);
 
@@ -165,6 +193,7 @@ namespace SidneyHarbor.Game
 
             // ------------------------------------------------------------ speed: cruise, braking, waiting for the body to turn
             float top = errand ? errandSpeed : cruise;
+            if (crossing) top = Mathf.Max(top, 1.35f);
             float speedWanted = 0;
             if (!hold && route)
             {
@@ -173,7 +202,7 @@ namespace SidneyHarbor.Game
                 speedWanted = turnDir != 0 ? 0 : Mathf.Min(top, brake) * align;
             }
             if (Mathf.Abs(agent.speed - speedWanted) > 0.01f) agent.speed = speedWanted;
-            if (hold) { if (v < 0.04f && !agent.isStopped) agent.isStopped = true; }
+            if (hold || waiting) { if (v < 0.04f && !agent.isStopped) agent.isStopped = true; }
             else if (agent.isStopped) agent.isStopped = false;
 
             // ------------------------------------------------------------ gait

@@ -1172,6 +1172,7 @@ namespace SidneyHarbor.Game
             if (!rise) Finish(h);
             // its garden: the door inside (before the chore board picks its wall), the full garden behind it, the yard view
             try { SidHomeGarden.OwnSpawned(h); } catch (Exception e) { Debug.LogException(e); }
+            if (!h.resident) SidHomeRooms.Install(h.ctx, plot.exitDoor);
             SidHomes.Register(h.ctx);           // SidHome spawns the furniture under h.furniture and applies the paint
             return h;
         }
@@ -1384,6 +1385,7 @@ namespace SidneyHarbor.Game
             int seed = 17; foreach (var ch in site.id) seed = seed * 31 + ch;      // the same stones every visit
             var kit = new SidHousingMesh();
             Stones(kit, root, t.StepsCentreX, t.stepsFront + extraDepth + 0.15f, AcrossVerge(root, t.StepsCentreX, lotEdge), site.groundY, seed);
+            if (t.HasDrive) SidDriveway.Add(root, (t.drive.x+t.drive.y)*.5f,t.drive.z,lotEdge,t.drive.y-t.drive.x);
             if (t.HasDrive) Pavers(kit, root, t.drive.x - 0.15f, t.drive.y + 0.15f, t.drive.z,
                 Mathf.Min(AcrossVerge(root, t.drive.x + 0.2f, lotEdge), AcrossVerge(root, t.drive.y - 0.2f, lotEdge)), site.groundY, seed);
             var go = new GameObject("Garden path"); go.transform.SetParent(root, false);

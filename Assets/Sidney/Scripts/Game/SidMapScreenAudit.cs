@@ -615,14 +615,24 @@ namespace SidneyHarbor.Game
             // every place of the design is a real place in town, pinned at its street door
             foreach (var p in S.Places)
             {
+                if (p.landmark.HasValue)
+                {
+                    Check(p.available && Vector3.Distance(p.pinWorld,p.landmark.Value) < .1f, p.label + " is pinned at the activity");
+                    Check(p.map.x > 0 && p.map.x < SidMapScreen.MapWidth && p.map.y > 0 && p.map.y < SidMapScreen.MapHeight, "  on the picture");
+                    continue;
+                }
                 var store = p.store == null ? null : SidStore.Get(p.store);
                 var door = p.store == null ? SidMapMarkers.HomeDoor() : store ? store.DoorPosition : (Vector3?)null;
                 if (p.store != null) Check(store && p.available, p.label + " is the town's \"" + (store ? store.label : "?") + "\" (" + p.store + ")");
                 else Info("My Home: " + (p.available ? "at " + p.world.ToString("F1") : "no home yet"));
                 if (!door.HasValue || !p.available) continue;
                 Check((p.world - door.Value).magnitude < 0.1f, "  its street door is " + door.Value.ToString("F1"));
-                float inFromDoor = (p.pinWorld - door.Value).magnitude; bool awayFromAvenue = Mathf.Abs(p.pinWorld.z) > Mathf.Abs(door.Value.z) + 4f;
-                Check(inFromDoor > 4f && inFromDoor < 12f && (p.store == null || awayFromAvenue), "  its pin is on the building, " + F(inFromDoor) + " m in from the door (" + p.pinWorld.ToString("F1") + " -> map " + F(p.map.x) + "," + F(p.map.y) + ")");
+                float inFromDoor = (p.pinWorld - door.Value).magnitude;
+                var entrance = store ? SidTownOverview.Doorstep(store) : null;
+                var facing = entrance == null ? Vector3.zero : entrance.faces - door.Value;
+                facing.y = 0;
+                bool inset = facing.sqrMagnitude > .04f ? Vector3.Dot((p.pinWorld-door.Value).normalized,facing.normalized) > .99f && inFromDoor > 4f && inFromDoor < 12f : inFromDoor < .1f;
+                Check(store ? inset : inFromDoor > 4f && inFromDoor < 12f, "  its pin is on the building, " + F(inFromDoor) + " m in from the door (" + p.pinWorld.ToString("F1") + " -> map " + F(p.map.x) + "," + F(p.map.y) + ")");
                 Check(p.map.x > 0 && p.map.x < SidMapScreen.MapWidth && p.map.y > 0 && p.map.y < SidMapScreen.MapHeight, "  which is on the picture");
             }
             var me = SidMapMarkers.LocalMapPoint();

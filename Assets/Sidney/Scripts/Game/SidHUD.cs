@@ -20,7 +20,7 @@ namespace SidneyHarbor.Game
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         Text prompt, hint, promptKey;
-        RectTransform promptKeyRT, houseSettingsChip;
+        RectTransform promptKeyRT;
         Image promptCard, fade;
         /// <summary>The HUD's inset from the screen edges (the design's 60 px), and the top of the space under its quest card.</summary>
         public const float Inset = 60, UnderQuest = -184;
@@ -102,16 +102,6 @@ namespace SidneyHarbor.Game
                 if (displayedTarget) SidPlayer.I.Click.GoUse(displayedTarget);
                 else SidPov.PressUse();
             });
-            var housePanel = SidUI.Panel(root, Paper, SidUI.Pill, "House settings chip", true);
-            houseSettingsChip = ((RectTransform)housePanel.transform).At(new Vector2(.5f, 0), new Vector2(0, 235), new Vector2(410, 70));
-            var houseKey = SidUI.Panel(houseSettingsChip, SidUI.Sage, SidUI.Round, "Key");
-            ((RectTransform)houseKey.transform).At(new Vector2(0, .5f), new Vector2(14, 0), new Vector2(48, 48));
-            SidUI.Label(houseKey.transform, "F", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter).rectTransform.Fill();
-            var settingsText = SidUI.Label(houseSettingsChip, "Change house settings", 26, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
-            settingsText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
-            var settingsButton = housePanel.gameObject.AddComponent<Button>(); settingsButton.transition = Selectable.Transition.None;
-            settingsButton.onClick.AddListener(() => { if (PointerPlay && SidHouseSecurity.PromptVisible) SidHouseSecurity.Open(); });
-            houseSettingsChip.gameObject.SetActive(false);
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
@@ -130,7 +120,7 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
-        Button cinemaButton;
+        internal Button cinemaButton, viewButton;
         Button turnLeft, turnRight;
         RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
@@ -152,7 +142,7 @@ namespace SidneyHarbor.Game
             povBar = SidUI.New("View controls", root).Fill();
             turnLeft = TurnButton(-1);
             turnRight = TurnButton(1);
-            var view = SidUI.Button(povBar, "View", () =>
+            var view = viewButton = SidUI.Button(povBar, "View", () =>
             {
                 if (BarLive) SidPov.SetView(SidTownOverview.Active ? SidPov.ViewMode.Follow : SidPov.ViewMode.TownOverview, false);
             }, SidUI.Style.Primary, 24, 184, 60);
@@ -208,7 +198,9 @@ namespace SidneyHarbor.Game
             bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
-            bool showTurns = !SidCamera.CinematicActive;
+            bool canView = !SidTutorial.Active || SidTutorial.TownAllowed;
+            if (viewButton.gameObject.activeSelf != canView) viewButton.gameObject.SetActive(canView);
+            bool showTurns = !SidCamera.CinematicActive && canView;
             if (turnLeft.gameObject.activeSelf != showTurns)
             {
                 turnLeft.gameObject.SetActive(showTurns);
@@ -564,15 +556,15 @@ namespace SidneyHarbor.Game
             }
         }
 
-        /// <summary>Decorating (its own header and tray), the practice meadow and the drive's cinematic camera put the minimap away
+        /// <summary>Decorating (its own header and tray), the guided tour and the drive's cinematic camera put the minimap away
         /// (LateUpdate); the quest card and the clock are the phone HUD's (SidPhoneScreen).</summary>
         void DecorPanels()
         {
             decorating = SidDecor.Active;
-            meadow = SidTutorial.Active;
+            tour = SidTutorial.Active;
             cinematic = SidCamera.CinematicActive;
         }
-        bool decorating, meadow, cinematic;
+        bool decorating, tour, cinematic;
 
         void LateUpdate()
         {
@@ -581,30 +573,19 @@ namespace SidneyHarbor.Game
             if (cinematic != SidCamera.CinematicActive) DecorPanels();
             var tgt = SidPlayer.I ? SidPlayer.I.Target : null;
             bool pointing = SidPov.Click;
-            bool showPrompt = tgt && game && game.Mode == SidGame.GameMode.Play;
+            bool showPrompt = tgt && game && game.Mode == SidGame.GameMode.Play && tgt != SidHouseSecurity.CurrentExit;
             if (pointing && tgt && (tgt.kind == SidKind.Mailbox || tgt.kind == SidKind.Vehicle))
                 showPrompt &= SidPlayer.I.Click.Hover == tgt || (promptCard.gameObject.activeSelf && displayedTarget == tgt && SidPov.PointerOverUI);
             displayedTarget = showPrompt ? tgt : null;
-            bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
-            bool riding = SidVehicle.Riding && game && game.Mode == SidGame.GameMode.Play;
+            SidDriveMenu.UpdateBar(root, shown && !cinematic);
             // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
             //  only repeat or contradict it, right over the front of the room)
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
-            bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
-            promptCard.gameObject.SetActive(promptShown && !cinematic);
-            ((RectTransform)promptCard.transform).anchoredPosition = new Vector2(0, 150);
+            bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
+            promptCard.gameObject.SetActive(promptShown && !SidVehicle.Inside && !cinematic && !SidTutorial.Active);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
-            else if (driving || riding)
-            {
-                var car = SidVehicle.Inside;
-                int speed = Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f);
-                prompt.text = speed > 1 ? "Get out of the car  ·  " + speed + " km/h" : "Get out of the car";
-                keyText = "E";
-            }
-            bool houseChip = SidHouseSecurity.PromptVisible;
-            if (houseSettingsChip.gameObject.activeSelf != houseChip) houseSettingsChip.gameObject.SetActive(houseChip);
             if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
             else if (SidPlayer.I && SidPlayer.I.Swimming)
             {
@@ -617,9 +598,9 @@ namespace SidneyHarbor.Game
             SetPromptKey(keyText);
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
-            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On) || game.Mode == SidGame.GameMode.Overview));
-            if (decorating != SidDecor.Active || meadow != SidTutorial.Active) DecorPanels();
-            bool chip = shown && !decorating && SidHome.CanDecorateHere;
+            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On) || game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active));
+            if (decorating != SidDecor.Active || tour != SidTutorial.Active) DecorPanels();
+            bool chip = shown && !decorating && !SidLocationView.On && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
             string beds = shown && !decorating ? SidNetPlayer.BedLine() : null;
             if (bedChip.gameObject.activeSelf != (beds != null)) bedChip.gameObject.SetActive(beds != null);
@@ -653,7 +634,7 @@ namespace SidneyHarbor.Game
         void UpdateMinimap(Camera cam)
         {
             // (not in a location's fixed view: the room fills the screen, and the street map has nothing to show in it)
-            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow && !SidLocationView.On;
+            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !tour && !SidLocationView.On;
             // it leaves toward its corner (x -48, y +16, scale 0.94, fading: 0.18 s ease-in) and comes back from it, as the design's HUD does
             float dt = Time.unscaledDeltaTime;
             // a window, the pause menu or a scene taking over covers the screen at once: the map goes with it, no slide

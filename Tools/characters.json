@@ -14,7 +14,7 @@
       "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Autumn_Charm_20261112_texture_fbx/Meshy_AI_Autumn_Charm_20261112_texture_fbx",
       "height": 1.5,
       "crotch": 0.35,
-      "hairFloor": 0.40,
+      "hairFloor": 0.4,
       "beard": false
     },
     {
@@ -39,6 +39,20 @@
       "name": "Little Gentleman",
       "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Little_Gentleman_20261112_texture_fbx/Meshy_AI_Little_Gentleman_20261112_texture_fbx",
       "height": 1.5
+    },
+    {
+      "id": "cozy_grandpa",
+      "name": "Cozy Grandpa",
+      "source": "New assets/Meshy_AI_Cozy_Grandpa_20261210_texture/Meshy_AI_Cozy_Grandpa_20261210_texture_fbx",
+      "height": 1.53,
+      "triangles": 28000
+    },
+    {
+      "id": "grandma_daisy",
+      "name": "Grandma Daisy",
+      "source": "New assets/Meshy_AI_Grandma_Daisy_20261210_texture/Meshy_AI_Grandma_Daisy_20261210_texture_fbx",
+      "height": 1.48,
+      "triangles": 28000
     }
   ]
 }

@@ -735,6 +735,307 @@
     "softened_vertices": 1119,
     "stretched_arms_forward": 0
    }
+  },
+  {
+   "id": "cozy_grandpa",
+   "name": "Cozy Grandpa",
+   "source": "New assets/Meshy_AI_Cozy_Grandpa_20261210_texture/Meshy_AI_Cozy_Grandpa_20261210_texture_fbx",
+   "height": 1.53,
+   "source_triangles": 1307846,
+   "triangles": 28000,
+   "vertices": 14002,
+   "neck": 0.652,
+   "neckSeen": 0.652,
+   "crotch": 0.2016,
+   "crotchSeen": 0.2016,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.8118,
+    0.6392,
+    0.4667
+   ],
+   "eyeRef": [
+    0.451,
+    0.298,
+    0.1824
+   ],
+   "hairRef": [
+    0.6745,
+    0.6392,
+    0.6196
+   ],
+   "beardRef": [
+    0.8353,
+    0.8039,
+    0.7843
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 802,
+    "Right_hand_completed": 824,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4468,
+      "armpit_out": 0.1053,
+      "armpit": [
+       0.1053,
+       0.5399
+      ],
+      "radius": 0.0448,
+      "shoulder_top": 0.6222,
+      "shoulder": [
+       -0.1232,
+       -0.0106,
+       0.5838
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4464,
+      "armpit_out": 0.1049,
+      "armpit": [
+       0.1053,
+       0.5399
+      ],
+      "radius": 0.0448,
+      "shoulder_top": 0.6222,
+      "shoulder": [
+       0.1232,
+       -0.0106,
+       0.5838
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0822,
+       0.087,
+       0.8105
+      ],
+      "half": [
+       0.0623,
+       0.116
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0825,
+       0.0947,
+       0.8099
+      ],
+      "half": [
+       0.0639,
+       0.1154
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0824,
+       0.0908,
+       0.8102
+      ],
+      "half": [
+       0.0639,
+       0.116
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 53634,
+    "hair_from_skin": 3.08,
+    "hair_outside_one_colour": 0.0,
+    "hair_below_chin": 2091,
+    "hair_vertices": 132065,
+    "skin_vertices": 265747,
+    "hand_skin": 60413,
+    "leg_skin": 63908,
+    "beard_vertices": 817,
+    "beard_texels": 4239,
+    "iris_split": [
+     0.109,
+     0.256,
+     0.402
+    ],
+    "iris_texels": 1767,
+    "hair_texels": 856852,
+    "skin_texels": 1460064,
+    "hair_shade_vertices": 0,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "softened_vertices": 1580,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "grandma_daisy",
+   "name": "Grandma Daisy",
+   "source": "New assets/Meshy_AI_Grandma_Daisy_20261210_texture/Meshy_AI_Grandma_Daisy_20261210_texture_fbx",
+   "height": 1.48,
+   "source_triangles": 1608314,
+   "triangles": 28000,
+   "vertices": 14000,
+   "neck": 0.66,
+   "neckSeen": 0.66,
+   "crotch": 0.165,
+   "crotchSeen": 0.124,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9882,
+    0.7216,
+    0.5333
+   ],
+   "eyeRef": [
+    0.502,
+    0.3765,
+    0.3137
+   ],
+   "hairRef": [
+    0.6745,
+    0.6275,
+    0.5922
+   ],
+   "beardRef": [
+    0.6745,
+    0.6275,
+    0.5922
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 511,
+    "Right_hand_completed": 538,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4294,
+      "armpit_out": 0.0979,
+      "armpit": [
+       0.0981,
+       0.567
+      ],
+      "radius": 0.037,
+      "shoulder_top": 0.6486,
+      "shoulder": [
+       -0.1129,
+       -0.0216,
+       0.6041
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4296,
+      "armpit_out": 0.0981,
+      "armpit": [
+       0.0981,
+       0.567
+      ],
+      "radius": 0.037,
+      "shoulder_top": 0.6486,
+      "shoulder": [
+       0.1129,
+       -0.0216,
+       0.6041
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0943,
+       0.0422,
+       0.8233
+      ],
+      "half": [
+       0.0665,
+       0.1024
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0982,
+       0.0738,
+       0.8493
+      ],
+      "half": [
+       0.0631,
+       0.0783
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0962,
+       0.058,
+       0.8363
+      ],
+      "half": [
+       0.0665,
+       0.1024
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 55303,
+    "hair_from_skin": 2.24,
+    "hair_outside_one_colour": 0.0,
+    "hair_by_palette": true,
+    "hair_strands_closed": 3,
+    "hair_below_chin": 58075,
+    "hair_vertices": 208005,
+    "skin_vertices": 138153,
+    "hand_skin": 31861,
+    "leg_skin": 0,
+    "beard_vertices": 85,
+    "beard_texels": 0,
+    "iris_split": [
+     0.111,
+     0.263,
+     0.411
+    ],
+    "iris_texels": 1583,
+    "hair_texels": 1126653,
+    "skin_texels": 562350,
+    "hair_shade_vertices": 13,
+    "hair_below_shoulders": 6288,
+    "long_hair": true,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "hair_resting_on_arms": 6167,
+    "hair_islands": 199,
+    "arms_freed_from_hair": {
+     "cut_edges": 177,
+     "lips_closed": 2,
+     "cap_triangles": 354
+    },
+    "softened_vertices": 1472,
+    "long_hair_reweighted": 174,
+    "stretched_arms_forward": 0
+   }
   }
  ]
 }

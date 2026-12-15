@@ -540,3 +540,19 @@
 .mp-toast__text { font-size: 20px; height: 24px; }
 .mp-toast.is-note { border-color: rgb(254, 141, 61); background-color: rgb(255, 244, 236); }
 .mp-toast.is-note .mp-toast__icon { display: none; }
+
+/* Compact rows leave room for all public doors, including the apartment lobbies. */
+.mp-destinations { width: 100%; max-height: 820px; }
+.mp-destinations .unity-scroll-view__content-container { padding: 8px 0; }
+.mp-expanded .mp-side { top: 50%; margin-top: 0; translate: 0 -50%; }
+.mp-expanded .mp-rule { margin: 6px 0 14px 0; }
+.mp-expanded .mp-side .mp-loc { height: 83px; margin-bottom: 10px; width: 320px; }
+.mp-expanded .mp-side .mp-loc__depth { left: 54px; top: 11px; }
+.mp-expanded .mp-loc__thumb { width: 82px; height: 82px; }
+.mp-expanded .mp-loc__name { font-size: 20px; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; }
+.mp-expanded .mp-venue {
+    top: 6px; left: 5px; width: 70px; height: 70px; border-radius: 35px;
+    background-color: rgb(79, 132, 165);
+    border-width: 4px; border-color: rgb(254, 247, 238);
+    justify-content: center; align-items: center;
+}

@@ -6,8 +6,8 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    // (Tutorial is only ever made at runtime, by the tutorial's meadow: it stays last so the saved values of the others never move)
-    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, Job, HomeGarden, Tutorial, Visit, Mystery, Crab }
+    // Keep the legacy Tutorial slot so older saves retain the same location IDs.
+    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, Job, HomeGarden, Tutorial, Visit, Mystery, Crab, Butterfly }
 
 
     /// <summary>Clock, day cycle, weather, layout data (points of interest), seats and the
@@ -318,9 +318,7 @@ namespace SidneyHarbor.Game
             if (cycleTimer <= 0)
             {
                 cycleTimer = 0.1f;
-                // the tutorial's practice meadow keeps its own sunny morning (the town clock waits meanwhile)
-                bool meadow = SidTutorial.Active;
-                float h = meadow ? SidTutorial.LightHour : s.Hours % 24f;
+                float h = s.Hours % 24f;
                 float night = weather.ApplyLight(h);
                 lampTimer -= 0.1f;
                 if (lampTimer <= 0)
@@ -335,7 +333,6 @@ namespace SidneyHarbor.Game
                 bool indoors = SidPlayer.I && SidPlayer.I.Indoors;
                 float busy = Mathf.Clamp01(1 - Mathf.Abs(p.z) / 60f) * Mathf.Clamp01((p.x + 330) / 100f);
                 float habitat = HabitatAt(p);
-                if (meadow) { sea = 0; busy = 0; habitat = 1; }
                 // a closed room (shop, lobby, plot house) hears the town and the rain only faintly; the cottage, muffled
                 if (SidAudio.I) SidAudio.I.Tick(h, sea, habitat, rain, indoors, busy, weather.InRoom);
             }

@@ -186,7 +186,16 @@ namespace SidneyHarbor.Game
             goal = transform.position + new Vector3((float)rng.NextDouble() * 60 - 30, 0, (float)rng.NextDouble() * 60 - 30);
             if (Spots.Count > 0 && rng.NextDouble() < (jogger ? 0.5 : 0.75)) goal = Spots[rng.Next(Spots.Count)] + new Vector3((float)rng.NextDouble() * 6 - 3, 0, (float)rng.NextDouble() * 6 - 3);
             if (jogger) goal = transform.position + (goal - transform.position).normalized * 70f;
-            if (NavMesh.SamplePosition(goal, out var hit, 8f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
+            // An idle chat or a dance should never be the destination of a walk into traffic.
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                if (NavMesh.SamplePosition(goal, out var hit, 8f, NavMesh.AllAreas) && !SidVehiclePlacement.RoadAt(hit.position))
+                {
+                    agent.SetDestination(hit.position);
+                    break;
+                }
+                goal += new Vector3((float)rng.NextDouble()*24-12,0,(float)rng.NextDouble()*24-12);
+            }
             repath = Patience(goal);
         }
 
@@ -392,6 +401,7 @@ namespace SidneyHarbor.Game
                 NewGoal();
                 return;
             }
+            if (motor.WaitingAtKerb) { stuck = 0; lastPos = transform.position; return; }
             if (repath < 0) NewGoal();
             // unstick: under 5 cm/s for four seconds (a per-frame distance threshold counted the slower, stride-matched
             // walk as stuck at high frame rates); a turn on the spot takes a second at most

@@ -33,7 +33,7 @@ namespace SidneyHarbor.Game
                     crab.index = colony.Count; crab.rest = hit.point; crab.phase = rng.Next(100);
                     crab.shell = SidStreetFrontage.Prop("RedCrab", go.transform, Vector3.zero).transform;
                     var target = go.AddComponent<SidInteractable>();
-                    target.kind = SidKind.Crab; target.verb = "Grab"; target.label = "Red crab"; target.radius = 1.8f;
+                    target.kind = SidKind.Crab; target.verb = "Catch"; target.available = () => SidFieldKit.Net; target.label = "Red crab"; target.radius = 1.8f;
                     var trigger = go.AddComponent<SphereCollider>(); trigger.center = Vector3.up * .14f; trigger.radius = .34f; trigger.isTrigger = true;
                     colony.Add(crab);
                 }
@@ -46,13 +46,14 @@ namespace SidneyHarbor.Game
         {
             var p = SidPlayer.I;
             if (!p || p.InVehicle || p.Swimming || !WithinReach(index, p.transform.position, 2.1f)) return;
+            if (!SidFieldKit.UseNet()) return;
             if (SidOnline.InSession) { SidNetPlayer.Local?.GrabCrab(index); return; }
             if (caughtSolo) return;
             caughtSolo = true; PickedUp(); gameObject.SetActive(false);
         }
         internal static void PickedUp()
         {
-            if (SidPlayer.I && SidPlayer.I.body) SidPlayer.I.body.Do(SidCharacter.Action.PickUp);
+            SidSave.State?.Add("crab", 1);
             SidAudio.Play("chime_soft", .2f);
             SidHUD.I?.Toast("Picked up a red crab", SidUI.Coral, 2);
         }

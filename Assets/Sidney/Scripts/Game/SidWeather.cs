@@ -184,7 +184,6 @@ namespace SidneyHarbor.Game
 
         float Targets(out float cloud, out float over)
         {
-            if (SidTutorial.Active) { cloud = 0.2f; over = 0; return 0; }          // the practice meadow is always fine and dry
             if (FollowingHost) { cloud = netCloud; over = netOver; return netRain; }
             return world.WeatherTarget(out cloud, out over);
         }

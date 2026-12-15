@@ -1,8 +1,8 @@
 # House security
 
-Stand near the **inside** of your own front door. **E** exits as before; **F** opens
-**House security**. The prompts are stacked so they fit smaller windows. Visitors see
-the exit prompt only. This panel is separate from the general Settings menu.
+Use **Exit house** in the bottom-right controls to leave the house. **E** still works
+at the front door. The house settings prompt and shortcut are removed. The host
+continues to enforce the saved privacy and permission choices.
 
 Privacy choices:
 
@@ -68,7 +68,7 @@ From the repository root, `powershell -File Tools/test_house_security.ps1` runs 
 five roles against that isolated player build and keeps reports under `LocalToolData`.
 The audit covers three owners choosing lots (the visitors start from a copy of the owner's save, so all three saved the same lot), privacy decisions and all four
 permissions, privacy revocation, approved/rejected decorating requests, a remembered
-visitor reconnecting, an owner restarting, owner departure, and the door panel at
+visitor reconnecting, an owner restarting, owner departure, and the internal permission panel at
 1024x768, 1280x720 and 1920x1080. Test saves are independent of normal player data.
 Authenticated Firebase friendships are not created by this audit; its anonymous LAN
 players must be denied Friends only. Positive friendship decisions are covered by the

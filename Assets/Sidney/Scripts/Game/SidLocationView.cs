@@ -101,7 +101,10 @@ namespace SidneyHarbor.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Active = null; Changed = null; saved = false; }
 
-        public SidRoom Room => room ? room : room = GetComponent<SidRoom>();
+        internal SidHomeContext home;
+        public SidRoom Room => home != null ? home.room : room ? room : room = GetComponent<SidRoom>();
+        Rect framed;
+        Rect BoundsXZ => framed.width > 0 ? framed : new Rect(-halfWidth, -halfDepth, halfWidth*2, halfDepth*2);
         SidRoom room;
         readonly Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode> hiddenModes = new Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode>();
         float fitAspect = -1, fitFov, fitPitch; Vector3 fitPos; Quaternion fitRot;
@@ -131,9 +134,11 @@ namespace SidneyHarbor.Game
             var g = SidGame.I; var pl = SidPlayer.I;
             if (!c || !g || !g.Started || !pl || c.target != pl.transform) return null;
             if (c.mode != SidCamera.CamMode.Follow && c.mode != SidCamera.CamMode.Dialogue) return null;
-            if (!pl.InInterior || SidTutorial.Active || pl.InVehicle || pl.Aboard) return null;
+            if (!pl.InInterior || pl.InVehicle || pl.Aboard) return null;
             var r = SidRoom.Current;
-            var v = r ? r.GetComponent<SidLocationView>() : null;
+            var mine = SidHousing.I ? SidHousing.I.Mine : null;
+            var v = r && mine?.ctx != null && mine.ctx.room == r && mine.ctx.frame
+                ? mine.ctx.frame.GetComponent<SidLocationView>() : r ? r.GetComponent<SidLocationView>() : null;
             return v && v.isActiveAndEnabled && v.Contains(pl.transform.position, 1.5f) ? v : null;
         }
 
@@ -194,6 +199,11 @@ namespace SidneyHarbor.Game
         void Place(SidCamera c)
         {
             var cam = c.cam;
+            if (home != null)
+            {
+                var bounds = SidHomeRooms.CurrentBounds(home);
+                if (framed != bounds) { framed = bounds; fitAspect = -1; }
+            }
             float aspect = cam.aspect;
             if (Mathf.Abs(aspect - fitAspect) > 0.001f || fitFov != fov || fitPitch != pitch) Fit(aspect);
             c.transform.SetPositionAndRotation(fitPos, fitRot);
@@ -215,10 +225,11 @@ namespace SidneyHarbor.Game
         public List<Vector3> FrameCorners()
         {
             var pts = new List<Vector3>();
-            foreach (var sx in new[] { -1f, 1f })
-                foreach (var sz in new[] { -1f, 1f })
+            var box = BoundsXZ;
+            foreach (var sx in new[] { box.xMin, box.xMax })
+                foreach (var sz in new[] { box.yMin, box.yMax })
                     foreach (var y in new[] { 0f, height })
-                        pts.Add(transform.TransformPoint(new Vector3(sx * halfWidth, y, sz * halfDepth)));
+                        pts.Add(transform.TransformPoint(new Vector3(sx, y, sz)));
             foreach (var p in framePoints) pts.Add(transform.TransformPoint(p));
             return pts;
         }
@@ -233,7 +244,7 @@ namespace SidneyHarbor.Game
             var fwd = rot * Vector3.forward; var right = rot * Vector3.right; var up = rot * Vector3.up;
             var pts = FrameCorners();
             float tv = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad), th = tv * aspect;
-            var centre = transform.TransformPoint(new Vector3(0, height * 0.4f, 0));
+            var centre = transform.TransformPoint(new Vector3(BoundsXZ.center.x, height * 0.4f, BoundsXZ.center.y));
 
             Vector3 Centred(float d, out bool fits)
             {
@@ -297,7 +308,8 @@ namespace SidneyHarbor.Game
             var t = v.transform;
             var o = t.InverseTransformPoint(ray.origin); var d = t.InverseTransformDirection(ray.direction);
             const float m = 0.02f;
-            bool inRoom = Slab(o, d, new Vector3(-v.halfWidth + m, -0.5f, -v.halfDepth + m), new Vector3(v.halfWidth - m, v.height - m, v.halfDepth - m), out float tIn);
+            var box = v.BoundsXZ;
+            bool inRoom = Slab(o, d, new Vector3(box.xMin + m, -0.5f, box.yMin + m), new Vector3(box.xMax - m, v.height - m, box.yMax - m), out float tIn);
             if (v.entranceSize.sqrMagnitude > 0.0001f && v.exit
                 && Slab(o, d, v.entranceCentre - v.entranceSize * 0.5f, v.entranceCentre + v.entranceSize * 0.5f, out float tDoor) && (!inRoom || tDoor < tIn))
             {
@@ -330,11 +342,12 @@ namespace SidneyHarbor.Game
         /// again.  False when it can't be used right now.</summary>
         public static bool Leave()
         {
-            var v = Active; var g = SidGame.I; var pl = SidPlayer.I;
-            if (!v || !v.exit || !g || !pl || g.Mode != SidGame.GameMode.Play) return false;
+            var door = Active ? Active.exit : SidHouseSecurity.CurrentExit;
+            var g = SidGame.I; var pl = SidPlayer.I;
+            if (!door || !g || !pl || g.Mode != SidGame.GameMode.Play || !SidTutorial.Allows(door)) return false;
             pl.Click.Stop();
             if (pl.IsSeated) pl.Stand();
-            g.Interact(v.exit);
+            g.Interact(door);
             return true;
         }
 
@@ -354,7 +367,7 @@ namespace SidneyHarbor.Game
         public static void Run(LocationAction a)
         {
             var v = Active; var g = SidGame.I;
-            if (a == null || !v || !g || !g.CanUseGameplayInput) return;
+            if (a == null || !v || !g || !g.CanUseGameplayInput || !SidTutorial.AllowsAction(a.id)) return;
             try { a.run?.Invoke(v); } catch (Exception e) { Debug.LogException(e); }
         }
     }

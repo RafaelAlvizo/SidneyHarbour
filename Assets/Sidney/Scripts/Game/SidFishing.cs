@@ -20,20 +20,21 @@ namespace SidneyHarbor.Game
 
         public static void Open(SidInteractable spot)
         {
-            var go = new GameObject("Fishing"); var f = go.AddComponent<SidFishing>(); f.Begin(spot);
+            var go = new GameObject("Fishing"); var f = go.AddComponent<SidFishing>(); f.Begin(spot.transform.forward);
         }
 
-        void Begin(SidInteractable spot)
+        internal static void CastTowards(Vector3 direction) => new GameObject("Fishing").AddComponent<SidFishing>().Begin(direction);
+
+        void Begin(Vector3 direction)
         {
             SidGame.I.SetMode(SidGame.GameMode.Minigame);
             var pl = SidPlayer.I;
             // face the water (east of the wharf / pier is open sea)
-            waterDir = spot.transform.forward; waterDir.y = 0; if (waterDir.sqrMagnitude < 0.1f) waterDir = Vector3.right;
+            waterDir = direction; waterDir.y = 0; if (waterDir.sqrMagnitude < 0.1f) waterDir = Vector3.right;
             pl.transform.rotation = Quaternion.LookRotation(waterDir);
             hand = pl.body.animator ? pl.body.animator.GetBoneTransform(HumanBodyBones.RightHand) : pl.transform;
-            rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(rod.GetComponent<Collider>());
-            rod.transform.localScale = new Vector3(0.018f, 0.9f, 0.018f); PlaceRod();
-            rod.GetComponent<Renderer>().material.color = new Color(0.25f, 0.2f, 0.15f);
+            rod = SidHarbourArt.Spawn("rod", transform);
+            PlaceRod();
             line = new GameObject("Line").AddComponent<LineRenderer>(); line.widthMultiplier = 0.006f; line.positionCount = 2;
             line.material = new Material(Shader.Find("Sprites/Default")); line.startColor = line.endColor = new Color(0.9f, 0.9f, 0.9f, 0.8f); line.enabled = false;
             bobber = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(bobber.GetComponent<Collider>()); bobber.transform.localScale = Vector3.one * 0.09f;
@@ -70,7 +71,7 @@ namespace SidneyHarbor.Game
             bool press = Input.GetKey(KeyCode.Space) || Input.GetMouseButton(0);
             bool down = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
             if (Input.GetKeyDown(KeyCode.Escape)) { End(null); return; }
-            if (line.enabled) { line.SetPosition(0, rod.transform.position + rod.transform.up * 0.9f); line.SetPosition(1, bobber.transform.position); }
+            if (line.enabled) { line.SetPosition(0, rod.transform.TransformPoint(new Vector3(0,1.25f,.96f))); line.SetPosition(1, bobber.transform.position); }
             switch (phase)
             {
                 case Phase.Aim:
@@ -81,7 +82,7 @@ namespace SidneyHarbor.Game
                         pl.body.Do(SidCharacter.Action.Cast);
                         SidAudio.Play("cast", 0.7f);
                         bobber.SetActive(true); line.enabled = true;
-                        bobber.transform.position = pl.transform.position + waterDir * (4 + power * 10) + Vector3.up * (-1.65f - pl.transform.position.y);
+                        bobber.transform.position = pl.transform.position + waterDir * (4 + power * 10) + Vector3.up * (SidWorld.I.seaY + .05f - pl.transform.position.y);
                         phase = Phase.Wait; timer = UnityEngine.Random.Range(2.5f, 7.5f) * (SidWorld.I.rain > 0.3f ? 0.7f : 1f);
                         PickFish();
                     }
@@ -169,9 +170,8 @@ namespace SidneyHarbor.Game
         void PlaceRod()
         {
             Vector3 grip = hand ? hand.position : SidPlayer.I.transform.position + Vector3.up * 1.0f;
-            float lift = phase == Phase.Reel || phase == Phase.Bite ? 0.95f : 0.6f;
-            Vector3 dir = (waterDir * 0.8f + Vector3.up * lift).normalized;
-            rod.transform.position = grip + dir * 0.75f; rod.transform.up = dir;
+            float pitch = phase == Phase.Reel || phase == Phase.Bite ? -12f : 10f;
+            rod.transform.SetPositionAndRotation(grip, Quaternion.LookRotation(waterDir) * Quaternion.Euler(pitch,0,0));
         }
 
         /// <summary>Leave without catching anything (used by the menu and the automated tour).</summary>

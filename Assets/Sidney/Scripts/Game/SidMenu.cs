@@ -41,7 +41,13 @@ namespace SidneyHarbor.Game
             }
             if (I.main && I.main.activeInHierarchy && GateShown)
             {
-                if (SidRegisterScreen.Current != null && SidRegisterScreen.Current.CloseOverlay()) return true;      // Esc closes the open Country list first
+                if (SidRegisterScreen.Current)
+                {
+                    // UI Toolkit and the legacy input loop both see Esc. Never dismiss a draft
+                    // or an in-flight registration when closing the country picker.
+                    SidRegisterScreen.Current.CloseOverlay();
+                    return true;
+                }
                 SetGate(false); return true;
             }
             return false;
@@ -76,7 +82,7 @@ namespace SidneyHarbor.Game
         public static void RefreshMain(bool force = false)
         {
             if (!I || !I.main) return;
-            if (!force && I.builtFor == AccountKey()) return;
+            if (!force && (I.builtFor == AccountKey() || (GateShown && SidRegisterScreen.Wanted && SidRegisterScreen.Current))) return;
             I.main.SetActive(false); Destroy(I.main); I.main = null;
             BuildMain();
             if (SidGame.I) SyncMode(SidGame.I.Mode);
@@ -87,7 +93,7 @@ namespace SidneyHarbor.Game
         /// <summary>Show or hide the sign-in card (the title's Log In button, its cross, Esc).</summary>
         static void SetGate(bool open)
         {
-            if (gateClosed == !open) return;
+            if (gateClosed == !open || (!open && SidRegisterScreen.Current && SidRegisterScreen.Current.Busy)) return;
             gateClosed = !open;
             RefreshMain(true);
         }
@@ -117,11 +123,11 @@ namespace SidneyHarbor.Game
         {
             if (SidTownLoading.Visible || !SidAccount.CanPlay || !SidGame.I || SidGame.I.Starting) return;
             var loading = SidTownLoading.Show();
-            SidTutorial.BeforePlay(() => loading.Begin(SidOnline.PlayPrivate), () => loading.Begin(SidTutorial.StartFromTitle));
+            loading.Begin(SidOnline.PlayPrivate);
         }
         /// <summary>Play Together (SH-044): the open towns to visit and Open Your Town, after its "How Play Together Works" page
         /// unless the player chose Never Show Again.</summary>
-        public static void PlayMultiplayer() => SidTutorial.BeforePlay(SidOnline.ShowPlayFromTitle);
+        public static void PlayMultiplayer() => SidOnline.ShowPlayFromTitle();
 
         /// <summary>The title: the UI Toolkit buttons and lettering (SidTitleScreen), with the login screen (SidLoginScreen) or the uGUI account card over it.  The design is a 1920x1080 frame; the panel scales with the window.</summary>
         static void BuildMain(bool intro = false)
@@ -192,8 +198,7 @@ namespace SidneyHarbor.Game
             var content = new SidPauseScreen.Content
             {
                 tutorial = tutorial,
-                subtitle = () => tutorial ? "Tutorial · practice meadow" : SidSave.State.DayName + " · " + SidSave.State.Clock,
-                // "Unstuck me" in the meadow puts you back at the start of the step (SidGame.ResetToHome)
+                subtitle = () => tutorial ? "Mayor’s tour" : SidSave.State.DayName + " · " + SidSave.State.Clock,
                 unstuckWhere = tutorial ? "Start of this step" : house ? "Back to my house" : cottage ? "Back to my cottage" : "Back to Bevan Avenue",
                 goHomeTitle = tutorial ? "Start this step again?" : house ? "Go back to your house?" : cottage ? "Go back to your cottage?" : "Go back to Bevan Avenue?",
                 goHomeBody = (tutorial ? "You'll go back to where this step began." : house || cottage ? "You'll appear at your front door." : "You'll appear on Bevan Avenue.") + stuck,
@@ -206,7 +211,7 @@ namespace SidneyHarbor.Game
                 settings = () => ShowSettings(() => { }),
                 backToTitle = () => { HidePause(); SidGame.I.QuitToMenu(); },
                 exitGame = ExitFromPause,
-                skipStep = () => { HidePause(); SidTutorial.SkipStep(); },
+                skipStep = () => { HidePause(); SidTutorial.Restart(); },
                 leaveTutorial = () => { HidePause(); SidTutorial.Leave(); },
             });
             I.pause = screen.gameObject;

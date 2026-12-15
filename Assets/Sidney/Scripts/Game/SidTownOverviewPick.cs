@@ -333,9 +333,19 @@ namespace SidneyHarbor.Game
 
         /// <summary>The card, from the interface guide: the name in Sour Gummy (H3), the street and kind in Large Body Bold, a line
         /// in Large Body, then the things to do as the guide's buttons (the first Primary, the rest Secondary).</summary>
+        internal static void SelectHome()
+        {
+            if (Active && !Returning && !Busy) I.OpenCard(HomeDoorstep());
+        }
+
         void OpenCard(Pick k)
         {
             CloseCard();
+            if (SidTutorial.TownAllowed)
+            {
+                if (k == null || k.kind != PickKind.YourHome) return;
+                k.actions.RemoveAll(label => label != TeleportHome);
+            }
             var parent = UiParent; if (!parent || k == null) return;
             cardPick = k;
             var dot = SidUI.Panel(parent, SidDesign.Primary, SidUI.Circle, "Building pin");
@@ -444,6 +454,7 @@ namespace SidneyHarbor.Game
                 var look = k.faces - spot.position; look.y = 0;
                 float yawTo = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look).eulerAngles.y : spot.eulerAngles.y + 180;
                 g.PlaceAt(new SidSpawn { pos = spot.position + Vector3.up * 0.05f, yaw = yawTo });
+                if (k.kind == PickKind.YourHome) SidTutorial.ReturnedHome(spot);
                 Debug.Log("TOWN OVERVIEW: teleported to " + k.title + " at " + spot.position.ToString("F1"));
             }
             yield return new WaitForSecondsRealtime(0.15f);

@@ -77,9 +77,15 @@ namespace SidneyHarbor.EditorTools
             {
                 var cat = AssetDatabase.LoadAssetAtPath<SidAvatarCatalog>(CatalogPath);
                 if (!cat) { cat = ScriptableObject.CreateInstance<SidAvatarCatalog>(); AssetDatabase.CreateAsset(cat, CatalogPath); }
+                // Preserve portraits assigned by the profile art pass after the last import.
+                foreach (var entry in characters)
+                {
+                    var existing = cat.characters?.FirstOrDefault(c => c.id == entry.id);
+                    if (existing != null) entry.passportPortrait = existing.passportPortrait;
+                }
                 cat.characters = characters;
                 EditorUtility.SetDirty(cat); AssetDatabase.SaveAssets();
-                Report.Add("catalog: " + characters.Count + " character" + (characters.Count == 1 ? "" : "s") + " -> " + CatalogPath);
+                Report.Add("catalog: " + cat.characters.Count + " character" + (characters.Count == 1 ? "" : "s") + " -> " + CatalogPath);
             }
             Directory.CreateDirectory(Path.GetDirectoryName(ReportPath)); File.WriteAllLines(ReportPath, Report);
             foreach (var l in Report) Debug.Log("SIDNEY_AVATARS " + l);
