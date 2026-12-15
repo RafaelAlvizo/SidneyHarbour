@@ -60,7 +60,8 @@ namespace SidneyHarbor.Game
         static Transform Ui => SidUI.RootRT ? SidUI.RootRT.Find("Photo mode") : null;
         static Button FindButton(string name) => SidUI.RootRT.GetComponentsInChildren<Button>(false).FirstOrDefault(b => b.name == name);
         static string UiText(string name) { var t = Ui ? Ui.GetComponentsInChildren<Text>(true).FirstOrDefault(x => x.name == name) : null; return t ? t.text : null; }
-        static bool HudShown => SidHUD.I && SidHUD.I.transform.Find("Clock") && SidHUD.I.transform.Find("Clock").gameObject.activeSelf;
+        // the HUD is the phone HUD's quest card / clock and Phone button now (SH-051, SidPhoneScreen)
+        static bool HudShown => SidPhoneScreen.HudShowing && SidPhoneScreen.ButtonShowing;
         static bool ToastSays(string part) => SidHUD.I && SidHUD.I.GetComponentsInChildren<Text>(false).Any(t => t.text.Contains(part));
         static string Stem => SidPhotoMode.FilePrefix + DateTime.Now.ToString("yyyy-MM-dd", Ci) + "_";
 

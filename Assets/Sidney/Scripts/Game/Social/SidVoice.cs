@@ -156,7 +156,7 @@ namespace SidneyHarbor.Game
         {
             var es = EventSystem.current; var go = es ? es.currentSelectedGameObject : null;
             var field = go ? go.GetComponent<InputField>() : null;
-            return field && field.isFocused;
+            return field && field.isFocused || SidPhone.Typing;      // (the phone's Add Friends search is UI Toolkit)
         }
 
         void RefreshDevices()

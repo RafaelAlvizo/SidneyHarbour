@@ -483,6 +483,8 @@ namespace SidneyHarbor.Game
         /// <summary>The club's own card shows the step while we are on a team, so the game's goal card stays away
         /// (one place to look, not two).</summary>
         public static bool HudOwnsGoal => Team != null && Team.Phase < MysPhase.Complete && I;
+        /// <summary>The club's card on the HUD while it shows (the HUD stacks its chips under it).</summary>
+        internal static RectTransform HudCard => I && I.card && I.card.gameObject.activeInHierarchy ? I.card : null;
 
         static SidStore StoreOf(SidRoom room) { foreach (var s in SidStore.All) if (s && s.room == room) return s; return null; }
 
@@ -636,7 +638,7 @@ namespace SidneyHarbor.Game
             var p = SidUI.Panel(SidUI.RootRT, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.RoundLg, "Mystery card", true);
             p.raycastTarget = false;
             card = (RectTransform)p.transform;
-            card.anchorMin = card.anchorMax = card.pivot = new Vector2(0, 1); card.anchoredPosition = new Vector2(32, -316);
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(0, 1); card.anchoredPosition = new Vector2(SidHUD.Inset, SidHUD.UnderQuest);       // under the HUD's quest card (SH-051)
             card.sizeDelta = new Vector2(CardW, 100);
             // the head: the club, and how far the case has come
             ArcUI.Panel(card, MysUI.Teal, 0, 0, CardW, 50, SidUI.RoundLg, "Head");

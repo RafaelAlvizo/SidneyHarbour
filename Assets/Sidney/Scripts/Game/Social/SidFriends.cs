@@ -91,6 +91,13 @@ namespace SidneyHarbor.Game
             if (!Available) { done(null, Why()); return; }
             I.StartCoroutine(client.Search(text, done));
         }
+        /// <summary>A player's outfit (look) and nationality, for their portrait and flag on the phone's Friends pages; done(null, null) when
+        /// friends aren't available or the profile can't be read.</summary>
+        public static void PublicStats(string uid, Action<string, string> done)
+        {
+            if (!Available || !I) { done(null, null); return; }
+            I.StartCoroutine(client.PublicStats(uid, done));
+        }
         /// <summary>Check the server now (the People window's refresh, and after a change).</summary>
         public static void Refresh() => nextPoll = 0;
 

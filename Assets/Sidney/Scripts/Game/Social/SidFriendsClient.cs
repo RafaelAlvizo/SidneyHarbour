@@ -214,6 +214,17 @@ namespace SidneyHarbor.Game
         static string Clip(string s, int n) { s = s ?? ""; return s.Length > n ? s.Substring(0, n) : s; }
 
         /// <summary>Players whose nametag starts with <paramref name="text"/> (at most ten, not counting you).</summary>
+        /// <summary>Another player's public profile numbers (users/&lt;uid&gt;/stats, readable by any signed-in player): the outfit they
+        /// wear (their portrait) and their nationality (a flag).  done(look, nationality), both null when it can't be read.</summary>
+        public IEnumerator PublicStats(string uid, Action<string, string> done)
+        {
+            if (string.IsNullOrEmpty(uid)) { done(null, null); yield break; }
+            SidFirebase.Reply r = null;
+            yield return Call("GET", "users/" + SidFirebase.Seg(uid) + "/stats", null, x => r = x);
+            if (r != null && r.Ok && r.Value is D d) done(d.S("look"), d.S("nationality"));
+            else done(null, null);
+        }
+
         public IEnumerator Search(string text, Action<List<SidFriends.Person>, string> done)
         {
             var clean = SidNametag.Clean(text);

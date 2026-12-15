@@ -102,6 +102,6 @@ namespace SidneyHarbor.Game
         public static string Text(string pointing, string classic) => Click ? pointing : classic;
 
         /// <summary>The pointer is over a button or panel: a click there is for the interface, not for walking.</summary>
-        public static bool PointerOverUI => EventSystem.current && EventSystem.current.IsPointerOverGameObject();
+        public static bool PointerOverUI => EventSystem.current && EventSystem.current.IsPointerOverGameObject() || SidPhone.PointerOver;
     }
 }
