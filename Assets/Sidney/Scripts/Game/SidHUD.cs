@@ -102,6 +102,19 @@ namespace SidneyHarbor.Game
                 if (displayedTarget) SidPlayer.I.Click.GoUse(displayedTarget);
                 else SidPov.PressUse();
             });
+            // SH-053: "Go to Shore", only while you swim (LateUpdate): the nearest place to climb out, and out you get.
+            // Bottom centre, on the line of the "Town view" button.
+            shoreButton = SidUI.Button(root, "Go to Shore", () =>
+            {
+                var pl = SidPlayer.I;
+                if (!pl || !pl.Swimming || !SidGame.I || !SidGame.I.CanUseGameplayInput) return;
+                if (pl.Shore.Active) pl.Shore.Cancel(); else pl.Shore.Begin();
+            }, SidUI.Style.Primary, 24, 250, 60);
+            shoreButton.name = "Button Go to Shore";
+            ((RectTransform)shoreButton.transform).At(new Vector2(0.5f, 0), new Vector2(0, ViewRowY), new Vector2(250, 60));
+            shoreButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            shoreLabel = shoreButton.GetComponentInChildren<Text>();
+            shoreButton.gameObject.SetActive(false);
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
@@ -123,12 +136,34 @@ namespace SidneyHarbor.Game
         internal Button cinemaButton, viewButton;
         Button turnLeft, turnRight;
         RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
+        /// <summary>How far above the bottom of the screen the row of view buttons stands ("Town view", and "Go to Shore" in the middle).</summary>
+        const float ViewRowY = 32;
+
+        /// <summary>Inside a place of business (a shop, the bank, the library, a restaurant: any store's own room that is
+        /// not somebody's home).  In there the room is the whole picture (SH-053): no "Town view" button (it stood on top
+        /// of Exit), no street map and no quest card; the clock, the Phone button and the room's own Exit stay.</summary>
+        public static bool InLocal
+        {
+            get
+            {
+                var pl = SidPlayer.I; var room = SidRoom.Current;
+                if (!pl || !pl.InInterior || !room) return false;
+                if (room != localRoom || SidStore.Revision != localRevision)
+                {
+                    localRoom = room; localRevision = SidStore.Revision;
+                    var store = SidStore.All.FirstOrDefault(s => s && s.room == room);
+                    localIs = store && (store.kind == SidStore.Kind.Shop || store.kind == SidStore.Kind.Counter);
+                }
+                return localIs;
+            }
+        }
+        static SidRoom localRoom; static bool localIs; static int localRevision = -1;
         /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
         static bool PointerPlay => SidPov.Click && SidGame.I && SidGame.I.CanUseGameplayInput;
         /// <summary>The row of buttons works: in play, or looking round in Town Overview (not while it glides back down).</summary>
         static bool BarLive => PointerPlay || (SidTownOverview.Active && !SidTownOverview.Returning && !SidTownOverview.Busy && !SidWindows.HasOpen);
 
-        /// <summary>The hover label, floating view switch, and side arrows.</summary>
+        /// <summary>The hover label, the floating view switch, and the side arrows (Town view's, and your own house's).</summary>
         void BuildPointer()
         {
             var tip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.Pill, "Hover tip", true);
@@ -146,7 +181,7 @@ namespace SidneyHarbor.Game
             {
                 if (BarLive) SidPov.SetView(SidTownOverview.Active ? SidPov.ViewMode.Follow : SidPov.ViewMode.TownOverview, false);
             }, SidUI.Style.Primary, 24, 184, 60);
-            ((RectTransform)view.transform).At(new Vector2(1, 0), new Vector2(-250, 32), new Vector2(184, 60));      // left of the Phone button
+            ((RectTransform)view.transform).At(new Vector2(1, 0), new Vector2(-250, ViewRowY), new Vector2(184, 60));      // left of the Phone button
             viewLabel = view.GetComponentInChildren<Text>();
             cinemaButton = SidUI.Button(povBar, "Cinematic", () =>
             {
@@ -154,18 +189,22 @@ namespace SidneyHarbor.Game
                 if (SidTownOverview.Active) SidGame.I.SetMode(SidGame.GameMode.Play);
                 SidCamera.I.ToggleCinematic();
             }, SidUI.Style.Secondary, 23, 174, 60);
-            cinemaButton.GetComponent<RectTransform>().At(new Vector2(1,0), new Vector2(-450,32), new Vector2(174,60));
+            cinemaButton.GetComponent<RectTransform>().At(new Vector2(1,0), new Vector2(-450,ViewRowY), new Vector2(174,60));
             cinemaButton.gameObject.SetActive(false);
             povBar.gameObject.SetActive(false);
         }
 
-        /// <summary>Both views turn in 45-degree steps. Follow also supports holding an arrow to orbit.</summary>
+        /// <summary>The two side arrows.  They are on the screen in two places (SH-053): in Town view, where each click
+        /// turns the view of the town 45 degrees, and inside your own house, where a click turns the view of the room 45
+        /// degrees and holding an arrow keeps it turning.  Walking round the town and inside shops there are no arrows
+        /// (the walking camera is turned by dragging with the right button or with Q and R, as ever).</summary>
         Button TurnButton(int way)
         {
             var b = SidUI.Button(povBar, "", () =>
             {
-                if (!BarLive || !SidCamera.I || (!SidTownOverview.Active && Time.unscaledTime - turnHeldAt < 0.25f)) return;      // (the end of a hold is not another click)
-                if (SidTownOverview.Active) SidTownOverview.Turn(way * 45); else SidCamera.I.Turn(way * 45);
+                if (SidTownOverview.Active) { if (BarLive) SidTownOverview.Turn(way * 45); return; }
+                if (!PointerPlay || !SidLocationView.CanTurn || Time.unscaledTime - turnHeldAt < 0.25f) return;      // (the end of a hold is not another click)
+                SidLocationView.Turn(way * 45);
             }, SidUI.Style.Primary, 24, 60, 60);
             b.name = way < 0 ? "Button Turn left" : "Button Turn right";
             ((RectTransform)b.transform).At(new Vector2(way < 0 ? 0 : 1, 0.5f),
@@ -177,10 +216,11 @@ namespace SidneyHarbor.Game
             var hold = b.gameObject.AddComponent<SidHoldRepeat>();
             hold.onHeld = dt =>
             {
-                if (!PointerPlay || !SidCamera.I || !Input.GetMouseButton(0)) return;
-                SidCamera.I.TurnHeld(way * 100 * dt);
+                if (!PointerPlay || !SidLocationView.CanTurn || !Input.GetMouseButton(0)) return;
+                SidLocationView.TurnHeld(way * 100 * dt);
                 turnHeldAt = Time.unscaledTime;
             };
+            b.gameObject.SetActive(false);
             return b;
         }
 
@@ -196,11 +236,15 @@ namespace SidneyHarbor.Game
             }
             // (a location's fixed view can't be turned or swapped: no arrows, no View button; its own bubble names things)
             bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
-            if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
+            // ...but your own house's view does turn: its two arrows are there (they alone: no "Town view" in the house)
+            bool homeTurns = shown && game && pointing && game.Mode == SidGame.GameMode.Play && SidLocationView.CanTurn && !SidCamera.CinematicActive;
+            if (povBar.gameObject.activeSelf != (bar || homeTurns)) povBar.gameObject.SetActive(bar || homeTurns);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
-            bool canView = !SidTutorial.Active || SidTutorial.TownAllowed;
-            if (viewButton.gameObject.activeSelf != canView) viewButton.gameObject.SetActive(canView);
-            bool showTurns = !SidCamera.CinematicActive && canView;
+            // (never inside a shop: the town is not looked over from in there, and Exit has that corner)
+            bool canView = (!SidTutorial.Active || SidTutorial.TownAllowed) && !InLocal;
+            if (viewButton.gameObject.activeSelf != (canView && bar)) viewButton.gameObject.SetActive(canView && bar);
+            // the side arrows: while Town view is open (the "Town view" button) and inside your own house, nowhere else
+            bool showTurns = (bar && overview && !SidCamera.CinematicActive && canView) || homeTurns;
             if (turnLeft.gameObject.activeSelf != showTurns)
             {
                 turnLeft.gameObject.SetActive(showTurns);
@@ -227,6 +271,9 @@ namespace SidneyHarbor.Game
             hoverTip.anchoredPosition = at + new Vector2(flip ? -22 : 30, -30);
         }
 
+        Button shoreButton; Text shoreLabel; bool shoreGoing;
+        /// <summary>The "Go to Shore" button (the checks).</summary>
+        public Button ShoreButton => shoreButton;
         SidInteractable displayedTarget;
         string shownKey = "E";
         /// <summary>The key badge on the prompt pill ("" hides it).  Wider keys ("Space") get a wider badge.</summary>
@@ -577,28 +624,35 @@ namespace SidneyHarbor.Game
             if (pointing && tgt && (tgt.kind == SidKind.Mailbox || tgt.kind == SidKind.Vehicle))
                 showPrompt &= SidPlayer.I.Click.Hover == tgt || (promptCard.gameObject.activeSelf && displayedTarget == tgt && SidPov.PointerOverUI);
             displayedTarget = showPrompt ? tgt : null;
+            // swimming: no line of instructions (SH-053); the pill shows only beside your own boat ("Get in your boat")
+            bool swimming = SidPlayer.I && SidPlayer.I.Swimming;
+            bool boatBeside = swimming && SidPlayerBoat.Boardable(SidPlayer.I);
             SidDriveMenu.UpdateBar(root, shown && !cinematic);
             // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
             //  only repeat or contradict it, right over the front of the room)
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
-            bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
+            bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || boatBeside) && game.Mode == SidGame.GameMode.Play);
             promptCard.gameObject.SetActive(promptShown && !SidVehicle.Inside && !cinematic && !SidTutorial.Active);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
             if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
-            else if (SidPlayer.I && SidPlayer.I.Swimming)
+            else if (boatBeside) { prompt.text = "Get in your boat"; keyText = "E"; }
+            // "Go to Shore": there while you swim and gone the frame you are out (under the boat's pill when that shows)
+            bool shore = shown && swimming && game && game.Mode == SidGame.GameMode.Play && !cinematic;
+            if (shoreButton.gameObject.activeSelf != shore) shoreButton.gameObject.SetActive(shore);
+            if (shore)
             {
-                if (SidPlayerBoat.Boardable(SidPlayer.I)) { prompt.text = "Get in your boat"; keyText = "E"; }
-                else if (pointing) { prompt.text = "Swimming  ·  click on the shore, by a ledge, to climb out"; keyText = ""; }
-                else { prompt.text = "Swimming  ·  press Space near a ledge or boat to climb out"; keyText = "Space"; }
+                bool going = SidPlayer.I.Shore.Active;
+                if (going != shoreGoing || shoreLabel.text.Length == 0) { shoreGoing = going; shoreLabel.text = going ? "Going to shore…" : "Go to Shore"; }
             }
             // point and click: the prompt itself is the button (E still works)
             if (pointing && keyText == "E") keyText = "Click";
             SetPromptKey(keyText);
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
-            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On) || game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active));
+            // (and steps aside for "Go to Shore", which stands on its line while you swim)
+            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On && !shore) || game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active));
             if (decorating != SidDecor.Active || tour != SidTutorial.Active) DecorPanels();
             bool chip = shown && !decorating && !SidLocationView.On && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
@@ -633,8 +687,8 @@ namespace SidneyHarbor.Game
         /// you face and the cone where the camera looks; home, car, goal and destination stay on the rim.</summary>
         void UpdateMinimap(Camera cam)
         {
-            // (not in a location's fixed view: the room fills the screen, and the street map has nothing to show in it)
-            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !tour && !SidLocationView.On;
+            // (not in a location's fixed view, nor anywhere inside a shop: the room fills the screen, and the street map has nothing to show in it)
+            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !tour && !SidLocationView.On && !InLocal;
             // it leaves toward its corner (x -48, y +16, scale 0.94, fading: 0.18 s ease-in) and comes back from it, as the design's HUD does
             float dt = Time.unscaledDeltaTime;
             // a window, the pause menu or a scene taking over covers the screen at once: the map goes with it, no slide

@@ -150,7 +150,7 @@ namespace SidneyHarbor.Game
             var clear0 = Cam.cam.clearFlags; var bg0 = Cam.cam.backgroundColor; bool occ0 = Cam.cam.useOcclusionCulling;
             float pitch0 = Cam.pitch, dist0 = Cam.distance;
             Check(!view.Active && Cam.mode == SidCamera.CamMode.Follow && SidClickMove.Areas == null, "on the street the camera is the Follow camera (no fixed view, no click areas)");
-            Check(turns.Length == 2 && turns.All(t => t.activeInHierarchy), "on the street the HUD's turn arrows are there");
+            Check(turns.Length == 2 && turns.All(t => !t.activeInHierarchy), "on the street the HUD shows no turn arrows (they are Town view's own)");
 
             // ---- in through the street door
             game.Interact(streetDoor);
@@ -428,7 +428,7 @@ namespace SidneyHarbor.Game
             Check(Cam.cam.clearFlags == clear0 && Cam.cam.backgroundColor == bg0 && Cam.cam.useOcclusionCulling == occ0, when + ": the sky and the town's occlusion are back");
             Check(shellR && shellR.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.TwoSided && open && !open.gameObject.activeSelf && windowViews.All(r => !r.forceRenderingOff), when + ": the room is whole again (ceiling, front wall, windows)");
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => !t.GetComponent<BoxCollider>() || t.GetComponent<BoxCollider>().enabled), when + ": the room's ceiling and front wall are solid boxes again");
-            Check(turns.All(t => t.activeInHierarchy), when + ": the HUD's turn arrows are back");
+            Check(turns.All(t => !t.activeInHierarchy), when + ": still no turn arrows on the HUD");
             var townView = SidHUD.I.transform.Find("View controls/Button View");
             Check(townView && townView.gameObject.activeInHierarchy, when + ": the HUD's Town view button is back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");

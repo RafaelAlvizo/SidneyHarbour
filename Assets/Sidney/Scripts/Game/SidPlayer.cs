@@ -28,7 +28,6 @@ namespace SidneyHarbor.Game
         /// <summary>In the air after a jump or off a ledge.</summary>
         public bool Airborne => airborne;
         public const float SwimDepth = 0.08f;      // how far the root sits below the water surface while swimming
-        float strokeDist;
         Vector3 safeDry, safeWater;
         bool hasDry, hasWater;
         SidBoat standingBoat;
@@ -41,6 +40,9 @@ namespace SidneyHarbor.Game
         SidClickMove click;
         /// <summary>Point and click walking (SidPov.Click): a click on the ground walks there, a click on a thing uses it.</summary>
         public SidClickMove Click => click ?? (click = new SidClickMove(this, GetComponent<CharacterController>()));
+        SidShoreSwim shore;
+        /// <summary>"Go to Shore" (SH-053): finds the nearest place to climb out, swims there and climbs out.</summary>
+        public SidShoreSwim Shore => shore ?? (shore = new SidShoreSwim(this));
         Vector3 velocity; float vy, stepDist, speedNow, lastGrounded = -1; bool airborne;
         const float JumpSpeed = 5.6f;
         public bool frozen;
@@ -317,8 +319,9 @@ namespace SidneyHarbor.Game
             {
                 // a window, a tumble or a handshake has the controls: wherever we were going can wait for the next click
                 if (!control) Click.Stop();
-                else if (Click.Pointer(true)) body?.CancelAction();
+                else if (Click.Pointer(true)) { body?.CancelAction(); shore?.Cancel(); }      // (a click somewhere: that way instead)
             }
+            if (input.sqrMagnitude > 0.01f) shore?.Cancel();                 // the movement keys take over from "Go to Shore"
             var cam = SidCamera.I ? SidCamera.I.transform : Camera.main ? Camera.main.transform : null;
             Vector3 fwd = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward;
             if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
@@ -339,6 +342,19 @@ namespace SidneyHarbor.Game
                     reached = Click.TakeArrived();
                 }
             }
+            // "Go to Shore" (SH-053): the same swimming, steered along the way it found; at the ledge's foot it climbs out.
+            // (Here, with the keys and the pointer, so the speed and the turn below follow it as they follow them.)
+            bool shoreClimb = false; Vector3? ledge = null;
+            if (Swimming && shore != null && shore.Active)
+            {
+                if (!control) wish = Vector3.zero;           // (a window is open: tread water till it shuts)
+                else
+                {
+                    wish = shore.Steer(out shoreClimb, out var landing); run = true;
+                    if (shoreClimb) ledge = landing;
+                }
+            }
+            else if (Swimming) Shore.Tick();                 // (looking the sea over meanwhile, so the button answers at once)
             if (ShakingHands) wish = HandshakeStep();
             float targetSpeed = wish.magnitude * (run && !Indoors && !ShakingHands ? jogSpeed : walkSpeed * (Indoors ? 0.85f : 1f));
             speedNow = Mathf.MoveTowards(speedNow, targetSpeed, (targetSpeed > speedNow ? 6f : 9f) * Time.deltaTime);
@@ -382,7 +398,8 @@ namespace SidneyHarbor.Game
                 bool board = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse || (reached && reached.kind == SidKind.Vehicle);
                 if (ownBoat && control && game.Mode == SidGame.GameMode.Play && Time.frameCount > SidVehicle.ExitFrame + 2 && board) { ownBoat.Use(); if (Aboard) return; }
                 // (point and click: swimming to a spot on dry land tries the ledge ahead by itself, and so does a click on the prompt)
-                Swim(wish, run, control && (Input.GetKeyDown(KeyCode.Space) || SidPov.UsePulse || (led && Click.ClimbNow())), sea, Time.deltaTime); return;
+                bool climb = control && (shoreClimb || Input.GetKeyDown(KeyCode.Space) || SidPov.UsePulse || (led && Click.ClimbNow()));
+                Swim(wish, run, climb, sea, Time.deltaTime, ledge); return;
             }
             if (outdoors && transform.position.y < sea + .5f && Navigation.DryLandAbove(transform.position, sea)
                 && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
@@ -638,7 +655,8 @@ namespace SidneyHarbor.Game
             Swimming = on;
             if (on) standingBoat = null;
             body?.Swim(on);
-            if (on) { vy = 0; airborne = false; body?.SetGrounded(true); SidAudio.Play("splash", 0.55f, true); }
+            if (on) { vy = 0; airborne = false; body?.SetGrounded(true); SidAudio.SwimEnter(); }
+            else { shore?.Leave(); SidAudio.SwimStop(); }        // out of the water: no water sound rings on, no route is left over
         }
 
         void RememberBoatSupport()
@@ -665,7 +683,7 @@ namespace SidneyHarbor.Game
             else if (cc.enabled) standingBoat.Carry(cc, delta);
         }
 
-        bool WaterAccessible(Vector3 at, float sea) => SidWorld.I?.NavigationArea != null
+        internal bool WaterAccessible(Vector3 at, float sea) => SidWorld.I?.NavigationArea != null
             && SidWorld.I.NavigationArea.Contains(at, SidPlayerNavigation.ClearanceRadius + .5f)
             && SidWorld.I.NavigationArea.WaterAt(at) && !Navigation.DryLandAbove(at, sea);
 
@@ -682,7 +700,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>Gentle breaststroke: float at the surface with a little bob, camera-relative steering,
         /// and climb out wherever a ledge (sea wall, pier, slipway) is within reach.</summary>
-        internal void Swim(Vector3 wish, bool run, bool climbPressed, float sea, float dt)
+        internal void Swim(Vector3 wish, bool run, bool climbPressed, float sea, float dt, Vector3? climbAt = null)
         {
             if (!ResolveBoatOverlap(sea)) { RecoverOutdoors(); return; }
             float target = wish.magnitude * (run ? 2.9f : 1.9f);
@@ -716,10 +734,16 @@ namespace SidneyHarbor.Game
             safeWater = transform.position; hasWater = true;
             body?.Move(speedNow);
             if (body && body.animator) body.animator.speed = 1;
-            strokeDist += speedNow * dt;
-            if (strokeDist > 1.6f) { strokeDist = 0; SidAudio.Play("splash", 0.12f, true); }
+            // the water's sound follows the swimmer: louder the harder they swim, silent while they float still
+            SidAudio.SwimMove(speedNow > 0.3f ? 0.45f + 0.55f * Mathf.InverseLerp(0.3f, 2.9f, speedNow) : 0);
             Target = null;
-            if (climbPressed) TryClimbOut(sea);
+            if (climbPressed)
+            {
+                // ahead of us, or ("Go to Shore") onto the very place its search found, wherever the swell has turned us
+                var to = climbAt.HasValue ? Vector3.ProjectOnPlane(climbAt.Value - transform.position, Vector3.up) : Vector3.zero;
+                if (to.sqrMagnitude > 0.01f) TryClimbOut(sea, to.normalized, Mathf.Min(to.magnitude, 1.6f));
+                else TryClimbOut(sea, transform.forward);
+            }
         }
 
         bool ResolveBoatOverlap(float sea)
@@ -742,29 +766,41 @@ namespace SidneyHarbor.Game
             return false;
         }
 
-        void TryClimbOut(float sea)
+        /// <summary>A swimmer at <paramref name="from"/> can climb out towards <paramref name="dir"/>: a level place just
+        /// above the water within reach, inside the town, with room to stand and a way on, and no tall wall between.
+        /// <paramref name="feet"/> is where they would stand.  ("Go to Shore" asks this of the shore it finds; climbing
+        /// out asks it of where you are.)  <paramref name="exact"/>: a distance to try before the usual three.</summary>
+        internal bool ClimbSpot(Vector3 from, Vector3 dir, float sea, out Vector3 feet, float exact = 0)
         {
-            for (float reach = 0.6f; reach <= 1.4f; reach += 0.4f)
+            feet = from;
+            for (int k = exact > 0 ? -1 : 0; k < 3; k++)
             {
-                var probe = transform.position + transform.forward * reach;
+                float reach = k < 0 ? exact : 0.6f + 0.4f * k;
+                var probe = from + dir * reach;
                 if (!Physics.Raycast(new Vector3(probe.x, sea + 2.8f, probe.z), Vector3.down, out var hit, 4f, GroundMask, QueryTriggerInteraction.Ignore)) continue;
                 if (hit.point.y < sea + .03f || hit.point.y > sea + 2.6f || hit.normal.y < 0.85f) continue;
-                var feet = hit.point + Vector3.up * .025f;
+                feet = hit.point + Vector3.up * .025f;
                 if (SidWorld.I?.NavigationArea == null || !SidWorld.I.NavigationArea.Contains(feet, SidPlayerNavigation.ClearanceRadius + .5f)
                     || !Navigation.Floor(feet, feet.y, out feet) || !Navigation.CanLeave(feet)) continue;
                 // A ledge is reachable over a low seawall, but never through a tall wall.
-                float climbY = Mathf.Max(transform.position.y + 2.7f, feet.y + .2f);
+                float climbY = Mathf.Max(from.y + 2.7f, feet.y + .2f);
                 var above = new Vector3(feet.x, climbY, feet.z);
-                if (Physics.Linecast(new Vector3(transform.position.x, climbY, transform.position.z), above, GroundMask, QueryTriggerInteraction.Ignore)
+                if (Physics.Linecast(new Vector3(from.x, climbY, from.z), above, GroundMask, QueryTriggerInteraction.Ignore)
                     || Physics.Linecast(above, feet + Vector3.up * .2f, GroundMask, QueryTriggerInteraction.Ignore)) continue;
-                Navigation.Place(feet);
-                safeDry = feet; hasDry = true; hasWater = false;
-                SetSwimming(false); speedNow = 0; vy = 0;
-                RememberBoatSupport();
-                body?.Jump(); SidAudio.Play("hop", 0.45f, true);
-                if (SidCamera.I) SidCamera.I.Snap();
-                return;
+                return true;
             }
+            return false;
+        }
+
+        void TryClimbOut(float sea, Vector3 towards, float exact = 0)
+        {
+            if (!ClimbSpot(transform.position, towards, sea, out var feet, exact)) return;
+            Navigation.Place(feet);
+            safeDry = feet; hasDry = true; hasWater = false;
+            SetSwimming(false); speedNow = 0; vy = 0;
+            RememberBoatSupport();
+            body?.Jump(); SidAudio.Play("hop", 0.45f, true);
+            if (SidCamera.I) SidCamera.I.Snap();
         }
 
         SidInteractable FindTarget()
