@@ -221,6 +221,127 @@ namespace SidneyHarbor.Game
             }
         }
 
+        // -sidneyDriveChecks exercises the live street graph, storefronts and parking controller.
+        IEnumerator AuditDriving()
+        {
+            yield return WaitFor(() => SidGame.I.CanUseGameplayInput && SidTownOverview.Blocked() == null, 6);
+            var view = SidHUD.I.viewButton;
+            var caption = view.GetComponentInChildren<Text>();
+            Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == "Town view",
+                "Town view uses the driving button style");
+            view.onClick.Invoke();
+            yield return WaitFor(() => SidTownOverview.Active && caption.text == "Back to me", 4);
+            Check(SidTownOverview.Active && caption.text == "Back to me", "switch to Back to me");
+            view.onClick.Invoke();
+            yield return WaitFor(() => !SidTownOverview.Active, 5);
+            yield return WaitFor(() => caption.text == "Town view", 3);
+            Check(!SidTownOverview.Active && caption.text == "Town view", "return to player");
+
+            var car = SidVehicle.Player;
+            car.Enter();
+            yield return null;
+            if (SidWindows.HasOpen) SidWindows.CloseTop();
+            yield return null;
+            Check(SidVehicle.Driving == car, "driver entered");
+
+            var stops = SidDriveMenu.Places().Where(p => p.Available).ToList();
+            Check(stops.Any(p => p.DriveStop == SidCozyData.Get("wharf").stand && p.position != p.DriveStop),
+                "pedestrian Fish Market uses the wharf drop-off");
+            Check(stops.Count > 0, "destinations available");
+            foreach (var stop in stops)
+            {
+                bool planned = stop.StartDrive(car);
+                float walk = Vector3.Distance(stop.DriveStop, SidCarCall.Destination);
+                Check(planned && walk < 24.1f, $"{stop.label} {stop.DriveStop:F1} to {SidCarCall.Destination:F1}, walk {walk:F1}m " +
+                    (planned ? "" : SidCarCall.Debug));
+                SidCarCall.Manual(car);
+            }
+
+            Check(SidCarCall.DriveTo(car, SidBank.I.store.DoorPosition, true), "guided bank trip can park and exit");
+            SidCarCall.Manual(car);
+            SidTrafficCar npc = null;
+            foreach (var edge in SidCozyData.Edges)
+            {
+                if (Vector3.Distance(SidCozyData.Nodes[edge.a], SidCozyData.Nodes[edge.b]) < 75) continue;
+                npc = SidTraffic.I.Spawn(SidTownCar.Prefab(0), edge.a, edge.b, .30f, 44);
+                if (npc) break;
+            }
+            Check(npc, "spawn an NPC in a clear lane");
+            if (npc)
+            {
+                var barrier = new GameObject("NPC obstruction");
+                var forward = npc.transform.forward;
+                barrier.transform.position = npc.transform.position + forward * 10 + Vector3.up;
+                barrier.AddComponent<BoxCollider>();
+                Physics.SyncTransforms();
+                float until = Time.time + 14, furthest = float.NegativeInfinity;
+                while (Time.time < until)
+                {
+                    float location = Vector3.Dot(npc.transform.position, forward);
+                    furthest = Mathf.Max(furthest, location);
+                    if (furthest - location > .5f) break;
+                    yield return null;
+                }
+                Check(Time.time < until, "NPC backs away from obstruction " + npc.BlockedBy);
+                Destroy(barrier);
+                yield return new WaitForSeconds(4);
+                Check(Vector3.Dot(npc.transform.position, forward) > furthest + 1, "NPC resumes the route");
+                Destroy(npc.gameObject);
+                yield return null;
+            }
+
+            // Exercise an actual menu trip from a nearby lane after checking the full list.
+            bool drove = false;
+            foreach (var stop in stops.Where(p => p.door && p.label != "My home"))
+            {
+                if (!stop.StartDrive(car)) continue;
+                var bay = SidCarCall.Destination;
+                SidCarCall.Manual(car);
+                var candidate = SidVehiclePlacement.Bays(car.transform, car.Footprint, bay, 1, visiting: true)
+                    .OrderBy(b => (bay-b.pos).sqrMagnitude).FirstOrDefault();
+                if (candidate.u == null || candidate.s < 29) continue;
+                float length = Vector3.Distance(SidCozyData.Nodes[candidate.u], SidCozyData.Nodes[candidate.v]);
+                var lane = SidTraffic.I.LanePosition(candidate.u, candidate.v, (candidate.s-12)/length);
+                if (!SidVehiclePlacement.TryPose(car.transform, car.Footprint, lane, candidate.yaw, out var at, out var rot)) continue;
+                car.transform.SetPositionAndRotation(at, rot); Physics.SyncTransforms();
+                if (car.ObstacleAhead(14) || !stop.StartDrive(car)) continue;
+                if (SidCarCall.PathLength > 20) { SidCarCall.Manual(car); continue; }
+                float until = Time.time + 16;
+                while (SidCarCall.Active && Time.time < until) yield return null;
+                drove = SidCarCall.Outcome == "arrived" && (car.transform.position-stop.position).magnitude < 24.1f;
+                Info(stop.label + " arrival " + SidCarCall.Outcome + " " + SidCarCall.Debug);
+                SidCarCall.Manual(car);
+                break;
+            }
+            Check(drove, "drive to a selected entrance and park");
+
+            // Put the car on an empty stretch and temporarily block its nose.
+            foreach (var edge in SidCozyData.Edges)
+            {
+                var a = SidCozyData.Nodes[edge.a]; var b = SidCozyData.Nodes[edge.b];
+                if (Vector3.Distance(a,b) < 75) continue;
+                var lane = SidTraffic.I.LanePosition(edge.a, edge.b, .45f);
+                float yaw = Quaternion.LookRotation(b-a).eulerAngles.y;
+                if (!SidVehiclePlacement.TryPose(car.transform, car.Footprint, lane, yaw, out var at, out var rot)) continue;
+                car.transform.SetPositionAndRotation(at, rot); Physics.SyncTransforms();
+                if (car.ObstacleAhead(14) || car.ObstacleBehind(5) || !SidCarCall.DriveTo(car, at, true)) continue;
+                Check(SidCarCall.PathLength < 28, $"local parking path {SidCarCall.PathLength:F1}m from {at:F1}");
+                var blocker = new GameObject("Temporary traffic obstruction");
+                blocker.transform.position = at + car.transform.forward * 2.8f + Vector3.up;
+                blocker.AddComponent<BoxCollider>();
+                Physics.SyncTransforms();
+                float start = Time.time;
+                while (SidCarCall.Active && car.Speed >= -.2f && Time.time - start < 6) yield return null;
+                Check(car.Speed < -.2f, "autodrive backs up when blocked " + SidCarCall.Debug);
+                Destroy(blocker);
+                while (SidCarCall.Active && Time.time - start < 20) yield return null;
+                Check(!SidVehicle.Driving && SidCarCall.Outcome == "arrived" && Vector3.Distance(at, car.transform.position) < 27.1f &&
+                    SidVehiclePlacement.LegalParking(car.transform, car.Footprint), "park and exit locally " + SidCarCall.Debug);
+                yield break;
+            }
+            Check(false, "found a street for parking checks");
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(5);
@@ -233,6 +354,12 @@ namespace SidneyHarbor.Game
             // (the arrival glide hands over to Follow; wait for it)
             yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && !SidTownOverview.Active, 15);
 
+            var ground = FindObjectsByType<MeshFilter>(FindObjectsSortMode.None)
+                .Where(m => m.name.StartsWith("Ground_") && m.sharedMesh && m.sharedMesh.isReadable).ToArray();
+            bool PicketTop(Vector3 p) => p.x < -30 && Mathf.Abs(p.y - 1.239f) < .0002f && Mathf.Abs(p.z) > 87;
+            Check(ground.Length > 0 && ground.All(m => !m.sharedMesh.vertices.Any(v => PicketTop(m.transform.TransformPoint(v)))),
+                $"no picket tops baked into {ground.Length} ground meshes");
+            if (Environment.GetCommandLineArgs().Contains("-sidneyDriveChecks")) { yield return AuditDriving(); yield break; }
             if (Environment.GetCommandLineArgs().Contains("-sidneyPinsOnly")) { yield return AuditPins(); yield break; }
             var store = SidStore.Get("arcade");
             var room = store ? store.room : null;
