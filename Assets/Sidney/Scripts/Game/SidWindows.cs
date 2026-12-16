@@ -310,7 +310,7 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ shops
-        public static void Shop(string fn, SidNPC keeper)
+        public static void Shop(string fn, SidNPC keeper, string selected = null)
         {
             var s = SidSave.State;
             string title = fn == "supplies" ? "Needle & Thread" : fn == "cafe" ? SidCoffeeShop.VenueName : fn == "flowers" ? "Seaside Florist" : fn == "furniture" ? "Woods & Co." : fn == "market" ? "Fresh Market" : fn == "books" ? "Sidney Booktown" : fn == "wardrobe" ? "Coastal Threads" : fn == "fishmarket" ? "Fish Market" : fn == "restaurant" ? SidRestaurant.VenueName : "Shop";
@@ -358,6 +358,7 @@ namespace SidneyHarbor.Game
                     sel = item; dIcon.sprite = SidUI.ItemIcon(item.id); dName.text = item.name; dDesc.text = (item.desc ?? "") + "\n\n<b>" + price + " coins</b>\nOwned: " + s.Count(item.id);
                     buy.interactable = true; SidUI.SetLabel(buy, "Buy · " + price);
                 }, SidUI.Style.Tile);
+                if (item.id == selected) tile.onClick.Invoke();
                 var tr = (RectTransform)tile.transform;
                 var ic = SidUI.Icon(tr, SidUI.ItemIcon(it.id), Color.white, 160); ((RectTransform)ic.transform).At(new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(170, 170));
                 var nm = SidUI.Label(tr, it.name, 21, SidUI.Bold, SidUI.Ink, TextAnchor.UpperCenter); ((RectTransform)nm.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, 46), new Vector2(-10, 112));

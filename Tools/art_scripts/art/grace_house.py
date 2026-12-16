@@ -6,8 +6,8 @@ One model for the whole estate, built with the storybook kit (bldkit) like every
     on tapered columns and stone piers, the navy front door with a glazed side light, lanterns and hanging baskets, the
     picture window, the stone chimneys; behind, the two-storey glass gable of the great room, the balcony on stone-pier
     columns, French doors to the stone terrace (dining table under a parasol, sofas round a fire pit);
-  * the garden: lawn over the whole site, the paved front walk, a cream picket fence with square posts
-    along the street and the promenade side, flower borders (hydrangeas, roses, lavender), boulders, and the kitchen
+  * the garden: lawn over the whole site, the paved front walk, flower borders of hydrangeas, roses and lavender
+    along the street and the promenade side, boulders, and the kitchen
     garden behind the terrace (raised beds, sunflowers, a rose arbour gate) as in 04.
 
 Frame (as every kit): origin = the middle of the house's front wall at ground level, the front faces +Y (Unity +Z, north
@@ -30,7 +30,7 @@ PORCH = (0.4, 7.6, 2.7)                      # porch deck x0, x1, depth
 DOOR_X = 4.0                                 # the front door (the vestibule's middle)
 LOT_FRONT = SITE[3]
 GATE = (3.2, 4.8)                            # the front gate (on the door's line)
-VEG = (-9.85, -3.0, -24.0, -19.1)          # kitchen garden fence x0, x1, y0, y1
+VEG = (-9.85, -3.0, -24.0, -19.1)          # kitchen garden x0, x1, y0, y1
 PATIO = (-10.0, 10.2, -17.8)                 # terrace x0, x1, back edge (front edge = the back wall)
 
 SHINGLE = '#6593B5'
@@ -45,7 +45,7 @@ PIER = '#9A8F80'
 def grace_house(name, seed, lite=0):
     rng = random.Random(seed)
     # two meshes: the house's body (its walls, roofs and windows: Unity hides it from the camera that looks out of the windows
-    # of the rooms below the town, SidGraceHouse) and everything else (porch, terrace, garden, fences)
+    # of the rooms below the town, SidGraceHouse) and everything else (porch, terrace, garden)
     kb_site, kb_body = KB(), KB()
     kb_site.cheap = kb_body.cheap = lite >= 1
     kb = kb_site
@@ -345,58 +345,8 @@ def grace_house(name, seed, lite=0):
                     kb.face([(p[0], p[1], z + 0.005), (p[0] + sgn * w_border, p[1], z + 0.005), (q[0] + sgn * w_border, q[1], z + 0.005), (q[0], q[1], z + 0.005)],
                             mat, bcol, out=(0, 0, 1))
     ribbon([(GATE[0], LOT_FRONT), (GATE[0] + 0.1, PORCH[2] + 0.95)], [(GATE[1], LOT_FRONT), (GATE[1] - 0.1, PORCH[2] + 0.95)], LZ + 0.025, 'M_Pavers', pavers, 0.2, border)
-    # the picket fence: cream pickets, square posts with caps (01), along the street and the promenade side
-    def fence(a, b, h=1.0, post_every=2.4, gaps=()):
-        a = Vector((a[0], a[1], 0)); b = Vector((b[0], b[1], 0))
-        d = b - a; L = d.length; u = d / L
-        ang = math.atan2(d.y, d.x)
-        def open_at(s):
-            return any(g0 < s < g1 for (g0, g1) in gaps)
-        s = 0.0
-        runs = []
-        cur = None
-        step = 0.13
-        while s <= L + 1e-6:
-            if open_at(s):
-                if cur is not None:
-                    runs.append((cur, s - step)); cur = None
-            elif cur is None:
-                cur = s
-            s += step
-        if cur is not None:
-            runs.append((cur, L))
-        for (s0, s1) in runs:
-            if s1 - s0 < 0.1:
-                continue
-            m = a + u * ((s0 + s1) / 2)
-            for zz in (0.3, h - 0.25):
-                kb.fbox((m.x, m.y, LZ + zz), (s1 - s0, 0.05, 0.07), 'M_Trim', trim, rot=ang)
-            k = 0
-            p = s0
-            while p <= s1 + 1e-6:
-                q = a + u * p
-                kb.fbox((q.x, q.y, LZ + (h - 0.08) / 2), (0.075, 0.03, h - 0.08), 'M_Trim', trim, rot=ang)
-                kb.prism([(q.x - u.x * 0.037, q.y - u.y * 0.037, LZ + h - 0.08), (q.x + u.x * 0.037, q.y + u.y * 0.037, LZ + h - 0.08),
-                          (q.x, q.y, LZ + h)], (-u.y * 0.03, u.x * 0.03, 0), 'M_Trim', trim)
-                p += step
-            nposts = max(1, int(round((s1 - s0) / post_every)))
-            for j in range(nposts + 1):
-                q = a + u * (s0 + (s1 - s0) * j / nposts)
-                big = j == 0 or j == nposts
-                pw = 0.2 if big else 0.14
-                kb.rbox((q.x, q.y, LZ + (h + 0.1) / 2), (pw, pw, h + 0.1), 'M_Trim', trim, r=0.02, segs=1)
-                kb.prism([(q.x - pw / 2 - 0.03, q.y - pw / 2 - 0.03, LZ + h + 0.1), (q.x + pw / 2 + 0.03, q.y - pw / 2 - 0.03, LZ + h + 0.1),
-                          (q.x + pw / 2 + 0.03, q.y + pw / 2 + 0.03, LZ + h + 0.1), (q.x - pw / 2 - 0.03, q.y + pw / 2 + 0.03, LZ + h + 0.1)], (0, 0, 0.05), 'M_Trim', trim)
-                kb.prism([(q.x - pw / 2, q.y - pw / 2, LZ + h + 0.15), (q.x + pw / 2, q.y - pw / 2, LZ + h + 0.15), (q.x + pw / 2, q.y + pw / 2, LZ + h + 0.15),
-                          (q.x - pw / 2, q.y + pw / 2, LZ + h + 0.15)], (0, 0, 0.1), 'M_Trim', trim)
     fy = LOT_FRONT - 0.25
-    fence((x0 + 0.1, fy), (x1 - 0.1, fy), gaps=((GATE[0] - x0 - 0.1, GATE[1] - x0 - 0.1),))
-    fence((x0 + 0.1, fy), (x0 + 0.1, y0 + 0.4))
-    fence((x1 - 0.1, fy), (x1 - 0.1, y0 + 0.4))
-    # the open gate leaf, swung in against the fence
-    kb.fbox((GATE[1] + 0.08, fy - 0.75, LZ + 0.5), (0.04, 1.5, 0.85), 'M_Trim', trim)
-
-    # flower borders: hydrangeas, roses, lavender and white flowers under the windows and along the fence (01)
+    # flower borders: hydrangeas, roses, lavender and white flowers under the windows and along the lawn (01)
     whites = ['#FFFFFF', '#FFF6E2', '#F8F1FF']
     lav = ['#9C7FD6', '#B49AF0', '#8C6FC8']
 
@@ -437,7 +387,7 @@ def grace_house(name, seed, lite=0):
     lavender(px0 + 0.3, PORCH[2] + 0.7)
     for (bx, by, r) in ((px1 + 0.5, 2.3, 0.45), (px0 - 0.6, 2.2, 0.4), (-9.0, 2.0, 0.5)):
         kb.sphere((bx, by, LZ + r * 0.4), r, 'M_Stone', shade(through('M_Stone', '#B7AFA3'), rng.uniform(-0.05, 0.05)), subdiv=1, scale=(1.3, 1.0, 0.75))
-    # along the front fence inside: flower borders either side of the gate
+    # along the front edge: flower borders either side of the gate
     for (xa, xb) in ((x0 + 0.6, GATE[0] - 0.4), (GATE[1] + 1.2, x1 - 0.6)):      # (the mailbox stands at GATE[1] + 0.8)
         bed(xa, xb, fy - 1.0, fy - 0.15)
         xx = xa + 0.35
@@ -475,13 +425,9 @@ def grace_house(name, seed, lite=0):
     kb.rcyl((-1.8, -20.5, LZ + 0.7), 0.42, 0.1, 'M_Stone', through('M_Stone', '#CFC6B8'), n=12)
     kb.rcyl((-1.8, -20.5, LZ + 0.79), 0.34, 0.02, 'M_Paint', hexc('#9CC6DE'), n=12)
 
-    # the kitchen garden behind the terrace (04): a picket fence with a rose arbour gate, raised beds, sunflowers
+    # the kitchen garden behind the terrace (04): a rose arbour, raised beds, sunflowers
     vx0, vx1, vy0, vy1 = VEG
     gate_at = (vy1 + vy0) / 2
-    fence((vx1, vy1), (vx0, vy1), h=0.9)
-    fence((vx0, vy1), (vx0, vy0), h=0.9)
-    fence((vx0, vy0), (vx1, vy0), h=0.9)
-    fence((vx1, vy0), (vx1, vy1), h=0.9, gaps=((gate_at - vy0 - 0.65, gate_at - vy0 + 0.65),))
     # the arbour: two white posts each side, an arched top, climbing roses
     for s in (-1, 1):
         for dx in (-0.3, 0.3):
@@ -517,7 +463,7 @@ def grace_house(name, seed, lite=0):
                         kb.blob((px, cy + q, LZ + 0.55), 0.2, hexc(rng.choice(['#8BCB5A', '#6FB04E', '#A7D46E'])), scale=(1, 1, 0.7))
                 else:                                                 # beans up a cane wigwam
                     kb.blob((px, cy, LZ + 0.7), 0.24, hexc('#4F9A46'), scale=(0.9, 0.9, 1.6))
-    for k in range(6):                                                # sunflowers along the back fence
+    for k in range(6):                                                # sunflowers along the back edge
         sx = vx0 + 0.7 + k * 1.1
         sy = vy0 + 0.5
         kb.rod((sx, sy, LZ), (sx, sy, LZ + 1.9), 0.035, 'M_LeafBlob', hexc('#5E9E48'), n=4)

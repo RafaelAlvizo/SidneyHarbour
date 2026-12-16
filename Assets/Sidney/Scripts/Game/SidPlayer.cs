@@ -285,7 +285,7 @@ namespace SidneyHarbor.Game
             // Boats update first. Sync their hulls before swimming or querying a deck.
             if (SidBoat.All.Count > 0) Physics.SyncTransforms();
             CarryByBoat();
-            bool control = game && game.CanUseGameplayInput && !frozen && !Knocked && !ShakingHands;
+            bool control = game && game.CanUseGameplayInput && !SidLocationPins.Open && !frozen && !Knocked && !ShakingHands;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
             // (a house's garden is a home you can decorate, but you walk and run in it as outdoors)
             var home = SidHomes.All.Count > 0 ? SidHomes.Current : null;

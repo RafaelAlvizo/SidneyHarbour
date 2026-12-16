@@ -235,7 +235,8 @@ namespace SidneyHarbor.Game
                 hint.rectTransform.offsetMax = new Vector2(pointing || overview ? -650 : -260, 92);      // (clear of the row of buttons and the Phone button)
             }
             // (a location's fixed view can't be turned or swapped: no arrows, no View button; its own bubble names things)
-            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
+            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview)
+                && !SidLocationView.On && !SidRoom.Current && !(SidPlayer.I && (SidPlayer.I.InInterior || SidPlayer.I.Indoors));
             // ...but your own house's view does turn: its two arrows are there (they alone: no "Town view" in the house)
             bool homeTurns = shown && game && pointing && game.Mode == SidGame.GameMode.Play && SidLocationView.CanTurn && !SidCamera.CinematicActive;
             if (povBar.gameObject.activeSelf != (bar || homeTurns)) povBar.gameObject.SetActive(bar || homeTurns);
@@ -258,7 +259,7 @@ namespace SidneyHarbor.Game
             var hover = bar && game.CanUseGameplayInput && pl && !pl.InVehicle && !pl.Aboard && !pl.RidingIn && (test.HasValue || !SidPov.PointerOverUI) ? pl.Click.Hover : null;
             // in Town Overview: the building under the pointer (a click opens its card)
             string building = bar && overview ? SidTownOverview.HoverName : null;
-            bool tip = hover || building != null;
+            bool tip = !SidLocationPins.Open && (hover || building != null);
             if (hoverTip.gameObject.activeSelf != tip) hoverTip.gameObject.SetActive(tip);
             if (!tip) return;
             hoverText.text = building ?? hover.Prompt;
@@ -632,7 +633,7 @@ namespace SidneyHarbor.Game
             //  only repeat or contradict it, right over the front of the room)
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
             bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || boatBeside) && game.Mode == SidGame.GameMode.Play);
-            promptCard.gameObject.SetActive(promptShown && !SidVehicle.Inside && !cinematic && !SidTutorial.Active);
+            promptCard.gameObject.SetActive(promptShown && !SidLocationPins.Open && !SidVehicle.Inside && !cinematic && !SidTutorial.Active);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
@@ -652,7 +653,7 @@ namespace SidneyHarbor.Game
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
             // (and steps aside for "Go to Shore", which stands on its line while you swim)
-            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On && !shore) || game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active));
+            hint.gameObject.SetActive(!SidLocationPins.Open && game && ((s.day <= 2 && !SidRoom.Current && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On && !shore) || game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active));
             if (decorating != SidDecor.Active || tour != SidTutorial.Active) DecorPanels();
             bool chip = shown && !decorating && !SidLocationView.On && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);

@@ -84,7 +84,9 @@ namespace SidneyHarbor.Game
             bool offered = SidHouseOffers.ForSale(design.id);
             status.text = shop ? SidSave.State.coins.ToString("N0") + " coins available" : current ? "On your lot" : "Owned";
             buttonText.text = shop ? owned ? "Owned" : offered ? "Buy · " + design.Cost.ToString("N0") : "Off market" :
-                current ? "Current home" : housing.CanUseDesign(design) ? "Use this house" : "Doesn’t fit this lot";
+                current ? "Current home" : housing.Mine == null ? "Claim a lot first" :
+                SidPlayer.I && (SidPlayer.I.InVehicle || SidPlayer.I.RidingIn) ? "Exit vehicle first" :
+                housing.CanUseDesign(design) ? "Use this house" : "Doesn’t fit this lot";
             action.interactable = shop ? !owned && offered && SidSave.State.coins >= design.Cost : housing.CanUseDesign(design);
             ShowExterior(design);
         }

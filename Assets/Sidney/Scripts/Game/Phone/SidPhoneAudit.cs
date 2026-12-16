@@ -157,10 +157,11 @@ namespace SidneyHarbor.Game
             Check(SidPhoneScreen.Animating == 0, "the phone comes to rest (" + SidPhoneScreen.Animating + " animating)");
             yield return Shot("01-phone-home");
 
-            // ---- Quests and Store are hidden for now: six apps, two full rows
+            // ---- Quests and Store are hidden for now: My House starts the third row
             Check(SidPhoneScreen.Element("App quests") == null && SidPhoneScreen.Element("App store") == null && !Press("app:store") && !Press("app:quests"),
                 "Quests and Store are not on the phone (hidden for now)");
-            Check(SidPhoneScreen.Element("App inventory") != null && SidPhoneScreen.Element("App my-profile") != null, "the other six apps are");
+            Check(SidPhoneScreen.Element("App inventory") != null && SidPhoneScreen.Element("App my-profile") != null &&
+                  SidPhoneScreen.Element("App my-house") != null && SidPhoneKit.Tex("img-house"), "the phone includes My House and its artwork");
 
             // ---- Call My Car (the real game)
             Press("app:call-my-car"); yield return Rest(); yield return Wait(0.6f);
