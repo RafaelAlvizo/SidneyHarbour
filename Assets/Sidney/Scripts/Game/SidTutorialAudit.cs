@@ -333,7 +333,50 @@ namespace SidneyHarbor.Game
             yield return Says(SidTutorial.Wharf, "Wharf: enjoy the view");
             yield return Shot("wharf", 1.5f);
             Check(SidCamera.I.mode == SidCamera.CamMode.Shot, "The camera looks out over the water");
-            Press(tour.StartButton, "Back to " + SidTutorial.Avenue);
+            Check(tour.Choice(0) && tour.Choice(1), "Wharf: Try fishing and Back to " + SidTutorial.Avenue);
+
+            // ---- a first catch, one short instruction at a time
+            int fishBefore = s.fishCaught;
+            Press(tour.Choice(0), "Try fishing");
+            yield return Until(() => SidFishing.Current, 20);
+            Check(SidFishing.Current && Step == SidTutorial.Step.Fish && SidGame.I.Mode == SidGame.GameMode.Minigame, "Fishing starts at the wharf with Summer’s rod");
+            if (SidFishing.Current)
+            {
+                yield return new WaitForSecondsRealtime(.6f);
+                Check(tour.TaskLine.StartsWith("Step 1") && tour.ChipButton.gameObject.activeInHierarchy && tour.StopFishingButton.gameObject.activeInHierarchy,
+                    "Fishing: the task card says “" + tour.TaskLine + "” and Stop fishing shows");
+                yield return Shot("fishing-cast", .2f);
+                SidFishing.Current.TestStep();
+                yield return null; yield return null;
+                Check(tour.TaskLine.StartsWith("Step 2"), "Fishing: “" + tour.TaskLine + "”");
+                yield return Shot("fishing-wait", .3f);
+                SidFishing.Current.TestStep();
+                yield return Until(() => SidFishing.Current.Stage == 2, 2);
+                Check(tour.TaskLine.StartsWith("Step 3"), "Fishing: “" + tour.TaskLine + "”");
+                SidFishing.Current.TestStep();
+                yield return null; yield return null;
+                Check(tour.TaskLine.StartsWith("Step 4"), "Fishing: “" + tour.TaskLine + "”");
+                yield return Shot("fishing-reel", .2f);
+                SidFishing.Current.TestStep();
+                yield return null;
+                Check(s.fishCaught == fishBefore + 1, "The fish goes in the bag");
+            }
+            yield return At(SidTutorial.Step.Fished, 8);
+            if (finished) yield break;
+            Check(!SidFishing.Current && SidGame.I.Mode == SidGame.GameMode.Play, "The game ends by itself after the first catch");
+            yield return Says("You caught a", "After the catch: how to fish on your own");
+            yield return Shot("fished");
+            Check(tour.Choice(0) && tour.Choice(1), "Continue the tour and Fish again");
+            Press(tour.Choice(1), "Fish again");
+            yield return Until(() => SidFishing.Current, 20);
+            Check(SidFishing.Current && Step == SidTutorial.Step.Fish, "Fish again starts another cast");
+            yield return new WaitForSecondsRealtime(.4f);
+            Press(tour.StopFishingButton, "Stop fishing");
+            yield return At(SidTutorial.Step.Fished, 8);
+            if (finished) yield break;
+            yield return Says("No catch this time", "Stopping without a catch is fine too");
+            Check(SidGame.I.Mode == SidGame.GameMode.Play && s.fishCaught == fishBefore + 1, "Controls are back after Stop fishing");
+            Press(tour.StartButton, "Continue the tour");
             yield return At(SidTutorial.Step.Return);
             if (finished) yield break;
             yield return WalkTo(SidTutorial.Step.Friends, "the " + SidTutorial.MeetingPoint);
@@ -388,6 +431,11 @@ namespace SidneyHarbor.Game
             yield return At(SidTutorial.Step.Welcome);
             if (finished) yield break;
             tour = SidTutorial.I;
+            tour.TestShow(SidTutorial.Step.View);
+            yield return null; yield return null;
+            Press(tour.Choice(1), "Back to " + SidTutorial.Avenue + " (no fishing)");
+            yield return null; yield return null;
+            Check(Step == SidTutorial.Step.Return && !SidFishing.Current, "The wharf can be left without fishing");
             tour.TestShow(SidTutorial.Step.Friends);
             yield return null; yield return null;
             Press(tour.Choice(1), "Maybe later");
@@ -449,7 +497,11 @@ namespace SidneyHarbor.Game
             Check(SidPhoneScreen.QuestLinksToChores, "The chores card is a link while chores are left");
             if (!SidPhoneScreen.QuestLinksToChores) yield break;
             yield return Shot("chores-card");
-            Check(SidPhoneScreen.Press("quest"), "Click the chores card");
+            Check(SidPhoneScreen.QuestTakesPointer, "The pointer lands on the chores card");
+            // (a press and release through the panel, as the mouse's: not a call to the handler)
+            SidPhoneScreen.TestClickQuest();
+            yield return null;
+            Check(SidChoreBoardSpot.Fetching || SidGame.I.Mode != SidGame.GameMode.Play || SidChoreBoard.IsOpen, "A real click on the chores card starts the trip home");
             yield return Until(() => SidChoreBoard.IsOpen, 25);
             Check(SidChoreBoard.IsOpen && SidHousing.I.InsideHouse, "The chores card takes the player home and opens the chore board");
             Check(!market || !market.room || !market.room.gameObject.activeSelf, "The shop’s room is put away");

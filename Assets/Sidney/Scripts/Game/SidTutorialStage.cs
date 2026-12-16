@@ -17,7 +17,7 @@ namespace SidneyHarbor.Game
         RawImage summer;
         Text words, chapterLabel, pinText, chipText;
         Image pinFace;
-        internal Button TargetButton, ChipButton, SkipButton;
+        internal Button TargetButton, ChipButton, SkipButton, StopFishingButton;
         /// <summary>The first button of this stop (Show me my home, Got it, Continue, Finish tour…), if it has one.</summary>
         internal Button StartButton => offerButtons.Count > 0 && offerButtons[0] && offerButtons[0].gameObject.activeInHierarchy ? offerButtons[0] : null;
         internal Button Choice(int i) => i < offerButtons.Count ? offerButtons[i] : null;
@@ -42,7 +42,7 @@ namespace SidneyHarbor.Game
         void Offer(string label, Action act, bool primary = true) => offers.Add((label, act, primary));
 
         int Chapter => Current <= Step.LeaveHome ? 0 : Current <= Step.Retry ? 1 : Current <= Step.LeaveMarket ? 2 :
-            Current <= Step.LeaveBank ? 3 : Current <= Step.View ? 4 : 5;
+            Current <= Step.LeaveBank ? 3 : Current <= Step.Fished ? 4 : 5;
 
         void Build()
         {
@@ -123,6 +123,11 @@ namespace SidneyHarbor.Game
             TargetButton.navigation = new Navigation { mode = Navigation.Mode.None };
             TargetButton.onClick.AddListener(() => { SidAudio.Click(); Select(); });
             pin.gameObject.AddComponent<SidHover>();
+            // (while fishing on the tour: the way out, for a player who has had enough)
+            StopFishingButton = SidDesign.Button(panel, "Stop fishing", () => { if (SidFishing.Current) SidFishing.Current.Quit(); },
+                SidDesign.ButtonKind.Secondary, 220, height: 54, type: SidDesign.Type.LargeBodyBold);
+            ((RectTransform)StopFishingButton.transform).At(Vector2.zero, new Vector2(48, 44), new Vector2(220, 54));
+            StopFishingButton.gameObject.SetActive(false);
             pointer = SidUI.New("Guide arrow", panel).At(Vector2.one * .5f, Vector2.zero, new Vector2(40, 30));
             for (int i = -1; i <= 1; i += 2)
             {
@@ -273,8 +278,10 @@ namespace SidneyHarbor.Game
 
             // the task card stands in for her
             string doing = TaskNow();
+            bool fishing = Current == Step.Fish && SidFishing.Current;
+            if (StopFishingButton.gameObject.activeSelf != fishing) StopFishingButton.gameObject.SetActive(fishing);
             bool showChip = !showStage && !string.IsNullOrEmpty(doing) &&
-                (play || SidDecor.Active || window) && !SidTownOverview.Active;
+                (play || SidDecor.Active || window || fishing) && !SidTownOverview.Active;
             if (chip.gameObject.activeSelf != showChip) chip.gameObject.SetActive(showChip);
             if (showChip && chipShown != doing)
             {
@@ -286,7 +293,7 @@ namespace SidneyHarbor.Game
             // (the game's own messages drop below her cards)
             if (!Mathf.Approximately(down, toastDown)) { toastDown = down; SidHUD.I?.SetToastOffset(down); }
             // windows, the bank machine and the decorating tray are drawn after the tour: keep its card and arrow over them
-            if ((window || SidDecor.Active) && panel.GetSiblingIndex() != panel.parent.childCount - 1) panel.SetAsLastSibling();
+            if ((window || SidDecor.Active || fishing) && panel.GetSiblingIndex() != panel.parent.childCount - 1) panel.SetAsLastSibling();
 
             // the marker over the place to click
             var place = MarkerPlace();
@@ -294,7 +301,7 @@ namespace SidneyHarbor.Game
             bool showPin = !string.IsNullOrEmpty(pinName) && (place.HasValue || centre) &&
                 ((play && !window) || (overview && Current == Step.HomePin));
             var button = showPin ? null : Highlight();
-            bool markButton = button && button.gameObject.activeInHierarchy && (free || window || SidDecor.Active);
+            bool markButton = button && button.gameObject.activeInHierarchy && (free || window || SidDecor.Active || fishing);
             pin.gameObject.SetActive(showPin);
             pointer.gameObject.SetActive(showPin || markButton);
             halo.gameObject.SetActive((showPin && !centre || markButton) && !calm);

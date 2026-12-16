@@ -239,7 +239,9 @@ namespace SidneyHarbor.Game
             questBadge = E("quest__badge", quest);
             questBadgeText = T("", "t-p-lg-bold", questBadge);
             // with no goal in hand the card is the way to today's chores: a click goes to the board at home
+            // (the card takes the pointer only while it is that link: see UpdateHud)
             quest.RegisterCallback<ClickEvent>(_ => QuestPressed());
+            quest.RegisterCallback<PointerEnterEvent>(_ => { if (questToChores) SidAudio.Hover(); });
             Reg("quest", QuestPressed);
             clock = E("clock", top, "Clock");
             var sun = E("clock__sun", clock);
@@ -300,6 +302,7 @@ namespace SidneyHarbor.Game
                 questToChores = !goal.Has && text != null;
                 quest.EnableInClassList("quest--none", text == null);
                 quest.EnableInClassList("quest--link", questToChores);
+                quest.pickingMode = questToChores ? PickingMode.Position : PickingMode.Ignore;
                 questText.text = text ?? "";
             }
             int n = QuestCount(goal);
@@ -332,6 +335,27 @@ namespace SidneyHarbor.Game
         }
         /// <summary>Checks: the quest card is the link to the chore board right now.</summary>
         internal static bool QuestLinksToChores => I && I.questToChores && I.hudShown;
+        /// <summary>Checks: what a pointer over the middle of the quest card lands on is the card.</summary>
+        internal static bool QuestTakesPointer
+        {
+            get
+            {
+                if (!I || I.doc == null || I.quest == null || I.doc.rootVisualElement?.panel == null) return false;
+                var picked = I.doc.rootVisualElement.panel.Pick(I.quest.worldBound.center);
+                return picked != null && (picked == I.quest || I.quest.Contains(picked));
+            }
+        }
+        /// <summary>Checks: a real press and release on the middle of the quest card, sent through the panel as the mouse's would be
+        /// (so the pointer has to find the card, and the click has to reach its handler).</summary>
+        internal static void TestClickQuest()
+        {
+            if (!I || I.doc == null || I.quest == null || I.doc.rootVisualElement?.panel == null) return;
+            var root = I.doc.rootVisualElement; Vector2 at = I.quest.worldBound.center;
+            var down = new Event { type = EventType.MouseDown, mousePosition = at, button = 0, clickCount = 1 };
+            using (var e = PointerDownEvent.GetPooled(down)) root.SendEvent(e);
+            var up = new Event { type = EventType.MouseUp, mousePosition = at, button = 0, clickCount = 1 };
+            using (var e = PointerUpEvent.GetPooled(up)) root.SendEvent(e);
+        }
 
         /// <summary>The red count on the quest card and the Quests app: the goal in hand and today's chores still to do.</summary>
         static int QuestCount(SidQuests.Goal goal)

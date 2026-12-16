@@ -22,7 +22,7 @@ namespace SidneyHarbor.Game
             Car, Choose, Ride, Retry,
             ToMarket, Market, MarketInside, LeaveMarket,
             ToBank, Bank, Teller, LeaveBank,
-            ToWharf, View, Return, Friends, Finale,
+            ToWharf, View, Fish, Fished, Return, Friends, Finale,
             Town, HomePin, Teleport
         }
         internal Step Current { get; private set; }
@@ -41,6 +41,8 @@ namespace SidneyHarbor.Game
         static bool pending;
         bool waiting, opened, placed, framing, going, routeMine, gift, bonusWaiting, markerWalk;
         float walkIdle; int walkTries; Vector3 walkFrom;
+        // a first catch at the wharf: the fish landed (and when), how often the walk to the water's edge was tried
+        string caught; float caughtAt; int edgeTries;
         float goingAt, stillSince, nudgedAt = -9, lookedAt, viewSide;
         int itemsBefore, remarks;
         Vector3 lastCar, meet, meetMark, wharf, wharfMark, seaward, indoorFrom;
@@ -273,9 +275,25 @@ namespace SidneyHarbor.Game
                 case Step.View:
                     chapter = "The waterfront"; pose = SidSummer.Pose.Mic; sticky = true;
                     if (player) player.Click.Stop();
-                    line = "This is " + Wharf + ". Look out over the water and take a moment to enjoy the view. You can fish right off the pier, too: press I outdoors to find your rod.";
+                    line = "This is " + Wharf + ". Look out over the water and take a moment to enjoy the view. You can fish right off the pier, too. Want to try? I’ll lend you my rod!";
                     task = "Enjoy the view";
-                    Offer("Back to " + Avenue, () => Show(Step.Return));
+                    Offer("Try fishing", () => Show(Step.Fish));
+                    Offer("Back to " + Avenue, () => Show(Step.Return), false);
+                    break;
+                case Step.Fish:
+                    // the fishing game itself, with one short instruction at a time on the task card (TaskNow)
+                    chapter = "The waterfront"; pose = SidSummer.Pose.Point;
+                    caught = null; caughtAt = 0; edgeTries = 0;
+                    line = "Here’s my rod! Step up to the water’s edge and I’ll talk you through it.";
+                    task = "Step up to the water’s edge";
+                    break;
+                case Step.Fished:
+                    chapter = "The waterfront"; pose = caught != null ? SidSummer.Pose.Clap : SidSummer.Pose.Present; sticky = true;
+                    line = (caught != null ? "You caught a " + SidCatalog.Name(caught) + "! It’s in your bag. " : "No catch this time? The fish will still be here. ") +
+                        "To fish on your own, press I outdoors, pick Fishing rod, then press E by the water.";
+                    task = "Fish again, or continue the tour";
+                    Offer("Continue the tour", () => Show(Step.Return));
+                    Offer("Fish again", () => Show(Step.Fish), false);
                     break;
                 case Step.Return:
                     chapter = Avenue; pose = SidSummer.Pose.Point; Walk(meet, MeetingPoint);
@@ -314,6 +332,37 @@ namespace SidneyHarbor.Game
             lookedAt = Time.unscaledTime; viewSide = 0;
             Present(chapter, line, label, pose, cheer, sticky);
             Frame();
+            if (next == Step.Fish) FishTick();
+        }
+
+        /// <summary>The fishing stop: cast as soon as there is open water in front of the player (walking to the edge of the
+        /// wharf first when there is not), end the game a moment after the first catch, and move on when it is over.</summary>
+        void FishTick()
+        {
+            var game = SidGame.I; var player = SidPlayer.I;
+            var fishing = SidFishing.Current;
+            if (fishing)
+            {
+                opened = true;
+                if (fishing.Catches > 0 && caught == null) { caught = fishing.LastCatch; caughtAt = Time.unscaledTime; }
+                if (caught != null && Time.unscaledTime - caughtAt > 1.8f) fishing.Quit();
+                return;
+            }
+            if (opened)
+            {
+                if (caught != null) Celebrate();
+                Show(Step.Fished, caught != null ? "What a catch!" : null);
+                return;
+            }
+            if (game.Mode != SidGame.GameMode.Play) return;
+            var at = player.transform.position;
+            if (SidFieldKit.ClearCast(at, seaward, out var dir) || (!player.Click.Active && edgeTries >= 2))
+            {
+                player.Click.Stop();
+                if (player.IsSeated) player.Stand();
+                SidFishing.CastTowards(dir);
+            }
+            else if (!player.Click.Active) { edgeTries++; player.Click.GoTo(wharf, false, false); }
         }
 
         void Walk(Vector3 to, string name)
@@ -433,6 +482,7 @@ namespace SidneyHarbor.Game
                     back = 3.4f; elevation = 1.25f; cut = true;
                     break;
                 case Step.View:
+                case Step.Fished:
                     // Over the player's shoulder and out across the water, drifting a little.
                     var feet = player.transform.position;
                     float sway = cut ? 0 : Mathf.Sin((Time.unscaledTime - lookedAt) * .25f) * 1.2f;
@@ -596,6 +646,7 @@ namespace SidneyHarbor.Game
             if (Current == Step.MarketInside && SidWindows.HasOpen) opened = true;
             if (Current == Step.Chores && SidChoreBoard.IsOpen) opened = true;
             if (Current == Step.Friends && SidPhone.IsOpen) opened = true;
+            if (Current == Step.Fish) { FishTick(); return; }
             if (TownAllowed && SidTownOverview.Active && !SidTownOverview.Busy)
             {
                 var next = SidTownOverview.Card?.kind == SidTownOverview.PickKind.YourHome ? Step.Teleport : Step.HomePin;
@@ -686,6 +737,7 @@ namespace SidneyHarbor.Game
                     if (Near(at, wharfMark, 9)) { Celebrate(); Show(Step.View, "We made it!"); }
                     break;
                 case Step.View:
+                case Step.Fished:
                     if (!SidSave.Settings.reduceMotion) Frame();
                     break;
                 case Step.Return:
@@ -732,7 +784,7 @@ namespace SidneyHarbor.Game
                     game.Interact(target);
                 }
             }
-            if (framing && !going && Current != Step.View && SidCamera.I.mode == SidCamera.CamMode.Follow) Frame();
+            if (framing && !going && Current != Step.View && Current != Step.Fished && SidCamera.I.mode == SidCamera.CamMode.Follow) Frame();
         }
 
         /// <summary>A word about what the walk to the wharf goes past.</summary>
@@ -761,6 +813,17 @@ namespace SidneyHarbor.Game
                     return "Pick a piece from the tray, or click one in the room";
                 case Step.Choose:
                     return SidWindows.HasOpen ? "Choose a destination, then " + Avenue : task;
+                case Step.Fish:
+                    var fishing = SidFishing.Current;
+                    if (!fishing) return task;
+                    if (caught != null) return "You caught a " + SidCatalog.Name(caught) + "!";
+                    switch (fishing.Stage)
+                    {
+                        case 0: return "Step 1: hold the mouse button to fill the bar, then let go to cast";
+                        case 1: return "Step 2: wait for the bobber to dip. Don’t click yet!";
+                        case 2: return "Step 3: a bite! Click now!";
+                        default: return "Step 4: hold to raise the green zone, let go to lower it. Keep the fish inside!";
+                    }
                 case Step.Teller:
                     if (SidAtm.IsOpen) return SidBankAccount.TodaysBonus.ready ? "Choose Collect" : "Choose Done";
                     if (SidWindows.HasOpen) return SidBankAccount.TodaysBonus.ready ? "Choose Daily bank bonus" : "Close the window when you’re ready";
@@ -803,6 +866,9 @@ namespace SidneyHarbor.Game
                     return null;
                 case Step.LeaveHome:
                     return SidLocationHud.I && SidLocationHud.I.ExitButton ? (RectTransform)SidLocationHud.I.ExitButton.transform : null;
+                case Step.Fish:
+                    var fishing = SidFishing.Current;
+                    return !fishing || caught != null ? null : fishing.Stage == 0 ? fishing.PowerBar : fishing.Stage == 3 ? fishing.ReelMeter : null;
                 case Step.Ride: return (RectTransform)SidHUD.I.cinemaButton.transform;
                 case Step.Town: return (RectTransform)SidHUD.I.viewButton.transform;
                 case Step.Teller:
@@ -841,6 +907,8 @@ namespace SidneyHarbor.Game
             pending = false;
             if (!I) return;
             I.StopAllCoroutines(); I.waiting = false;
+            // (leaving in the middle of the catch: put the rod away, which gives the controls back)
+            if (I.panel && I.Current == Step.Fish && SidFishing.Current) SidFishing.Current.Quit();
             I.ReleaseShot(); I.EndRoute();
             I.going = false; I.walkTo = null; I.target = null;
             if (I.panel) Destroy(I.panel.gameObject);
@@ -875,6 +943,9 @@ namespace SidneyHarbor.Game
                 case Step.Bank: case Step.Teller: case Step.LeaveBank:
                     game.PlaceAt(Spot(SidBank.I.store.DoorPosition)); t.Show(Step.Bank); return;
                 case Step.ToWharf: game.PlaceAt(Spot(SidBank.I.store.DoorPosition)); break;
+                case Step.Fish: case Step.Fished:
+                    if (SidFishing.Current) SidFishing.Current.Quit();
+                    game.PlaceAt(Spot(t.wharf)); t.Show(Step.View); return;
                 case Step.View: case Step.Return: game.PlaceAt(Spot(t.wharf)); break;
                 default: game.PlaceAt(Spot(t.meet)); break;
             }
