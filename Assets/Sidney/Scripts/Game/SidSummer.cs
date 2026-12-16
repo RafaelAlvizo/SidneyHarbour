@@ -33,7 +33,7 @@ namespace SidneyHarbor.Game
         /// <summary>Summer met the player before the town appeared (this run of the game): the tour starts at the front door.</summary>
         internal static bool Introduced;
         /// <summary>The tour follows this arrival, so Summer says hello on the screens that come before it.</summary>
-        internal static bool Expected => ForceGreeting || (SidSave.State != null && !SidAccount.Automated && !SidSave.State.Flag(SidTutorial.DoneFlag));
+        internal static bool Expected => ForceGreeting || SidTutorial.FromTitle || (SidSave.State != null && !SidAccount.Automated && !SidSave.State.Flag(SidTutorial.DoneFlag));
         /// <summary>Checks: greet whatever the save says.</summary>
         internal static bool ForceGreeting;
         static float lastTip = -999;
@@ -43,6 +43,7 @@ namespace SidneyHarbor.Game
 
         internal const string HomeChoiceLine = "Welcome to Sidney Harbour! We’re so glad you’re here! I’m Summer, and I’ll be your tour guide. First, pick the cottage and the address you’d like to call home.";
         internal const string CreationFirstLine = "Welcome to Sidney Harbour! We’re so glad you’re here! I’m Summer, and I’ll be your tour guide. Let’s start with your look. Pick the character and features you like, then press Done when you’re ready.";
+        internal const string CreationAgainLine = "Welcome to Sidney Harbour! I’m Summer, and I’ll be your tour guide. Let’s start with your look. Keep it just as it is or try something new, then press Done when you’re ready.";
         internal const string CreationNextLine = "Lovely choice! Now let’s get your look just right. Pick the character and features you like, then press Done when you’re ready.";
 
         static readonly Color Ink = SidUI.Hex("#2E4563");
@@ -96,7 +97,9 @@ namespace SidneyHarbor.Game
         {
             if (root == null || !Expected || !Picture(Pose.Wave) || root.Q("summer-guide") != null) return;
             bool met = Introduced;
-            string line = met ? CreationNextLine : CreationFirstLine;
+            // (a player who already has a character is taking the tour again: their look is theirs to keep)
+            bool again = SidSave.State != null && SidAppearance.Created(SidSave.State.look);
+            string line = met ? CreationNextLine : again ? CreationAgainLine : CreationFirstLine;
             Introduced = true;
             var guide = new VisualElement { name = "summer-guide", pickingMode = PickingMode.Ignore };
             guide.style.position = Position.Absolute; guide.style.left = 0; guide.style.bottom = 0; guide.style.width = 430; guide.style.top = 0;

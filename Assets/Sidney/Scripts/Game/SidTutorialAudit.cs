@@ -7,8 +7,9 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Play through Summer's tour from the title screen to the front door, as a player would (the marker, the
-    /// buttons on the game's own screens), then skip, replay, Finish tour, and her two greetings before the town.
+    /// <summary>Play through Summer's tour from the title screen (the character screen first) to the front door, as a player
+    /// would (the marker, the buttons on the game's own screens), then skip, replay, Finish tour, her two greetings before
+    /// the town, and Play tutorial again as a player who already has a character and has finished the tour.
     /// Run with -sidneyTutorialAudit &lt;folder&gt; -sidneySaveDir &lt;folder&gt;: checks.txt and screenshots land in the folder.</summary>
     public sealed class SidTutorialAudit : MonoBehaviour
     {
@@ -121,15 +122,16 @@ namespace SidneyHarbor.Game
             foreach (SidSummer.Pose p in System.Enum.GetValues(typeof(SidSummer.Pose))) Check(SidSummer.Picture(p), "Summer’s picture: " + p);
             Check(SidSummer.Face && !Resources.Load<Texture2D>("Harbour/mayor1") && !Resources.Load<Texture2D>("Harbour/mayor2"), "Summer’s face is in; the mayor’s pictures are gone");
             SidTutorial.StartFromTitle();
-            yield return At(SidTutorial.Step.Welcome, 90);
+            // ---- Play tutorial starts on the character screen, with Summer's welcome
+            yield return LookFirst(SidSummer.CreationFirstLine, "look-first");
+            if (finished) yield break;
+            yield return At(SidTutorial.Step.Home, 30);
             if (finished) yield break;
             var tour = SidTutorial.I;
             var house = SidHousing.I.Mine;
             var s = SidSave.State;
             Check(SidTutorial.HidesMinimap && tour.Expanded, "Summer greets from the corner (no minimap under her)");
-            yield return Shot("welcome");
-            Press(tour.StartButton, "Show me my home");
-            yield return At(SidTutorial.Step.Home);
+            Check(SidAppearance.Created(s.look), "Done on the character screen keeps the character");
             yield return Says("front door", "Home: one thing to do");
             yield return Shot("house");
             var bank = SidTownOverview.DoorInto(SidStore.Get(SidBank.StoreId));
@@ -424,6 +426,10 @@ namespace SidneyHarbor.Game
             yield return At(SidTutorial.Step.Welcome);
             if (finished) yield break;
             tour = SidTutorial.I;
+            yield return Shot("welcome");
+            Press(tour.StartButton, "Show me my home");
+            yield return At(SidTutorial.Step.Home);
+            if (finished) yield break;
             Press(tour.SkipButton, "Skip tour");
             Check(!SidTutorial.Active && SidGame.I.Mode == SidGame.GameMode.Play, "Skipping releases controls");
             yield return null;
@@ -448,8 +454,55 @@ namespace SidneyHarbor.Game
 
             yield return Greetings();
             yield return ExitActions();
+            yield return PlayAgain();
+            if (finished) yield break;
             yield return ChoresCard();
             Finish();
+        }
+
+        /// <summary>The character screen that opens every Play tutorial: it is creation (no way out but Done), Summer says
+        /// this line beside it, and it shows the look the player is wearing.  Done starts the tour.</summary>
+        IEnumerator LookFirst(string line, string shot)
+        {
+            yield return Until(() => SidCustomizer.Creating && SidCustomizer.Current.Ready, 120);
+            yield return new WaitForSecondsRealtime(1.5f);
+            bool open = SidCustomizer.Creating && SidCustomizer.Current.Ready;
+            Check(open, "Play tutorial opens the character screen first");
+            if (!open) { Finish(); yield break; }
+            var words = SidCustomizer.Current.Element("summer-words") as UnityEngine.UIElements.Label;
+            Check(words != null && words.text == line, "Summer’s welcome on the character screen · “" + (words != null ? words.text : "nothing") + "”");
+            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Character && SidCustomizer.Showing == SidPlayer.I.ModelId,
+                "It opens on the characters, showing the one being worn (" + SidCustomizer.Showing + ")");
+            Check(!SidTutorial.Active, "The tour waits for Done");
+            yield return Shot(shot);
+            SidCustomizer.TestConfirm();
+            yield return Until(() => !SidCustomizer.IsOpen, 5);
+            Check(!SidCustomizer.IsOpen, "Done closes the character screen");
+        }
+
+        /// <summary>A player who has their character and has finished the tour goes back to the title screen and presses
+        /// Play tutorial: the whole tour again, from the character screen, in the look they already have.</summary>
+        IEnumerator PlayAgain()
+        {
+            var s = SidSave.State;
+            string worn = SidPlayer.I.ModelId;
+            Check(SidAppearance.Created(s.look) && s.Flag(SidTutorial.DoneFlag), "A player with a character and a finished tour (" + worn + ")");
+            SidGame.I.QuitToMenu();
+            yield return Until(() => !SidGame.I.Starting && SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), 20);
+            yield return new WaitForSecondsRealtime(1);
+            Check(!SidGame.I.Starting && SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), "Back on the title screen, Play tutorial is offered");
+            SidTutorial.StartFromTitle();
+            yield return LookFirst(SidSummer.CreationAgainLine, "look-again");
+            if (finished) yield break;
+            yield return At(SidTutorial.Step.Home, 30);
+            if (finished) yield break;
+            s = SidSave.State;
+            Check(SidPlayer.I.ModelId == worn && SidLooks.ModelId(s.look) == worn, "Done without a change keeps the look (" + SidPlayer.I.ModelId + ")");
+            Check(Vector3.Distance(SidPlayer.I.transform.position, SidHousing.I.Mine.outside.position) < 2, "The tour starts again at the front door");
+            yield return Shot("again-home");
+            Press(SidTutorial.I.SkipButton, "Skip tour");
+            yield return null;
+            Check(!SidTutorial.Active && SidGame.I.Mode == SidGame.GameMode.Play, "Skipping the second tour releases controls");
         }
 
         /// <summary>Summer on the two screens that come before the town in a new life.</summary>

@@ -54,7 +54,11 @@ namespace SidneyHarbor.Game
         Button labelled; string[] labelledFor;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; pending = false; }
+        static void ResetStatics() { I = null; pending = false; FromTitle = false; }
+
+        /// <summary>This arrival in town came from Play tutorial on the title screen: the whole tour again, from the
+        /// character screen, whoever the player is (a new one, or one who has had their look and their home for months).</summary>
+        internal static bool FromTitle { get; private set; }
 
         public static void StartFromTitle()
         {
@@ -68,7 +72,7 @@ namespace SidneyHarbor.Game
             else SidOnline.PlayPrivate();
         }
 
-        public static bool TakePending() { bool start = pending; pending = false; return start; }
+        public static bool TakePending() { bool start = pending; pending = false; FromTitle = start; return start; }
 
         public static void BeginAfterArrival(bool newLife)
         {
@@ -83,7 +87,7 @@ namespace SidneyHarbor.Game
             while (game && game.Started && (SidCustomizer.IsOpen || game.Mode != SidGame.GameMode.Play ||
                 SidTownLoading.Visible || (SidHousing.I && (SidHousing.I.Choosing || SidHousing.I.Building))))
                 yield return null;
-            waiting = false;
+            waiting = false; FromTitle = false;          // (the screens before the town have been and gone)
             if (!game || !game.Started) yield break;
             house = SidHousing.I ? SidHousing.I.Mine : null;
             bankDoor = SidTownOverview.DoorInto(SidStore.Get(SidBank.StoreId));

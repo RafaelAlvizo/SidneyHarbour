@@ -229,10 +229,13 @@ namespace SidneyHarbor.Game
             started = true; beginning = false;
             w.SyncSidneyClock();
             if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
-            // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
-            bool creation = SidCustomizer.NeedsCreation(s);
+            // Play tutorial on the title screen: the whole tour again, whoever the player is
+            bool replay = SidTutorial.TakePending();
+            // a new life (or a save with no finished character) starts in the customisation screen, before the town appears;
+            // so does a replay of the tour, on the look the player already has (Done keeps it as it is)
+            bool creation = SidCustomizer.NeedsCreation(s) || (replay && SidAvatarCatalog.Ready);
             // Greet first-time players once character creation and plot assignment are complete.
-            bool tutorial = SidTutorial.TakePending() || ((fresh || creation) && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag));
+            bool tutorial = replay || ((fresh || creation) && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag));
             // join intro: town overview → glide into Follow, HUD only after landing (skip for creation / tutorial / Reduce motion)
             bool arrival = !creation && !tutorial && SidTownOverview.BeginArrival();
             if (arrival)

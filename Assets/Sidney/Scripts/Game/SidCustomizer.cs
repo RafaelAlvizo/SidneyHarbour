@@ -159,7 +159,8 @@ namespace SidneyHarbor.Game
             {
                 // wearing a look from before character creation (or nothing yet): start from the first character
                 cur = SidAppearance.Of(SidAvatarCatalog.Default.id);
-                if (kind == Kind.Closet) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
+                // (the tour taken again opens creation on a finished character: an older save keeps its classic look, as in the closet)
+                if (kind == Kind.Closet || SidAppearance.Created(look)) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
             }
             startLook = cur; startClassic = wearingClassic;
             // creation starts on the characters; the closet opens on the colours of the character being worn
