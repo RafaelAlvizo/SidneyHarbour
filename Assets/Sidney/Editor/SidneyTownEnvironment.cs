@@ -79,12 +79,7 @@ namespace SidneyHarbor.EditorTools
                     !c.GetComponentInParent<SidNPC>() && c.bounds.max.y > p.y - half.y + .12f);
         }
 
-        /// <summary>The town's residential boundary fences are baked into the Ground_* chunk meshes in M_Wood, so
-        /// every rebuild produces them at their original height in their original brown wood.  Until now only the
-        /// post-build SidneyTownOverhaul.Environment pass converted them to the low white boundaries, and because
-        /// that pass is not part of the build (RC6, B20), each rebuild brought the brown fences back.  BuildScene
-        /// now calls this, so the saved scene carries the white boundaries without a post-build step.  Idempotent:
-        /// ResidentialBoundaries returns at once when the scene already holds "White residential boundaries".</summary>
+        /// <summary>Strip legacy residential fences from both visible and collision ground meshes on rebuild.</summary>
         public static void ApplyResidentialBoundaries(Transform townRoot = null)
         {
             Directory.CreateDirectory(Folder);
@@ -96,11 +91,8 @@ namespace SidneyHarbor.EditorTools
 
         static void ResidentialBoundaries()
         {
-            // The legacy fences are merged into the ground, not separate props. Restrict the correction to
-            // their wood triangles in residential ground chunks; porches/buildings and Beacon are untouched.
-            if (town.Find("White residential boundaries")) return;
-            var white = MaterialCopy("M_Wood", "M_WhiteBoundary", new Color(.94f, .95f, .91f, 1));
-            var parent = new GameObject("White residential boundaries").transform; parent.SetParent(town, false);
+            var legacy = town.Find("White residential boundaries");
+            if (legacy) Object.DestroyImmediate(legacy.gameObject);
             int changed = 0;
             foreach (var mf in town.GetComponentsInChildren<MeshFilter>(true).Where(m => m.name.StartsWith("Ground_")).ToArray())
             {
@@ -108,21 +100,26 @@ namespace SidneyHarbor.EditorTools
                 if (!source || !renderer || !SidneyMeshRepair.CanRead(source)) continue;
                 var positions = source.vertices; var materials = renderer.sharedMaterials;
                 var reduced = Object.Instantiate(source); bool edited = false;
-                var whiteVertices = new List<Vector3>(); var whiteTriangles = new List<int>();
                 for (int sub = 0; sub < source.subMeshCount && sub < materials.Length; sub++)
                 {
-                    if (!materials[sub] || !materials[sub].name.StartsWith("M_Wood", StringComparison.Ordinal)) continue;
+                    bool wood = materials[sub] && materials[sub].name.StartsWith("M_Wood", StringComparison.Ordinal);
+                    // White pickets are a separate trim submesh along the three residential frontages.
+                    bool Picket(Vector3 p) => p.x < -30 && p.y > .14f && p.y < 1.25f &&
+                        (Mathf.Abs(Mathf.Abs(p.z) - 88) < .15f || Mathf.Abs(Mathf.Abs(p.z) - 152) < .15f ||
+                         Mathf.Abs(Mathf.Abs(p.z) - 168) < .15f);
                     var indices = source.GetTriangles(sub); var keep = new List<int>();
+                    if (!wood)
+                    {
+                        if (indices.Length == 0 || !indices.All(i => Picket(mf.transform.TransformPoint(positions[i])))) continue;
+                        reduced.SetTriangles(Array.Empty<int>(), sub);
+                        edited = true; changed += indices.Length / 3;
+                        continue;
+                    }
                     for (int j = 0; j < indices.Length; j += 3)
                     {
                         var points = new[] { mf.transform.TransformPoint(positions[indices[j]]), mf.transform.TransformPoint(positions[indices[j + 1]]), mf.transform.TransformPoint(positions[indices[j + 2]]) };
                         bool fence = points.All(p => p.x < -30 && Mathf.Abs(p.z) > 35 && p.y >= .09f && p.y < 2.6f);
                         if (!fence) { keep.Add(indices[j]); keep.Add(indices[j + 1]); keep.Add(indices[j + 2]); continue; }
-                        foreach (var point in points)
-                        {
-                            var p = point; p.y = .15f + Mathf.Max(0, p.y - .15f) * .38f;
-                            whiteTriangles.Add(whiteVertices.Count); whiteVertices.Add(p);
-                        }
                         edited = true; changed++;
                     }
                     reduced.SetTriangles(keep, sub);
@@ -131,16 +128,8 @@ namespace SidneyHarbor.EditorTools
                 reduced.name = source.name + "_low_boundaries";
                 reduced = SaveMesh(reduced, mf.name + "_Ground"); mf.sharedMesh = reduced;
                 var oldCollider = mf.GetComponent<MeshCollider>(); if (oldCollider) oldCollider.sharedMesh = reduced;
-                var boundary = new Mesh { name = mf.name + "_WhiteBoundaries", indexFormat = IndexFormat.UInt32 };
-                boundary.SetVertices(whiteVertices); boundary.SetTriangles(whiteTriangles, 0);
-                boundary.SetColors(whiteVertices.Select(_ => Color.white).ToList());
-                boundary.SetUVs(0, whiteVertices.Select(p => new Vector2((p.x + p.z) * .25f, p.y)).ToList());
-                boundary.RecalculateNormals(); boundary.RecalculateBounds(); boundary = SaveMesh(boundary, boundary.name);
-                var go = new GameObject(boundary.name); go.transform.SetParent(parent, false);
-                go.AddComponent<MeshFilter>().sharedMesh = boundary; go.AddComponent<MeshRenderer>().sharedMaterial = white;
-                go.AddComponent<MeshCollider>().sharedMesh = boundary;
             }
-            Log.Add("residential: " + changed + " legacy wood-fence triangles lowered and painted white; Beacon and building meshes preserved");
+            Log.Add("residential: " + changed + " fence triangles removed; Beacon and building meshes preserved");
         }
 
         static Mesh SaveMesh(Mesh mesh, string name)
