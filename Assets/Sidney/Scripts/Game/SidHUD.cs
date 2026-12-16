@@ -177,10 +177,10 @@ namespace SidneyHarbor.Game
             povBar = SidUI.New("View controls", root).Fill();
             turnLeft = TurnButton(-1);
             turnRight = TurnButton(1);
-            var view = viewButton = SidUI.Button(povBar, "View", () =>
+            var view = viewButton = SidDriveMenu.ViewButton(povBar, () =>
             {
                 if (BarLive) SidPov.SetView(SidTownOverview.Active ? SidPov.ViewMode.Follow : SidPov.ViewMode.TownOverview, false);
-            }, SidUI.Style.Primary, 24, 184, 60);
+            });
             ((RectTransform)view.transform).At(new Vector2(1, 0), new Vector2(-250, ViewRowY), new Vector2(184, 60));      // left of the Phone button
             viewLabel = view.GetComponentInChildren<Text>();
             cinemaButton = SidUI.Button(povBar, "Cinematic", () =>
