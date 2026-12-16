@@ -149,6 +149,7 @@ namespace SidneyHarbor.Game
                 open = true; suspended = false;
                 if (g.Mode != SidGame.GameMode.Phone) g.SetMode(SidGame.GameMode.Phone);
                 SidAudio.Play("phone", 0.5f, true);
+                SetChores(false);
                 HideBanner(hudBanner);
                 ShowPhone(true);
                 SetToggle(true);
@@ -224,6 +225,16 @@ namespace SidneyHarbor.Game
         bool hudShown, toggleShown, toggleClosing;
         float hudReadAt; string shownQuest = "\u0001", shownClock; int shownQuestCount = -1;   // a mark no quest has, so the first frame applies
         VisualElement hudBannerSlot, hudBanner;
+        // SH-053: the card steps away inside a shop; at home a click on it opens the list of today's chores still to do
+        VisualElement questHit, questMore, choreList, choreRows;
+        Label choreHead;
+        bool questAway, choresCan, choresOpen; string shownChores = "\u0001";
+        /// <summary>The chores list under the quest card (the checks): it can be opened here, it is open, its rows.</summary>
+        public static bool ChoresCanOpen => I && I.choresCan;
+        public static bool ChoresOpen => I && I.choresOpen;
+        public static int ChoreRows => I && I.choreRows != null ? I.choreRows.childCount : 0;
+        /// <summary>The quest card is put away (inside a shop).</summary>
+        public static bool QuestAway => I && I.questAway;
 
         void BuildHud()
         {
@@ -238,6 +249,21 @@ namespace SidneyHarbor.Game
             Icon("deno", fill);
             questBadge = E("quest__badge", quest);
             questBadgeText = T("", "t-p-lg-bold", questBadge);
+            // at home: the card is a button (a caret says so), and the chores still to do hang under it, in the card's own dress
+            questMore = E("quest__more", quest, "Quest more");
+            Icon("caret-down", questMore, "ph-icon--16");
+            questHit = E("quest__hit", quest, "Quest button");
+            questHit.AddManipulator(new Clickable(() => { if (choresCan) { SidAudio.Click(); SetChores(!choresOpen); } }));
+            questHit.RegisterCallback<PointerEnterEvent>(_ => { if (choresCan) { quest.AddToClassList("quest--hover"); SidAudio.Hover(); } });
+            questHit.RegisterCallback<PointerLeaveEvent>(_ => quest.RemoveFromClassList("quest--hover"));
+            Reg("quest", () => { if (choresCan) SetChores(!choresOpen); });
+            choreList = E("chores", quest, "Chore list");
+            choreList.pickingMode = PickingMode.Position;           // (a click on the list is not a click on the room behind it)
+            var choreSurface = E("chores__surface", choreList);
+            choreHead = T("To do today", "t-p-md-bold chores__head", choreSurface, "Chore list title");
+            choreRows = E("chores__rows", choreSurface, "Chore rows");
+            choreList.style.display = DisplayStyle.None;
+            questMore.style.display = DisplayStyle.None;
             clock = E("clock", top, "Clock");
             var sun = E("clock__sun", clock);
             E("clock__sun-img", sun);
@@ -280,6 +306,10 @@ namespace SidneyHarbor.Game
             bool snap = started && mode != SidGame.GameMode.Play && mode != SidGame.GameMode.Phone && mode != SidGame.GameMode.Overview;
             if (pieces != hudShown) ShowHudPieces(pieces, snap);
             if (button != toggleShown) ShowToggle(button, snap);
+            // inside a shop the card is never on the screen, whatever it would say (the clock stays).  Working a shop's
+            // till, what to do next is said by the notices at the top and the prompt at the bottom.
+            bool away = started && SidHUD.InLocal;
+            if (away != questAway) { questAway = away; quest.EnableInClassList("quest--away", away); if (away) SetChores(false); }
             if (!started) return;
 
             var s = SidSave.State;
@@ -307,6 +337,58 @@ namespace SidneyHarbor.Game
                 if (n > 0 && !was && hudShown) { motion.Set(questBadge, scale: 0); motion.To(questBadge, SidPhoneMotion.Pop, scale: 1); }
                 SetAppBadge("quests", n);
             }
+            UpdateChores(mode);
+        }
+
+        /// <summary>The chores still to do today, under the quest card: one row each, so the list is as long as what is
+        /// left and gets shorter as chores are done.  It opens only at home (the card is a button there), and shuts by
+        /// itself on the way out, when the phone comes up and when nothing is left.</summary>
+        void UpdateChores(SidGame.GameMode mode)
+        {
+            List<ChoreEntry> left = null;
+            try { left = SidChores.Today().Where(c => !SidChores.IsDone(c.id)).ToList(); } catch (Exception) { }
+            int n = left != null ? left.Count : 0;
+            bool can = hudShown && !questAway && n > 0 && mode == SidGame.GameMode.Play && SidHome.HomeHere() != null;
+            if (can != choresCan)
+            {
+                choresCan = can;
+                questHit.pickingMode = can ? PickingMode.Position : PickingMode.Ignore;
+                questMore.style.display = can ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!can) { quest.RemoveFromClassList("quest--hover"); SetChores(false); }
+            }
+            string signature = n == 0 ? "" : string.Join("|", left.Select(c => c.id));
+            if (signature == shownChores) return;
+            shownChores = signature;
+            choreRows.Clear();
+            for (int i = 0; i < n; i++)
+            {
+                var row = E(i == 0 ? "chore chore--first" : "chore", choreRows);
+                var box = E("chore__box", row);
+                // (each chore's own colour, the one its card on the board has)
+                var tint = new StyleColor(left[i].color);
+                box.style.borderTopColor = tint; box.style.borderRightColor = tint; box.style.borderBottomColor = tint; box.style.borderLeftColor = tint;
+                T(left[i].title, "t-p-lg-bold chore__title", row);
+            }
+        }
+
+        void SetChores(bool on)
+        {
+            if (on == choresOpen || choreList == null) return;
+            choresOpen = on;
+            quest.EnableInClassList("quest--open", on);
+            if (on)
+            {
+                choreList.style.display = DisplayStyle.Flex;
+                motion.Set(choreList, y: -14, scale: 0.96f, opacity: 0);
+                motion.To(choreList, SidPhoneMotion.Reveal, y: 0, scale: 1, opacity: 1);
+                motion.To(questMore, SidPhoneMotion.Soft, rotate: 180);
+            }
+            else
+            {
+                motion.Tween(choreList, 0.14f, SidPhoneMotion.EaseIn, y: -14, scale: 0.96f, opacity: 0);
+                choreList.schedule.Execute(() => { if (!choresOpen) choreList.style.display = DisplayStyle.None; }).StartingIn(160);
+                motion.To(questMore, SidPhoneMotion.Soft, rotate: 0);
+            }
         }
 
         /// <summary>No goal in hand: the card points at today's chores while some are left; null (the card steps away) when none are.</summary>
@@ -329,6 +411,7 @@ namespace SidneyHarbor.Game
         void ShowHudPieces(bool on, bool snap = false)
         {
             hudShown = on;
+            if (!on) SetChores(false);
             if (!on && snap)
             {
                 motion.Set(quest, x: -48, y: -12, scale: 0.94f, opacity: 0);

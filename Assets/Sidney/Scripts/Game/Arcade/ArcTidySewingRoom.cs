@@ -468,7 +468,7 @@ namespace SidneyHarbor.Game
                 int before = Mathf.CeilToInt(countdown);
                 countdown -= dt;
                 int now = Mathf.CeilToInt(countdown);
-                if (now != before || bannerT.text == "") { bannerT.text = now > 0 ? now.ToString() : "Go!"; ArcFx.Pop(bannerT, 0.25f); Sfx(now > 0 ? "tick" : "bell", 0.6f); }
+                if (now != before || bannerT.text == "") { bannerT.text = now > 0 ? now.ToString() : "Go!"; ArcFx.Pop(bannerT, 0.25f); Sfx(now > 0 ? "tick" : SidAudio.Done, 0.6f); }
                 if (countdown <= 0) { phase = Phase.Playing; Later(0.6f, () => { if (bannerT && bannerT.text == "Go!") bannerT.text = ""; }); }
                 return;
             }

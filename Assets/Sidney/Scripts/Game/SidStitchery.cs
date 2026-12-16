@@ -65,7 +65,7 @@ namespace SidneyHarbor.Game
         void Update()
         {
             bool inside = PlayerInside;
-            if (inside && !wasInside) { SidAudio.Play("bell", 0.25f); UpdateWindows(); }
+            if (inside && !wasInside) { SidAudio.Play(SidAudio.Done, 0.25f); UpdateWindows(); }
             wasInside = inside;
             if (inside && Time.frameCount % 120 == 0) UpdateWindows();
         }

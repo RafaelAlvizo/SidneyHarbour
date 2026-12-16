@@ -78,7 +78,7 @@ namespace SidneyHarbor.Game
             ((RectTransform)w.transform).Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(24, 50), new Vector2(-14, -140));
             o.bar = SidUI.Bar(o.card, 1, SidUI.Sage, 0, 14); var br = (RectTransform)o.bar.transform.parent; br.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(24, 18), new Vector2(-24, 32));
             queue.Add(o);
-            SidAudio.Play("bell", 0.5f, true);
+            SidAudio.Play(SidAudio.Done, 0.5f, true);
         }
 
         void Serve()

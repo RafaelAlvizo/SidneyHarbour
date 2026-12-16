@@ -51,7 +51,7 @@ namespace SidneyHarbor.Game
             if (s == null || s.boatDriving) return;
             s.boatDriving = true;
             SidHUD.I?.Toast("Boat Driving Unlocked!\nYour boat is moored beside the wharf. Go up to it, on foot or swimming, and " + SidPov.Text("click on it.", "press E."), SidUI.Gold, 6);
-            SidAudio.Play("bell", 0.6f);
+            SidAudio.Play(SidAudio.Done, 0.6f);
             if (SidGame.I && SidGame.I.Started) SidGame.I.SaveNow(false);
         }
 

@@ -34,7 +34,7 @@ namespace SidneyHarbor.Game
             B(Pointing, "Click a person or thing", "Walk up to it and talk, use, sit, open the door, get in"),
             B(Pointing, "Hold the button", "Keep walking after the pointer"),
             B(Pointing, "Double click", "Hurry there (longer trips are jogged anyway)"),
-            B(Pointing, "Right-drag · Q / R", "Turn the view (or the side arrows)"),
+            B(Pointing, "Right-drag · Q / R", "Turn the view"),
             B(Pointing, "Wheel", "Zoom the view in and out"),
             B(Pointing, "C", "Camera view: Town Overview (C again, or Esc, comes back to Follow)"),
             B(Pointing, "W A S D · E · Space", "The keys still walk, use and jump"),

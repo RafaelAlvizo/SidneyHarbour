@@ -9,7 +9,9 @@ namespace SidneyHarbor.Game
     /// it and the visitors in it.  The rest of the house (and the garden the whole-floor cottage plan shows round its
     /// walls) is never rendered; a dark backdrop lies under the room.  The room shown is simply the one the local
     /// player stands in, so the front door, the inner doors, waking up by the bed and online respawns all agree.
-    /// Written by SidneyHousing.BuildFrame on the interior frame (next to its SidInteriorLayout).</summary>
+    /// Written by SidneyHousing.BuildFrame on the interior frame (next to its SidInteriorLayout) for Houses 1, 2 and 3,
+    /// and made at run time for the kit cottages' shared plan (SidCottageRooms, SH-053), so every house you can build
+    /// shows one room per view.</summary>
     public class SidRoomView : MonoBehaviour
     {
         public SidInteriorLayout layout;
@@ -50,6 +52,8 @@ namespace SidneyHarbor.Game
             Current = -1;
             Look(true);
         }
+        /// <summary>Look again from scratch (the lists were filled in after the view came on: SidCottageRooms).</summary>
+        public void Refresh() { Current = -1; Look(true); }
         void OnDisable()
         {
             Live.Remove(this);

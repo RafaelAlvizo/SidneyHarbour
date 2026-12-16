@@ -143,7 +143,7 @@ namespace SidneyHarbor.Game
                 if (!door) continue;
                 game.PlaceAt(new SidSpawn { pos = door.target.position, yaw = door.target.eulerAngles.y, room = store.room });
                 yield return new WaitForSecondsRealtime(.6f);
-                Check(RoomCamera(store) && !HudShows("View controls"), store.id + " uses a fixed room camera without Town view");
+                Check(RoomCamera(store) && !SidHUD.I.viewButton.gameObject.activeInHierarchy, store.id + " uses a fixed room camera without Town view");
                 var pins = hud.pins;
                 int expected = store.id == "library" ? 7 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
                 Check((expected > 0 ? pins.Count == expected : pins.Count > 0) && pins.All(p => p.data.choices.Length > 0),
@@ -189,7 +189,7 @@ namespace SidneyHarbor.Game
                 yield return WaitFor(() => SidLocationView.Active && SidLocationView.Active.home != null && game.Mode == SidGame.GameMode.Play, 10);
                 yield return new WaitForSecondsRealtime(.5f);
                 Check(hud.pins.Any(p => p.Shown && p.data.label == "Home Options"), "rooms in an owned house have home actions");
-                Check(!HudShows("View controls"), "no Town view in the house");
+                Check(!SidHUD.I.viewButton.gameObject.activeInHierarchy, "no Town view in the house");
                 var mine = housing.Mine;
                 var candidate = housing.types.FirstOrDefault(t => t != null && t.prefab && !housing.OwnsDesign(t) &&
                     mine.plot.types.Contains(t.id) && mine.plot.Takes(t) && !mine.plot.Pairs(t));
@@ -392,7 +392,7 @@ namespace SidneyHarbor.Game
                 yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && SidRoom.Current == s.room, 6);
                 yield return new WaitForSecondsRealtime(0.8f);
                 bool inside = SidRoom.Current == s.room;
-                Check(inside && RoomCamera(s) && !HudShows("View controls"), s.label + " has a fixed view and no outdoor controls");
+                Check(inside && RoomCamera(s) && !SidHUD.I.viewButton.gameObject.activeInHierarchy, s.label + " has a fixed view and no outdoor controls");
                 if (k <= 8) yield return Capture(string.Format("2{0:00}-{1}", k, new string(s.label.Where(char.IsLetterOrDigit).ToArray())), 0.2f);
                 var outDoor = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == s.outside && SidRoom.Of(i.transform) == s.room);
                 if (outDoor) game.Interact(outDoor);

@@ -430,21 +430,15 @@ namespace SidneyHarbor.Game
             }
         }
 
-        /// <summary>The HUD's two turn arrows turn the Follow camera and its "Town view" button opens Town Overview; here
-        /// there is nothing to turn and no town to look over, so they step aside, and the hint line says what this room
-        /// has instead.  Leaving hands them all back to the HUD.</summary>
+        /// <summary>The HUD's "Town view" button opens Town Overview; here there is no town to look over, so it steps
+        /// aside, and the hint line says what this room has instead.  Leaving hands them back to the HUD.  (The HUD's
+        /// turn arrows are Town view's own since SH-053: they are not on the screen here or in the street.)</summary>
         void Hud(bool town)
         {
             if (!SidHUD.I) return;
             var root = SidHUD.I.transform;
             var townView = root.Find("View controls/Button View");
             if (townView && townView.gameObject.activeSelf != town) townView.gameObject.SetActive(town);
-            // (switched off outright, whatever they look like: the HUD only ever shows and hides the row they stand in)
-            foreach (var arrow in new[] { "View controls/Button Turn left", "View controls/Button Turn right" })
-            {
-                var b = root.Find(arrow);
-                if (b && b.gameObject.activeSelf != town) b.gameObject.SetActive(town);
-            }
             if (!town)
             {
                 foreach (Transform c in root)

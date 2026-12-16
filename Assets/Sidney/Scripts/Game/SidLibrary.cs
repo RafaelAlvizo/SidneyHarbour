@@ -198,7 +198,7 @@ namespace SidneyHarbor.Game
         {
             bool inside = PlayerInside;
             if (!sign || !boardPlaced) { EnsureSign(); PlaceBoard(); }          // (the room may come after this does)
-            if (inside && !wasInside) { SidAudio.Play("bell", 0.25f); UpdateWindows(); }
+            if (inside && !wasInside) { SidAudio.Play(SidAudio.Done, 0.25f); UpdateWindows(); }
             wasInside = inside;
             if (inside && Time.frameCount % 120 == 0) UpdateWindows();
         }

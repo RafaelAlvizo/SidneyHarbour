@@ -452,7 +452,7 @@ namespace SidneyHarbor.Game
             string stage = wash == "running" ? Stages[si] : "";
             if (wash == "running")
             {
-                if (Elapsed() >= washMs) { wash = "finished"; Sfx("bell", 0.7f); UpdateUi(); }
+                if (Elapsed() >= washMs) { wash = "finished"; Sfx(SidAudio.Done, 0.7f); UpdateUi(); }
                 float spin = stage == "wash" ? Mathf.Sin(now * Mathf.PI * 2 / 2.6f) * 160 : stage == "rinse" ? now * 330 : stage == "spin" ? now * 1500 : 0;
                 drumAngle = stage == "wash" ? spin : spin % 360;
             }

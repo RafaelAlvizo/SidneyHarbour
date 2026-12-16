@@ -160,7 +160,7 @@ namespace SidneyHarbor.Game
                 case MysNote.Joined:
                     if (!me) Toast(who + " joined the team" + (string.IsNullOrEmpty(text) ? "!" : " as the " + text + "."), SidUI.Sage);
                     Log(key, who, me ? "You joined the team." : who + " joined the team.");
-                    SidAudio.Play("bell", 0.4f);
+                    SidAudio.Play(SidAudio.Done, 0.4f);
                     break;
                 case MysNote.Left:
                     if (!me) Toast(who + " left the team." + (OnCase && arg != 0 ? " Their " + text + " lead needs someone: phone, Mystery tab." : ""), SidUI.Coral);
