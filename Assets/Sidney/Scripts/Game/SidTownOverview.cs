@@ -83,7 +83,7 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I; var pl = SidPlayer.I;
             if (!g || !g.Started || !SidCamera.I || !pl) return "Town Overview opens once you're in town.";
-            if (SidTutorial.Active && !SidTutorial.TownAllowed) return "We’ll try Town view after visiting the bank.";
+            if (SidTutorial.Active && !SidTutorial.TownAllowed) return "We’ll try Town view at the end of the tour.";
             if (g.Mode != SidGame.GameMode.Play) return "Close what's open first, then press C for Town Overview.";
             if ((pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside) && !SidCarCall.DrivingRoute(SidVehicle.Driving)) return "Town view is available on foot or during auto-drive.";
             if (pl.InInterior || pl.Indoors || SidHomeGarden.InGarden) return "Step outside to look over the town.";

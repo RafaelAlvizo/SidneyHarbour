@@ -743,6 +743,7 @@ namespace SidneyHarbor.Game
                 {
                     var window = SidWindows.ChooseWelcomeHome(lots, cottages, preferredPlot, design, (p, t) =>
                     { preferredPlot = p.id; design = t.id; });
+                    SidSummer.GreetHomeChoice(window);          // the tour guide says hello on the first screen of a new life
                     while (window && session && SidOnline.InSession) yield return null;
                 }
             }

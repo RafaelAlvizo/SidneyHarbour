@@ -52,7 +52,7 @@ The copy changes with where "home" is:
 | the cottage | Unstuck me · Back to my cottage | Go back to your cottage? | Go home |
 | no home yet | Unstuck me · Back to Bevan Avenue | Go back to Bevan Avenue? | Go there |
 
-The mayor follows the player’s actions. **Skip tour** returns control to the player. Pressing **Esc** in play opens the pause menu, where **Restart tour** returns to the greeting and **Leave the tutorial** ends the guide.
+Summer, the tour guide, follows the player’s actions. **Skip tour** returns control to the player. Pressing **Esc** in play opens the pause menu, where **Restart tour** returns to the greeting and **Leave the tutorial** ends the guide.
 
 ## Keys and focus
 
@@ -114,7 +114,7 @@ while the keyboard is in use. Moving the mouse hides it, and the buttons then sh
 | "Leave this online session first (Esc, Exit Game, Back to Title)." (was "Esc, Back to title") | `Online/SidOnline.cs` |
 | Audits that pressed the old uGUI buttons by name now use `SidPauseScreen.Press` / `Has`, or open the window directly | `SidMenuLayoutAudit`, `SidInterfaceFlowAudit`, `SidClickMoveAudit`, `SidPolishAudit`, `SidPhotoModeAudit`, `SidExpansionAudit`, `SidTutorialAudit`, `Online/SidOnlineTestSleep`, `Account/SidAccountTest` |
 
-Replay the mayor's tour from the title screen.
+Replay Summer's tour from the title screen.
 
 ## Verification
 

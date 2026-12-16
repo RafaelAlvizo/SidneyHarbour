@@ -96,6 +96,7 @@ namespace SidneyHarbor.Game
             // the place and what to do here, as you come in
             if (v && !string.IsNullOrEmpty(v.title) && SidHUD.I)
                 SidHUD.I.Toast(string.IsNullOrEmpty(v.hint) ? v.title : v.title + "  \u00b7  " + v.hint, v.accent, 3.5f);
+            if (v) SidSummer.HomeTips(v.home);          // (your own home, after the tour: a word about the bed, then the garden)
         }
 
         // ---------------------------------------------------------------- the markers

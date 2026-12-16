@@ -991,6 +991,12 @@
 .find-row .btn--icon { margin-left: 16px; }
 .friends-empty--pane { position: absolute; left: 32px; right: 32px; top: 0; bottom: 0; }
 .quest--none { display: none; }
+/* the chores line is a link to the board at home: the card answers the pointer like a button */
+.quest--link .quest__surface, .quest--link .quest__icon-fill { transition-property: background-color; transition-duration: 0.14s; transition-timing-function: ease-out; }
+.quest--link:hover .quest__surface { background-color: var(--primary-100); }
+.quest--link:hover .quest__icon-fill { background-color: var(--primary-400); }
+.quest--link:active .quest__surface { background-color: var(--primary-200); }
+.quest--link:active .quest__icon-fill { background-color: var(--primary-600); }
 .ph-pic--fill { -unity-background-scale-mode: stretch-to-fill; }
 /* while a page drops in, nothing on it can be pressed yet (the prototype's pointer-events: none until it lands) */
 .page__veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }

@@ -96,7 +96,7 @@ namespace SidneyHarbor.Game
             }
             SidTutorial.BeginAfterArrival(false);
             yield return null;
-            Check(SidTutorial.Active,"mayor greeting");
+            Check(SidTutorial.Active,"Summer’s greeting");
             SidTutorial.Leave(); yield return null;
             SidMapScreen.Open(); yield return null;
             yield return new WaitForSecondsRealtime(1.5f); Capture("map"); yield return null;

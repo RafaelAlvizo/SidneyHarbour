@@ -142,7 +142,7 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I;
             if (!g || !g.Started || (g.Mode != SidGame.GameMode.Play && g.Mode != SidGame.GameMode.Phone)) return;
-            if (SidTutorial.Active) { SidTutorial.NotHere(); return; }       // the practice meadow: the phone waits for the town
+            if (SidTutorial.Active && !SidTutorial.PhoneAllowed) { SidTutorial.NotHere(); return; }       // the tour: the phone waits for its last stop (finding friends)
             which = (which ?? "").Trim().ToLowerInvariant();
             if (!open)
             {
@@ -238,6 +238,9 @@ namespace SidneyHarbor.Game
             Icon("deno", fill);
             questBadge = E("quest__badge", quest);
             questBadgeText = T("", "t-p-lg-bold", questBadge);
+            // with no goal in hand the card is the way to today's chores: a click goes to the board at home
+            quest.RegisterCallback<ClickEvent>(_ => QuestPressed());
+            Reg("quest", QuestPressed);
             clock = E("clock", top, "Clock");
             var sun = E("clock__sun", clock);
             E("clock__sun-img", sun);
@@ -294,7 +297,9 @@ namespace SidneyHarbor.Game
             if (text != shownQuest)
             {
                 shownQuest = text;
+                questToChores = !goal.Has && text != null;
                 quest.EnableInClassList("quest--none", text == null);
+                quest.EnableInClassList("quest--link", questToChores);
                 questText.text = text ?? "";
             }
             int n = QuestCount(goal);
@@ -314,8 +319,19 @@ namespace SidneyHarbor.Game
         {
             int left = 0;
             try { left = Mathf.Max(0, SidChores.TodayCount - SidChores.DoneCount); } catch (Exception) { }
-            return left <= 0 ? null : left == 1 ? "One chore left today: check the chore board at home" : left + " chores left today: check the chore board at home";
+            return left <= 0 ? null : left == 1 ? "One chore left today: click to go to your chore board" : left + " chores left today: click to go to your chore board";
         }
+
+        /// <summary>The card shows the chores line: a click on it takes the player home, up to the board.</summary>
+        bool questToChores;
+        void QuestPressed()
+        {
+            if (!questToChores || !hudShown || open) return;
+            SidAudio.Click();
+            SidChoreBoardSpot.GoToBoard();
+        }
+        /// <summary>Checks: the quest card is the link to the chore board right now.</summary>
+        internal static bool QuestLinksToChores => I && I.questToChores && I.hudShown;
 
         /// <summary>The red count on the quest card and the Quests app: the goal in hand and today's chores still to do.</summary>
         static int QuestCount(SidQuests.Goal goal)

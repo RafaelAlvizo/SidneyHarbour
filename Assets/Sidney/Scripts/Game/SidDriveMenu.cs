@@ -104,8 +104,8 @@ namespace SidneyHarbor.Game
             }
             if (SidTutorial.Active)
             {
-                var portrait = SidUI.New("Mayor", banner.transform).gameObject.AddComponent<RawImage>();
-                portrait.texture = Resources.Load<Texture2D>("Harbour/mayor2");
+                var portrait = SidUI.New("Summer", banner.transform).gameObject.AddComponent<RawImage>();
+                portrait.texture = SidSummer.Picture(SidSummer.Pose.Notepad);
                 portrait.rectTransform.At(Vector2.zero, new Vector2(22,-114), new Vector2(168,252));
                 portrait.raycastTarget = false;
             }
@@ -235,11 +235,11 @@ namespace SidneyHarbor.Game
             if (!car || SidVehicle.Driving != car) return;
             if (SidTutorial.Active)
             {
-                var guided = Sheet("Let’s visit the bank", 340);
-                Tile(guided, "Sidney Harbour Bank", "round_pushpin", 195, 233, 402, 76, () =>
+                var guided = Sheet("Let’s head downtown", 340);
+                Tile(guided, SidTutorial.Avenue, "round_pushpin", 195, 233, 402, 76, () =>
                 {
                     SidWindows.CloseTop();
-                    SidTutorial.DriveToBank();
+                    SidTutorial.DriveToTown();
                 });
                 return;
             }

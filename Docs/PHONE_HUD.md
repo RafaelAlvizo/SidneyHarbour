@@ -31,7 +31,7 @@ and come back when it closes. The Phone button morphs between "Phone · P" and "
 
 | Piece | Where | Shows |
 |---|---|---|
-| Quest card | top left | the current goal (Mystery Club case, choosing a home, your job), or with no goal "N chores left today: check the chore board at home"; the card steps away when there is neither. The red badge counts the goal plus today's chores still to do |
+| Quest card | top left | the current goal (Mystery Club case, choosing a home, your job), or with no goal "N chores left today: click to go to your chore board"; the card steps away when there is neither. While it shows the chores line the card is a button (it tints under the pointer): a click takes the player into their own home through the front door's fade, walks them to the chore board and opens it (`SidChoreBoardSpot.GoToBoard`). In a car, or with no home yet, a message says why not. The red badge counts the goal plus today's chores still to do |
 | Clock | top right | the time with the sun picture |
 | Minimap | bottom left | a white rounded frame (240 px), a red pin for you, the camera cone, a small N disc; slides out with the HUD. A click on it opens the Map screen, as M does |
 | Phone button | bottom right | "Phone · P"; "Close · ESC" while the phone is up |
