@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -27,6 +28,8 @@ namespace SidneyHarbor.Game
         readonly List<Spot> spots = new List<Spot>();
         readonly List<Spot> nearby = new List<Spot>();
         readonly Stack<SidJobActor> free = new Stack<SidJobActor>();
+        bool publicSpacesReady;
+        internal int ParkVisitors => spots.Count(s => s.publicPark);
         int bodies, wanted;
         float refresh, nextBody;
         const float Range = 78;
@@ -126,6 +129,8 @@ namespace SidneyHarbor.Game
         internal static void PublicSpaces(SidWorld world)
         {
             var life = Manager();
+            if (life.publicSpacesReady) return;
+            life.publicSpacesReady = true;
             life.Sidewalks(world.transform);
             var lawn = world.Poi("npc_spot", "park_lawn"); var stage = world.Poi("stage", "bandshell_stage");
             var front = world.Poi("postcard", "bandshell");
@@ -133,21 +138,15 @@ namespace SidneyHarbor.Game
             var centre = lawn.V3("pos"); var focus = stage.V3("pos"); var audience = front.V3("pos");
             var outward = audience - focus; outward.y = 0; outward.Normalize();
             var side = Vector3.Cross(Vector3.up, outward);
-            for (int i = 0; i < 9; i++)
+            // Two spectators and one pair on the lawn. The paths are destinations for
+            // these visitors, so the promenade stays clear for passing pedestrians.
+            var gathering = centre + side * 4.7f;
+            for (int i = 0; i < 2; i++)
             {
-                var spot = audience + side * ((i % 3 - 1) * 1.85f + (i / 3 % 2) * .65f) + outward * (i / 3 * 1.65f);
-                life.ParkSpot(world.transform, spot, focus, Activity.Audience, (uint)(90 + i * 13));
+                float sign = i == 0 ? -1 : 1;
+                life.ParkSpot(world.transform, audience + side * (sign * 2.5f), focus, Activity.Audience, (uint)(90 + i * 13));
+                life.ParkSpot(world.transform, gathering + outward * sign, gathering, Activity.Chat, (uint)(721 + i));
             }
-            for (int group = 0; group < 3; group++)
-            {
-                var gathering = centre + Quaternion.AngleAxis(group * 120, Vector3.up) * side * 4.7f;
-                for (int i = 0; i < 3; i++)
-                {
-                    var spot = gathering + Quaternion.AngleAxis(i * 120, Vector3.up) * side * 1.12f;
-                    life.ParkSpot(world.transform, spot, gathering, Activity.Chat, (uint)(721 + 41 * group + i));
-                }
-            }
-            // Use the actual park paths as gathering anchors for the promenade and the inner green as well.
             var paths = world.layout.D("paths");
             if (paths == null) return;
             foreach (var id in new[] { "promenade_park", "park_inner" })
@@ -159,11 +158,6 @@ namespace SidneyHarbor.Game
                     if ((point - centre).sqrMagnitude < Range * Range && NavMesh.SamplePosition(point, out var stop, 2f, NavMesh.AllAreas))
                         life.nearbyPublic.Add(stop.position);
                 }
-                int index = path.Count / 2;
-                var a = SidneyJson.ToV3((List<object>)path[index]); var b = SidneyJson.ToV3((List<object>)path[index + 1]);
-                var right = Vector3.Cross(Vector3.up,(b-a).normalized);
-                life.ParkSpot(world.transform, a + right * 1.8f, b + right * 1.8f, Activity.Chat, (uint)(41 + index));
-                life.ParkSpot(world.transform, b + right * 1.8f, a + right * 1.8f, Activity.Chat, (uint)(22 + index));
             }
         }
 

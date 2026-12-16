@@ -117,16 +117,25 @@ namespace SidneyHarbor.Game
             UnityEngine.Object.Destroy(go);
         }
 
+        // The town builder separates the original wooden rails from the ground into
+        // WhiteBoundaries meshes. This includes the movable two-lot divider pieces.
+        internal static bool IsFence(string name) =>
+            name.StartsWith("White garden fence ", StringComparison.Ordinal) ||
+            name.EndsWith("_WhiteBoundaries", StringComparison.Ordinal);
+
         public static int Clear(IList<SidHousePlot> plots, Transform keep = null)
         {
             LastRemoved = 0;
             var gone = new HashSet<GameObject>();
+            foreach (var filter in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (IsFence(filter.name) && gone.Add(filter.gameObject)) Remove(filter.gameObject);
             foreach (var (go, _) in Find(plots, keep)) if (gone.Add(go)) Remove(go);
             // the plots' own lists of retained yard props must not keep (or bring back) what was removed
             foreach (var lot in plots ?? new List<SidHousePlot>())
             {
                 if (lot == null) continue;
                 lot.existingYard.RemoveAll(g => !g || gone.Contains(g));
+                lot.pairYard?.RemoveAll(g => !g || gone.Contains(g));
                 lot.buildOnlyYard.RemoveAll(g => !g || gone.Contains(g));
             }
             LastRemoved = gone.Count;

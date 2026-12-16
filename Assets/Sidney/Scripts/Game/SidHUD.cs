@@ -195,7 +195,8 @@ namespace SidneyHarbor.Game
                 hint.rectTransform.offsetMax = new Vector2(pointing || overview ? -650 : -260, 92);      // (clear of the row of buttons and the Phone button)
             }
             // (a location's fixed view can't be turned or swapped: no arrows, no View button; its own bubble names things)
-            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
+            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview)
+                && !SidLocationView.On && !SidRoom.Current && !(SidPlayer.I && (SidPlayer.I.InInterior || SidPlayer.I.Indoors));
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
             bool canView = !SidTutorial.Active || SidTutorial.TownAllowed;

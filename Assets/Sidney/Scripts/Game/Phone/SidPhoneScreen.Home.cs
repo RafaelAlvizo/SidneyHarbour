@@ -8,7 +8,7 @@ using static SidneyHarbor.Game.SidPhoneKit;
 namespace SidneyHarbor.Game
 {
     /// <summary>The phone itself (src/screens/Phone.tsx and PhoneApps.tsx): the body that rises from below the screen, its status bar,
-    /// the eight apps, the Home button, and the two apps that open inside it (Call My Car, Wallet).</summary>
+    /// the home screen apps, the Home button, and the two apps that open inside it (Call My Car, Wallet).</summary>
     public sealed partial class SidPhoneScreen
     {
         // the apps, in Figma order.  Quests and Store are hidden for now (no screen of their own yet): put them back first in
@@ -17,6 +17,7 @@ namespace SidneyHarbor.Game
         {
             ("inventory", "Inventory", "green"), ("wallet", "Wallet", "yellow"), ("friends", "Friends", "mint"),
             ("add-friends", "Add Friends", "mint"), ("call-my-car", "Call My Car", "blue"), ("my-profile", "My Profile", "blue"),
+            ("my-house", "My House", "yellow"),
         };
 
         VisualElement phoneDim, phoneAnchor, phone, phoneStatus, phoneView, apps, homeWrap, phoneBannerSlot, appScreen;
@@ -77,6 +78,7 @@ namespace SidneyHarbor.Game
                 case "friends": Crop(Pic("friends", art, "ph-pic ph-pic--fill app__art-pic"), -6.7f, -11.16f, 113.46f, 113.46f); break;
                 case "add-friends": Pic("add-friends", art, "ph-pic ph-pic--contain app__art-pic"); break;
                 case "call-my-car": Pic("car", art, "ph-pic app__art-pic"); break;
+                case "my-house": Pic("house", art, "ph-pic ph-pic--contain app__art-pic"); break;
                 case "my-profile": Crop(Pic("profile", art, "ph-pic ph-pic--fill app__art-pic"), -11.85f, 6.36f, 124.05f, 82.7f); break;
             }
             var badge = E("app__badge", wobble);
@@ -192,6 +194,10 @@ namespace SidneyHarbor.Game
                 case "friends": OpenPage("friends"); break;
                 case "add-friends": OpenPage("friends", addFriends: true); break;
                 case "call-my-car": OpenApp("car"); break;
+                case "my-house":
+                    CloseAll(true);
+                    SidHouseCatalogue.Open(false);
+                    break;
                 case "my-profile":
                     CloseAll(true);
                     SidAccountUI.OpenProfile();

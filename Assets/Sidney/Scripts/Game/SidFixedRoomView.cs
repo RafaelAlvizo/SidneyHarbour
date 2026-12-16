@@ -30,7 +30,7 @@ namespace SidneyHarbor.Game
         /// <summary>The place (its room, its street door).</summary>
         public abstract SidStore Store { get; }
         /// <summary>The room's shell without its ceiling and front wall (a mesh under Resources).</summary>
-        protected abstract string OpenRoomMesh { get; }
+        protected virtual string OpenRoomMesh => null;
         /// <summary>The HUD's one-line hint while in the room.</summary>
         public abstract string Hint { get; }
         /// <summary>The name of the room's shell (the child of the room that holds its walls, floor and ceiling).</summary>
@@ -43,9 +43,11 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- the room and the camera
         /// <summary>The room's half width, half depth and height (the door is at +z), read from its collision boxes.</summary>
-        public float HalfWidth { get; private set; }
-        public float HalfDepth { get; private set; }
-        public float Height { get; private set; }
+        public float HalfWidth { get; protected set; }
+        public float HalfDepth { get; protected set; }
+        public float Height { get; protected set; }
+        protected virtual Vector3 FloorCentre => Vector3.zero;
+        protected virtual float FrontWallZ => HalfDepth;
 
         System.Func<SidCamera, bool> drive;
         int drivenFrame = -1;
@@ -79,7 +81,7 @@ namespace SidneyHarbor.Game
             Measure();
             if (!Mathf.Approximately(aspect, fitAspect)) { fitAspect = aspect; localEye = Fit(aspect); }
             var f = Frame;
-            eye = f.TransformPoint(localEye); rotation = f.rotation * Look;
+            eye = f.TransformPoint(localEye + FloorCentre); rotation = f.rotation * Look;
         }
 
         protected virtual void OnEnable()
@@ -123,7 +125,7 @@ namespace SidneyHarbor.Game
         Transform measured;
         /// <summary>The room's size, from the collision boxes every room behind a door has (SidneyPolish.Shell): its side
         /// walls, its front wall and its ceiling.</summary>
-        void Measure()
+        protected virtual void Measure()
         {
             var room = Room;
             if (!room || measured == room) return;
@@ -245,10 +247,28 @@ namespace SidneyHarbor.Game
             Measure();
             shells.Clear(); openShells.Clear(); frontProps.Clear(); pointedThings.Clear();
             var f = Frame;
-            seenThrough.Find(room, f, HalfDepth);
-            var mesh = Resources.Load<Mesh>(OpenRoomMesh);
+            seenThrough.Find(room, f, FrontWallZ);
             var shell = room.Find(ShellName);
-            var filter = shell ? shell.GetComponentInChildren<MeshFilter>(true) : null;
+            OpenShell(room, shell);
+            // what hangs on the front wall goes with it
+            foreach (var r in room.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (shell && r.transform.IsChildOf(shell)) continue;
+                if (r.GetComponentInParent<Animator>(true)) continue;
+                var l = f.InverseTransformPoint(r.bounds.center);
+                if (l.z > FrontWallZ - 0.42f && l.y > 0.3f) frontProps.Add(r);
+            }
+            exitDoor = null; _ = ExitDoor;
+            OnPrepared(room);
+        }
+
+        protected virtual void OpenShell(Transform room, Transform shell)
+        {
+            AddShell(shell ? shell.GetComponentInChildren<MeshFilter>(true) : null, Resources.Load<Mesh>(OpenRoomMesh));
+        }
+
+        protected void AddShell(MeshFilter filter, Mesh mesh)
+        {
             var src = filter ? filter.GetComponent<MeshRenderer>() : null;
             if (mesh && src && src.sharedMaterials.Length == mesh.subMeshCount)
             {
@@ -267,18 +287,8 @@ namespace SidneyHarbor.Game
             else if (!warned)
             {
                 warned = true;
-                Debug.LogWarning(name + ": the open room model (Resources/" + OpenRoomMesh + ") does not fit the room's shell; the room is shown closed.");
+                Debug.LogWarning(name + ": cannot show the open room for " + ShellName);
             }
-            // what hangs on the front wall goes with it
-            foreach (var r in room.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                if (shell && r.transform.IsChildOf(shell)) continue;
-                if (r.GetComponentInParent<Animator>(true)) continue;        // (people are never hidden)
-                var l = f.InverseTransformPoint(r.bounds.center);
-                if (l.z > HalfDepth - 0.42f && l.y > 0.3f) frontProps.Add(r);
-            }
-            exitDoor = null; _ = ExitDoor;
-            OnPrepared(room);
         }
 
         /// <summary>The room has been looked over (once per room): a place finds the things of its own here.</summary>

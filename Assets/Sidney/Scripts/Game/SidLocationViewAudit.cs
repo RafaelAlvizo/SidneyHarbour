@@ -21,7 +21,7 @@ namespace SidneyHarbor.Game
     ///   section's marker and says "Shop · section" by the pointer, and a click on it walks you to the section and opens its
     ///   shop; choosing the pin’s Browse option does the same; closing the shop puts you back in the same view; the aisles stay
     ///   walkable floor; the register can be worked; the entrance planks and Exit lead out to Beacon Avenue.
-    /// * Every other place behind a door: the usual Follow camera and HUD, unchanged.
+    /// * Every other place behind a door has its own room view and hides the outdoor controls.
     /// Screenshots and checks.txt go to the folder given (default LocalToolData/LocationView next to the build).</summary>
     public sealed class SidLocationViewAudit : MonoBehaviour
     {
@@ -115,6 +115,15 @@ namespace SidneyHarbor.Game
         }
 
         // -sidneyLocationViewAudit <folder> -sidneyClickMove -sidneyPinsOnly
+        static bool RoomCamera(SidStore store)
+        {
+            var view = store.GetComponent<SidFixedRoomView>();
+            return SidLocationView.On || (SidCoffeeShopView.I && SidCoffeeShopView.I.Active) ||
+                (SidLibraryView.I && SidLibraryView.I.Active) ||
+                (view && view.Active && view.ExitDoor && view.ExitButton && view.ExitButton.isActiveAndEnabled &&
+                 store.room.GetComponentsInChildren<MeshRenderer>().Any(r => r.name == "Open room (fixed view)"));
+        }
+
         IEnumerator AuditPins()
         {
             var game = SidGame.I;
@@ -122,6 +131,10 @@ namespace SidneyHarbor.Game
             var doors = SidInteractable.All.Where(i => i && i.kind == SidKind.Door && i.interior && i.target && !SidRoom.Of(i.transform)).ToArray();
             var stores = SidStore.All.Where(s => s && s.room && s.outside).ToArray();
             Check(stores.Length > 0, "town has storefronts");
+            Check(!FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Any(f => SidYardClear.IsFence(f.name)), "residential fence meshes and their colliders are gone");
+            var life = FindAnyObjectByType<SidNeighbourLife>();
+            Check(life && life.ParkVisitors > 0 && life.ParkVisitors <= 4, "park has at most four dedicated visitors (" + (life ? life.ParkVisitors : 0) + ")");
             SidSave.Settings.reduceMotion = true;
             foreach (var store in stores)
             {
@@ -130,6 +143,7 @@ namespace SidneyHarbor.Game
                 if (!door) continue;
                 game.PlaceAt(new SidSpawn { pos = door.target.position, yaw = door.target.eulerAngles.y, room = store.room });
                 yield return new WaitForSecondsRealtime(.6f);
+                Check(RoomCamera(store) && !HudShows("View controls"), store.id + " uses a fixed room camera without Town view");
                 var pins = hud.pins;
                 int expected = store.id == "library" ? 7 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
                 Check((expected > 0 ? pins.Count == expected : pins.Count > 0) && pins.All(p => p.data.choices.Length > 0),
@@ -167,11 +181,43 @@ namespace SidneyHarbor.Game
                 Check(hud.pins.Any(p => p.data.target == fish), "the open-air fish market has a pin");
             }
             var housing = SidHousing.I;
-            if (housing && housing.TestClaim(housing.PlotIds.First(), "") && housing.TestEnter())
+            if (housing && housing.Mine == null) housing.TestClaim(housing.PlotIds.First(), "");
+            bool entered = housing && housing.TestEnter();
+            Check(entered, "enter a home for the phone checks");
+            if (entered)
             {
-                yield return WaitFor(() => SidLocationView.Active && SidLocationView.Active.home != null, 10);
+                yield return WaitFor(() => SidLocationView.Active && SidLocationView.Active.home != null && game.Mode == SidGame.GameMode.Play, 10);
                 yield return new WaitForSecondsRealtime(.5f);
                 Check(hud.pins.Any(p => p.Shown && p.data.label == "Home Options"), "rooms in an owned house have home actions");
+                Check(!HudShows("View controls"), "no Town view in the house");
+                var mine = housing.Mine;
+                var candidate = housing.types.FirstOrDefault(t => t != null && t.prefab && !housing.OwnsDesign(t) &&
+                    mine.plot.types.Contains(t.id) && mine.plot.Takes(t) && !mine.plot.Pairs(t));
+                Check(candidate != null && !housing.CanUseDesign(candidate), "unowned models cannot be applied");
+                if (candidate == null) yield break;
+                SidSave.State.ownedHouseDesigns.Add(candidate.id);
+                int coins = SidSave.State.coins;
+                SidPhone.Open();
+                yield return new WaitForSecondsRealtime(.6f);
+                Check(SidPhoneKit.Tex("img-house") && SidPhoneScreen.Press("app:my-house"), "My House opens from the phone");
+                yield return null;
+                var catalogue = FindAnyObjectByType<SidHouseCatalogue>();
+                Button Action(string label) => catalogue ? catalogue.GetComponentsInChildren<Button>()
+                    .FirstOrDefault(b => b.GetComponentInChildren<Text>() && b.GetComponentInChildren<Text>().text.StartsWith(label)) : null;
+                var tile = Action(candidate.label + "\n");
+                Check(tile, "a second owned model appears");
+                if (!tile) yield break;
+                tile.onClick.Invoke();
+                var use = Action("Use this house");
+                Check(use && use.interactable, "the owned model fits");
+                if (!use) yield break;
+                use.onClick.Invoke();
+                yield return WaitFor(() => !housing.Building, 12);
+                var rebuilt = housing.Mine;
+                Check(rebuilt.type == candidate && SidSave.State.coins == coins && !SidRoom.Current, "phone switches homes without charging again and returns outside");
+                var box = rebuilt.mailbox.pointerModel;
+                Check(box && Mathf.Abs(Mathf.Abs(rebuilt.root.transform.InverseTransformPoint(box.position).x - candidate.doorLocal.x) - 1.05f) < .02f &&
+                    Vector3.Distance(box.position + Vector3.up, rebuilt.mailbox.transform.position) < .02f, "post and prompt follow the new front door");
             }
         }
 
@@ -332,7 +378,7 @@ namespace SidneyHarbor.Game
             // ---------------------------------------------------------------- the department store (SH-040)
             if (!Environment.GetCommandLineArgs().Contains("-locviewSkipDept")) yield return DeptStore(game, player, cam);
 
-            // ---------------------------------------------------------------- every other place behind a door: unchanged
+            // ---------------------------------------------------------------- every other place behind a door
             var others = SidStore.All.Where(s => s && s.room && s.outside && s.id != "arcade").GroupBy(s => s.room).Select(g => g.First()).OrderBy(s => s.label, StringComparer.Ordinal).ToList();
             Info(others.Count + " other places behind doors: " + string.Join(", ", others.Select(s => s.label)));
             int k = 0;
@@ -346,10 +392,7 @@ namespace SidneyHarbor.Game
                 yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && SidRoom.Current == s.room, 6);
                 yield return new WaitForSecondsRealtime(0.8f);
                 bool inside = SidRoom.Current == s.room;
-                var camPos = cam.transform.position;
-                bool follows = Vector3.Distance(camPos, player.transform.position) < 14f && cam.mode == SidCamera.CamMode.Follow;
-                Check(inside && !SidLocationView.On && follows && HudShows("View controls") && !(hud && hud.Dock && hud.Dock.gameObject.activeInHierarchy),
-                    s.label + ": the usual Follow camera and HUD inside (camera " + Vector3.Distance(camPos, player.transform.position).ToString("F1") + " m from you)");
+                Check(inside && RoomCamera(s) && !HudShows("View controls"), s.label + " has a fixed view and no outdoor controls");
                 if (k <= 8) yield return Capture(string.Format("2{0:00}-{1}", k, new string(s.label.Where(char.IsLetterOrDigit).ToArray())), 0.2f);
                 var outDoor = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == s.outside && SidRoom.Of(i.transform) == s.room);
                 if (outDoor) game.Interact(outDoor);

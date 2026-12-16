@@ -21,7 +21,12 @@ namespace SidneyHarbor.Game
         public SidRoom room;
         public Vector3 DoorPosition => outside ? outside.position : transform.position;
 
-        void OnEnable() { if (!All.Contains(this)) { All.Add(this); Revision++; } }
+        void OnEnable()
+        {
+            if (!All.Contains(this)) { All.Add(this); Revision++; }
+            if (room && !GetComponent<SidFixedRoomView>() && SidStoreRoomView.Supports(this))
+                gameObject.AddComponent<SidStoreRoomView>();
+        }
         void OnDisable() { if (All.Remove(this)) Revision++; }
 
         public static SidStore Get(string id) => All.FirstOrDefault(s => s.id == id);
