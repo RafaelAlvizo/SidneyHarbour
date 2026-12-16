@@ -308,7 +308,7 @@ namespace SidneyHarbor.Game
             // (under the HUD's fade, so the door's fade to black covers it too)
             var fade = hud.Find("Fade");
             if (fade) exitHolder.SetSiblingIndex(fade.GetSiblingIndex());
-            exitButton = SidUI.Button(exitHolder, "Exit", Leave, SidUI.Style.Primary, 24, 166, 56);
+            exitButton = SidPinUI.Shortcut(exitHolder, "Exit", Leave);
             exitButton.name = "Button Exit";
             // in the bottom right corner, where the HUD's own view button stands in town (it steps aside in here)
             ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(166, 56));      // beside the Phone button (SH-051)

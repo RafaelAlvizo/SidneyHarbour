@@ -340,7 +340,7 @@ namespace SidneyHarbor.Game
             var fade = hud.Find("Fade");
             if (fade) holder.SetSiblingIndex(fade.GetSiblingIndex());
 
-            exitButton = SidUI.Button(holder, "Exit", Leave, SidUI.Style.Primary, 24, 166, 56);
+            exitButton = SidPinUI.Shortcut(holder, "Exit", Leave);
             exitButton.name = "Button Exit";
             // bottom right, in the place of the HUD's own view button (which steps aside in here: TurnButtons)
             ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(166, 56));      // beside the Phone button (SH-051)

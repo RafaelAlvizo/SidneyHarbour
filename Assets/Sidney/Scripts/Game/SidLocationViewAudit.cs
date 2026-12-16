@@ -19,7 +19,7 @@ namespace SidneyHarbor.Game
     /// * Department store: the same fixed view of the whole sales floor (door wall, ceiling and what hangs from them away);
     ///   only Exit in the corner, and a marker over each of the five sections; a fixture under the pointer lights its
     ///   section's marker and says "Shop · section" by the pointer, and a click on it walks you to the section and opens its
-    ///   shop; a click on a marker does the same; closing the shop puts you back in the same view; the aisles stay
+    ///   shop; choosing the pin’s Browse option does the same; closing the shop puts you back in the same view; the aisles stay
     ///   walkable floor; the register can be worked; the entrance planks and Exit lead out to Beacon Avenue.
     /// * Every other place behind a door: the usual Follow camera and HUD, unchanged.
     /// Screenshots and checks.txt go to the folder given (default LocalToolData/LocationView next to the build).</summary>
@@ -114,6 +114,67 @@ namespace SidneyHarbor.Game
             while (!done() && Time.realtimeSinceStartup < until) yield return null;
         }
 
+        // -sidneyLocationViewAudit <folder> -sidneyClickMove -sidneyPinsOnly
+        IEnumerator AuditPins()
+        {
+            var game = SidGame.I;
+            var hud = SidLocationHud.I.Pins;
+            var doors = SidInteractable.All.Where(i => i && i.kind == SidKind.Door && i.interior && i.target && !SidRoom.Of(i.transform)).ToArray();
+            var stores = SidStore.All.Where(s => s && s.room && s.outside).ToArray();
+            Check(stores.Length > 0, "town has storefronts");
+            SidSave.Settings.reduceMotion = true;
+            foreach (var store in stores)
+            {
+                var door = doors.FirstOrDefault(i => i && SidRoom.Of(i.target) == store.room);
+                Check(door, store.id + " has an entrance");
+                if (!door) continue;
+                game.PlaceAt(new SidSpawn { pos = door.target.position, yaw = door.target.eulerAngles.y, room = store.room });
+                yield return new WaitForSecondsRealtime(.6f);
+                var pins = hud.pins;
+                int expected = store.id == "library" ? 7 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
+                Check((expected > 0 ? pins.Count == expected : pins.Count > 0) && pins.All(p => p.data.choices.Length > 0),
+                    store.id + " has " + pins.Count + " pins, " + pins.Count(p => p.Shown) + " in view");
+                if (store.id == "restaurant") Check(pins.Any(p => p.data.target && p.data.target.kind == SidKind.Shop), "the back bar has a menu pin");
+                if (store.id == "stitchery") Check(pins.Any(p => p.data.external), "the design display has a website pin");
+                if (expected != 0) Check(pins.Count(p => p.data.job) == 1 && pins.All(p => p.Shown), store.id + " has one shift and all pins in view");
+                foreach (var pin in pins.Where(p => p.Shown).ToArray())
+                {
+                    pin.button.onClick.Invoke();
+                    yield return null;
+                    Check(hud.Selected == pin && hud.Sheet && hud.Sheet.GetComponentsInChildren<Button>().Length == pin.data.choices.Length + 1 &&
+                        pins.All(p => p == pin || !p.button.interactable), store.id + " opens " + pin.data.title);
+                    if (!hud.Sheet) continue;
+                    if (store.id == "library" && pin.data.external)
+                    {
+                        string opened = null;
+                        var old = SidLibrary.OpenLink;
+                        try { SidLibrary.OpenLink = url => opened = url; hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke(); }
+                        finally { SidLibrary.OpenLink = old; }
+                        Check(opened == SidLibrary.TheaBooksUrl, "author link uses the library URL");
+                    }
+                    else SidWindows.Escape();
+                    yield return null;
+                    Check(hud.Selected == null && !hud.Sheet, "dismissed " + pin.data.title);
+                }
+                game.PlaceAt(new SidSpawn { pos = store.outside.position, yaw = store.outside.eulerAngles.y });
+                yield return null;
+            }
+            var fish = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Shop && i.id == "fishmarket");
+            if (fish)
+            {
+                game.PlaceAt(new SidSpawn { pos = fish.transform.position + Vector3.back * 3 });
+                yield return new WaitForSecondsRealtime(.6f);
+                Check(hud.pins.Any(p => p.data.target == fish), "the open-air fish market has a pin");
+            }
+            var housing = SidHousing.I;
+            if (housing && housing.TestClaim(housing.PlotIds.First(), "") && housing.TestEnter())
+            {
+                yield return WaitFor(() => SidLocationView.Active && SidLocationView.Active.home != null, 10);
+                yield return new WaitForSecondsRealtime(.5f);
+                Check(hud.pins.Any(p => p.Shown && p.data.label == "Home Options"), "rooms in an owned house have home actions");
+            }
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(5);
@@ -126,6 +187,7 @@ namespace SidneyHarbor.Game
             // (the arrival glide hands over to Follow; wait for it)
             yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && !SidTownOverview.Active, 15);
 
+            if (Environment.GetCommandLineArgs().Contains("-sidneyPinsOnly")) { yield return AuditPins(); yield break; }
             var store = SidStore.Get("arcade");
             var room = store ? store.room : null;
             var view = room ? room.GetComponent<SidLocationView>() : null;
@@ -364,9 +426,10 @@ namespace SidneyHarbor.Game
             Check(hud && hud.Actions.Count == 0, N + "no bar and no action buttons (" + (hud ? hud.Actions.Count : -1) + ")");
             if (!hud) yield break;
             yield return null;
-            var marks = hud.Markers;
-            Check(marks.Count == 5 && marks.All(m => m.Shown) && sections.All(s => marks.Count(m => m.it.id == s.id && m.text.text == s.name) == 1),
-                N + "a marker with its name over each section (" + string.Join(", ", marks.Select(m => m.text.text)) + ")");
+            yield return new WaitForSecondsRealtime(1.5f);
+            var marks = hud.Pins.pins.Where(m => m.data.target && m.data.target.kind == SidKind.DepartmentStore).ToList();
+            Check(marks.Count == 5 && marks.All(m => m.Shown) && sections.All(s => marks.Count(m => m.data.target.id == s.id && m.data.title == s.name) == 1),
+                N + "one pin for every section");
             var rects = marks.Select(m => ScreenRect(m.rt)).ToList(); var dockRect = ScreenRect(hud.Dock);
             Check(rects.All(r => r.xMin >= 0 && r.yMin >= 0 && r.xMax <= Screen.width && r.yMax <= Screen.height), N + "every marker is wholly on the screen");
             bool apart = true;
@@ -374,7 +437,7 @@ namespace SidneyHarbor.Game
             Check(apart, N + "the markers stand clear of one another and of Exit");
             float covered = rects.Sum(r => r.width * r.height) / (Screen.width * (float)Screen.height);
             Check(covered < 0.05f, N + "the markers are small: together " + covered.ToString("P1") + " of the screen");
-            Check(marks.All(m => { var z = SidDepartmentStore.I.Zones.FirstOrDefault(q => q.section == m.it.id); var w = view.MarkerWorld(m.index); return z && z.Contains(new Vector3(w.x, z.transform.position.y + 0.5f, w.z)); }),
+            Check(marks.All(m => { var z = SidDepartmentStore.I.Zones.FirstOrDefault(q => q.section == m.data.target.id); var w = m.data.point; return z && z.Contains(new Vector3(w.x, z.transform.position.y + 0.5f, w.z)); }),
                 N + "each marker floats over its own section's floor");
             Check(!HudShows("View controls"), N + "no turn arrows or View button");
             Check(!HudShows("Minimap"), N + "the minimap is put away");
@@ -415,14 +478,14 @@ namespace SidneyHarbor.Game
                     seen[s.id] = px.gameObject; break;
                 }
                 yield return new WaitForSecondsRealtime(0.25f);
-                var mk = marks.FirstOrDefault(m => m.it == pt);
-                Check(seen.ContainsKey(s.id) && mk != null && mk.wantLit && marks.Count(m => m.wantLit) == 1 && hud.BubbleShown && hud.BubbleFor == pt && hud.BubbleText == SidDepartmentStore.ShopVerb + " \u00b7 " + s.name,
+                var mk = marks.FirstOrDefault(m => m.data.target == pt);
+                Check(seen.ContainsKey(s.id) && mk != null && mk.hover && marks.Count(m => m.hover) == 1 && hud.BubbleShown && hud.BubbleFor == pt && hud.BubbleText == SidDepartmentStore.ShopVerb + " \u00b7 " + s.name,
                     N + s.name + ": pointing at something in it (" + (seen.TryGetValue(s.id, out var g0) ? g0.name : "nothing found") + ") lights its marker and says \"" + hud.BubbleText + "\"");
                 if (s.id == SidDeptCatalog.Furniture) yield return Capture("13-hover-furniture", 0.15f);
             }
             player.Click.TestPointer = null;
             yield return null; yield return null; yield return new WaitForSecondsRealtime(0.4f);
-            Check(marks.All(m => !m.wantLit) && !hud.BubbleShown, N + "with the pointer away, no marker is lit and the bubble is gone");
+            Check(marks.All(m => !m.hover) && !hud.BubbleShown, N + "with the pointer away, no marker is lit and the bubble is gone");
 
             IEnumerator Shut(SidDeptSection s, string how)
             {
@@ -450,11 +513,15 @@ namespace SidneyHarbor.Game
             // the others: by a click on their marker
             foreach (var s in sections.Where(q => q.id != SidDeptCatalog.Furniture))
             {
-                var mk = marks.First(m => m.it.id == s.id);
-                Check(mk.button.interactable, N + s.name + ": its marker can be clicked");
+                var mk = marks.First(m => m.data.target.id == s.id);
+                yield return WaitFor(() => mk.button.interactable, 3);
+                Check(mk.button.interactable, N + s.name + ": its pin can be clicked");
                 mk.button.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.4f);
+                Check(hud.Pins.Selected == mk && hud.Pins.Sheet && marks.All(m => m == mk || !m.button.interactable), N + "only the chosen section stays active");
+                if (hud.Pins.Sheet) hud.Pins.Sheet.GetComponentInChildren<Button>().onClick.Invoke();
                 yield return null;
-                Check(player.Click.Using == mk.it || SidDeptShop.IsOpen, N + s.name + ": a click on its marker sets you walking to it");
+                Check(player.Click.Using == mk.data.target || SidDeptShop.IsOpen, N + s.name + ": a click on its marker sets you walking to it");
                 if (s.id == SidDeptCatalog.Gardening) yield return Capture("15-walking-to-gardening", 1.2f);
                 yield return WaitFor(() => SidDeptShop.IsOpen, 40);
                 yield return Shut(s, "a click on its marker");
@@ -492,7 +559,7 @@ namespace SidneyHarbor.Game
             Check(!SidLocationView.On && cam.mode == SidCamera.CamMode.Follow && Vector3.Distance(cam.transform.position, player.transform.position) < 16f, N + "back outside, the Follow camera is with you again (" + Vector3.Distance(cam.transform.position, player.transform.position).ToString("F1") + " m)");
             Check(cam.cam.clearFlags == clearBefore && cam.cam.backgroundColor == bgBefore, N + "the town camera's sky is back as it was");
             Check(view.cutaway.All(r => r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) && view.frame.All(r => !r.enabled), N + "the room is put back as built (walls, ceiling, lamps and signs drawn, frame off)");
-            Check(HudShows("View controls") && HudShows("Minimap") && !(hud.Dock && hud.Dock.gameObject.activeInHierarchy) && hud.Markers.Count == 0, N + "the turn arrows, View button and minimap are back; Exit and the markers are gone");
+            Check(HudShows("View controls") && HudShows("Minimap") && !(hud.Dock && hud.Dock.gameObject.activeInHierarchy) && hud.Pins.pins.All(m => !m.data.target || m.data.target.kind != SidKind.DepartmentStore), N + "the turn arrows, View button and minimap are back; Exit and the markers are gone");
             yield return Capture("19-back-on-beacon-avenue", 0.6f);
 
             // in again, and out over the entrance planks
@@ -514,7 +581,11 @@ namespace SidneyHarbor.Game
             Check(errors == 0, "runtime has no errors (" + errors + ")");
             results.Add("RESULT " + (failures == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
             File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(failures == 0 ? 0 : 1);
+#else
             Application.Quit(failures == 0 ? 0 : 1);
+#endif
         }
     }
 }

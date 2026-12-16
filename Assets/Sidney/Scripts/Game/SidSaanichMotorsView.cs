@@ -7,7 +7,7 @@ namespace SidneyHarbor.Game
     /// <summary>Saanich Motors (the car showroom on Beacon Avenue, store id "dealership") seen from one fixed camera (the
     /// Current Sitemap's "Saanich Motors" location): the whole showroom in one picture, a camera nobody can turn, zoom or
     /// move, and an Exit button back out to the street (<see cref="SidFixedRoomView"/>).  The showroom, its cars and its
-    /// sales desk are as they were; nothing new can be used in it.  The showroom has no script of its own in the scene,
+    /// sales desk have action pins, including the salesperson shift.  The showroom has no script of its own in the scene,
     /// so the view joins its store when the town loads.</summary>
     [DefaultExecutionOrder(200)]
     public sealed class SidSaanichMotorsView : SidFixedRoomView

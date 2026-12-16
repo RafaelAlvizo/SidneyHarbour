@@ -4,17 +4,7 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The interface of a location's fixed view (SidLocationView), on the HUD (so it hides with it while a
-    /// window, a dialogue or an arcade screen is up).  It stays out of the room's way, which fills the screen:
-    /// * a small, quiet Exit button in the bottom right corner, over the room (back out to the street), with the
-    ///   location's action buttons beside it when it has any (the arcade has none: its machines are clicked);
-    /// * a speech bubble over the thing the pointer is on (a machine: "Play"; the entrance planks: "Leave"), in place
-    ///   of the pointer's name tag;
-    /// * the location's markers, where it has some (the department store's sections): a small bubble with the thing's
-    ///   icon and name that stays over it, lights up in its colour while the pointer is on it or on anything that
-    ///   belongs to it, and takes a click as the thing itself does;
-    /// * the place's name and what to do there, once, as a note when you come in.
-    /// Built from SidDesign (the Sidney Harbour interface guide).</summary>
+    /// <summary>Camera-specific controls and hover bubbles. SidLocationPins handles the shared room actions.</summary>
     public sealed class SidLocationHud : MonoBehaviour
     {
         internal static SidLocationHud I;
@@ -32,17 +22,7 @@ namespace SidneyHarbor.Game
         internal string BubbleText => bubbleText ? bubbleText.text : "";
         internal SidInteractable BubbleFor => bubbleFor;
 
-        /// <summary>A marker over one of the location's things (SidLocationView.markers).</summary>
-        internal sealed class Marker
-        {
-            public int index; public SidInteractable it; public SidLocationView.MarkerLook look;
-            public RectTransform rt; public Button button; public Image inside, tail, badge, icon; public Text text;
-            /// <summary>0 at rest, 1 lit (the pointer is on it or on something of its).</summary>
-            public float lit; public bool wantLit;
-            public bool Shown => rt && rt.gameObject.activeInHierarchy;
-        }
-        RectTransform markerRoot;
-        internal readonly List<Marker> Markers = new List<Marker>();
+        internal SidLocationPins Pins { get; private set; }
 
         public static void Create(RectTransform hud)
         {
@@ -51,6 +31,7 @@ namespace SidneyHarbor.Game
             I = r.gameObject.AddComponent<SidLocationHud>();
             I.root = r;
             I.BuildBubble();
+            I.Pins = r.gameObject.AddComponent<SidLocationPins>();
         }
 
         void OnDestroy() { if (I == this) I = null; }
@@ -63,12 +44,10 @@ namespace SidneyHarbor.Game
         void Build(SidLocationView v, SidInteractable houseExit)
         {
             if (dock) Destroy(dock.gameObject);
-            if (markerRoot) Destroy(markerRoot.gameObject);
-            dock = null; dockGroup = null; ExitButton = null; Actions.Clear(); markerRoot = null; Markers.Clear();
+            dock = null; dockGroup = null; ExitButton = null; Actions.Clear();
             built = v;
             builtHouseExit = houseExit;
             if (!v && !houseExit) return;
-            if (v) BuildMarkers(v);
             dock = SidUI.New("Location buttons", root);
             dock.anchorMin = dock.anchorMax = dock.pivot = new Vector2(1, 0); dock.anchoredPosition = new Vector2(-216, 32);      // beside the HUD's Phone button, on its row (SH-051: Phone at right 60, 140 wide)
             dockGroup = dock.gameObject.AddComponent<CanvasGroup>(); dockGroup.alpha = QuietAlpha;
@@ -87,100 +66,14 @@ namespace SidneyHarbor.Game
                 var b = SidDesign.Button(dock, a.label, () => SidLocationView.Run(a), a.primary ? SidDesign.ButtonKind.Primary : SidDesign.ButtonKind.Secondary, w, a.icon?.Invoke(), height: h);
                 Actions.Add((b, a));
             }
-            ExitButton = SidDesign.Button(dock, houseExit ? "Exit house" : "Exit", () => SidLocationView.Leave(),
-                SidDesign.ButtonKind.Secondary, houseExit ? 184 : 118, SidDesign.LeaveIcon,
-                name: "Exit location", height: h, type: SidDesign.Type.LargeBodyBold);
+            ExitButton = SidPinUI.Shortcut(dock, houseExit ? "Exit house" : "Exit", () => SidLocationView.Leave());
+            ExitButton.name = "Exit location";
             LayoutRebuilder.ForceRebuildLayoutImmediate(dock);
             dock.SetAsLastSibling();
 
             // the place and what to do here, as you come in
             if (v && !string.IsNullOrEmpty(v.title) && SidHUD.I)
                 SidHUD.I.Toast(string.IsNullOrEmpty(v.hint) ? v.title : v.title + "  \u00b7  " + v.hint, v.accent, 3.5f);
-        }
-
-        // ---------------------------------------------------------------- the markers
-        const float MarkerH = 44, MarkerTail = 11, MarkerBadge = 30;
-
-        void BuildMarkers(SidLocationView v)
-        {
-            if (v.markers == null || v.markers.Length == 0) return;
-            markerRoot = SidUI.New("Location markers", root); markerRoot.Fill();
-            markerRoot.SetAsFirstSibling();          // (under the hover bubble and the corner buttons)
-            for (int i = 0; i < v.markers.Length; i++)
-            {
-                var it = v.markers[i]; var look = SidLocationView.LookOf(it);
-                if (!it || look == null) { if (it) Debug.LogWarning("location view: no marker look for " + it.kind + " '" + it.id + "' (" + v.title + ")"); continue; }
-                var m = new Marker { index = i, it = it, look = look };
-                m.rt = SidUI.New("Marker " + it.id, markerRoot);
-                m.rt.anchorMin = m.rt.anchorMax = new Vector2(0.5f, 0.5f); m.rt.pivot = new Vector2(0.5f, 0);
-                // the tail (a navy triangle with the fill's inside it, as the hover bubble's), the body, the badge, the name
-                var tailEdge = SidUI.Icon(m.rt, SidDesign.BubbleTail, SidDesign.Strokes, 24);
-                tailEdge.rectTransform.anchorMin = tailEdge.rectTransform.anchorMax = new Vector2(0.5f, 0); tailEdge.rectTransform.pivot = new Vector2(0.5f, 0);
-                tailEdge.rectTransform.sizeDelta = new Vector2(24, 15); tailEdge.rectTransform.anchoredPosition = Vector2.zero; tailEdge.preserveAspect = false;
-                var edge = SidUI.Panel(m.rt, SidDesign.Strokes, SidUI.RoundLg, "Edge");
-                var body = (RectTransform)edge.transform; body.Place(Vector2.zero, Vector2.one, new Vector2(0, MarkerTail), Vector2.zero);
-                m.inside = SidUI.Panel(body, SidDesign.Background1, SidUI.RoundLg, "Inside"); m.inside.raycastTarget = false;
-                ((RectTransform)m.inside.transform).Fill(2);
-                m.tail = SidUI.Icon(m.rt, SidDesign.BubbleTail, SidDesign.Background1, 18);
-                m.tail.rectTransform.anchorMin = m.tail.rectTransform.anchorMax = new Vector2(0.5f, 0); m.tail.rectTransform.pivot = new Vector2(0.5f, 0);
-                m.tail.rectTransform.sizeDelta = new Vector2(18, 11); m.tail.rectTransform.anchoredPosition = new Vector2(0, 3.2f); m.tail.preserveAspect = false;
-                m.badge = SidUI.Panel(body, look.color, SidUI.Circle, "Badge"); m.badge.raycastTarget = false;
-                ((RectTransform)m.badge.transform).At(new Vector2(0, 0.5f), new Vector2(7, 0), new Vector2(MarkerBadge, MarkerBadge));
-                m.icon = SidUI.Icon(m.badge.transform, look.icon, Color.white, MarkerBadge - 10);
-                m.icon.rectTransform.anchorMin = m.icon.rectTransform.anchorMax = m.icon.rectTransform.pivot = new Vector2(0.5f, 0.5f); m.icon.rectTransform.anchoredPosition = Vector2.zero;
-                m.icon.enabled = look.icon;
-                m.text = SidDesign.Label(body, look.label ?? it.label, SidDesign.Type.BodyBold, SidDesign.FontColor, TextAnchor.MiddleLeft, "Name");
-                m.text.horizontalOverflow = HorizontalWrapMode.Overflow;
-                float left = 7 + MarkerBadge + 8;
-                m.text.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(left, 0), new Vector2(-14, 0));
-                m.rt.sizeDelta = new Vector2(Mathf.Ceil(left + m.text.preferredWidth + 16), MarkerH + MarkerTail);
-                m.button = m.rt.gameObject.AddComponent<Button>();
-                m.button.transition = Selectable.Transition.None; m.button.targetGraphic = edge;
-                m.button.navigation = new Navigation { mode = Navigation.Mode.None };
-                var target = it;
-                m.button.onClick.AddListener(() => { SidAudio.Click(); SidLocationView.Use(target); });
-                Paint(m);
-                Markers.Add(m);
-            }
-        }
-
-        /// <summary>A marker at rest (cream, its badge in its colour) or lit (its colour all over, white ink).</summary>
-        static void Paint(Marker m)
-        {
-            float k = Mathf.SmoothStep(0, 1, m.lit);
-            var fill = Color.Lerp(SidDesign.Background1, m.look.color, k);
-            m.inside.color = fill; m.tail.color = fill;
-            m.badge.color = Color.Lerp(m.look.color, Color.white, k);
-            m.icon.color = Color.Lerp(Color.white, m.look.color, k);
-            m.text.color = Color.Lerp(SidDesign.FontColor, Color.white, k);
-            m.rt.localScale = Vector3.one * Mathf.Lerp(1f, 1.08f, k);
-        }
-
-        /// <summary>Keeps the markers over their things, and lights the one the pointer is on (itself, or anything
-        /// in the room that belongs to it) or that you are walking up to.</summary>
-        void UpdateMarkers(SidLocationView v, bool playing, Camera cam, SidPlayer pl, SidInteractable hover)
-        {
-            if (!markerRoot) return;
-            bool show = playing && cam;
-            if (markerRoot.gameObject.activeSelf != show) markerRoot.gameObject.SetActive(show);
-            if (!show) return;
-            bool testing = pl && pl.Click.TestPointer.HasValue;
-            bool input = SidGame.I && SidGame.I.CanUseGameplayInput && SidPov.Click;
-            foreach (var m in Markers)
-            {
-                var sp = cam.WorldToScreenPoint(v.MarkerWorld(m.index));
-                bool there = m.it && m.it.isActiveAndEnabled && sp.z > 0;
-                if (m.rt.gameObject.activeSelf != there) m.rt.gameObject.SetActive(there);
-                if (!there) continue;
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(root, sp, null, out var lp);
-                m.rt.anchoredPosition = lp;
-                bool usable = input && !m.it.occupied && m.it.Available;
-                if (m.button.interactable != usable) m.button.interactable = usable;
-                bool over = !testing && RectTransformUtility.RectangleContainsScreenPoint(m.rt, Input.mousePosition, null);
-                m.wantLit = usable && (hover == m.it || over || (pl && pl.Click.Using == m.it));
-                float lit = Mathf.MoveTowards(m.lit, m.wantLit ? 1 : 0, Time.unscaledDeltaTime * 9f);
-                if (!Mathf.Approximately(lit, m.lit)) { m.lit = lit; Paint(m); }
-            }
         }
 
         // ---------------------------------------------------------------- the bubble
@@ -284,7 +177,7 @@ namespace SidneyHarbor.Game
             // the bubble over what the pointer is on
             var pl = SidPlayer.I; var cam = SidCamera.I ? SidCamera.I.cam : Camera.main;
             var hover = playing && v && pl && cam && g.CanUseGameplayInput && SidPov.Click && !pl.IsSeated ? pl.Click.Hover : null;
-            UpdateMarkers(v, playing, cam, pl, hover);
+            if (SidLocationPins.Open) hover = null;
             if (hover && hover != houseExit) ShowBubble(hover, cam);
             else { bubbleAlpha = 0; bubbleFor = null; }
             float a = Mathf.MoveTowards(bubbleGroup.alpha, bubbleAlpha, Time.unscaledDeltaTime * (bubbleAlpha > 0 ? 12f : 8f));
