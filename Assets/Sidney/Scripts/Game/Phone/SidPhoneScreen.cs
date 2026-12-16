@@ -228,7 +228,7 @@ namespace SidneyHarbor.Game
         // SH-053: the card steps away inside a shop; at home a click on it opens the list of today's chores still to do
         VisualElement questHit, questMore, choreList, choreRows;
         Label choreHead;
-        bool questAway, questIsGoal, choresCan, choresOpen; string shownChores = "\u0001";
+        bool questAway, choresCan, choresOpen; string shownChores = "\u0001";
         /// <summary>The chores list under the quest card (the checks): it can be opened here, it is open, its rows.</summary>
         public static bool ChoresCanOpen => I && I.choresCan;
         public static bool ChoresOpen => I && I.choresOpen;
@@ -306,9 +306,9 @@ namespace SidneyHarbor.Game
             bool snap = started && mode != SidGame.GameMode.Play && mode != SidGame.GameMode.Phone && mode != SidGame.GameMode.Overview;
             if (pieces != hudShown) ShowHudPieces(pieces, snap);
             if (button != toggleShown) ShowToggle(button, snap);
-            // inside a shop the card with the chores' reminder is not on the screen (the clock stays).  With a goal in hand
-            // it stays: working a shop's till, the card is where the next thing to do is written.
-            bool away = started && SidHUD.InLocal && !questIsGoal;
+            // inside a shop the card is never on the screen, whatever it would say (the clock stays).  Working a shop's
+            // till, what to do next is said by the notices at the top and the prompt at the bottom.
+            bool away = started && SidHUD.InLocal;
             if (away != questAway) { questAway = away; quest.EnableInClassList("quest--away", away); if (away) SetChores(false); }
             if (!started) return;
 
@@ -320,7 +320,6 @@ namespace SidneyHarbor.Game
             string time = s.Clock.ToUpperInvariant();
             if (time != shownClock) { shownClock = time; clockText.text = time; }
             var goal = SidQuests.Current();
-            questIsGoal = goal.Has;
             string text = goal.Has ? (string.IsNullOrEmpty(goal.text) ? goal.title : goal.text) : ChoresLine();
             if (text != shownQuest)
             {

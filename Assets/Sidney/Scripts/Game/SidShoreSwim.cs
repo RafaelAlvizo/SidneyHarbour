@@ -96,7 +96,9 @@ namespace SidneyHarbor.Game
         {
             Active = true; found = false; path.Clear(); waited = 0; heading = Vector3.zero;
             var at = pl.transform.position;
-            bool good = settled && !searching && Time.realtimeSinceStartup - answerAt < AnswerLife && Flat(at - answerFrom).sqrMagnitude < 2.25f;
+            // an answer found a few strokes back still serves: the route is laid from where the swimmer is now (Adopt
+            // joins it wherever the water between is open), so someone who presses the button while swimming waits for nothing
+            bool good = settled && !searching && Time.realtimeSinceStartup - answerAt < AnswerLife && Flat(at - answerFrom).sqrMagnitude < 36f;
             if (!good)
             {
                 if (!searching || Flat(at - searchFrom).sqrMagnitude > 2.25f) StartSearch();
@@ -299,10 +301,10 @@ namespace SidneyHarbor.Game
         {
             var area = SidWorld.I ? SidWorld.I.NavigationArea : null;
             if (area == null) return Vector3.zero;
-            const int rays = 24; const float stride = 2.2f;
+            const int rays = 16; const float stride = 3f;
             float margin = SidPlayerNavigation.ClearanceRadius + .5f;
             bool any = true;
-            for (int ring = 1; ring <= 240 && any; ring++)
+            for (int ring = 1; ring <= 130 && any; ring++)
             {
                 any = false;
                 for (int k = 0; k < rays; k++)

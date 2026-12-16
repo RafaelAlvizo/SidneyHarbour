@@ -148,6 +148,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(1);
                 Check(Housing.InsideHouse, "inside the cottage");
                 yield return Chores();
+                yield return HomeArrows();
                 float musicIn = SidAudio.I.MusicTime;
                 Check(SidAudio.I.MusicPlaying && (musicIn > musicAt || musicIn < 1f), "the soundtrack plays on through the front door (" + musicAt.ToString("F1") + " s -> " + musicIn.ToString("F1") + " s)");
                 var f = lot.frame; var view = f.GetComponent<SidRoomView>(); var layout = f.GetComponent<SidInteriorLayout>();
@@ -175,6 +176,8 @@ namespace SidneyHarbor.Game
                 Check(SidAudio.I.MusicPlaying, "the soundtrack plays on out of the door");
                 yield return new WaitForSecondsRealtime(0.6f);
                 Check(!SidPhoneScreen.ChoresCanOpen && !SidPhoneScreen.ChoresOpen, "out of the house the quest card is no button and no list hangs under it");
+                Check(!SidLocationView.CanTurn && new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.All(n => !SidHUD.I.transform.Find(n).gameObject.activeInHierarchy)
+                    && SidHUD.I.viewButton.gameObject.activeInHierarchy, "out of the house: the arrows are gone again and Town view is back");
             }
             else Check(false, "the cottage is built");
 
@@ -253,7 +256,8 @@ namespace SidneyHarbor.Game
                 Info("trip " + trip + ": the click took " + clickMs.ToString("F1") + " ms; the route was there " + (atOnce ? "in the same frame" : routeAt.ToString("F2") + " s later (" + Player.Shore.FramesToRoute + " frames)")
                     + "; its search looked over " + Player.Shore.SearchCells + " stretches of water in " + Player.Shore.SearchMs.ToString("F0") + " ms; the swimmer was under way after " + movingAt.ToString("F2") + " s");
                 Check(movingAt >= 0 && movingAt < 0.6f, "trip " + trip + ": the swimmer sets off at once (" + movingAt.ToString("F2") + " s after the click)");
-                if (trip != 2) Check(atOnce || (routeAt >= 0 && routeAt < 0.5f), "trip " + trip + ": the way to the shore is known in the frame of the click, or the next");
+                // (counted in frames: a busy machine draws slowly, and that is not the search's doing)
+                if (trip != 2) Check(atOnce || (routeAt >= 0 && Player.Shore.FramesToRoute <= 4), "trip " + trip + ": the way to the shore is known in the frame of the click, or within a few");
                 Info("trip " + trip + ": swam " + swum.ToString("F1") + " m in " + (Time.time - t0).ToString("F1") + " s of game time, out at " + p.ToString("F1") + " (landing " + Player.Shore.Landing.ToString("F1") + ")");
                 Check(!Player.Swimming && !Player.Shore.Active, "trip " + trip + ": it reaches a shore and climbs out");
                 Check(p.y > sea && area.Contains(p) && !area.WaterAt(p) || Player.Navigation.Floor(p, p.y, out _), "trip " + trip + ": standing on dry land inside the town");
@@ -324,10 +328,10 @@ namespace SidneyHarbor.Game
             Check(Player.InInterior && SidRoom.Current == store.room && SidHUD.InLocal, "inside the Stitchery");
             Check(!hud.viewButton.gameObject.activeInHierarchy, "in the shop: no Town view button");
             Check(map && !map.gameObject.activeInHierarchy, "in the shop: no street map");
-            bool goal = SidQuests.Current().Has;
-            Info("the quest card reads: " + (SidPhoneScreen.TextOf("Quest text") ?? "(nothing)") + (goal ? " (a goal in hand)" : " (the chores' reminder)"));
-            if (goal) Check(!SidPhoneScreen.QuestAway, "in the shop, with a goal in hand, the card stays to say what to do next");
-            else Check(SidPhoneScreen.QuestAway && card != null && card.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden, "in the shop: the chores' card is not on the screen");
+            Info("the quest card would read: " + (SidPhoneScreen.TextOf("Quest text") ?? "(nothing)") + (SidQuests.Current().Has ? " (a goal in hand)" : " (the chores' reminder)"));
+            Check(SidPhoneScreen.QuestAway && card != null && card.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden, "in the shop: the quest card is not on the screen");
+            var arrows = new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.Select(n => hud.transform.Find(n)).ToArray();
+            Check(arrows.All(a => a && !a.gameObject.activeInHierarchy), "in the shop: no turn arrows");
             var view = FindObjectsByType<SidFixedRoomView>(FindObjectsSortMode.None).FirstOrDefault(v => v && v.Active);
             Check(view && view.ExitButton && view.ExitButton.gameObject.activeInHierarchy, "the shop's own Exit button stays");
             Check(SidPhoneScreen.HudShowing && SidPhoneScreen.ButtonShowing, "and so do the clock and the Phone button");
@@ -374,6 +378,53 @@ namespace SidneyHarbor.Game
             SidPhoneScreen.Press("quest");
             yield return Until(() => !SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, 5);
             Check(!SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, "a second click shuts it");
+        }
+
+        /// <summary>Inside your own house the two side arrows are on the screen (and no Town view button): a click
+        /// turns the view of the room an eighth of a turn, the room stays whole in the picture at every heading, the
+        /// walls toward the camera open, and the other arrow brings the view back.</summary>
+        IEnumerator HomeArrows()
+        {
+            var hud = SidHUD.I; var view = SidLocationView.Active;
+            var left = hud.transform.Find("View controls/Button Turn left"); var right = hud.transform.Find("View controls/Button Turn right");
+            Check(view && view.home != null && SidLocationView.CanTurn, "inside your house the view is the house's own, and it can be turned");
+            if (!view || !left || !right) yield break;
+            Check(left.gameObject.activeInHierarchy && right.gameObject.activeInHierarchy, "inside your house: both turn arrows are on the screen");
+            var corners = new Vector3[4]; ((RectTransform)left).GetWorldCorners(corners); float lx = corners[0].x, ly = (corners[0].y + corners[2].y) / 2; ((RectTransform)right).GetWorldCorners(corners);
+            Check(lx < Screen.width * 0.1f && corners[2].x > Screen.width * 0.9f && Mathf.Abs(ly - Screen.height / 2f) < Screen.height * 0.06f, "where they always were: one at each side of the screen, half way up");
+            Check(!hud.viewButton.gameObject.activeInHierarchy, "and no Town view button in the house");
+            var exit = SidLocationHud.I ? SidLocationHud.I.ExitButton : null;
+            Check(exit && exit.gameObject.activeInHierarchy, "the house's own buttons (Exit house and the rest) stay");
+            float yaw0 = view.ViewYaw; var cam0 = SidCamera.I.transform.position;
+            var rb = right.GetComponent<UnityEngine.UI.Button>(); var lb = left.GetComponent<UnityEngine.UI.Button>();
+            for (int step = 1; step <= 2; step++)
+            {
+                rb.onClick.Invoke();
+                yield return null;
+                yield return Until(() => view.TurnSettled, 5);
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(Mathf.Abs(Mathf.DeltaAngle(yaw0 + 45 * step, view.ViewYaw)) < 0.5f && Mathf.Abs(Mathf.DeltaAngle(view.ViewYaw, SidCamera.I.transform.eulerAngles.y)) < 0.5f,
+                    "the right arrow turns the view of the room 45 degrees (" + Mathf.DeltaAngle(yaw0, view.ViewYaw).ToString("F0") + " from the door's view)");
+                float worst = 0;
+                foreach (var c in view.FrameCorners()) { var v = view.Viewport(c); worst = Mathf.Max(worst, Mathf.Max(Mathf.Max(-v.x, v.x - 1), Mathf.Max(-v.y, v.y - 1))); if (v.z <= 0) worst = 9; }
+                var me = view.Viewport(Player.transform.position + Vector3.up);
+                Check(worst <= 0.001f && me.z > 0 && me.x > 0.02f && me.x < 0.98f && me.y > 0.02f && me.y < 0.98f, "turned " + (45 * step) + " degrees the whole room is still in the picture, and so is the player");
+                // nothing drawn stands between the camera and the player (the walls on that side have opened)
+                var eye = SidCamera.I.transform.position; var to = Player.transform.position + Vector3.up - eye;
+                var blocking = view.home.layout.wallRenderers.Where(r => r && r.enabled && !r.forceRenderingOff && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly
+                    && r.bounds.IntersectRay(new Ray(eye, to.normalized), out float d) && d < to.magnitude - 0.3f).Select(r => r.name).ToList();
+                Check(blocking.Count == 0, "turned " + (45 * step) + " degrees no wall stands between the camera and the player" + (blocking.Count > 0 ? ": " + string.Join(", ", blocking) : ""));
+                yield return Shot("0" + (7 + step) + "-house-turned-" + (45 * step));
+            }
+            lb.onClick.Invoke(); lb.onClick.Invoke();
+            yield return null;
+            yield return Until(() => view.TurnSettled, 5);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(Mathf.Abs(Mathf.DeltaAngle(yaw0, view.ViewYaw)) < 0.5f && Vector3.Distance(cam0, SidCamera.I.transform.position) < 0.05f, "the left arrow, twice, brings the view back to where it was");
+            // an arrow kept pressed keeps the view turning
+            SidLocationView.TurnHeld(10); yield return null; SidLocationView.TurnHeld(10); yield return null;
+            Check(Mathf.Abs(Mathf.DeltaAngle(yaw0 + 20, view.ViewYaw)) < 0.5f, "an arrow held turns it steadily (20 degrees in two frames' worth)");
+            SidLocationView.TurnHeld(-20); yield return null;
         }
 
         /// <summary>A picture of the phone HUD's panel (the quest card, the clock, the Phone button and what hangs from

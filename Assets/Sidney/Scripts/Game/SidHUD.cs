@@ -135,7 +135,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
         internal Button cinemaButton, viewButton;
         Button turnLeft, turnRight;
-        RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview;
+        RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>How far above the bottom of the screen the row of view buttons stands ("Town view", and "Go to Shore" in the middle).</summary>
         const float ViewRowY = 32;
 
@@ -163,7 +163,7 @@ namespace SidneyHarbor.Game
         /// <summary>The row of buttons works: in play, or looking round in Town Overview (not while it glides back down).</summary>
         static bool BarLive => PointerPlay || (SidTownOverview.Active && !SidTownOverview.Returning && !SidTownOverview.Busy && !SidWindows.HasOpen);
 
-        /// <summary>The hover label, the floating view switch, and Town view's side arrows.</summary>
+        /// <summary>The hover label, the floating view switch, and the side arrows (Town view's, and your own house's).</summary>
         void BuildPointer()
         {
             var tip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.Pill, "Hover tip", true);
@@ -194,15 +194,17 @@ namespace SidneyHarbor.Game
             povBar.gameObject.SetActive(false);
         }
 
-        /// <summary>Town view's two side arrows: each click turns the view of the town 45 degrees.  They belong to Town
-        /// view alone (SH-053): walking round the town there are no arrows on the screen, and the camera is turned by
-        /// dragging with the right button or with Q and R, as ever.</summary>
+        /// <summary>The two side arrows.  They are on the screen in two places (SH-053): in Town view, where each click
+        /// turns the view of the town 45 degrees, and inside your own house, where a click turns the view of the room 45
+        /// degrees and holding an arrow keeps it turning.  Walking round the town and inside shops there are no arrows
+        /// (the walking camera is turned by dragging with the right button or with Q and R, as ever).</summary>
         Button TurnButton(int way)
         {
             var b = SidUI.Button(povBar, "", () =>
             {
-                if (!BarLive || !SidTownOverview.Active) return;
-                SidTownOverview.Turn(way * 45);
+                if (SidTownOverview.Active) { if (BarLive) SidTownOverview.Turn(way * 45); return; }
+                if (!PointerPlay || !SidLocationView.CanTurn || Time.unscaledTime - turnHeldAt < 0.25f) return;      // (the end of a hold is not another click)
+                SidLocationView.Turn(way * 45);
             }, SidUI.Style.Primary, 24, 60, 60);
             b.name = way < 0 ? "Button Turn left" : "Button Turn right";
             ((RectTransform)b.transform).At(new Vector2(way < 0 ? 0 : 1, 0.5f),
@@ -211,6 +213,13 @@ namespace SidneyHarbor.Game
             var chevron = SidSettingsUI.Icon(b.targetGraphic.transform, "arrow", Color.white);
             chevron.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34));
             if (way < 0) chevron.localRotation = Quaternion.Euler(0, 0, 180);
+            var hold = b.gameObject.AddComponent<SidHoldRepeat>();
+            hold.onHeld = dt =>
+            {
+                if (!PointerPlay || !SidLocationView.CanTurn || !Input.GetMouseButton(0)) return;
+                SidLocationView.TurnHeld(way * 100 * dt);
+                turnHeldAt = Time.unscaledTime;
+            };
             b.gameObject.SetActive(false);
             return b;
         }
@@ -227,13 +236,15 @@ namespace SidneyHarbor.Game
             }
             // (a location's fixed view can't be turned or swapped: no arrows, no View button; its own bubble names things)
             bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
-            if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
+            // ...but your own house's view does turn: its two arrows are there (they alone: no "Town view" in the house)
+            bool homeTurns = shown && game && pointing && game.Mode == SidGame.GameMode.Play && SidLocationView.CanTurn && !SidCamera.CinematicActive;
+            if (povBar.gameObject.activeSelf != (bar || homeTurns)) povBar.gameObject.SetActive(bar || homeTurns);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
             // (never inside a shop: the town is not looked over from in there, and Exit has that corner)
             bool canView = (!SidTutorial.Active || SidTutorial.TownAllowed) && !InLocal;
-            if (viewButton.gameObject.activeSelf != canView) viewButton.gameObject.SetActive(canView);
-            // the side arrows: only while Town view is open (the "Town view" button), nowhere else in the game
-            bool showTurns = bar && overview && !SidCamera.CinematicActive && canView;
+            if (viewButton.gameObject.activeSelf != (canView && bar)) viewButton.gameObject.SetActive(canView && bar);
+            // the side arrows: while Town view is open (the "Town view" button) and inside your own house, nowhere else
+            bool showTurns = (bar && overview && !SidCamera.CinematicActive && canView) || homeTurns;
             if (turnLeft.gameObject.activeSelf != showTurns)
             {
                 turnLeft.gameObject.SetActive(showTurns);
