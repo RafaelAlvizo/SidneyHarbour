@@ -44,6 +44,7 @@ namespace SidneyHarbor.Game
             public Transform backOutside;
             public SidGarageDoor garage;        // a garage door that opens by itself as you come and go (House 2)
             public GameObject root; public Transform model, outside, furniture;
+            public Transform originalPost;
             public SidInteractable door, mailbox; public SidStore store; public SidHomeContext ctx;
             public bool rising, resident;
         }
@@ -210,7 +211,8 @@ namespace SidneyHarbor.Game
         internal SidHouseType Starter => types.Where(t => t != null && t.prefab && t.lots < 2).OrderBy(t => t.Cost).ThenBy(t => t.id, StringComparer.Ordinal).FirstOrDefault();
         internal bool OwnsDesign(SidHouseType t) => t != null && (t == Starter || Owned?.type == t.id || SidSave.State.ownedHouseDesigns.Contains(t.id));
 
-        internal bool CanUseDesign(SidHouseType t) => CanRenovate && OwnsDesign(t) && Mine.type != t && RenovationTypes(Mine.plot).Contains(t);
+        internal bool CanUseDesign(SidHouseType t) => CanRenovate &&
+            !(SidPlayer.I && (SidPlayer.I.InVehicle || SidPlayer.I.RidingIn)) && OwnsDesign(t) && Mine.type != t && RenovationTypes(Mine.plot).Contains(t);
 
         HashSet<string> onlinePlots;
         /// <summary>Housing is following an online town (its lots, not the save's neighbourhood).</summary>
@@ -409,7 +411,7 @@ namespace SidneyHarbor.Game
         public void Renovate(SidHouseType type, GameObject ghost)
         {
             var h = Mine;
-            if (!CanRenovate || type == null || h == null || type == h.type || !OwnsDesign(type) || !RenovationTypes(h.plot).Contains(type))
+            if (!CanUseDesign(type))
             {
                 if (ghost) Destroy(ghost);
                 EndPreview();
@@ -1061,6 +1063,8 @@ namespace SidneyHarbor.Game
             // the lot's interior plan for this kind of house (House 1 has its own rooms; the kit cottages share one)
             plot.UseInterior(type.interior);
             if (!plot.frame || !plot.arrive) return null;
+            // one room per view in every house: the kit cottages' shared plan gets the view Houses 1-3 were built with
+            try { SidCottageRooms.Ensure(plot.frame); } catch (Exception e) { Debug.LogException(e); }
             SetBuildOnlyYard(plot, true);
             var site = plot.Site(type);          // a two-lot house stands on both lots together
             var h = new House { save = save, plot = plot, site = site, type = type, rising = rise, resident = resident };
@@ -1098,25 +1102,32 @@ namespace SidneyHarbor.Game
             SidStreetFrontage.DressPlot(h.root.transform, site, type, resident);
             if (resident) { houses[plot.id] = h; return h; }
             h.outside = OutsideSpot(h);
-            var authoredMailbox = AuthoredMailbox(plot);
-            if (authoredMailbox || mailboxPrefab)
+            // A baked town post cannot be moved out of its static batch. Retire it
+            // while the house stands and keep the replacement, hitbox and prompt together.
+            h.originalPost = AuthoredMailbox(plot);
+            if (mailboxPrefab || h.originalPost)
             {
-                var post = authoredMailbox;
-                if (!post)
+                var post = h.originalPost;
+                if (mailboxPrefab)
                 {
-                    var box = Instantiate(mailboxPrefab, h.root.transform, false); box.name = "Your mailbox";
-                    // beside the front path, just inside the front edge (of both lots, for a two-lot house)
-                    var at = site.World(-1.35f, site.size.y / 2 - .35f);
-                    at.y = GroundAt(at, plot.groundY); box.transform.SetPositionAndRotation(at, plot.Rotation);
-                    if (!box.GetComponentInChildren<Collider>()) { var col = box.AddComponent<CapsuleCollider>(); col.radius = .18f; col.height = 1.2f; col.center = new Vector3(0, .6f, 0); }
-                    post = box.transform;
+                    if (h.originalPost) h.originalPost.gameObject.SetActive(false);
+                    post = Instantiate(mailboxPrefab, h.root.transform, false).transform;
+                    post.name = "Your mailbox";
+                    // Beside the front door's axis, on the side opposite the driveway.
+                    float side = type.HasDrive && type.drive.x + type.drive.y < 2 * type.doorLocal.x ? 1 : -1;
+                    float x = type.doorLocal.x - type.BodyCentreX + side * 1.05f;
+                    var at = site.World(x, site.size.y / 2 - .35f);
+                    at.y = GroundAt(at, plot.groundY);
+                    post.SetPositionAndRotation(at, plot.Rotation);
+                    if (!post.GetComponentInChildren<Collider>())
+                    {
+                        var col = post.gameObject.AddComponent<CapsuleCollider>();
+                        col.radius = .18f; col.height = 1.2f; col.center = new Vector3(0, .6f, 0);
+                    }
                 }
-                // Only the prompt belongs to this house when the visual is an authored town prop.
-                // Destroying or resetting a runtime home must leave that original post untouched.
                 var prompt = new GameObject("Check mailbox");
-                prompt.transform.SetParent(authoredMailbox ? h.root.transform : post, false);
-                if (authoredMailbox) prompt.transform.position = post.position + Vector3.up;
-                else prompt.transform.localPosition = Vector3.up;
+                prompt.transform.SetParent(h.root.transform, false);
+                prompt.transform.position = post.position + Vector3.up;
                 h.mailbox = prompt.AddComponent<SidInteractable>(); h.mailbox.kind = SidKind.Mailbox;
                 // Keep the mailbox selectable beside its post without stealing the front-door prompt
                 // when the player is walking up the now-clear porch path.
@@ -1198,6 +1209,7 @@ namespace SidneyHarbor.Game
         void Despawn(House h)
         {
             if (!h.resident) { SidHomeGarden.OwnGone(h.plot.id); SidHomes.Unregister(h.plot.id); }
+            if (h.originalPost) h.originalPost.gameObject.SetActive(true);
             if (h.store && SidHUD.I) SidHUD.I.UnpinStore(h.store);
             // switched off first, so its door, store and colliders leave the registries this frame, not at its end
             if (h.furniture) { h.furniture.gameObject.SetActive(false); Destroy(h.furniture.gameObject); }

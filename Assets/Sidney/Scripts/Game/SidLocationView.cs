@@ -10,6 +10,11 @@ namespace SidneyHarbor.Game
     /// while you're inside (the turn arrows and the View button go away, and the wheel, Q / R, C and dragging do
     /// nothing).  You walk and use things with point and click, as everywhere else.
     ///
+    /// Your own house is the one place this view turns (SH-053): the HUD's side arrows walk the camera round the
+    /// room you are in, an eighth of a turn a click (<see cref="Turn"/>), or steadily while one is held
+    /// (<see cref="TurnHeld"/>).  The picture is fitted again at every heading, so the room always fills it, and the
+    /// home's own cut-away (SidDecorCutaway) opens whichever walls now stand between the camera and you.
+    ///
     /// The producer that builds the room fills this in: the room box (local: floor centre, +Z towards the door),
     /// the renderers the view takes away (front wall, ceiling: they keep casting shadows, so the room's light does
     /// not change), the trim shown only in this view (the wooden frame round the cut walls), the way out, and the
@@ -114,7 +119,24 @@ namespace SidneyHarbor.Game
         void OnEnable() { SetFrame(Active == this); }
         void OnDisable() { if (Active == this) Switch(null, SidCamera.I); }
 
-        public Quaternion ViewRotation => transform.rotation * Quaternion.Euler(pitch, 180, 0);
+        public Quaternion ViewRotation => transform.rotation * Quaternion.Euler(0, 180 + turn, 0) * Quaternion.Euler(pitch, 0, 0);
+
+        // ---------------------------------------------------------------- turning (your own house only)
+        float turn, turnWant;
+        /// <summary>The view on screen is of your own house: it can be turned (the HUD's side arrows show).</summary>
+        public static bool CanTurn => Active && Active.home != null;
+        /// <summary>How far the view is turned from the way it looks in at the door, degrees.</summary>
+        public float Turned => turn;
+        /// <summary>The view has come to rest at the heading it was sent to.</summary>
+        public bool TurnSettled => Mathf.Abs(turnWant - turn) < 0.01f;
+        /// <summary>Turn the house's view by this many degrees (an arrow clicked); it glides there.</summary>
+        public static void Turn(float degrees) { if (CanTurn) Active.turnWant += degrees; }
+        /// <summary>An arrow kept pressed: this many degrees, this frame.</summary>
+        public static void TurnHeld(float degrees)
+        {
+            if (!CanTurn) return;
+            Active.turn += degrees; Active.turnWant = Active.turn; Active.fitAspect = -1;
+        }
         /// <summary>The view's compass heading (where the camera looks): into the room, from the door.</summary>
         public float ViewYaw => ViewRotation.eulerAngles.y;
         public Vector3 CameraPosition => fitPos;
@@ -157,6 +179,8 @@ namespace SidneyHarbor.Game
         {
             var from = Active;
             if (from) from.Show(false);
+            // (out of the house: next time it is seen from the door again.  Decorating or a photo only borrow the camera.)
+            if (from && !to && !(SidPlayer.I && SidPlayer.I.InInterior)) { from.turn = from.turnWant = 0; from.fitAspect = -1; }
             Active = to;
             var cam = c ? c.cam : null;
             if (to)
@@ -203,6 +227,12 @@ namespace SidneyHarbor.Game
             {
                 var bounds = SidHomeRooms.CurrentBounds(home);
                 if (framed != bounds) { framed = bounds; fitAspect = -1; }
+            }
+            if (turn != turnWant)
+            {
+                turn = Mathf.MoveTowards(turn, turnWant, 240f * Time.unscaledDeltaTime);
+                if (turn == turnWant && Mathf.Abs(turn) >= 360f) turn = turnWant = Mathf.Repeat(turn, 360f);       // (the same heading, a whole turn less)
+                fitAspect = -1;
             }
             float aspect = cam.aspect;
             if (Mathf.Abs(aspect - fitAspect) > 0.001f || fitFov != fov || fitPitch != pitch) Fit(aspect);

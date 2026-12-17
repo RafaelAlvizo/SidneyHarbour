@@ -28,7 +28,7 @@ namespace SidneyHarbor.Game
         public string To => to;
         public string NextNode => upcoming;
         readonly List<SidVehiclePlacement.RoadUser> nearby = new List<SidVehiclePlacement.RoadUser>();
-        float nextScan, checkExitAt;
+        float nextScan, checkExitAt, blockedTime, reverseLeft, retryAt;
         string nearestObstacle;
         public float Speed => speed;
         public float cruiseOverride = -1;
@@ -131,6 +131,7 @@ namespace SidneyHarbor.Game
         /// <summary>Straight lane run along edge a->b starting at fraction t (stops short of b).</summary>
         void BuildEdge(string a, string b, float t)
         {
+            reverseLeft = blockedTime = 0;
             path.Clear(); idx = 0; turnEnds = 0;
             var pa = SidCozyData.Nodes[a]; var pb = SidCozyData.Nodes[b];
             float len = Vector3.Distance(pa, pb);
@@ -439,6 +440,7 @@ namespace SidneyHarbor.Game
             if (tootAt > 0 && Time.time > tootAt) { tootAt = -1; SidAudio.PlayAt("car_horn", transform.position, 0.45f); }
             if (Parked)
             {
+                reverseLeft = blockedTime = 0;
                 if (visiting && Time.time >= departAt)
                 {
                     var lane = Lane(from,to,EdgeT(),out _);
@@ -453,6 +455,7 @@ namespace SidneyHarbor.Game
                 if (engine) engine.pitch = 0.7f;
                 return;
             }
+            if (reverseLeft > 0) { BackUp(dt); return; }
             while (idx < path.Count && Vector3.Distance(transform.position, path[idx]) < .03f) idx++;
             if (!visiting && Time.time >= parkCheck && (!SidOnline.InSession || SidOnline.IsHost)) LookForParking();
             if (pullOver) TryPullOver();
@@ -572,8 +575,15 @@ namespace SidneyHarbor.Game
             var np = pos + dir * Mathf.Min(step, to3.magnitude);
             np.y = Mathf.Lerp(pos.y, target.y, 1 - Mathf.Exp(-8 * dt));
             var rotation = speed > .05f ? Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-6 * dt)) : transform.rotation;
-            if (!SidVehiclePlacement.VehiclesClear(transform, footprint, np, rotation, .01f))
-            { speed = 0; BlockedBy = "occupied vehicle footprint"; return; }
+            bool occupied = !SidVehiclePlacement.VehiclesClear(transform, footprint, np, rotation, .01f);
+            bool jammed = !junctionWait && nearestObstacle != "pedestrian" && (occupied || freeTravel < .05f);
+            blockedTime = jammed ? blockedTime + dt : 0;
+            if (blockedTime > 5 && Time.time >= retryAt)
+            {
+                reverseLeft = 1.8f; speed = 0; blockedTime = 0; retryAt = Time.time + 12;
+                BackUp(dt); return;
+            }
+            if (occupied) { speed = 0; BlockedBy = "occupied vehicle footprint"; return; }
             if (to3.magnitude <= step + 0.05f) { idx++; }
             transform.position = np;
             obstacleGap = Mathf.Max(0, obstacleGap - Vector3.Distance(pos,np));
@@ -605,6 +615,44 @@ namespace SidneyHarbor.Game
 
         /// <summary>Speed allowed by whatever is ahead: other cars, the player, people.</summary>
         public float ProjectedRadius(Vector3 axis) => Mathf.Abs(Vector3.Dot(transform.right, axis)) * HalfWidth + Mathf.Abs(Vector3.Dot(transform.forward, axis)) * HalfLength;
+
+        // Keep the next waypoint and any held junction while making room to turn.
+        void BackUp(float dt)
+        {
+            float step = Mathf.Min(reverseLeft, 1.25f * dt);
+            var rear = transform.position - transform.forward * (step + .35f);
+            SidVehiclePlacement.RoadUsersNear(transform, 9, nearby);
+            var shape = SidVehiclePlacement.Scaled(footprint, transform);
+            bool clear = true;
+            foreach (var user in nearby)
+                if (SidVehiclePlacement.Intersects(shape, rear, transform.rotation, user)) { clear = false; break; }
+            // Only the strip swept behind the rear bumper is new ground.
+            // A car tight against the nose must still be able to separate.
+            var bumper = transform.position + transform.rotation * (shape.center - Vector3.forward * shape.extents.z);
+            var half = new Vector3(shape.extents.x, shape.extents.y * .6f, .05f);
+            int hits = Physics.BoxCastNonAlloc(bumper, half, -transform.forward, sweepHits, transform.rotation, step + .35f, Mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits; i++)
+            {
+                var hit = sweepHits[i];
+                if (hit.collider && !hit.transform.IsChildOf(transform) && hit.normal.y < .65f && !SidVehiclePlacement.IsGround(hit.collider))
+                    clear = false;
+            }
+            var edge = bumper - transform.forward * (step + .35f);
+            var side = transform.right * shape.extents.x;
+            if (clear && SidVehiclePlacement.RoadAt(edge + side) && SidVehiclePlacement.RoadAt(edge - side) &&
+                SidVehiclePlacement.VehiclesClear(transform, footprint, transform.position - transform.forward * step,
+                    transform.rotation, .01f, allowSeparation: true))
+            {
+                transform.position -= transform.forward * step;
+                reverseLeft -= step;
+                spin -= step / .335f * Mathf.Rad2Deg;
+                foreach (var wheel in wheels) wheel.localRotation = Quaternion.Euler(spin, 0, 0);
+                BlockedBy = "reversing";
+            }
+            else reverseLeft = 0;
+            nextScan = 0;
+            SetLamps(true, signal, dt);
+        }
 
         void ScanLane()
         {

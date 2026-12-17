@@ -314,6 +314,18 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ interaction
+        internal void OpenShop(SidInteractable t, string selected = null)
+        {
+            if (!t || !t.isActiveAndEnabled || Mode != GameMode.Play) return;
+            if (SidShops.Special(t.id)) { SidShops.Open(t.id); return; }
+            var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
+            bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
+            if (!open && SidTutorial.Active) open = true;                             // Summer's tour stops the clock: the market she shows is never shut
+            if (!open && !SidJobCashier.PlayerCashierAt(t.id) && t.id != "furniture_catalog")
+            { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); return; }
+            SidWindows.Shop(t.id, keeper, selected);
+        }
+
         public void Interact(SidInteractable t)
         {
             if (Mode != GameMode.Play || !t) return;
@@ -331,17 +343,7 @@ namespace SidneyHarbor.Game
                     break;
                 }
                 case SidKind.Mailbox: SidWindows.Mailbox(); break;
-                case SidKind.Shop:
-                {
-                    if (SidShops.Special(t.id)) { SidShops.Open(t.id); break; }
-                    var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
-                    bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
-                    if (!open && SidTutorial.Active) open = true;                             // Summer's tour stops the clock: the market she shows is never shut
-                    if (!open && SidJobCashier.PlayerCashierAt(t.id)) open = true;          // a player works the till (SidJobs): open at any hour
-                    if (!open && t.id != "furniture_catalog") { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); break; }
-                    SidWindows.Shop(t.id, keeper);
-                    break;
-                }
+                case SidKind.Shop: OpenShop(t); break;
                 case SidKind.Bed:
                     string bedMessage = SidWorld.UsesSidneyTime ? "Take a short rest. The town keeps Sidney time."
                         : (s.Hours < 18 ? "It's still early. You can take a nap and wake up tomorrow morning." : "Sleep well. Your garden will grow overnight.")

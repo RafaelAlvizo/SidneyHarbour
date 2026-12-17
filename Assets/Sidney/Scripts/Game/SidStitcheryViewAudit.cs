@@ -152,7 +152,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.5f);
             var clear0 = Cam.cam.clearFlags; var bg0 = Cam.cam.backgroundColor; bool occ0 = Cam.cam.useOcclusionCulling;
             Check(!view.Active && Cam.mode == SidCamera.CamMode.Follow && SidClickMove.Areas == null, "on the street the camera is the Follow camera (no fixed view, no click areas)");
-            Check(turns.Length == 2 && turns.All(t => t.activeInHierarchy) && townView && townView.gameObject.activeInHierarchy, "on the street the HUD's turn arrows and Town view are there");
+            Check(turns.Length == 2 && turns.All(t => !t.activeInHierarchy) && townView && townView.gameObject.activeInHierarchy, "on the street the HUD's Town view is there, and no turn arrows (they are Town view's own)");
 
             // ---- in through the street door
             game.Interact(streetDoor);
@@ -398,7 +398,7 @@ namespace SidneyHarbor.Game
             Check(Cam.cam.clearFlags == clear0 && Cam.cam.backgroundColor == bg0 && Cam.cam.useOcclusionCulling == occ0, when + ": the sky and the town's occlusion are back");
             Check(shellR && shellR.shadowCastingMode == shadows && open && !open.gameObject.activeSelf && streetViews.All(r => !r.forceRenderingOff), when + ": the room is whole again (ceiling, front wall, windows)");
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => !t.GetComponent<BoxCollider>() || t.GetComponent<BoxCollider>().enabled), when + ": the room's ceiling and front wall are solid boxes again");
-            Check(turns.All(t => t.activeInHierarchy) && townView && townView.gameObject.activeInHierarchy, when + ": the HUD's turn arrows and Town view are back");
+            Check(turns.All(t => !t.activeInHierarchy) && townView && townView.gameObject.activeInHierarchy, when + ": the HUD's Town view is back, and still no turn arrows");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");
             Check(view.ExitButton && !view.ExitButton.gameObject.activeInHierarchy && (!view.WebsiteTip || !view.WebsiteTip.gameObject.activeInHierarchy), when + ": the Exit button and the display's second line are gone");
             float yaw = Cam.yaw; Cam.Turn(45);

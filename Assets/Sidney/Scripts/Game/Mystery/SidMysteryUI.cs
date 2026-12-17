@@ -25,7 +25,7 @@ namespace SidneyHarbor.Game
         public static MysScreen Open(string name, Action onClosed = null, bool music = false)
         {
             var before = Top;
-            var s = new MysScreen { Name = name, closed = onClosed, music = music };
+            var s = new MysScreen { Name = name, closed = onClosed };
             var dim = SidUI.Panel(SidUI.RootRT, new Color(0.09f, 0.07f, 0.06f, 0.55f), null, "Mystery " + name); dim.sprite = null; dim.raycastTarget = true;
             ((RectTransform)dim.transform).Fill();
             s.Root = dim.gameObject;
@@ -39,18 +39,15 @@ namespace SidneyHarbor.Game
             // club screen was opened from, the phone say, is the one the last one goes back to)
             SidWindows.Push(s.Root, s.Closed);
             if (before != null && before.Alive) before.Discard();
-            if (music && SidAudio.I) SidAudio.I.forcedTrack = "music_minigame";
             SidAudio.Play("ui_open", 0.5f, true);
             return s;
         }
-        bool music;
 
         /// <summary>The window stack closed us (Esc, a close button), or we were replaced.</summary>
         void Closed()
         {
             if (closing) return;
             closing = true;
-            if (music && SidAudio.I && (Top == null || Top == this || !Top.music)) SidAudio.I.forcedTrack = null;
             if (Top == this) { Top = null; MysAuto.Step = null; MysChat.ScreensClosed(); }
             try { closed?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
         }

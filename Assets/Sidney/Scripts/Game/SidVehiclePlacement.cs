@@ -274,7 +274,7 @@ namespace SidneyHarbor.Game
             var p = car.position;
             if (InDriveway(car, shape)) return true;
             if (!ParkingClear(car, shape, p, car.rotation) || !OnRoad(car, shape, p, car.rotation)) return false;
-            foreach (var bay in Bays(car, shape, p, 2.2f))
+            foreach (var bay in Bays(car, shape, p, 2.2f, visiting: true))
             {
                 if (Mathf.Abs(Mathf.DeltaAngle(car.eulerAngles.y, bay.yaw)) > 4) continue;
                 if (Mathf.Abs(Vector3.Dot(car.right, p - bay.pos)) < .36f) return true;
@@ -425,7 +425,7 @@ namespace SidneyHarbor.Game
         internal struct Bay { public Vector3 pos; public float yaw, s; public string u, v; }
 
         // Use the tangent and right-hand verge of the actual street for every body style.
-        internal static List<Bay> Bays(Transform root, Bounds shape, Vector3 near, float reach, HashSet<(string, string)> skip = null)
+        internal static List<Bay> Bays(Transform root, Bounds shape, Vector3 near, float reach, HashSet<(string, string)> skip = null, bool visiting = false)
         {
             var result = new List<Bay>();
             if (!SidCozyData.Load()) return result;
@@ -455,9 +455,11 @@ namespace SidneyHarbor.Game
                         var p = a + dir * distance + right * Mathf.Lerp(outer, inner, band * .5f) - offset;
                         p.y = near.y;
                         if ((p - near).sqrMagnitude > reach * reach || SidDriveway.BlocksEntrance(p + offset,dir,body.extents.z)) continue;
+                        // Keep ambient parked cars away from storefronts. Visitors can use
+                        // the curb beside a shop while leaving its entrance clear.
                         bool front = false;
                         foreach (var venue in SidStore.All)
-                            if (venue && venue.outside && (venue.DoorPosition-p).sqrMagnitude < 81) { front=true; break; }
+                            if (venue && venue.outside && (venue.DoorPosition-p).sqrMagnitude < (visiting ? 9 : 81)) { front=true; break; }
                         if (!front)
                             result.Add(new Bay { pos = p, yaw = q.eulerAngles.y, u = u, v = v, s = distance });
                     }
@@ -506,7 +508,7 @@ namespace SidneyHarbor.Game
                 if (!RoadAt(desired) && InDriveway(self, shape, desired, facing) && ParkingClear(b, desired, facing, trafficHalf)
                     && TryPose(self, shape, desired, yaw, out position, out rotation, false)) return true;
                 // A previously saved or manually parked car keeps its exact pose when it already occupies a legal bay.
-                foreach (var bay in Bays(self, shape, desired, 2.2f))
+                foreach (var bay in Bays(self, shape, desired, 2.2f, visiting: true))
                 {
                     var right = Quaternion.Euler(0, bay.yaw, 0) * Vector3.right;
                     if (Mathf.Abs(Mathf.DeltaAngle(bay.yaw, yaw)) > 4 || Mathf.Abs(Vector3.Dot(desired - bay.pos, right)) > .34f) continue;

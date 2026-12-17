@@ -20,11 +20,15 @@ namespace SidneyHarbor.Game
             internal readonly SidInteractable door;
             readonly Transform outside;
             internal Vector3 position => outside.position;
+            readonly SidCozyData.Place dropOff;
+            internal Vector3 DriveStop => dropOff?.stand ?? position;
+            internal bool StartDrive(SidVehicle car) => SidCarCall.DriveTo(car, DriveStop, dropOff != null,
+                dropOff != null ? position : (Vector3?)null);
             internal bool Available => outside && outside.gameObject.activeInHierarchy && (!door || IsEntrance(door));
 
-            internal Place(string label, string icon, SidInteractable door, Transform outside)
+            internal Place(string label, string icon, SidInteractable door, Transform outside, SidCozyData.Place dropOff = null)
             {
-                this.label = label; this.icon = icon; this.door = door; this.outside = outside;
+                this.label = label; this.icon = icon; this.door = door; this.outside = outside; this.dropOff = dropOff;
             }
         }
 
@@ -44,7 +48,8 @@ namespace SidneyHarbor.Game
 
             foreach (var counter in SidStore.All)
                 if (counter && counter.kind == SidStore.Kind.Counter && counter.outside)
-                    yield return new Place(counter.label, "basket", null, counter.outside);
+                    yield return new Place(counter.label, "basket", null, counter.outside,
+                        counter.id == "fishmarket" ? SidCozyData.Get("wharf") : null);
             var entrances = SidInteractable.All.Where(IsEntrance).ToLookup(d => SidRoom.Of(d.target));
             var stores = SidStore.All.Where(s => s && s.outside && s.room && !string.IsNullOrWhiteSpace(s.label) &&
                 (s.kind == SidStore.Kind.Shop || s.kind == SidStore.Kind.Residence || s.kind == SidStore.Kind.Apartment))
@@ -145,6 +150,13 @@ namespace SidneyHarbor.Game
                 icon == null ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft);
             caption.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(inset,2), new Vector2(-12,-2));
             caption.resizeTextForBestFit = true; caption.resizeTextMinSize = 16; caption.resizeTextMaxSize = caption.fontSize;
+            return button;
+        }
+
+        internal static Button ViewButton(Transform parent, Action action)
+        {
+            var button = Tile(parent, "Town view", null, 0, 0, 184, 60, action);
+            button.name = "Button View";
             return button;
         }
 
@@ -262,7 +274,7 @@ namespace SidneyHarbor.Game
                             SidHUD.I?.Toast("That entrance is closed.", SidUI.Coral); return;
                         }
                         SidWindows.CloseTop();
-                        if (SidVehicle.Driving == car && SidCarCall.DriveTo(car, stop.position))
+                        if (SidVehicle.Driving == car && stop.StartDrive(car))
                             SidHUD.I?.Toast("Driving to " + stop.label, SidUI.Sea, 2.5f);
                     });
                 }

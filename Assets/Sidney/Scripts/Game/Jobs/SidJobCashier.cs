@@ -6,9 +6,9 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The store cashier job (SidJobs).  Seven registers: Morning Tide Coffee House, The Harbour Lights (the
+    /// <summary>The store cashier job (SidJobs).  Eight registers: Morning Tide Coffee House, The Harbour Lights (the
     /// restaurant, bar and dance floor: the town's nightclub), the Sidney Harbour Bank's middle teller, The Stitchery, the
-    /// Department Store's checkout, the Sidney Library's desk and the Harbor Arcade's prize counter.
+    /// Department Store's checkout, the Sidney Library's desk, the Harbor Arcade's prize counter and Saanich Motors.
     /// <list type="bullet">
     /// <item><b>Taking the till.</b>  "Work the register" beside the counter (or the phone's Jobs page while you're in the shop)
     /// puts you behind it.  Walk away from the register, leave the shop or disconnect and the shift ends.</item>
@@ -83,6 +83,8 @@ namespace SidneyHarbor.Game
             Add("dept", SidDepartmentStore.VenueName, "Dept. store", false, false, LocateDept, DeptWares);
             Add("library", "Sidney Library", "Library", true, true, LocateLibrary, LibraryWares);
             Add("arcade", "Harbor Arcade", "Arcade", false, true, LocateArcade, ArcadeWares);
+            // Venue indices travel over the network. Append new counters to keep existing indices stable.
+            Add("dealership", "Saanich Motors", "Motors", true, false, LocateSales, () => new List<Ware>());
         }
 
         void Add(string id, string label, string shortLabel, bool service, bool counterMenu, Func<Venue, bool> locate, Func<List<Ware>> wares)
@@ -114,6 +116,18 @@ namespace SidneyHarbor.Game
             v.startSpot = customer + side * 1.3f;
             if (!v.room) v.room = SidRoom.Of(at);
             v.located = v.room;
+        }
+
+        bool LocateSales(Venue v)
+        {
+            var motors = SidSaanichMotorsView.I;
+            if (!motors || !motors.Frame) return false;
+            v.store = motors.Store; v.room = v.store.room; v.root = motors.transform;
+            // SidneyPolish places the desk 2.2 m from the side and 1.6 m from the back wall.
+            var frame = motors.Frame;
+            Finish(v, frame, frame.TransformPoint(5.8f, 0, -5.1f), frame.eulerAngles.y,
+                frame.TransformPoint(5.8f, 0, -3.35f), frame.forward, -frame.right);
+            return v.located;
         }
 
         bool LocateCafe(Venue v)
@@ -206,7 +220,7 @@ namespace SidneyHarbor.Game
             new Ware { name = "Roll of shiny coins", done = () => SidHUD.I?.Toast("A neat paper roll for your coins. Very official.", SidUI.Gold, 3) },
         };
         static List<Ware> StitcheryWares() => Catalog("supplies");
-        static readonly string[] Books = { "The Tidal Quilt", "Harbour Lights at Dusk", "Knots and Nets", "A Year of Sweet Peas", "The Lighthouse Keeper's Cat", "Stitches in Time" };
+        internal static readonly string[] Books = { "The Tidal Quilt", "Harbour Lights at Dusk", "Knots and Nets", "A Year of Sweet Peas", "The Lighthouse Keeper's Cat", "Stitches in Time" };
         static List<Ware> LibraryWares() => new List<Ware>
         {
             new Ware { name = "Borrow a book", done = () => SidHUD.I?.Toast("You borrowed \"" + Books[UnityEngine.Random.Range(0, Books.Length)] + "\". It's due back in two weeks!", SidUI.Sea, 4) },
@@ -226,6 +240,7 @@ namespace SidneyHarbor.Game
             new Ware { name = "Scrub brush", price = 5 }, new Ware { name = "Plant mister", price = 7 },
         };
         static readonly string[] BankRequests = { "Deposit · 120 coins", "Withdrawal · 40 coins", "Balance enquiry", "New savings jar", "Change for the ferry", "Cash a cheque" };
+        static readonly string[] SalesRequests = { "Explain the blue model", "Compare the red and coral models", "Prepare a quote", "Check showroom availability" };
         static readonly string[] LibraryRequests = { "Borrow: The Tidal Quilt", "Return: Knots and Nets", "Library card", "Borrow: Harbour Lights at Dusk", "Renew: A Year of Sweet Peas", "Reserve: Stitches in Time" };
 
         static int Hash(uint a, uint b) { unchecked { uint h = a * 2654435761u ^ (b + 0x9E3779B9u + (a << 6) + (a >> 2)); h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; return (int)(h & 0x7fffffff); } }
@@ -237,7 +252,7 @@ namespace SidneyHarbor.Game
             var list = new List<(string, int)>();
             if (v.service)
             {
-                var pool = v.id == "bank" ? BankRequests : LibraryRequests;
+                var pool = v.id == "bank" ? BankRequests : v.id == "dealership" ? SalesRequests : LibraryRequests;
                 list.Add((pool[rng.Next(pool.Length)], 0));
                 if (rng.NextDouble() < 0.3) list.Add((pool[rng.Next(pool.Length)], 0));
                 return list;
@@ -321,7 +336,7 @@ namespace SidneyHarbor.Game
         {
             current = null; waiting = 0;
             var v = CurrentVenue; CurrentVenue = null;
-            if (v != null) SidAudio.Play("bell", 0.3f);
+            if (v != null) SidAudio.Play(SidAudio.Done, 0.3f);
         }
 
         // ------------------------------------------------------------ serving (E at the till)
@@ -566,7 +581,7 @@ namespace SidneyHarbor.Game
                 if (rosa && rosa.InsideStore && !rosa.atHome) list.AddRange(rosa.GetComponentsInChildren<Renderer>(true));
                 return list;            // the café never gets a stand-in: outside Rosa's hours it is closed
             }
-            if (v.id == "restaurant" && v.room)
+            if ((v.id == "restaurant" || v.id == "dealership") && v.room)
             {
                 var list = new List<Renderer>();
                 foreach (var e in v.room.GetComponentsInChildren<SidExtra>(true)) if (e && e.work) list.AddRange(e.GetComponentsInChildren<Renderer>(true));

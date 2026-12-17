@@ -32,58 +32,9 @@ namespace SidneyHarbor.Game
             var extents = new Vector3(width*.5f+.08f,.82f,Mathf.Max(1,length*.5f+1));
             foreach (var c in Physics.OverlapBox(centre,extents,transform.rotation,~0,QueryTriggerInteraction.Ignore))
             {
-                if (c is BoxCollider rail && c.name.StartsWith("White garden fence "))
-                    OpenRail(rail);
-                else if (c.GetComponentInParent<SidNeighbourYard>() &&
-                    (c.name.StartsWith("hedge") || c.name.Contains("fence",System.StringComparison.OrdinalIgnoreCase)))
+                if (c.GetComponentInParent<SidNeighbourYard>() && c.name.StartsWith("hedge"))
                     c.gameObject.SetActive(false);
             }
-        }
-        void OpenRail(BoxCollider rail)
-        {
-            // These are individually generated garden pickets, not the town's ground mesh.
-            if (rail.size.z > rail.size.x || !rail.TryGetComponent<MeshFilter>(out var filter)) return;
-            var at = rail.transform.InverseTransformPoint(Entrance);
-            float lo = rail.center.x - rail.size.x*.5f, hi = rail.center.x + rail.size.x*.5f;
-            float left = at.x - width*.5f - .15f, right = at.x + width*.5f + .15f;
-            if (lo>=right || hi<=left) return;
-            rail.enabled=false;
-            void Keep(float a,float b)
-            {
-                if (b-a<.18f) return;
-                var piece = rail.gameObject.AddComponent<BoxCollider>();
-                piece.center = new Vector3((a+b)*.5f,rail.center.y,rail.center.z);
-                piece.size = new Vector3(b-a,rail.size.y,rail.size.z);
-            }
-            Keep(lo,left); Keep(right,hi);
-            var mesh = new SidHousingMesh(); var white = SidUI.Hex("#F8F4E9");
-            foreach (var c in rail.GetComponents<BoxCollider>())
-            {
-                if (!c.enabled) continue;
-                var axis = c.size.x > c.size.z ? Vector3.right : Vector3.forward;
-                float span = Mathf.Max(c.size.x,c.size.z) - .09f;
-                var rot = Quaternion.LookRotation(axis);
-                int count = Mathf.Max(1,Mathf.CeilToInt(span/.38f));
-                for (int i=0;i<=count;i++)
-                    mesh.Box(c.center+axis*span*(i/(float)count-.5f),new Vector3(.09f,.76f,.075f),white,rot);
-                foreach (float h in new[] {.22f,.57f})
-                    mesh.Box(c.center+Vector3.up*(h-.38f),new Vector3(.065f,.065f,span),white,rot);
-            }
-            // This fence may have been statically batched into the scene. Leave
-            // its baked mesh alone and render the remaining rails in local space.
-            var gate = filter.transform.Find("Driveway gate");
-            if (!gate)
-            {
-                var original = filter.GetComponent<MeshRenderer>();
-                gate = new GameObject("Driveway gate").transform;
-                gate.SetParent(filter.transform,false);
-                gate.gameObject.AddComponent<MeshFilter>();
-                gate.gameObject.AddComponent<MeshRenderer>().sharedMaterial = original.sharedMaterial;
-                original.enabled = false;
-            }
-            var pieces = gate.GetComponent<MeshFilter>();
-            if (pieces.sharedMesh) Destroy(pieces.sharedMesh);
-            pieces.sharedMesh = mesh.Build("Driveway gate");
         }
         internal bool Contains(Bounds car, Vector3 position, Quaternion rotation)
         {

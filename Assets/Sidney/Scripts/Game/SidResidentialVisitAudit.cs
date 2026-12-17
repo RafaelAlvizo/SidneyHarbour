@@ -301,8 +301,9 @@ namespace SidneyHarbor.Game
             if(destinations) destinations.onClick.Invoke();yield return null;
             var stops=SidDriveMenu.Places().ToList();
             Note(stops.Any(p=>p.label=="My home") && stops.Any(p=>p.label=="Grace's House") &&
-                stops.All(p=>p.Available && p.door.target && SidRoom.Of(p.door.target) && !SidRoom.Of(p.door.transform)),
-                stops.Count+" driving destinations have usable exterior doors to interiors: "+string.Join(", ",stops.Select(p=>p.label)));
+                stops.All(p=>p.Available && (p.door ? p.door.target && SidRoom.Of(p.door.target) && !SidRoom.Of(p.door.transform)
+                    : p.DriveStop == SidCozyData.Get("wharf").stand)),
+                stops.Count+" driving destinations have usable entrances or a wharf stop: "+string.Join(", ",stops.Select(p=>p.label)));
             var nextPage=Choice("Next");
             if(nextPage) { nextPage.onClick.Invoke();yield return null; }
             var previousPage=Choice("Previous");

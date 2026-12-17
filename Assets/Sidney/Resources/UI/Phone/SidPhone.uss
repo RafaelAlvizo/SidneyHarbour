@@ -275,6 +275,60 @@
 }
 .quest__badge .ph-t { color: #ffffff; -unity-text-align: middle-center; }
 
+/* SH-053: inside a shop the card is put away (its place is kept, so the clock stays where it is) */
+.quest--away { visibility: hidden; }
+/* at home the card is a button: a caret on its lower edge, and the chores still to do hang under it in the card's own dress
+   (the white rim, the pale blue surface, the grey lip) */
+.quest__hit { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.quest--hover .quest__surface { background-color: var(--primary-100); }
+.quest__more {
+    position: absolute;
+    right: 16px; bottom: -13px;
+    width: 30px; height: 30px;
+    align-items: center;
+    justify-content: center;
+    border-bottom-width: 3px;
+    border-color: var(--neutral-200);
+    border-radius: 15px;
+    background-color: #ffffff;
+}
+.quest__more .ph-icon { -unity-background-image-tint-color: var(--primary-500); }
+.chores {
+    position: absolute;
+    left: 0; top: 100px;
+    width: 416px;
+    padding-bottom: 4px;
+    border-radius: 24px;
+    background-color: var(--neutral-200);
+    transform-origin: left top;
+}
+.chores__surface {
+    padding: 14px 18px 8px 18px;
+    border-width: 4px;
+    border-color: #ffffff;
+    border-radius: 20px;
+    background-color: var(--primary-50);
+}
+.chores__head { height: 20px; margin-bottom: 8px; color: var(--primary-500); }
+.chore {
+    flex-direction: row;
+    align-items: center;
+    min-height: 46px;
+    padding: 6px 0;
+    border-top-width: 2px;
+    border-color: #ffffff;
+}
+.chore__box {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    margin-right: 14px;
+    border-width: 3px;
+    border-radius: 9px;
+    border-color: var(--primary-300);
+    background-color: #ffffff;
+}
+.chore__title { flex-shrink: 1; color: var(--neutral-700); white-space: normal; }
+
 .clock {
     flex-direction: row;
     align-items: center;
@@ -991,12 +1045,6 @@
 .find-row .btn--icon { margin-left: 16px; }
 .friends-empty--pane { position: absolute; left: 32px; right: 32px; top: 0; bottom: 0; }
 .quest--none { display: none; }
-/* the chores line is a link to the board at home: the card answers the pointer like a button */
-.quest--link .quest__surface, .quest--link .quest__icon-fill { transition-property: background-color; transition-duration: 0.14s; transition-timing-function: ease-out; }
-.quest--link:hover .quest__surface { background-color: var(--primary-100); }
-.quest--link:hover .quest__icon-fill { background-color: var(--primary-400); }
-.quest--link:active .quest__surface { background-color: var(--primary-200); }
-.quest--link:active .quest__icon-fill { background-color: var(--primary-600); }
 .ph-pic--fill { -unity-background-scale-mode: stretch-to-fill; }
 /* while a page drops in, nothing on it can be pressed yet (the prototype's pointer-events: none until it lands) */
 .page__veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }

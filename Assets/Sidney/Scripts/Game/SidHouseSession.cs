@@ -103,6 +103,8 @@ namespace SidneyHarbor.Game
                             if (copyFrame) copyFrame.gameObject.SetActive(i.frame == pFrame);
                         }
                     var frame = room.transform.Find(Path(p.room.transform, pFrame));
+                    // (a kit cottage copied before its plan was first used here: one room per view, as in the owner's game)
+                    try { SidCottageRooms.Ensure(frame); } catch (System.Exception e) { Debug.LogException(e); }
                     var arrive = room.transform.Find(Path(p.room.transform, pArrive));
                     v.exit = room.transform.Find(Path(p.room.transform, pExit.transform)).GetComponent<SidInteractable>();
                     var furniture = new GameObject("Guest furniture").transform; furniture.SetParent(frame, false);
