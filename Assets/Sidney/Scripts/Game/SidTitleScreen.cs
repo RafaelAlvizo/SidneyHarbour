@@ -152,6 +152,9 @@ namespace SidneyHarbor.Game
 
         static void Show(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
 
+        /// <summary>A full screen is drawn over the title (Summer's welcome): its buttons answer nothing until it has gone.</summary>
+        internal void Cover(bool on) { if (root != null) root.SetEnabled(!on); }
+
         // ------------------------------------------------------------ art
         /// <summary>The painted backdrop and logo from the design team, when they have been added to Resources/UI/Title.</summary>
         void ApplyArt()

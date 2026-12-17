@@ -195,7 +195,7 @@ namespace SidneyHarbor.Game
             var end = full != null && full.points.Count > 0 ? full.points[full.points.Count - 1] : dest;
             if (Flat(at - dest).magnitude < 9 || (full != null && full.mode == Mode.Walk && Flat(at - end).magnitude < 4))
             {
-                SidHUD.I?.Toast("You've arrived at " + Label + ".", SidUI.Sage, 3);
+                if (!SidTutorial.Active) SidHUD.I?.Toast("You've arrived at " + Label + ".", SidUI.Sage, 3);      // (on the tour Summer says so)
                 End(); return;
             }
             Trim(at);

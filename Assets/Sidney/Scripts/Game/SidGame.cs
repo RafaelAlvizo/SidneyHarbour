@@ -228,6 +228,15 @@ namespace SidneyHarbor.Game
             SidCamera.I.target = player.transform;
             started = true; beginning = false;
             w.SyncSidneyClock();
+            // a first arrival: Summer's welcome fills the screen before the home and the character are chosen
+            // (Play tutorial on the title screen has shown it already).  Exit goes back to the title.
+            if (!SidTutorial.Pending && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag) && (fresh || SidCustomizer.NeedsCreation(s)))
+            {
+                bool leave = false;
+                SidSummer.Welcome(null, () => leave = true);
+                while (SidSummer.WelcomeOpen) yield return null;
+                if (leave) { QuitToMenu(); yield break; }
+            }
             if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
             // Play tutorial on the title screen: the whole tour again, whoever the player is
             bool replay = SidTutorial.TakePending();
@@ -320,7 +329,7 @@ namespace SidneyHarbor.Game
             if (SidShops.Special(t.id)) { SidShops.Open(t.id); return; }
             var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
             bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
-            if (!open && SidTutorial.Active) open = true;                             // Summer's tour stops the clock: the market she shows is never shut
+            if (!open && SidTutorial.Active) open = true;                             // Summer's tour stops the clock: a counter she shows is never shut
             if (!open && !SidJobCashier.PlayerCashierAt(t.id) && t.id != "furniture_catalog")
             { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); return; }
             SidWindows.Shop(t.id, keeper, selected);

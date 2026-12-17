@@ -7,9 +7,10 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Play through Summer's tour from the title screen (the character screen first) to the front door, as a player
-    /// would (the marker, the buttons on the game's own screens), then skip, replay, Finish tour, her two greetings before
-    /// the town, and Play tutorial again as a player who already has a character and has finished the tour.
+    /// <summary>Play through Summer's tour from the title screen (her welcome screen, then the character screen) to the
+    /// front door, as a player would (the marker, the buttons on the game's own screens), then skip, replay, Stay and
+    /// explore, her two notes before the town, and Play tutorial again as a player who already has a character and has
+    /// finished the tour.
     /// Run with -sidneyTutorialAudit &lt;folder&gt; -sidneySaveDir &lt;folder&gt;: checks.txt and screenshots land in the folder.</summary>
     public sealed class SidTutorialAudit : MonoBehaviour
     {
@@ -122,7 +123,10 @@ namespace SidneyHarbor.Game
             foreach (SidSummer.Pose p in System.Enum.GetValues(typeof(SidSummer.Pose))) Check(SidSummer.Picture(p), "Summer’s picture: " + p);
             Check(SidSummer.Face && !Resources.Load<Texture2D>("Harbour/mayor1") && !Resources.Load<Texture2D>("Harbour/mayor2"), "Summer’s face is in; the mayor’s pictures are gone");
             SidTutorial.StartFromTitle();
-            // ---- Play tutorial starts on the character screen, with Summer's welcome
+            // ---- Play tutorial opens Summer's welcome screen: Exit, then Get started
+            yield return WelcomeFirst();
+            if (finished) yield break;
+            // ---- then the character screen, with Summer's note
             yield return LookFirst(SidSummer.CreationFirstLine, "look-first");
             if (finished) yield break;
             yield return At(SidTutorial.Step.Home, 30);
@@ -143,20 +147,14 @@ namespace SidneyHarbor.Game
             Write("Home " + house.type.id + " rooms " + house.ctx.layout.rooms.Count);
             yield return Shot("praise", .3f);
 
-            // ---- sit down, the chore board
-            yield return Says("sitting area", "Sitting area");
+            // ---- sit down (the chore board is a tip after the tour now, not a stop)
+            yield return Says("sit down", "Sitting down: one thing to do");
             yield return Shot("sit");
             Check(!SidLocationHud.I.ExitButton.interactable && SidLocationHud.I.Actions.All(a => !a.button.interactable), "No Decorate or Exit before their turn");
             Press(tour.TargetButton, "Click the highlighted seat");
-            yield return At(SidTutorial.Step.Chores, 30);
+            yield return At(SidTutorial.Step.Decorate, 30);
             if (finished) yield break;
-            Check(SidPlayer.I.IsSeated, "Sitting down");
-            yield return Says("chore board", "Chore board: one line");
-            yield return Shot("chores");
-            Check(tour.TargetButton.gameObject.activeInHierarchy, "Chore board is marked");
-            Press(tour.StartButton, "Got it");
-            yield return At(SidTutorial.Step.Decorate);
-            if (finished) yield break;
+            Check(SidPlayer.I.IsSeated && !SidChoreBoard.IsOpen, "Sitting down, and straight on to the first decoration");
 
             // ---- the housewarming gift
             Check(s.Flag(SidTutorial.GiftFlag) && s.Count(SidTutorial.GiftItem) == 1, "A free " + SidCatalog.Name(SidTutorial.GiftItem) + " is in the bag");
@@ -213,7 +211,7 @@ namespace SidneyHarbor.Game
             Press(tray.DoneButton ? tray.DoneButton.GetComponent<Button>() : null, "Done decorating");
             yield return At(SidTutorial.Step.LeaveHome);
             if (finished) yield break;
-            yield return Says("Exit house", "Leaving home: Rooms, Avatar, Exit house");
+            yield return Says("Exit house", "Leaving home: Exit house");
             Check(SidLocationHud.I.ExitButton.interactable && SidLocationHud.I.Actions.All(a => a.button.interactable), "Exit house, Decorate, Avatar and Rooms are open now");
             yield return Shot("leave-home");
             Press(SidLocationHud.I.ExitButton, "Exit house");
@@ -260,38 +258,72 @@ namespace SidneyHarbor.Game
                 }
                 Time.timeScale = 1;
             }
-            Check(Step == SidTutorial.Step.ToMarket && !SidVehicle.Inside, "Parked and exited downtown, straight on to the market " + SidCarCall.Outcome + " " + SidCarCall.Debug);
+            bool atStore = Step == SidTutorial.Step.ToStore || Step == SidTutorial.Step.Store;
+            // (a jam on the way is the tour's to sort out: the driver tries again, then parks close by.  The drive itself is still reported.)
+            Check(SidCarCall.Outcome == "arrived", "The guided drive reached Beacon Avenue " + SidCarCall.Outcome + " " + SidCarCall.Debug);
+            Check(atStore && !SidVehicle.Inside, "On foot by the Department Store, whatever the traffic did (now " + Step + ")");
             // Keep exercising the rest of the tour after a route failure. The failure above still fails this run.
-            if (Step != SidTutorial.Step.ToMarket)
+            if (!atStore)
             {
                 if (!tour.ParkNearTown()) { Finish(); yield break; }
             }
             yield return new WaitForSecondsRealtime(1.25f);
 
-            // ---- Beacon Avenue on foot
-            // (the noticeboard is the last stop of the tour, not the first: from the car it is straight to the market)
-            yield return Says("Fresh Market", "Downtown: on to the market");
-            Check(!tour.Words.Contains(SidTutorial.MeetingPoint) && SidRoute.Active, "No noticeboard stop after the drive");
+            // ---- the Department Store: first stop on Beacon Avenue (the Fresh Market is no longer on the tour)
+            yield return Says(SidTutorial.StoreName, "Beacon Avenue: on to the Department Store");
+            Check(!tour.Words.Contains("Fresh Market"), "No Fresh Market stop");
             yield return Shot("downtown");
-            var parked = SidPlayer.I.transform.position;
-            Write("Parked " + Vector3.Distance(parked, SidRoute.Destination ?? parked).ToString("0") + " m from the market");
-            yield return WalkTo(SidTutorial.Step.Market, "Fresh Market", true);
+            var store = SidStore.Get(SidDepartmentStore.StoreId);
+            Write("Parked " + Vector3.Distance(SidPlayer.I.transform.position, store.DoorPosition).ToString("0") + " m from the Department Store");
+            // (parked right at the door, the walking leg is skipped: Summer goes straight to the door)
+            if (Step == SidTutorial.Step.ToStore) yield return WalkTo(SidTutorial.Step.Store, "Department Store", true);
+            else yield return At(SidTutorial.Step.Store);
             if (finished) yield break;
-            yield return Shot("market-door");
-            Press(tour.TargetButton, "Click the market’s door");
-            yield return At(SidTutorial.Step.MarketInside, 30);
+            yield return Shot("store-door");
+            Press(tour.TargetButton, "Click the store’s door");
+            yield return At(SidTutorial.Step.StoreInside, 30);
             if (finished) yield break;
-            yield return Shot("market");
-            Check(tour.StartButton && tour.TargetButton.gameObject.activeInHierarchy, "Market: Continue, and the counter is marked");
-            Press(tour.TargetButton, "Browse the counter");
-            yield return Until(() => SidWindows.HasOpen, 15);
-            Check(SidWindows.HasOpen, "The market’s shelves open during the tour");
-            yield return Shot("market-shelves");
-            SidWindows.CloseAll();
-            yield return At(SidTutorial.Step.LeaveMarket);
+            // window-shopping, part one: the section Summer points at
+            yield return Says("window-shop", "Department Store: window-shopping, one section together");
+            yield return Shot("store");
+            Check(tour.TargetButton.gameObject.activeInHierarchy && tour.TaskLine.StartsWith("Click the "), "The first section’s sign is marked · " + tour.TaskLine);
+            Press(tour.TargetButton, "Click the marked section");
+            yield return Until(() => SidDeptShop.IsOpen, 20);
+            Check(SidDeptShop.IsOpen, "The section’s shop opens during the tour");
+            if (!SidDeptShop.IsOpen) { Finish(); yield break; }
+            yield return new WaitForSecondsRealtime(.5f);
+            string first = SidDeptShop.Current.Section.id;
+            var card = SidDeptShop.Current.Root.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name.StartsWith("Item "));
+            Write("Section " + first + ": " + SidDeptShop.Current.CardCount + " items");
+            Check(tour.TaskLine == (card ? "Click any item to see it up close" : "Nothing on these shelves yet. Click Close to carry on") && tour.ChipButton.gameObject.activeInHierarchy,
+                "In the shop the task card says “" + tour.TaskLine + "”");
+            yield return Shot("store-shelves", .2f);
+            if (card)
+            {
+                Press(card, "Click an item");
+                yield return null; yield return null;
+                Check(tour.TaskLine.StartsWith("Nice pick"), "After a pick: “" + tour.TaskLine + "”");
+                yield return Shot("store-pick", .2f);
+            }
+            Press(SidDeptShop.Current.CloseButton, "Close the shop");
+            yield return At(SidTutorial.Step.StoreMore);
+            if (finished) yield break;
+            // part two: any other section, the player's own choice (or Continue the tour, or the door)
+            yield return Says("Your turn", "Department Store: a section of your own choosing");
+            yield return Shot("store-more");
+            var another = SidDepartmentStore.I.ShopPoints.FirstOrDefault(p => p && p.isActiveAndEnabled && p.id != first);
+            Check(tour.StartButton && another && SidTutorial.Allows(another) && !SidTutorial.Allows(bank), "Continue the tour is offered, and every section answers");
+            var labels = SidDepartmentStore.I.ShopPoints.Where(p => p && p.id != first).Select(p => tour.SectionPin(p.id)).ToList();
+            Check(labels.Count == 4 && labels.All(b => b && b.gameObject.activeInHierarchy) && !tour.SectionPin(first), "Each of the four other sections wears a gold label to click");
+            Press(tour.SectionPin(another.id), "Click the " + another.id + " label");
+            yield return Until(() => SidDeptShop.IsOpen, 25);
+            Check(SidDeptShop.IsOpen && SidDeptShop.Current.Section.id == another.id, "A second section opens (" + another.id + ")");
+            yield return new WaitForSecondsRealtime(.4f);
+            SidDeptShop.CloseCurrent();
+            yield return At(SidTutorial.Step.LeaveStore);
             if (finished) yield break;
             Check(s.coins == coins, "Nothing was bought");
-            Press(tour.TargetButton, "Leave the market");
+            Press(tour.TargetButton, "Leave the store");
             yield return At(SidTutorial.Step.ToBank, 30);
             if (finished) yield break;
             SidGame.I.ResetToHome();
@@ -299,7 +331,7 @@ namespace SidneyHarbor.Game
             Check(Step == SidTutorial.Step.ToBank && SidTutorial.Active, "Unstuck me keeps this stop");
             SidPhone.Open("add-friends");
             yield return null;
-            Check(!SidPhone.IsOpen, "The phone stays shut before the last stop");
+            Check(!SidPhone.IsOpen, "The phone stays shut during the tour");
             yield return WalkTo(SidTutorial.Step.Bank, "the bank");
             if (finished) yield break;
             yield return Shot("bank");
@@ -335,9 +367,9 @@ namespace SidneyHarbor.Game
             yield return Says(SidTutorial.Wharf, "Wharf: enjoy the view");
             yield return Shot("wharf", 1.5f);
             Check(SidCamera.I.mode == SidCamera.CamMode.Shot, "The camera looks out over the water");
-            Check(tour.Choice(0) && tour.Choice(1), "Wharf: Try fishing and Back to " + SidTutorial.Avenue);
+            Check(tour.Choice(0) && tour.Choice(1), "Wharf: Try fishing and Skip fishing");
 
-            // ---- a first catch, one short instruction at a time
+            // ---- a first catch: the coach's four lamps, one instruction at a time
             int fishBefore = s.fishCaught;
             Press(tour.Choice(0), "Try fishing");
             yield return Until(() => SidFishing.Current, 20);
@@ -345,23 +377,26 @@ namespace SidneyHarbor.Game
             if (SidFishing.Current)
             {
                 yield return new WaitForSecondsRealtime(.6f);
-                Check(tour.TaskLine.StartsWith("Step 1") && tour.ChipButton.gameObject.activeInHierarchy && tour.StopFishingButton.gameObject.activeInHierarchy,
-                    "Fishing: the task card says “" + tour.TaskLine + "” and Stop fishing shows");
+                Check(tour.TaskLine.StartsWith("Step 1") && tour.CoachShown && tour.CoachLamp == 0 && !tour.ChipButton.gameObject.activeInHierarchy &&
+                    tour.StopFishingButton.gameObject.activeInHierarchy && !SidUI.RootRT.Find("FishingUI/Help").gameObject.activeSelf,
+                    "Fishing: the coach alone gives the instruction (lamp 1, “" + tour.TaskLine + "”) and Stop fishing shows");
                 yield return Shot("fishing-cast", .2f);
                 SidFishing.Current.TestStep();
                 yield return null; yield return null;
-                Check(tour.TaskLine.StartsWith("Step 2"), "Fishing: “" + tour.TaskLine + "”");
+                Check(tour.TaskLine.StartsWith("Step 2") && tour.CoachLamp == 1, "Fishing: lamp 2, “" + tour.TaskLine + "”");
                 yield return Shot("fishing-wait", .3f);
                 SidFishing.Current.TestStep();
                 yield return Until(() => SidFishing.Current.Stage == 2, 2);
-                Check(tour.TaskLine.StartsWith("Step 3"), "Fishing: “" + tour.TaskLine + "”");
+                Check(tour.TaskLine.StartsWith("Step 3") && tour.CoachLamp == 2, "Fishing: lamp 3, “" + tour.TaskLine + "”");
+                yield return Shot("fishing-bite", .1f);
                 SidFishing.Current.TestStep();
                 yield return null; yield return null;
-                Check(tour.TaskLine.StartsWith("Step 4"), "Fishing: “" + tour.TaskLine + "”");
+                Check(tour.TaskLine.StartsWith("Step 4") && tour.CoachLamp == 3, "Fishing: lamp 4, “" + tour.TaskLine + "”");
                 yield return Shot("fishing-reel", .2f);
                 SidFishing.Current.TestStep();
-                yield return null;
-                Check(s.fishCaught == fishBefore + 1, "The fish goes in the bag");
+                yield return null; yield return null;
+                Check(s.fishCaught == fishBefore + 1 && tour.CoachLamp == 4, "The fish goes in the bag and all four lamps are green · " + tour.TaskLine);
+                yield return Shot("fishing-caught", .2f);
             }
             yield return At(SidTutorial.Step.Fished, 8);
             if (finished) yield break;
@@ -379,30 +414,16 @@ namespace SidneyHarbor.Game
             yield return Says("No catch this time", "Stopping without a catch is fine too");
             Check(SidGame.I.Mode == SidGame.GameMode.Play && s.fishCaught == fishBefore + 1, "Controls are back after Stop fishing");
             Press(tour.StartButton, "Continue the tour");
-            yield return At(SidTutorial.Step.Return);
-            if (finished) yield break;
-            yield return WalkTo(SidTutorial.Step.Friends, "the " + SidTutorial.MeetingPoint);
-            if (finished) yield break;
-
-            // ---- the noticeboard: finding friends, then goodbye
-            yield return Says("Add Friends", "Noticeboard: Summer points to finding friends");
-            yield return Shot("friends");
-            Check(tour.Choice(0) && tour.Choice(1), "Find friends and Maybe later");
-            Press(tour.Choice(0), "Find friends");
-            yield return Until(() => SidPhoneScreen.State == "add-friends", 8);
-            Check(SidPhoneScreen.State == "add-friends" && SidGame.I.Mode == SidGame.GameMode.Phone && Step == SidTutorial.Step.Friends,
-                "Add Friends opens on the phone during the tour (" + SidPhoneScreen.State + ")");
-            yield return Shot("friends-phone", 1f);
-            SidPhone.Close();
             yield return At(SidTutorial.Step.Finale);
             if (finished) yield break;
-            Check(!SidPhone.IsOpen && SidGame.I.Mode == SidGame.GameMode.Play, "Closing the phone brings the goodbye");
-            yield return Says("end of our tour", "Goodbye at the noticeboard");
+
+            // ---- goodbye at the wharf (no walk back to the noticeboard, no phone)
+            yield return Says("That’s our tour", "Goodbye at the wharf");
             yield return Shot("finale");
-            Check(tour.Choice(0) && tour.Choice(1), "Finish tour and Take me home");
+            Check(tour.Choice(0) && tour.Choice(1) && !SidPhone.IsOpen && SidGame.I.Mode == SidGame.GameMode.Play, "Take me home and Stay and explore");
 
             // ---- the way home
-            Press(tour.Choice(1), "Take me home");
+            Press(tour.Choice(0), "Take me home");
             yield return At(SidTutorial.Step.Town);
             yield return Shot("town-view-button");
             Press(SidHUD.I.viewButton, "Town view");
@@ -421,7 +442,7 @@ namespace SidneyHarbor.Game
             Check(!SidTutorial.Active && s.Flag(SidTutorial.DoneFlag) &&
                 Vector3.Distance(SidPlayer.I.transform.position, house.outside.position) < 2, "Completed at home");
 
-            // ---- replay: skip, and Finish tour where you stand
+            // ---- replay: skip, and Stay and explore where you stand
             SidTutorial.BeginAfterArrival(false);
             yield return At(SidTutorial.Step.Welcome);
             if (finished) yield break;
@@ -439,17 +460,12 @@ namespace SidneyHarbor.Game
             tour = SidTutorial.I;
             tour.TestShow(SidTutorial.Step.View);
             yield return null; yield return null;
-            Press(tour.Choice(1), "Back to " + SidTutorial.Avenue + " (no fishing)");
+            Press(tour.Choice(1), "Skip fishing");
             yield return null; yield return null;
-            Check(Step == SidTutorial.Step.Return && !SidFishing.Current, "The wharf can be left without fishing");
-            tour.TestShow(SidTutorial.Step.Friends);
-            yield return null; yield return null;
-            Press(tour.Choice(1), "Maybe later");
-            yield return null; yield return null;
-            Check(Step == SidTutorial.Step.Finale && !SidPhone.IsOpen, "Maybe later goes straight to the goodbye");
+            Check(Step == SidTutorial.Step.Finale && !SidFishing.Current, "The wharf can be left without fishing: straight to the goodbye");
             Check(s.Count(SidTutorial.GiftItem) == 0, "The gift comes once");
-            Press(tour.StartButton, "Finish tour");
-            Check(!SidTutorial.Active && s.Flag(SidTutorial.DoneFlag) && SidGame.I.Mode == SidGame.GameMode.Play, "Finish tour ends it on the spot");
+            Press(tour.Choice(1), "Stay and explore");
+            Check(!SidTutorial.Active && s.Flag(SidTutorial.DoneFlag) && SidGame.I.Mode == SidGame.GameMode.Play, "Stay and explore ends it on the spot");
             yield return Shot("finished", .5f);
 
             yield return Greetings();
@@ -460,17 +476,40 @@ namespace SidneyHarbor.Game
             Finish();
         }
 
-        /// <summary>The character screen that opens every Play tutorial: it is creation (no way out but Done), Summer says
+        /// <summary>Summer's welcome screen, the first thing after Play tutorial: the title screen's painting, her three
+        /// paragraphs, Get started and Exit.  Exit leaves the player on the title screen; pressed again, Get started goes on
+        /// to the character screen.</summary>
+        IEnumerator WelcomeFirst()
+        {
+            yield return Until(() => SidSummer.WelcomeOpen, 5);
+            yield return new WaitForSecondsRealtime(.8f);
+            var said = SidUI.RootRT.GetComponentsInChildren<Text>().Select(t => t.text).ToList();
+            Check(SidSummer.WelcomeOpen && said.Contains(SidSummer.WelcomeTitle) && SidSummer.WelcomeLines.All(said.Contains),
+                "Play tutorial opens Summer’s welcome screen with her three paragraphs");
+            Check(SidSummer.WelcomeStart && SidSummer.WelcomeExit && !SidGame.I.Starting && !SidGame.I.Started && !SidCustomizer.IsOpen,
+                "Get started and Exit are offered; nothing else has started");
+            if (!SidSummer.WelcomeOpen) { Finish(); yield break; }
+            yield return Shot("welcome-screen");
+            Press(SidSummer.WelcomeExit, "Exit");
+            yield return null; yield return null;
+            Check(!SidSummer.WelcomeOpen && !SidGame.I.Starting && !SidGame.I.Started && SidTitleScreen.Current != null && SidTitleScreen.Current.Enabled("tutorial"),
+                "Exit leaves the player on the title screen");
+            SidTutorial.StartFromTitle();
+            yield return Until(() => SidSummer.WelcomeOpen, 5);
+            Press(SidSummer.WelcomeStart, "Get started");
+        }
+
+        /// <summary>The character screen that opens after Get started: it is creation (no way out but Done), Summer says
         /// this line beside it, and it shows the look the player is wearing.  Done starts the tour.</summary>
         IEnumerator LookFirst(string line, string shot)
         {
             yield return Until(() => SidCustomizer.Creating && SidCustomizer.Current.Ready, 120);
             yield return new WaitForSecondsRealtime(1.5f);
             bool open = SidCustomizer.Creating && SidCustomizer.Current.Ready;
-            Check(open, "Play tutorial opens the character screen first");
+            Check(open, "Get started opens the character screen");
             if (!open) { Finish(); yield break; }
             var words = SidCustomizer.Current.Element("summer-words") as UnityEngine.UIElements.Label;
-            Check(words != null && words.text == line, "Summer’s welcome on the character screen · “" + (words != null ? words.text : "nothing") + "”");
+            Check(words != null && words.text == line, "Summer’s note on the character screen · “" + (words != null ? words.text : "nothing") + "”");
             Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Character && SidCustomizer.Showing == SidPlayer.I.ModelId,
                 "It opens on the characters, showing the one being worn (" + SidCustomizer.Showing + ")");
             Check(!SidTutorial.Active, "The tour waits for Done");
@@ -492,6 +531,9 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1);
             Check(!SidGame.I.Starting && SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), "Back on the title screen, Play tutorial is offered");
             SidTutorial.StartFromTitle();
+            yield return Until(() => SidSummer.WelcomeOpen, 5);
+            yield return Shot("welcome-again", .5f);
+            Press(SidSummer.WelcomeStart, "The welcome screen again: Get started");
             yield return LookFirst(SidSummer.CreationAgainLine, "look-again");
             if (finished) yield break;
             yield return At(SidTutorial.Step.Home, 30);
@@ -534,7 +576,7 @@ namespace SidneyHarbor.Game
         /// chores under it and leaves the player where they are (no trip home); inside a shop the card is put away.</summary>
         IEnumerator ChoresCard()
         {
-            var market = SidStore.Get(SidTutorial.MarketId);
+            var market = SidStore.Get("market");
             var door = SidTownOverview.DoorInto(market);
             if (market) SidGame.I.PlaceAt(new SidSpawn { pos = market.outside.position + Vector3.up * .05f, yaw = market.outside.eulerAngles.y });
             yield return new WaitForSecondsRealtime(.8f);

@@ -607,7 +607,7 @@ namespace SidneyHarbor.Game
                     SidPlayer.I.Click.GoTo(walkAfterParking.Value);
                     Say("Parked by the wharf. Walking to the Fish Market.", SidUI.Sea, 3);
                 }
-                else Say("Parked at the kerb.", SidUI.Sea, 2);
+                else if (!SidTutorial.Active) Say("Parked at the kerb.", SidUI.Sea, 2);      // (on the tour Summer says “Here we are!”)
                 return;
             }
             // the HUD's banner (SidPhoneScreen) says it; the toast stays for a game without the phone HUD
@@ -637,7 +637,7 @@ namespace SidneyHarbor.Game
                 { SidSave.State.carPos = c.transform.position; SidSave.State.carYaw = c.transform.eulerAngles.y; }
             }
             Outcome = outcome;
-            if (why != null) Say(why, SidUI.Coral, 5f);
+            if (why != null && !SidTutorial.Active) Say(why, SidUI.Coral, 5f);      // (on the tour Summer deals with a blocked road herself)
         }
 
         /// <summary>The adventure ended or a new one began: drop the call.</summary>

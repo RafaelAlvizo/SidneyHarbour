@@ -34,6 +34,9 @@ namespace SidneyHarbor.Game
         internal string LastCatch { get; private set; }
         internal RectTransform PowerBar => ui ? (RectTransform)ui.Find("Power") : null;
         internal RectTransform ReelMeter => ui ? (RectTransform)ui.Find("Reel") : null;
+        /// <summary>Why the last try ended without a fish, and when (the tour's coach says it for a moment).</summary>
+        internal string Miss { get; private set; }
+        internal float MissAt { get; private set; }
         void OnDestroy() { if (Current == this) Current = null; }
 
         /// <summary>Checks: move on as the player's hands would (cast, a bite, hook it, land it).</summary>
@@ -80,6 +83,8 @@ namespace SidneyHarbor.Game
             ui = SidUI.New("FishingUI", SidUI.RootRT); ui.Fill();
             var card = SidUI.Panel(ui, new Color(1, 0.985f, 0.955f, 0.94f), SidUI.Pill, "Help", true);
             ((RectTransform)card.transform).At(new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(900, 70));
+            // (on Summer's tour her coach gives the instructions, at the top of the screen: one voice at a time)
+            if (SidTutorial.Active) card.gameObject.SetActive(false);
             label = SidUI.Label(card.transform, "", 25, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)label.transform).Fill();
             var pb = SidUI.Panel(ui, new Color(1, 1, 1, 0.85f), SidUI.Pill, "Power", true);
             ((RectTransform)pb.transform).At(new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(500, 26));
@@ -122,7 +127,7 @@ namespace SidneyHarbor.Game
                     label.text = "Wait for a bite...";
                     Bob(0.02f);
                     timer -= Time.deltaTime;
-                    if (down) { label.text = "Too early! The fish swam off."; Reset(); break; }
+                    if (down) { Missed("Too early! The fish swam off."); break; }
                     if (timer <= 0) { phase = Phase.Bite; timer = 1.4f; SidAudio.Play("bite", 0.8f); }
                     break;
                 case Phase.Bite:
@@ -130,7 +135,7 @@ namespace SidneyHarbor.Game
                     Bob(0.12f, 18);
                     timer -= Time.deltaTime;
                     if (down) { phase = Phase.Reel; progress = 0.3f; zone = 0.4f; ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true); SidAudio.Play("reel", 0.6f); }
-                    else if (timer <= 0) { label.text = "It got away. Try again!"; Reset(); }
+                    else if (timer <= 0) Missed("Too slow! It got away.");
                     break;
                 case Phase.Reel:
                 {
@@ -149,7 +154,7 @@ namespace SidneyHarbor.Game
                     progressFill.rectTransform.anchorMax = new Vector2(1, progress);
                     Bob(0.06f, 9);
                     if (progress >= 1) Caught();
-                    else if (progress <= 0) { label.text = "The line went slack. It got away!"; Reset(); }
+                    else if (progress <= 0) Missed("The line went slack. It got away!");
                     break;
                 }
             }
@@ -174,6 +179,12 @@ namespace SidneyHarbor.Game
             fishImg.sprite = SidUI.ItemIcon(catchId);
         }
 
+        void Missed(string why)
+        {
+            label.text = why; Miss = why; MissAt = Time.unscaledTime;
+            Reset();
+        }
+
         void Reset()
         {
             phase = Phase.Aim; timer = 0; power = 0; powerFill.rectTransform.anchorMax = new Vector2(0, 1);
@@ -190,7 +201,7 @@ namespace SidneyHarbor.Game
             Catches++; LastCatch = catchId;
             SidAudio.Play("splash", 0.8f); SidAudio.Play("success", 0.6f);
             SidPlayer.I.body.Do(SidCharacter.Action.PickUp);
-            SidHUD.I.Toast("You caught a " + SidCatalog.Name(catchId) + "!", SidUI.Gold);
+            if (!SidTutorial.Active) SidHUD.I.Toast("You caught a " + SidCatalog.Name(catchId) + "!", SidUI.Gold);      // (on the tour Summer says it)
             label.text = "Caught a " + SidCatalog.Name(catchId) + "! Cast again, or press Esc to stop.";
             phase = Phase.Aim; timer = 0; bobber.SetActive(false); line.enabled = false;
             ui.Find("Reel").gameObject.SetActive(false); ui.Find("Progress").gameObject.SetActive(false);

@@ -494,7 +494,8 @@ namespace SidneyHarbor.Game
             done = true;
             if (kind == Kind.Create)
             {
-                SidHUD.I?.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "! You can change your look any time at a closet.", SidUI.Coral, 6);
+                // (before Summer's tour she has said welcome herself, and the front door is next: no message over it)
+                if (!SidTutorial.Busy) SidHUD.I?.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "! You can change your look any time at a closet.", SidUI.Coral, 6);
                 SidAudio.Play("success", 0.5f, true);
             }
             SidWindows.CloseTop();

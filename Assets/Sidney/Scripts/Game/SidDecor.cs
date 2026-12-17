@@ -124,7 +124,8 @@ namespace SidneyHarbor.Game
             Marks();
             SidAudio.Play("ui_open", 0.5f, true);
             var s = SidSave.State;
-            if (!s.Flag("decor_tips"))
+            // (on Summer's tour her task card says what to click: the tip keeps for the next time)
+            if (!s.Flag("decor_tips") && !SidTutorial.Active)
             {
                 s.SetFlag("decor_tips");
                 SidHUD.I?.Toast("Click a piece to pick it up, or choose one from the tray. Green means it fits.", SidUI.Sage, 6);
