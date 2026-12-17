@@ -16,7 +16,7 @@ namespace SidneyHarbor.Game
         public SidPlayer player;
         // Solo time stands still while decorating and reading windows; it runs on while you take photos (the light changes
         // as it would in play).  Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only
-        // used while it isn't there.  The clock waits during the mayor’s welcome.
+        // used while it isn't there.  The clock waits during Summer’s tour.
         public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || Mode == GameMode.Overview || inBed) && !SidTutorial.Active;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
@@ -229,10 +229,13 @@ namespace SidneyHarbor.Game
             started = true; beginning = false;
             w.SyncSidneyClock();
             if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
-            // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
-            bool creation = SidCustomizer.NeedsCreation(s);
+            // Play tutorial on the title screen: the whole tour again, whoever the player is
+            bool replay = SidTutorial.TakePending();
+            // a new life (or a save with no finished character) starts in the customisation screen, before the town appears;
+            // so does a replay of the tour, on the look the player already has (Done keeps it as it is)
+            bool creation = SidCustomizer.NeedsCreation(s) || (replay && SidAvatarCatalog.Ready);
             // Greet first-time players once character creation and plot assignment are complete.
-            bool tutorial = SidTutorial.TakePending() || ((fresh || creation) && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag));
+            bool tutorial = replay || ((fresh || creation) && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag));
             // join intro: town overview → glide into Follow, HUD only after landing (skip for creation / tutorial / Reduce motion)
             bool arrival = !creation && !tutorial && SidTownOverview.BeginArrival();
             if (arrival)
@@ -317,6 +320,7 @@ namespace SidneyHarbor.Game
             if (SidShops.Special(t.id)) { SidShops.Open(t.id); return; }
             var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
             bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
+            if (!open && SidTutorial.Active) open = true;                             // Summer's tour stops the clock: the market she shows is never shut
             if (!open && !SidJobCashier.PlayerCashierAt(t.id) && t.id != "furniture_catalog")
             { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); return; }
             SidWindows.Shop(t.id, keeper, selected);
@@ -325,7 +329,7 @@ namespace SidneyHarbor.Game
         public void Interact(SidInteractable t)
         {
             if (Mode != GameMode.Play || !t) return;
-            if (SidTutorial.Active && !SidTutorial.Allows(t)) return;
+            if (SidTutorial.Active && !SidTutorial.Allows(t)) { SidTutorial.Nudge(); return; }
             if (SidHouseSecurity.Intercept(t)) return;
             var s = SidSave.State; var w = SidWorld.I;
             if (Handlers.TryGetValue(t.kind, out var handler)) { handler(t); return; }

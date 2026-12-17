@@ -38,6 +38,10 @@ namespace SidneyHarbor.Game
 
         public SidDecorUI(SidDecor d) { decor = d; Build(); }
         public bool Visible => root && root.gameObject.activeSelf;
+        /// <summary>For Summer's tour, which points at them: a room tab, a piece's tile, the Done button (null when not on screen).</summary>
+        internal RectTransform TabOf(string g) { foreach (var t in tabs) if (t.group == g && t.go && t.go.activeInHierarchy) return (RectTransform)t.go.transform; return null; }
+        internal RectTransform TileOf(string id) { foreach (var t in tiles) if (t.item.id == id && t.go && t.go.activeInHierarchy) return (RectTransform)t.go.transform; return null; }
+        internal RectTransform DoneButton { get; private set; }
         public string Group => group;
 
         // ------------------------------------------------------------ the part of the screen left for the room
@@ -82,6 +86,7 @@ namespace SidneyHarbor.Game
 
             // Done (where the minimap sits in play)
             var done = SidUI.Button(root, "Done  ·  H", decor.Finish, SidUI.Style.Primary, 26, 230, 70);
+            DoneButton = (RectTransform)done.transform;
             ((RectTransform)done.transform).At(new Vector2(1, 1), new Vector2(-40, -34), new Vector2(230, 70));
 
             // controls card (what the keys do right now)

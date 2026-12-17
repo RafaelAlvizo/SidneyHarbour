@@ -604,12 +604,12 @@ namespace SidneyHarbor.Game
             }
         }
 
-        /// <summary>Decorating (its own header and tray), the guided tour and the drive's cinematic camera put the minimap away
+        /// <summary>Decorating (its own header and tray), Summer's tour (except while the player walks a leg of it) and the drive's cinematic camera put the minimap away
         /// (LateUpdate); the quest card and the clock are the phone HUD's (SidPhoneScreen).</summary>
         void DecorPanels()
         {
             decorating = SidDecor.Active;
-            tour = SidTutorial.Active;
+            tour = SidTutorial.HidesMinimap;
             cinematic = SidCamera.CinematicActive;
         }
         bool decorating, tour, cinematic;
@@ -654,7 +654,7 @@ namespace SidneyHarbor.Game
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
             // (and steps aside for "Go to Shore", which stands on its line while you swim)
             hint.gameObject.SetActive(!SidLocationPins.Open && game && ((s.day <= 2 && !SidRoom.Current && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On && !shore) || game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active));
-            if (decorating != SidDecor.Active || tour != SidTutorial.Active) DecorPanels();
+            if (decorating != SidDecor.Active || tour != SidTutorial.HidesMinimap) DecorPanels();
             bool chip = shown && !decorating && !SidLocationView.On && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
             string beds = shown && !decorating ? SidNetPlayer.BedLine() : null;

@@ -78,23 +78,31 @@ namespace SidneyHarbor.Game
             if (!kit || kit.tool != "rod" || !kit.CanHold || !SidWorld.I) return false;
             var p = SidPlayer.I.transform;
             if (SidWorld.I.ShoreDistance(p.position) > 7) return false;
-            // Look for a clear cast, favouring the direction the character faces.
+            if (ClearCast(p.position, p.forward, out var dir)) SidFishing.CastTowards(dir);
+            else SidHUD.I?.Toast("Move closer to open water.", SidUI.Sea, 2);
+            return true;
+        }
+
+        /// <summary>A direction with open water for a cast from <paramref name="from"/> (within reach of the shore), favouring
+        /// the way <paramref name="facing"/> points.</summary>
+        internal static bool ClearCast(Vector3 from, Vector3 facing, out Vector3 dir)
+        {
+            dir = facing;
+            if (!SidWorld.I || SidWorld.I.ShoreDistance(from) > 7) return false;
             for (int n = 0; n < 16; n++)
             {
-                var dir = Quaternion.AngleAxis((n % 2 == 0 ? 1 : -1) * ((n+1)/2) * 22.5f, Vector3.up) * p.forward;
+                dir = Quaternion.AngleAxis((n % 2 == 0 ? 1 : -1) * ((n+1)/2) * 22.5f, Vector3.up) * facing;
                 bool wet = true;
                 for (int d = 4; d <= 14; d += 2)
                 {
-                    var sample = p.position + dir * d;
+                    var sample = from + dir * d;
                     if (SidWorld.I.NavigationArea?.WaterAt(sample) != true ||
                         (SidVehiclePlacement.Ground(sample, out float y) && y > SidWorld.I.seaY + .05f)) { wet = false; break; }
                 }
-                if (!wet) continue;
-                SidFishing.CastTowards(dir);
-                return true;
+                if (wet) return true;
             }
-            SidHUD.I?.Toast("Move closer to open water.", SidUI.Sea, 2);
-            return true;
+            dir = facing;
+            return false;
         }
         void Update()
         {

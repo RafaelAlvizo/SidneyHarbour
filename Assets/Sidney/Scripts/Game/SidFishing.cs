@@ -25,9 +25,40 @@ namespace SidneyHarbor.Game
 
         internal static void CastTowards(Vector3 direction) => new GameObject("Fishing").AddComponent<SidFishing>().Begin(direction);
 
+        // ---- what Summer's tour reads to talk the player through a first catch (SidTutorial)
+        /// <summary>The game being played right now (null: nobody is fishing).</summary>
+        internal static SidFishing Current { get; private set; }
+        /// <summary>0 aim, 1 waiting for a bite, 2 a bite, 3 reeling in.</summary>
+        internal int Stage => (int)phase;
+        internal int Catches { get; private set; }
+        internal string LastCatch { get; private set; }
+        internal RectTransform PowerBar => ui ? (RectTransform)ui.Find("Power") : null;
+        internal RectTransform ReelMeter => ui ? (RectTransform)ui.Find("Reel") : null;
+        void OnDestroy() { if (Current == this) Current = null; }
+
+        /// <summary>Checks: move on as the player's hands would (cast, a bite, hook it, land it).</summary>
+        internal void TestStep()
+        {
+            switch (phase)
+            {
+                case Phase.Aim:
+                    bobber.SetActive(true); line.enabled = true;
+                    bobber.transform.position = SidPlayer.I.transform.position + waterDir * 9 + Vector3.up * (SidWorld.I.seaY + .05f - SidPlayer.I.transform.position.y);
+                    phase = Phase.Wait; timer = 60; PickFish();
+                    break;
+                case Phase.Wait: timer = 0; break;
+                case Phase.Bite:
+                    phase = Phase.Reel; progress = 0.3f; zone = 0.4f;
+                    ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true);
+                    break;
+                case Phase.Reel: Caught(); break;
+            }
+        }
+
         void Begin(Vector3 direction)
         {
             SidGame.I.SetMode(SidGame.GameMode.Minigame);
+            Current = this;
             var pl = SidPlayer.I;
             // face the water (east of the wharf / pier is open sea)
             waterDir = direction; waterDir.y = 0; if (waterDir.sqrMagnitude < 0.1f) waterDir = Vector3.right;
@@ -156,6 +187,7 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State;
             s.Add(catchId, 1); s.fishCaught++;
+            Catches++; LastCatch = catchId;
             SidAudio.Play("splash", 0.8f); SidAudio.Play("success", 0.6f);
             SidPlayer.I.body.Do(SidCharacter.Action.PickUp);
             SidHUD.I.Toast("You caught a " + SidCatalog.Name(catchId) + "!", SidUI.Gold);
@@ -180,6 +212,7 @@ namespace SidneyHarbor.Game
         void End(string msg)
         {
             phase = Phase.Done;
+            if (Current == this) Current = null;
             Destroy(rod); Destroy(bobber); Destroy(line.gameObject); Destroy(ui.gameObject);
             SidCamera.I.mode = SidCamera.CamMode.Follow;
             SidGame.I.SetMode(SidGame.GameMode.Play);

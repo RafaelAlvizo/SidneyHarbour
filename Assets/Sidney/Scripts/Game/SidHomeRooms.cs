@@ -70,7 +70,7 @@ namespace SidneyHarbor.Game
         static void Visit(SidHomeContext h, int index)
         {
             if (SidRoom.Current != h.room || SidGame.I.Mode != SidGame.GameMode.Play) return;
-            if (Current(h) == index) { SidTutorial.RoomVisited(false); return; }
+            if (Current(h) == index) return;
             // Search from the centre out. Furniture, other players and internal walls can all block a landing.
             var r = h.layout.rooms[index];
             var nav = SidPlayer.I.Navigation;
@@ -85,7 +85,6 @@ namespace SidneyHarbor.Game
                     var at = h.ToWorld(new Vector3(p.x, 0, p.y));
                     if (!nav.Floor(at, at.y, out var feet)) continue;
                     SidGame.I.PlaceAt(new SidSpawn { pos = feet, yaw = h.YawToWorld(0), room = h.room, interior = true });
-                    SidTutorial.RoomVisited(true);
                     return;
                 }
             }

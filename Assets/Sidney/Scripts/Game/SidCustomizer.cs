@@ -23,6 +23,8 @@ namespace SidneyHarbor.Game
         public enum Tab { Character, Hair, Beard, Eyes, Skin }
         public static SidCustomizer Current { get; private set; }
         public static bool IsOpen => Current;
+        /// <summary>Checks: is an element with this name on the open screen?</summary>
+        internal static bool TestHas(string name) => Current && Current.root != null && Current.root.Q(name) != null;
         /// <summary>A new character is being made (the player has no body of their own yet).</summary>
         public static bool Creating => Current && Current.kind == Kind.Create;
 
@@ -157,7 +159,8 @@ namespace SidneyHarbor.Game
             {
                 // wearing a look from before character creation (or nothing yet): start from the first character
                 cur = SidAppearance.Of(SidAvatarCatalog.Default.id);
-                if (kind == Kind.Closet) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
+                // (the tour taken again opens creation on a finished character: an older save keeps its classic look, as in the closet)
+                if (kind == Kind.Closet || SidAppearance.Created(look)) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
             }
             startLook = cur; startClassic = wearingClassic;
             // creation starts on the characters; the closet opens on the colours of the character being worn
@@ -191,6 +194,7 @@ namespace SidneyHarbor.Game
             root = doc ? doc.rootVisualElement?.Q("cc-root") : null;
             if (root == null) return;
             bound = true;
+            if (kind == Kind.Create) SidSummer.GreetCreation(root);     // Summer's welcome, before her tour of the town
             scene = root.Q("cc-scene"); preview = root.Q("cc-preview");
             grid = root.Q("cc-grid"); info = root.Q("cc-info"); scroll = root.Q<ScrollView>("cc-scroll");
             lookName = root.Q<Label>("cc-look-name"); title = root.Q<Label>("cc-title"); help = root.Q<Label>("cc-help");

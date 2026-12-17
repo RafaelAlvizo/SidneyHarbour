@@ -142,7 +142,7 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I;
             if (!g || !g.Started || (g.Mode != SidGame.GameMode.Play && g.Mode != SidGame.GameMode.Phone)) return;
-            if (SidTutorial.Active) { SidTutorial.NotHere(); return; }       // the practice meadow: the phone waits for the town
+            if (SidTutorial.Active && !SidTutorial.PhoneAllowed) { SidTutorial.NotHere(); return; }       // the tour: the phone waits for its last stop (finding friends)
             which = (which ?? "").Trim().ToLowerInvariant();
             if (!open)
             {
@@ -249,7 +249,7 @@ namespace SidneyHarbor.Game
             Icon("deno", fill);
             questBadge = E("quest__badge", quest);
             questBadgeText = T("", "t-p-lg-bold", questBadge);
-            // at home: the card is a button (a caret says so), and the chores still to do hang under it, in the card's own dress
+            // at home and in the street: the card is a button (a caret says so), and the chores still to do hang under it, in the card's own dress
             questMore = E("quest__more", quest, "Quest more");
             Icon("caret-down", questMore, "ph-icon--16");
             questHit = E("quest__hit", quest, "Quest button");
@@ -341,14 +341,14 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>The chores still to do today, under the quest card: one row each, so the list is as long as what is
-        /// left and gets shorter as chores are done.  It opens only at home (the card is a button there), and shuts by
-        /// itself on the way out, when the phone comes up and when nothing is left.</summary>
+        /// left and gets shorter as chores are done.  It opens at home and in the street (the card is a button wherever it
+        /// shows; inside a shop it is put away), and shuts by itself in a shop, when the phone comes up and when nothing is left.</summary>
         void UpdateChores(SidGame.GameMode mode)
         {
             List<ChoreEntry> left = null;
             try { left = SidChores.Today().Where(c => !SidChores.IsDone(c.id)).ToList(); } catch (Exception) { }
             int n = left != null ? left.Count : 0;
-            bool can = hudShown && !questAway && n > 0 && mode == SidGame.GameMode.Play && SidHome.HomeHere() != null;
+            bool can = hudShown && !questAway && n > 0 && mode == SidGame.GameMode.Play;
             if (can != choresCan)
             {
                 choresCan = can;
@@ -396,7 +396,31 @@ namespace SidneyHarbor.Game
         {
             int left = 0;
             try { left = Mathf.Max(0, SidChores.TodayCount - SidChores.DoneCount); } catch (Exception) { }
-            return left <= 0 ? null : left == 1 ? "One chore left today: check the chore board at home" : left + " chores left today: check the chore board at home";
+            return left <= 0 ? null : left == 1 ? "One chore left today: click to see it" : left + " chores left today: click to see them";
+        }
+
+        /// <summary>Checks: the quest card is the button to today's chores list right now.</summary>
+        internal static bool QuestLinksToChores => I && I.choresCan;
+        /// <summary>Checks: what a pointer over the middle of the quest card lands on is the card.</summary>
+        internal static bool QuestTakesPointer
+        {
+            get
+            {
+                if (!I || I.doc == null || I.quest == null || I.doc.rootVisualElement?.panel == null) return false;
+                var picked = I.doc.rootVisualElement.panel.Pick(I.quest.worldBound.center);
+                return picked != null && (picked == I.quest || I.quest.Contains(picked));
+            }
+        }
+        /// <summary>Checks: a real press and release on the middle of the quest card, sent through the panel as the mouse's would be
+        /// (so the pointer has to find the card, and the click has to reach its handler).</summary>
+        internal static void TestClickQuest()
+        {
+            if (!I || I.doc == null || I.quest == null || I.doc.rootVisualElement?.panel == null) return;
+            var root = I.doc.rootVisualElement; Vector2 at = I.quest.worldBound.center;
+            var down = new Event { type = EventType.MouseDown, mousePosition = at, button = 0, clickCount = 1 };
+            using (var e = PointerDownEvent.GetPooled(down)) root.SendEvent(e);
+            var up = new Event { type = EventType.MouseUp, mousePosition = at, button = 0, clickCount = 1 };
+            using (var e = PointerUpEvent.GetPooled(up)) root.SendEvent(e);
         }
 
         /// <summary>The red count on the quest card and the Quests app: the goal in hand and today's chores still to do.</summary>

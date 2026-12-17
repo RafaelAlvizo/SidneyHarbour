@@ -25,6 +25,8 @@ namespace SidneyHarbor.Game
         public static string HeldItem => I && I.held ? I.held.item : "";
         /// <summary>The piece in hand (null when none): the cut-away never hides it.</summary>
         public static SidFurniture Held => I ? I.held : null;
+        /// <summary>The decorating screen while it is up (Summer's tour points at its tabs and tiles).</summary>
+        internal static SidDecorUI Ui => Active ? I.ui : null;
         /// <summary>Why the last test call (TestPlace / TestMove / TestStore) was refused.</summary>
         public static string LastTestError;
 

@@ -71,6 +71,7 @@ namespace SidneyHarbor.Game
             if (!(SidGame.I && SidGame.I.Started)) return;
             var b = SidBankAccount.TodaysBonus;
             if (!b.ready) return;
+            if (SidTutorial.Active) return;         // (Summer says it herself, and sends the player to the teller)
             SidHUD.I?.Toast("Welcome to the bank! Your daily bonus is waiting at the ATMs: " + b.coins + " coins (day " + b.day + " of " + SidBankAccount.RunLength + ").", SidUI.Gold, 5);
         }
 

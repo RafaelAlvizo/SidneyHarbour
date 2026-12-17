@@ -63,6 +63,73 @@ namespace SidneyHarbor.Game
         /// <summary>The board in a home (null if it has none).</summary>
         public static SidInteractable BoardOf(SidHomeContext ctx) => I && ctx != null && I.boards.TryGetValue(ctx.id, out var p) && p.ctx == ctx ? p.spot : null;
 
+        // ------------------------------------------------------------------ the HUD card's shortcut
+        bool fetching;
+        /// <summary>Checks: the shortcut is still on its way to the board.</summary>
+        public static bool Fetching => I && I.fetching;
+
+        /// <summary>The HUD's "chores left" card was clicked: go to the board in the player's own home.  From the town (or a
+        /// shop) that is the front door's own way in, behind its fade; then the player walks up to the board and it opens.
+        /// False (with a word why) when there is no home yet or the player is in a car.</summary>
+        public static bool GoToBoard()
+        {
+            var g = SidGame.I; var pl = SidPlayer.I;
+            if (!I || !g || !pl || g.Mode != SidGame.GameMode.Play || I.fetching) return false;
+            var h = SidHousing.I ? SidHousing.I.Mine : null;
+            if (h == null || h.rising || !h.door || h.ctx == null)
+            {
+                SidHUD.I?.Toast("Your chore board hangs in your home. Move in first, then it’s one click away.", SidUI.Sea, 4);
+                return false;
+            }
+            if (pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside)
+            {
+                SidHUD.I?.Toast("Step out first, then click again to go to your chore board.", SidUI.Sea, 3.5f);
+                return false;
+            }
+            I.StartCoroutine(I.Fetch(h));
+            return true;
+        }
+
+        System.Collections.IEnumerator Fetch(SidHousing.House h)
+        {
+            fetching = true;
+            var g = SidGame.I; var pl = SidPlayer.I; var housing = SidHousing.I;
+            if (!housing.InsideHouse)
+            {
+                // through the front door, wherever the player is: the door's own fade covers the trip
+                var from = SidRoom.Current;
+                pl.Click.Stop();
+                g.Interact(h.door);
+                float arrive = Time.unscaledTime + 8;
+                while (Time.unscaledTime < arrive && g && pl && !(housing.InsideHouse && g.Mode == SidGame.GameMode.Play)) yield return null;
+                if (!g || !pl || !housing.InsideHouse) { fetching = false; yield break; }
+                if (from && from != SidRoom.Current) from.Unload();         // (the shop the player was standing in)
+                yield return new WaitForSecondsRealtime(.35f);
+            }
+            var board = BoardOf(h.ctx);
+            if (!board || g.Mode != SidGame.GameMode.Play)
+            {
+                if (!board) SidHUD.I?.Toast("Your chore board is on the wall near the front door.", SidUI.Sea, 4);
+                fetching = false; yield break;
+            }
+            // walk up to it, as a click on the board would; the player's own click or keys take the walk back
+            if (pl.IsSeated) pl.Stand();
+            pl.Click.GoUse(board);
+            float until = Time.unscaledTime + 12, idle = 0;
+            yield return null;
+            while (Time.unscaledTime < until && g && pl && g.Mode == SidGame.GameMode.Play && !SidChoreBoard.IsOpen)
+            {
+                if (Input.GetMouseButtonDown(0) || Mathf.Abs(Input.GetAxisRaw("Horizontal")) > .1f || Mathf.Abs(Input.GetAxisRaw("Vertical")) > .1f)
+                { fetching = false; yield break; }
+                idle = pl.Click.Active ? 0 : idle + Time.unscaledDeltaTime;
+                if (idle > .6f) break;
+                yield return null;
+            }
+            // (another room of the house, or something in the way: the board opens all the same)
+            if (g && g.Mode == SidGame.GameMode.Play && !SidChoreBoard.IsOpen && housing.InsideHouse) SidChoreBoard.Open(board);
+            fetching = false;
+        }
+
         void OnRegistered(SidHomeContext ctx)
         {
             if (ctx == null) return;

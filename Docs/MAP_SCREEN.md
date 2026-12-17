@@ -5,7 +5,7 @@ illustrated town map and the ten building pictures) with Unity UI Toolkit, conne
 
 Press **M** in town to open the map. Scroll the lists on either side to see more destinations. The red marker shows your location.
 Drag the map to pan, use the wheel or **+** / **−** to zoom, and click the pin button to recenter.
-Select a destination and confirm the trip. **Esc** or **M** closes the map. The mayor’s tour uses Town view for the trip home. The full map opens after you finish or skip the tour.
+Select a destination and confirm the trip. **Esc** or **M** closes the map. Summer’s tour uses Town view for the trip home. The full map opens after you finish or skip the tour.
 
 ## The package, and what each part became
 

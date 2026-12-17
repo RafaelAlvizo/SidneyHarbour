@@ -175,7 +175,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(1);
                 Check(SidAudio.I.MusicPlaying, "the soundtrack plays on out of the door");
                 yield return new WaitForSecondsRealtime(0.6f);
-                Check(!SidPhoneScreen.ChoresCanOpen && !SidPhoneScreen.ChoresOpen, "out of the house the quest card is no button and no list hangs under it");
+                Check(SidPhoneScreen.ChoresCanOpen == (SidChores.TodayCount > SidChores.DoneCount) && !SidPhoneScreen.ChoresOpen, "out of the house the quest card is still a button while chores are left, and no list hangs under it");
                 Check(!SidLocationView.CanTurn && new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.All(n => !SidHUD.I.transform.Find(n).gameObject.activeInHierarchy)
                     && SidHUD.I.viewButton.gameObject.activeInHierarchy, "out of the house: the arrows are gone again and Town view is back");
             }
@@ -321,7 +321,9 @@ namespace SidneyHarbor.Game
             Check(!SidHUD.InLocal && hud.viewButton.gameObject.activeInHierarchy && map && map.gameObject.activeInHierarchy && !SidPhoneScreen.QuestAway,
                 "on the street: Town view, the street map and the quest card are on the screen");
             // (the till's own guidance is a goal: put one in hand and the card must stay in the shop)
-            Check(!SidPhoneScreen.ChoresCanOpen && SidPhoneScreen.Press("quest") && !SidPhoneScreen.ChoresOpen, "on the street the quest card is no button (the list is for home)");
+            bool choresLeft = SidChores.TodayCount > SidChores.DoneCount;
+            Check(SidPhoneScreen.ChoresCanOpen == choresLeft && SidPhoneScreen.Press("quest") && SidPhoneScreen.ChoresOpen == choresLeft, "on the street the quest card opens the chores list too, while chores are left");
+            if (SidPhoneScreen.ChoresOpen) SidPhoneScreen.Press("quest");
             Game.Interact(door);
             yield return Until(() => Player.InInterior && Playing, 8);
             yield return new WaitForSecondsRealtime(1.5f);

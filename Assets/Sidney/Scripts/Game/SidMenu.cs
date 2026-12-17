@@ -198,7 +198,7 @@ namespace SidneyHarbor.Game
             var content = new SidPauseScreen.Content
             {
                 tutorial = tutorial,
-                subtitle = () => tutorial ? "Mayor’s tour" : SidSave.State.DayName + " · " + SidSave.State.Clock,
+                subtitle = () => tutorial ? "Summer’s tour" : SidSave.State.DayName + " · " + SidSave.State.Clock,
                 unstuckWhere = tutorial ? "Start of this step" : house ? "Back to my house" : cottage ? "Back to my cottage" : "Back to Bevan Avenue",
                 goHomeTitle = tutorial ? "Start this step again?" : house ? "Go back to your house?" : cottage ? "Go back to your cottage?" : "Go back to Bevan Avenue?",
                 goHomeBody = (tutorial ? "You'll go back to where this step began." : house || cottage ? "You'll appear at your front door." : "You'll appear on Bevan Avenue.") + stuck,
