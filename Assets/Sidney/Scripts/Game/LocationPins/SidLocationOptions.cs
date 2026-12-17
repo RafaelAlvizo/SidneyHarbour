@@ -35,10 +35,15 @@ namespace SidneyHarbor.Game
             void Start()
             {
                 if (SidJobs.Current == SidJob.Cashier && SidJobCashier.I && SidJobCashier.I.CurrentVenue?.id == store)
-                { Note("You're already working here. Press E at the counter to serve the next customer."); return; }
+                {
+                    if (store == SidCoffeeShop.StoreId) { SidCoffeeBar.Open(); return; }
+                    Note("You're already working here. Press E at the counter to serve the next customer."); return;
+                }
                 SidJobs.Start(SidJob.Cashier, store);
             }
-            void Details() => SidWindows.Confirm(title, "Work at the counter. Press E to greet a customer, process each request and finish the sale. Earn " +
+            void Details() => SidWindows.Confirm(title, (store == SidCoffeeShop.StoreId
+                ? "Make coffee behind the counter: a cup of coffee, a latte or a mocha, and pastries from the platter, step by step from the order ticket (Rosa shows you how). Happy customers tip. Earn "
+                : "Work at the counter. Press E to greet a customer, process each request and finish the sale. Earn ") +
                 SidJobs.PayFor(SidJob.Cashier) + " coins per customer. End the shift from Jobs on your phone.", "Start a Shift", Start, "Close", null);
             return new SidLocationOptions(at, "Work as a " + role, title, ("Start a Shift", Start), ("View Job Details", Details)) { job = true };
         }

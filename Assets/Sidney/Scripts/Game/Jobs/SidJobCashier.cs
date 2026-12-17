@@ -257,6 +257,16 @@ namespace SidneyHarbor.Game
                 if (rng.NextDouble() < 0.3) list.Add((pool[rng.Next(pool.Length)], 0));
                 return list;
             }
+            // Morning Tide: a drink (made at the coffee bar, SidCoffeeBar), a drink and a pastry, or just a pastry
+            if (v.id == SidCoffeeShop.StoreId)
+            {
+                var d = SidCoffeeBar.Menu[rng.Next(SidCoffeeBar.Menu.Length)];
+                var p = SidCoffeeBar.Pastries[rng.Next(SidCoffeeBar.Pastries.Length)];
+                double r = rng.NextDouble();
+                if (r < 0.85) list.Add((d.name, d.price));          // 55 % a drink, 30 % both, 15 % a pastry
+                if (r >= 0.55) list.Add((p.name, p.price));
+                return list;
+            }
             var wares = v.wares();
             if (wares.Count == 0) { list.Add(("A few odds and ends", 5)); return list; }
             int n = 1 + rng.Next(Math.Min(3, wares.Count));
@@ -329,6 +339,12 @@ namespace SidneyHarbor.Game
                 if (SidCamera.I) { SidCamera.I.yaw = v.cashierYaw; SidCamera.I.pitch = 22; SidCamera.I.Snap(); }
             }
             if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.35f);
+            // Morning Tide's register is the coffee bar: it opens straight away
+            if (v.id == SidCoffeeShop.StoreId)
+            {
+                if (SidJobs.Current == SidJob.Cashier && CurrentVenue == v) SidCoffeeBar.Open();
+                yield break;
+            }
             SidHUD.I?.Toast("You're on the register at " + v.label + "! Customers line up at the counter: E serves them, scans each " + (v.service ? "request" : "item") + " and takes payment.", SidUI.Gold, 6);
         }
 
@@ -336,6 +352,7 @@ namespace SidneyHarbor.Game
         {
             current = null; waiting = 0;
             var v = CurrentVenue; CurrentVenue = null;
+            if (SidCoffeeBar.Current) SidCoffeeBar.Current.Quit();
             if (v != null) SidAudio.Play(SidAudio.Done, 0.3f);
         }
 
@@ -351,6 +368,7 @@ namespace SidneyHarbor.Game
         {
             var v = CurrentVenue;
             if (v == null || SidJobs.Current != SidJob.Cashier) return;
+            if (v.id == SidCoffeeShop.StoreId) { SidCoffeeBar.Open(); return; }
             if (current == null)
             {
                 current = Next(v);
@@ -396,7 +414,8 @@ namespace SidneyHarbor.Game
             return null;
         }
 
-        void Pay(Venue v, Serving c)
+        /// <summary>Takes the customer's payment: the coins paid now (a player's checkout is paid once the host confirms it).</summary>
+        int Pay(Venue v, Serving c, bool toast = true)
         {
             SidAudio.Play("coin", 0.5f);
             if (c.player)
@@ -404,14 +423,67 @@ namespace SidneyHarbor.Game
                 c.sent = true; c.sentAt = Time.time;
                 handled.Add((c.client, c.serial));
                 SidNetPlayer.JobDone(SidNetPlayer.JobKind.Checkout, c.client, c.serial);
-                return;
+                return 0;
             }
             var task = "checkout-" + v.id + "-" + seed + "-" + c.serial;
             if (InLine(v, c.serial) is SidJobActor a) a.Say(Thanks());
-            SidJobs.Award(SidJob.Cashier, task + "-" + RunTag, "Checked out " + c.name + (c.Total > 0 ? " (" + c.Total + " coins)" : ""));
+            int paid = SidJobs.Award(SidJob.Cashier, task + "-" + RunTag, (v.id == SidCoffeeShop.StoreId ? "Served " : "Checked out ") + c.name + (c.Total > 0 ? " (" + c.Total + " coins)" : ""), toast);
             front++; waiting = Mathf.Max(0, waiting - 1); current = null; waitedFor = 0;
             nextArrival = Mathf.Min(nextArrival, Time.time + UnityEngine.Random.Range(4f, 9f));
+            return paid;
         }
+
+        // ------------------------------------------------------------ Morning Tide's coffee bar (SidCoffeeBar)
+        /// <summary>The customer at the café counter as an order for the coffee bar (the one being served, or the next in
+        /// line), or null when no one is waiting.  A townsperson orders one drink; a player's basket is made into the
+        /// first coffee in it (anything else goes in the bag), or handed over in a bag when it has no coffee.</summary>
+        internal SidCoffeeBar.Ticket CafeTake()
+        {
+            var v = CurrentVenue;
+            if (v == null || v.id != SidCoffeeShop.StoreId || SidJobs.Current != SidJob.Cashier) return null;
+            if (current == null)
+            {
+                current = Next(v);
+                if (current == null) return null;
+                waitedFor = 0;
+                Say(v, current, current.player ? "Hi! Ready to order." : CafeGreeting());
+            }
+            if (current.sent) return null;
+            var t = new SidCoffeeBar.Ticket { who = current.name, player = current.player, serial = current.serial };
+            t.face = current.player ? current.key : SidJobActor.ModelFor(Hash(seed, current.serial));
+            foreach (var (name, _) in current.items)
+            {
+                var d = SidCoffeeBar.Find(name);
+                if (d != null && t.drink == null) { t.drink = d; continue; }
+                var p = SidCoffeeBar.FindPastry(name);
+                if (p != null && t.pastry == null) { t.pastry = p; continue; }
+                t.extras.Add(name);
+            }
+            // the very first customer you ever serve here asks for the simplest drink: the tutorial starts gently
+            if (!current.player && SidSave.State != null && !SidSave.State.Flag("coffeebar_first")) { t.drink = SidCoffeeBar.Coffee; t.pastry = null; }
+            if (t.drink == null && t.pastry == null) t.drink = current.player ? SidCoffeeBar.BagOrder : SidCoffeeBar.Coffee;
+            return t;
+        }
+
+        /// <summary>The coffee bar handed the customer their order: they pay (no toast: the bar shows its own).  The coins paid.</summary>
+        internal int CafeServed()
+        {
+            var v = CurrentVenue;
+            if (v == null || current == null || current.sent || v.id != SidCoffeeShop.StoreId) return 0;
+            current.scanned = current.items.Count;
+            return Pay(v, current, false);
+        }
+
+        /// <summary>Townsfolk waiting behind the one being served.</summary>
+        internal int CafeWaitingBehind => Mathf.Max(0, waiting - (current != null && !current.player ? 1 : 0));
+
+        /// <summary>While the bar is open with no one at the counter, the next townsperson comes in soon.</summary>
+        internal void HurryCafe()
+        {
+            if (waiting == 0 && current == null) nextArrival = Mathf.Min(nextArrival, Time.time + 4f);
+        }
+
+        static string CafeGreeting() { var l = new[] { "Morning! I'd like to order, please.", "Hi! Something warm, please.", "Hello! I know just what I want." }; return l[UnityEngine.Random.Range(0, l.Length)]; }
         static readonly string RunTag = Guid.NewGuid().ToString("N").Substring(0, 6);
 
         /// <summary>The host confirmed (or refused) a player's checkout.</summary>
@@ -648,7 +720,8 @@ namespace SidneyHarbor.Game
             {
                 waiting++;
                 nextArrival = Time.time + UnityEngine.Random.Range(9f, 20f);
-                if (waiting == 1 && current == null) SidHUD.I?.Toast(SidJobs.NameFor(Hash(seed, front)) + " is at the counter. Press E to serve them.", SidUI.Gold, 3);
+                if (waiting == 1 && current == null && !SidCoffeeBar.IsOpen)
+                    SidHUD.I?.Toast(SidJobs.NameFor(Hash(seed, front)) + " is at the counter. Press E to " + (v.id == SidCoffeeShop.StoreId ? "open the coffee bar." : "serve them."), SidUI.Gold, 3);
             }
             if (waiting >= QueueMax) nextArrival = Mathf.Max(nextArrival, Time.time + 6f);
             // the first in line gives up if nobody serves them
@@ -672,7 +745,12 @@ namespace SidneyHarbor.Game
             }
             // the till's prompt says what E does next
             var sp = v.servePoint;
-            if (sp)
+            if (sp && v.id == SidCoffeeShop.StoreId)
+            {
+                int n = waiting + (current != null && current.player ? 1 : 0);
+                sp.verb = "Coffee bar"; sp.label = n > 0 ? n + (n == 1 ? " customer waiting" : " customers waiting") : "no one waiting";
+            }
+            else if (sp)
             {
                 if (current == null)
                 {
@@ -690,7 +768,10 @@ namespace SidneyHarbor.Game
         {
             var v = CurrentVenue; if (v == null) return default;
             string text;
-            if (current == null)
+            if (v.id == SidCoffeeShop.StoreId)
+                text = SidCoffeeBar.IsOpen ? "Make each customer's order at the coffee bar: the order ticket shows the next step. Quick, happy customers tip."
+                    : "Press E at the register to open the coffee bar and make the next order.";
+            else if (current == null)
             {
                 var next = Next(v);
                 text = next == null ? "Wait behind the register at " + v.label + ". Customers will line up at the counter."
