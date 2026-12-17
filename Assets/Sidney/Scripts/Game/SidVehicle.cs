@@ -290,11 +290,13 @@ namespace SidneyHarbor.Game
 
         void CameraIn()
         {
-            if (SidCamera.I) { SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7f); SidCamera.I.yaw = transform.eulerAngles.y; SidCamera.I.pitch = 14; }
+            if (!SidCamera.I || SidCamera.I.Board(transform)) return;       // (point and click: the view glides over to the car)
+            SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7f); SidCamera.I.yaw = transform.eulerAngles.y; SidCamera.I.pitch = 14;
         }
         void CameraOut()
         {
-            if (SidCamera.I) { SidCamera.I.target = SidPlayer.I.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap(); }
+            if (!SidCamera.I || SidCamera.I.Alight(SidPlayer.I.transform)) return;      // (and glides back to you)
+            SidCamera.I.target = SidPlayer.I.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap();
         }
 
         /// <summary>A free spot to stand beside the car: our own side first, then the other side, then behind and in front.</summary>
