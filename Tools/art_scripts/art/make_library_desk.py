@@ -87,14 +87,14 @@ def backdrop(out):
     a.paint(a.m_poly([(566, 24), (624, 24), (612, -4), (578, -4)]), a.grad(hexc('#F3D38E'), hexc('#E2B25E'), -4, 24), L)
     a.outline(L, 2)
 
-    # the holds shelf (books stand on its top at y 330, 900..1260) and its plaque (the game writes "Holds")
+    # the Staff picks shelf (books stand on its top at y 330, 900..1260) and its plaque (the game writes "Staff picks")
     H1 = a.layer()
     a.paint(a.m_rrect(892, 330, 1268, 346, 5), a.grad(hexc('#C99464'), hexc('#A7714A'), 330, 346), H1)
     for bx in (930, 1230):
         a.paint(a.m_poly([(bx - 10, 346), (bx + 10, 346), (bx + 4, 370), (bx - 4, 370)]), hexc('#8C5D3D'), H1)
-    a.paint(a.m_rrect(1010, 108, 1150, 150, 10), a.grad(hexc('#4E7E6D'), hexc(GREEN_D), 108, 150), H1)
+    a.paint(a.m_rrect(984, 108, 1176, 150, 10), a.grad(hexc('#4E7E6D'), hexc(GREEN_D), 108, 150), H1)
     a.outline(H1, 2)
-    a.line([(1040, 108), (1080, 92), (1120, 108)], (120, 90, 60, 200), 2)
+    a.line([(1020, 108), (1080, 92), (1140, 108)], (120, 90, 60, 200), 2)
     a.paint(a.m_ellipse(1080, 92, 4, 4), hexc('#B98456'))
     # a potted plant at the left of the holds shelf? no: a framed print on the right of the wall
     F = a.layer()
@@ -299,20 +299,6 @@ def spine(out):
     a.save(os.path.join(out, 'spine.png'))
 
 
-def slip(out):
-    """A hold slip sticking up out of a book (72 x 46): the game writes the borrower's name on it."""
-    a = Art(72, 46)
-    L = a.layer()
-    a.paint(a.m_poly([(4, 4), (68, 2), (70, 44), (6, 44)]), hexc('#FFF6D8'), L)
-    a.outline(L, 1.8)
-    a.paint(a.m_rrect(8, 6, 64, 10, 1), hexc('#E98B73', 200))
-    a.save(os.path.join(out, 'slip.png'))
-
-
-# =========================================================================================== cards and machines
-CARD_W, CARD_H = 150, 94
-
-
 def card(out, name, blank):
     """A library card (150 x 94): the library's green band (the game writes "Sidney Library"), a photo box at 10..54 x
     26..82, the name line at 62..142 x 34..58, a barcode.  The blank one has nothing printed yet."""
@@ -331,79 +317,6 @@ def card(out, name, blank):
         a.paint(a.inter(a.m_rrect(2, 2, CARD_W - 2, CARD_H - 2, 9), a.m_rrect(0, 0, CARD_W, 22, 0)), hexc('#BFD3C6'))
         a.paint(a.minus(a.m_rrect(10, 26, 54, 84, 5), a.m_rrect(12, 28, 52, 82, 4)), (150, 160, 150, 120))
     a.save(os.path.join(out, name + '.png'))
-
-
-def card_stack(out):
-    """The stack of blank cards (150 x 64), seen from the front."""
-    a = Art(150, 64)
-    L = a.layer()
-    for k in range(5):
-        y = 46 - k * 8
-        a.paint(a.m_rrect(4 + (k % 2) * 3, y, 146 - ((k + 1) % 2) * 3, y + 16, 5), hexc('#F7F4EC') if k < 4 else hexc('#BFD3C6'), L)
-    a.outline(L, 1.8)
-    for k in range(4):
-        y = 46 - k * 8
-        a.line([(10, y + 12), (140, y + 12)], (190, 180, 160, 120), 1.4)
-    a.save(os.path.join(out, 'card_stack.png'))
-
-
-def printer(out):
-    """The card printer (220 x 150): a slot on top (cards go in at 50..170 x 8..20) and the tray at its front, where the
-    printed card comes out."""
-    W, H = 220, 150
-    a = Art(W, H)
-    L = a.layer()
-    a.paint(a.m_rrect(8, 16, W - 8, H - 20, 18), a.grad(hexc('#F7F1E6'), hexc('#DCD0BC'), 16, H - 20), L)
-    a.paint(a.m_rrect(2, H - 30, W - 2, H - 4, 10), a.grad(hexc('#5F8E7C'), hexc('#4A7565'), H - 30, H - 4), L)
-    a.outline(L, 2.2)
-    a.paint(a.m_rrect(50, 8, 170, 24, 6), hexc('#3E3A33'))
-    a.paint(a.m_rrect(54, 12, 166, 16, 2), (255, 255, 255, 40))
-    a.paint(a.m_rrect(40, H - 54, 180, H - 44, 4), hexc('#4A4038'))
-    a.paint(a.m_ellipse(W - 30, 44, 6, 6), hexc('#7FD18B'))
-    a.paint(a.m_rrect(24, 38, 90, 46, 3), (150, 140, 120, 90))
-    a.line([(20, 24), (70, 22)], (255, 255, 255, 120), 3)
-    a.save(os.path.join(out, 'printer.png'))
-
-
-def wand(out):
-    """The handheld scanner (64 x 150): a head with its red window at the top, the grip below."""
-    W, H = 64, 150
-    a = Art(W, H)
-    L = a.layer()
-    a.paint(a.m_rrect(4, 4, W - 4, 52, 14), a.grad(hexc('#5A6270'), hexc('#3E4552'), 4, 52), L)
-    a.paint(a.m_poly([(16, 46), (W - 16, 46), (W - 20, H - 6), (20, H - 6)]), a.grad(hexc('#4C5560'), hexc('#353C45'), 46, H), L)
-    a.outline(L, 2.2)
-    a.paint(a.m_rrect(12, 10, W - 12, 24, 5), hexc('#FF6A5E'))
-    a.paint(a.m_rrect(14, 12, W - 30, 15, 2), (255, 255, 255, 120))
-    a.paint(a.m_ellipse(W / 2, 64, 8, 5), hexc('#8FC59B'))
-    for y in range(84, 136, 10):
-        a.line([(24, y), (W - 24, y)], (255, 255, 255, 40), 2)
-    a.save(os.path.join(out, 'wand.png'))
-
-
-def cradle(out):
-    a = Art(100, 46)
-    L = a.layer()
-    a.paint(a.m_rrect(4, 14, 96, 42, 10), a.grad(hexc('#4C5560'), hexc('#353C45'), 14, 42), L)
-    a.paint(a.m_rrect(28, 4, 72, 22, 6), hexc('#5A6270'), L)
-    a.outline(L, 2)
-    a.paint(a.m_rrect(34, 8, 66, 14, 3), (20, 20, 25, 200))
-    a.save(os.path.join(out, 'cradle.png'))
-
-
-def monitor(out):
-    """The desk's computer (240 x 230): the screen (the game writes on it: 18..222 x 16..150), the stand and base."""
-    W, H = 240, 230
-    a = Art(W, H)
-    L = a.layer()
-    a.paint(a.m_rrect(104, 162, 136, 206, 6), hexc('#9AA3AA'), L)
-    a.paint(a.m_rrect(60, 200, 180, 224, 10), a.grad(hexc('#F7F1E6'), hexc('#DCD0BC'), 200, 224), L)
-    a.paint(a.m_rrect(4, 4, W - 4, 166, 16), a.grad(hexc('#F7F1E6'), hexc('#E4DAC8'), 4, 166), L)
-    a.paint(a.m_rrect(18, 16, W - 18, 150, 9), a.grad(hexc('#1F3A33'), hexc('#162A25'), 16, 150), L)
-    a.outline(L, 2.2)
-    a.line([(26, 22), (90, 20)], (255, 255, 255, 40), 3)
-    a.paint(a.m_ellipse(W / 2, 158, 3, 3), hexc('#7FD18B'))
-    a.save(os.path.join(out, 'monitor.png'))
 
 
 def cart(out):
@@ -435,9 +348,8 @@ def bell(out):
     a.save(os.path.join(out, 'bell.png'))
 
 
-ASSETS = [books, book_open, spine, slip, lambda out: (card(out, 'card', False), card(out, 'card_blank', True)), card_stack,
-          printer, wand, cradle, monitor, cart, bell]
-ASSETS[4].__name__ = 'cards'
+ASSETS = [books, book_open, spine, lambda out: card(out, 'card', False), cart, bell]
+ASSETS[3].__name__ = 'cards'
 
 
 def mockup(out, dst, root):
@@ -453,19 +365,11 @@ def mockup(out, dst, root):
 
     chk = os.path.join(root, 'Assets', 'Sidney', 'Resources', 'Checkout')
     for i, k in enumerate(('quilt', 'cat', 'peas')):
-        putc('book_' + k, 990 + i * 120, 265, 90, 117)
-        putc('slip', 990 + i * 120, 200, 60, 38)
-    putc('printer', 500, 640, 220, 150)
-    putc('card_stack', 500, 770, 150, 64)
-    putc('card', 610, 735, 130, 82)
-    putc('book_knots', 790, 690, 120, 156)
-    putc('book_lights', 935, 690, 120, 156)
-    putc('cradle', 1100, 765, 100, 46)
-    putc('wand', 1100, 700, 64, 150)
-    putc('monitor', 1300, 466, 240, 230)
-    putc('stamp_pad', 1250, 775, 120, 52, chk)
-    putc('stamp', 1250, 712, 80, 110, chk)
-    putc('cart', 1385, 700, 290, 280) if False else putc('cart', 1665, 702, 290, 280)
+        putc('book_' + k, 965 + i * 115, 261, 106, 138)
+    putc('book_knots', 860, 702, 132, 172)
+    putc('stamp_pad', 1160, 782, 144, 62, chk)
+    putc('stamp', 1160, 694, 100, 138, chk)
+    putc('cart', 1665, 702, 290, 280)
     for i, c in enumerate(('#E98B73', '#8DB596', '#6FA3D1')):
         sp = load('spine').resize((24, 96))
         st.alpha_composite(sp, (int(1560 + i * 30), int(562 + 80 - 96)))

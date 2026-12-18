@@ -237,7 +237,7 @@ namespace SidneyHarbor.Game
         static List<Ware> DeptWares() => SidCheckout.Catalog.Where(g => g.drawn).Select(g => new Ware { name = g.name, price = g.price }).ToList();
         static readonly string[] BankRequests = { "Deposit · 120 coins", "Withdrawal · 40 coins", "Balance enquiry", "New savings jar", "Change for the ferry", "Cash a cheque" };
         static readonly string[] SalesRequests = { "Explain the blue model", "Compare the red and coral models", "Prepare a quote", "Check showroom availability" };
-        static readonly string[] LibraryRequests = { "Borrow: The Tidal Quilt", "Return: Knots and Nets", "Library card", "Borrow: Harbour Lights at Dusk", "Renew: A Year of Sweet Peas", "Reserve: Stitches in Time" };
+        static readonly string[] LibraryRequests = { "Borrow: The Tidal Quilt", "Return: Knots and Nets", "Suggest: Stories", "Borrow: Harbour Lights at Dusk", "Return: A Year of Sweet Peas", "Suggest: Nature & Sea" };
 
         static int Hash(uint a, uint b) { unchecked { uint h = a * 2654435761u ^ (b + 0x9E3779B9u + (a << 6) + (a >> 2)); h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; return (int)(h & 0x7fffffff); } }
 
@@ -564,21 +564,17 @@ namespace SidneyHarbor.Game
             var rng = new System.Random(Hash(seed ^ 0x11b, current.serial));
             // the very first patron you ever help borrows one book: the tutorial starts gently
             bool first = !current.player && SidSave.State != null && !SidSave.State.Flag("libdesk_first");
-            if (first) t.requests.Add(new SidLibraryDesk.Request { kind = SidLibraryDesk.Kind.Borrow, book = SidLibraryDesk.Books[2] });
+            if (first) t.requests.Add(SidLibraryDesk.Parse("Borrow: Knots and Nets", rng));
             else
                 foreach (var (name, _) in current.items)
                 {
                     var r = SidLibraryDesk.Parse(name, rng);
-                    if (r == null || t.requests.Count >= 2) continue;
+                    if (r == null || t.requests.Count >= (current.player ? 2 : 1)) continue;   // townsfolk: one request each
                     if (r.kind == SidLibraryDesk.Kind.NewCard ? t.requests.Count > 0 : t.requests.Any(x => x.kind == SidLibraryDesk.Kind.NewCard)) continue;
                     if (r.book != null && t.requests.Any(x => x.book == r.book)) continue;
                     t.requests.Add(r);
                 }
-            if (t.requests.Count == 0) t.requests.Add(new SidLibraryDesk.Request { kind = SidLibraryDesk.Kind.Borrow, book = SidLibraryDesk.Books[rng.Next(SidLibraryDesk.Books.Length)] });
-            // the other names on the holds shelf
-            var others = new List<string>();
-            for (uint k = 1; others.Count < 3 && k < 40; k++) { var n = SidJobs.NameFor(Hash(seed + 101 * k, current.serial)); if (n != t.who && !others.Contains(n)) others.Add(n); }
-            t.others = others.ToArray();
+            if (t.requests.Count == 0) t.requests.Add(SidLibraryDesk.Parse("Borrow a book", rng));
             return t;
         }
 
@@ -891,7 +887,7 @@ namespace SidneyHarbor.Game
                 text = SidCheckout.IsOpen ? "Check out each customer: scan, pack (wrap the fragile things, stamp furniture for delivery), take payment, hand over the bag. Quick, happy customers tip."
                     : "Press E at the register to open the checkout and serve the next customer.";
             else if (v.id == SidLibrary.StoreId)
-                text = SidLibraryDesk.IsOpen ? "Help each patron at the front desk: lend, take back, renew, find holds, print library cards. Quick, happy visits earn a bonus."
+                text = SidLibraryDesk.IsOpen ? "Help each patron at the front desk: stamp and lend books, put returns on the cart by colour, suggest a good read. Quick, happy visits earn a bonus."
                     : "Press E at the desk to open the front desk and help the next patron.";
             else if (current == null)
             {

@@ -26,23 +26,22 @@ namespace SidneyHarbor.Game
         }
     }
 
-    /// <summary>The librarian's screen at the Sidney Library's circulation desk: the library's cashier job
-    /// (SidJobCashier, venue "library") opens it instead of the plain E-to-process desk.  The patron shows in the archway
-    /// on the right and comes with one or two requests, each done its own way:
+    /// <summary>The librarian's screen at the Sidney Library's front desk: the library's cashier job (SidJobCashier,
+    /// venue "library") opens it instead of the plain E-to-process desk.  One patron at a time shows in the archway on the
+    /// right with one request, and there are only three kinds, all done with the same few things on a calm desk:
     /// <list type="bullet">
-    /// <item><b>Borrow</b> and <b>Renew</b>: scan their library card and the book with the scanner wand (drag the wand
-    /// onto them), tap the date stamp (the book opens and its due-date slip is stamped), hand the book over.</item>
-    /// <item><b>Return</b>: scan the book in, then sort it onto the returns cart: the shelf with the same colour as the
-    /// sticker on its cover (Stories, Crafts, Nature &amp; Sea).</item>
-    /// <item><b>Pick up a hold</b>: find the book with the patron's name slip on the holds shelf, then card, scan, stamp,
-    /// hand over.</item>
-    /// <item><b>A new library card</b>: feed a blank card from the stack into the card printer (it prints their name and
-    /// photo), hand it over.</item>
+    /// <item><b>Borrow</b>: tap the date stamp (the book opens and the due date is stamped inside), then hand the book
+    /// over.</item>
+    /// <item><b>Return</b>: put the book on the returns cart, on the shelf with the same colour as the sticker on its
+    /// cover (Stories coral, Crafts green, Nature &amp; Sea blue).</item>
+    /// <item><b>A suggestion</b> ("Anything about the sea?"): pick the book with that colour from the Staff picks shelf,
+    /// then stamp it and hand it over.</item>
     /// </list>
-    /// The library slip on the left lists every step and lights the next; the hint line says it in words; idling makes the
-    /// next thing glow, wiggle, then a hand shows the move, and Rowan (the head librarian) explains each new kind of step
-    /// the first time.  Stars and patience work as at the coffee bar (<see cref="SidCoffeeBar"/>), and happy patrons
-    /// earn the library's bonus (paid like a tip).  Exit asks: keep going, take a break or end the shift.</summary>
+    /// (A player who asks for a library card gets one the same way: stamp it, hand it over.)  The library slip on the
+    /// left shows the request and its steps; the hint line says it in words; idling makes the next thing glow, wiggle,
+    /// then a hand shows the move, and Rowan (the head librarian) explains each new kind of step the first time.  Stars
+    /// and patience work as at the coffee bar (<see cref="SidCoffeeBar"/>), and happy patrons earn the library's bonus
+    /// (paid like a tip).  Exit asks: keep going, take a break or end the shift.</summary>
     public sealed class SidLibraryDesk : SidMini
     {
         public const float SW = 1920, SH = 1080, W = 1840, H = 850;
@@ -54,6 +53,8 @@ namespace SidneyHarbor.Game
         public static readonly string[] GenreNames = { "Stories", "Crafts", "Nature & Sea" };
         public static readonly string[] GenreHex = { "#E98B73", "#7DB08A", "#6FA3D1" };
         public static Color GenreColor(Genre g) => SidUI.Hex(GenreHex[(int)g]);
+        static string ColourWord(Genre g) => g == Genre.Stories ? "coral" : g == Genre.Crafts ? "green" : "blue";
+        static string Tinted(Genre g, string text) => "<color=" + GenreHex[(int)g] + ">" + text + "</color>";
 
         public sealed class Book
         {
@@ -76,57 +77,50 @@ namespace SidneyHarbor.Game
         public static Book FindBook(string title)
             => string.IsNullOrEmpty(title) ? null : Books.FirstOrDefault(b => string.Equals(b.title, title.Trim(), StringComparison.OrdinalIgnoreCase) || b.key == title.Trim());
 
-        public enum Kind { Borrow, Return, Renew, Hold, NewCard }
-        static readonly string[] KindPrefix = { "Borrow: ", "Return: ", "Renew: ", "Pick up: ", "" };
-        public const string NewCardRequest = "Library card";
+        public enum Kind { Borrow, Return, Suggest, NewCard }
+        public const string NewCardRequest = "Library card", SuggestPrefix = "Suggest: ";
+        /// <summary>Older request names (renewals, holds) are lent like any book now.</summary>
+        static readonly string[] LendPrefixes = { "Borrow: ", "Renew: ", "Pick up: ", "Reserve: " };
 
         public sealed class Request
         {
-            public Kind kind; public Book book;
-            public string Name => kind == Kind.NewCard ? NewCardRequest : KindPrefix[(int)kind] + book.title;
-            public bool Lends => kind == Kind.Borrow || kind == Kind.Renew || kind == Kind.Hold;
+            public Kind kind; public Book book; public Genre genre;
+            public string Name => kind == Kind.NewCard ? NewCardRequest : kind == Kind.Suggest ? SuggestPrefix + GenreNames[(int)genre]
+                : (kind == Kind.Return ? "Return: " : "Borrow: ") + book.title;
+            public bool Lends => kind == Kind.Borrow || kind == Kind.Suggest;
         }
 
-        /// <summary>A request from its name ("Borrow: The Tidal Quilt", "Library card"; a player's "Borrow a book" or "Return
-        /// a book" gets a book from the random numbers given), or null.</summary>
+        static Request With(Kind k, Book b) => new Request { kind = k, book = b, genre = b.genre };
+
+        /// <summary>A request from its name ("Borrow: The Tidal Quilt", "Return: Knots and Nets", "Suggest: Stories",
+        /// "Library card"; a player's "Borrow a book" or "Return a book" gets a book from the random numbers given), or
+        /// null.</summary>
         public static Request Parse(string name, System.Random rng)
         {
             if (string.IsNullOrEmpty(name)) return null;
             if (name.StartsWith(NewCardRequest, StringComparison.OrdinalIgnoreCase)) return new Request { kind = Kind.NewCard };
-            if (name.StartsWith("Borrow a", StringComparison.OrdinalIgnoreCase)) return new Request { kind = Kind.Borrow, book = Books[rng.Next(Books.Length)] };
-            if (name.StartsWith("Return a", StringComparison.OrdinalIgnoreCase)) return new Request { kind = Kind.Return, book = Books[rng.Next(Books.Length)] };
-            for (int k = 0; k < 4; k++)
-                if (name.StartsWith(KindPrefix[k], StringComparison.OrdinalIgnoreCase))
-                {
-                    var b = FindBook(name.Substring(KindPrefix[k].Length)) ?? Books[rng.Next(Books.Length)];
-                    return new Request { kind = (Kind)k, book = b };
-                }
-            if (name.StartsWith("Reserve: ", StringComparison.OrdinalIgnoreCase)) return new Request { kind = Kind.Hold, book = FindBook(name.Substring(9)) ?? Books[0] };
+            if (name.StartsWith("Borrow a", StringComparison.OrdinalIgnoreCase)) return With(Kind.Borrow, Books[rng.Next(Books.Length)]);
+            if (name.StartsWith("Return a", StringComparison.OrdinalIgnoreCase)) return With(Kind.Return, Books[rng.Next(Books.Length)]);
+            if (name.StartsWith(SuggestPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                string g = name.Substring(SuggestPrefix.Length).Trim();
+                int i = Array.FindIndex(GenreNames, n => g.StartsWith(n.Split(' ')[0], StringComparison.OrdinalIgnoreCase));
+                return new Request { kind = Kind.Suggest, genre = (Genre)Mathf.Max(0, i) };
+            }
+            if (name.StartsWith("Return: ", StringComparison.OrdinalIgnoreCase)) return With(Kind.Return, FindBook(name.Substring(8)) ?? Books[rng.Next(Books.Length)]);
+            foreach (var p in LendPrefixes)
+                if (name.StartsWith(p, StringComparison.OrdinalIgnoreCase)) return With(Kind.Borrow, FindBook(name.Substring(p.Length)) ?? Books[rng.Next(Books.Length)]);
             return null;
         }
 
-        /// <summary>A townsperson's requests (one, sometimes two: borrowing, returning, renewing, picking up a hold, now and
-        /// then a new library card, which comes alone), the same on every machine for the same random numbers.</summary>
+        /// <summary>A townsperson's request (one each: borrowing a book, returning one, or asking for a suggestion), the
+        /// same on every machine for the same random numbers.</summary>
         public static List<(string name, int price)> Basket(System.Random rng)
         {
-            var list = new List<(string, int)>();
-            var used = new HashSet<Book>();
-            int n = rng.NextDouble() < 0.3 ? 2 : 1;
-            for (int i = 0; i < n; i++)
-            {
-                double r = rng.NextDouble();
-                var kind = r < 0.36 ? Kind.Borrow : r < 0.66 ? Kind.Return : r < 0.78 ? Kind.Renew : r < 0.92 ? Kind.Hold : Kind.NewCard;
-                if (kind == Kind.NewCard)
-                {
-                    if (i == 0) { list.Add((NewCardRequest, 0)); break; }
-                    kind = Kind.Borrow;
-                }
-                Book b; int guard = 0;
-                do b = Books[rng.Next(Books.Length)]; while (used.Contains(b) && guard++ < 10);
-                used.Add(b);
-                list.Add((new Request { kind = kind, book = b }.Name, 0));
-            }
-            return list;
+            double r = rng.NextDouble();
+            var b = Books[rng.Next(Books.Length)];
+            var q = r < 0.24 ? new Request { kind = Kind.Suggest, genre = (Genre)rng.Next(3) } : With(r < 0.62 ? Kind.Borrow : Kind.Return, b);
+            return new List<(string, int)> { (q.Name, 0) };
         }
 
         /// <summary>One patron at the desk (SidJobCashier.LibTake).</summary>
@@ -134,8 +128,6 @@ namespace SidneyHarbor.Game
         {
             public string who, face; public bool player; public uint serial;
             public readonly List<Request> requests = new List<Request>();
-            /// <summary>Names on the other books waiting on the holds shelf.</summary>
-            public string[] others = { "Ruby", "Felix", "Clara" };
         }
 
         // ================================================================== how happy the patron is
@@ -146,7 +138,7 @@ namespace SidneyHarbor.Game
         public static SidLibraryDesk Current => Active as SidLibraryDesk;
         public static bool IsOpen => Current;
 
-        public enum Act { Wait, Card, Scan, Stamp, Hand, Sort, Find, Print }
+        public enum Act { Wait, Pick, Stamp, Hand, Sort }
 
         sealed class Step { public Act act; public int req; public bool done; public Image dot, row, check; public Text num, label; }
 
@@ -159,8 +151,8 @@ namespace SidneyHarbor.Game
             public void Sync() { if (!rt) return; rt.anchoredPosition = new Vector2(pos.x, -pos.y); rt.localRotation = Quaternion.Euler(0, 0, -rot); }
         }
 
-        /// <summary>A request in progress: its book on the desk (or on the holds shelf), stamped, scanned.</summary>
-        sealed class Job { public Request r; public Thing book; public bool onShelf, gone; public int mat; }
+        /// <summary>A request in progress: its book (or new card) on the desk.</summary>
+        sealed class Job { public Request r; public Thing book; public bool gone; public Vector2 spot; }
 
         RectTransform screen, stage, scene, clip;
         ArcPointer input;
@@ -176,33 +168,31 @@ namespace SidneyHarbor.Game
         Thing grabbed; Vector2 grabOffset, pressAt; float pressTime;
         float idle, wiggleClock, waitPoll, handClock;
         float waited, patience; int lostTime, lastStars, lastBonus, lastPay;
-        int perfectRun;
+        int perfectRun, fills;
         bool learning;
         int Stars => Mathf.Clamp(3 - lostTime, 1, 3);
 
-        Thing wand, stamp, card, stack, newCard, blank;
-        readonly Thing[] holds = new Thing[3];
-        readonly Text[] holdNames = new Text[3], holdTitles = new Text[3];
+        Thing stamp;
+        readonly Thing[] picks = new Thing[3];
+        readonly Book[] pickBook = new Book[3];
         RectTransform customerRt, bubbleRt, waitNote, coachRt, slipRt, handRt, nameRt, queueRt, moodRt, openBook;
-        Text bubbleT, nameT, queueT, coachT, waitT, moodT, screenTop, screenBig, screenLow, cardName;
-        Image portrait, cardPhoto;
+        Text bubbleT, nameT, queueT, coachT, waitT, moodT;
+        Image portrait;
         readonly Image[] moodStars = new Image[3];
         readonly List<GameObject> onCart = new List<GameObject>();
         readonly int[] cartCount = new int[3];
 
-        // the desk's fixed spots (stage px, centres)
-        static readonly Vector2 WandAt = new Vector2(1100, 700), CradleAt = new Vector2(1100, 770), StampAt = new Vector2(1245, 705),
-            PadAt = new Vector2(1245, 776), MonitorAt = new Vector2(1300, 466), PrinterAt = new Vector2(500, 640),
-            PrinterIn = new Vector2(500, 585), PrinterOut = new Vector2(500, 668), StackAt = new Vector2(500, 772),
-            CardAt = new Vector2(650, 745), OpenAt = new Vector2(862, 690), CartAt = new Vector2(1665, 702),
-            Handover = new Vector2(1652, 430), BellAt = new Vector2(1772, 468),
+        // the desk's fixed spots (stage px, centres): the book on the green blotter, the stamp beside it, the returns cart
+        // under the patron, the Staff picks shelf on the wall
+        static readonly Vector2 StampAt = new Vector2(1160, 694), PadAt = new Vector2(1160, 782), OpenAt = new Vector2(860, 702),
+            MatOne = new Vector2(860, 702), CartAt = new Vector2(1665, 702), Handover = new Vector2(1652, 430), BellAt = new Vector2(1772, 468),
             CustomerAt = new Vector2(1505, 40), PortraitAt = new Vector2(1655, 262);
-        static readonly Vector2[] Mats = { new Vector2(790, 690), new Vector2(935, 690) };
-        static readonly float[] HoldX = { 990, 1080, 1170 };
-        const float HoldBase = 330, HoldScale = 0.75f;
+        static readonly Vector2[] Mats = { new Vector2(785, 702), new Vector2(938, 702) };
+        static readonly float[] PickX = { 965, 1080, 1195 };
+        const float PickBase = 330, PickScale = 0.8f;
         static readonly float[] ShelfTop = { 642, 732, 820 };        // the returns cart's shelves, top to bottom
-        const float CartX0 = 1520, CartX1 = 1810, BookW = 120, BookH = 156;
-        static Vector2 HoldAt(int i) => new Vector2(HoldX[i], HoldBase - BookH * HoldScale / 2);
+        const float CartX0 = 1520, CartX1 = 1810, BookW = 132, BookH = 172, CardW = 180, CardH = 114;
+        static Vector2 PickAt(int i) => new Vector2(PickX[i], PickBase - BookH * PickScale / 2);
 
         // ================================================================== opening
         public static SidLibraryDesk Open()
@@ -254,6 +244,7 @@ namespace SidneyHarbor.Game
             stepDot = ArcUI.Panel(status.transform, SidUI.Hex("#3F6B5C"), 14, 9, 56, 56, SidUI.Circle, "Step");
             stepT = ArcUI.Txt(stepDot.transform, "", 28, ArcUI.Display, Color.white, TextAnchor.MiddleCenter, 0, 0, 56, 56);
             hintT = ArcUI.Fit(ArcUI.Txt(status.transform, "", 29, ArcUI.Bold, ArcUI.Ink, TextAnchor.MiddleLeft, 88, 0, SW - 80 - 88 - 380, 74, "Hint"), 16);
+            hintT.supportRichText = true;
             meterFill = ArcUI.Bar(status.transform, SW - 80 - 330, 26, 300, 22, SidUI.Hex("#3F6B5C"), 0, SidUI.Hex("#E3E9DE"));
         }
 
@@ -287,47 +278,23 @@ namespace SidneyHarbor.Game
             toast = new ArcToast(stage, 60);
 
             BuildCustomer();
-            ArcUI.Fit(ArcUI.Txt(scene, "Holds", 26, ArcUI.Display, SidUI.Hex("#FFF6E2"), TextAnchor.MiddleCenter, 1010, 108, 140, 42, "Holds"), 16);
+            ArcUI.Fit(ArcUI.Txt(scene, "Staff picks", 26, ArcUI.Display, SidUI.Hex("#FFF6E2"), TextAnchor.MiddleCenter, 984, 108, 192, 42, "Staff picks"), 16);
             ArcUI.Img(scene, SidLibraryDeskArt.Get("bell"), Color.white, 0, 0, 70, 56, false).rectTransform.CC(BellAt.x, BellAt.y, 70, 56).name = "Bell";
-            // the computer
-            ArcUI.Img(scene, SidLibraryDeskArt.Get("monitor"), Color.white, 0, 0, 240, 230, false).rectTransform.CC(MonitorAt.x, MonitorAt.y, 240, 230).name = "Monitor";
-            float sx = MonitorAt.x - 120 + 18, sy = MonitorAt.y - 115 + 16;
-            screenTop = ArcUI.Fit(ArcUI.Txt(scene, "", 20, ArcUI.Heavy, SidUI.Hex("#9FE3C9"), TextAnchor.MiddleCenter, sx + 6, sy + 8, 192, 30, "Screen top"), 12);
-            screenBig = ArcUI.Fit(ArcUI.Txt(scene, "", 34, ArcUI.Display, SidUI.Hex("#DDF7EC"), TextAnchor.MiddleCenter, sx + 6, sy + 38, 192, 56, "Screen big"), 16);
-            screenLow = ArcUI.Fit(ArcUI.Txt(scene, "", 19, ArcUI.Bold, SidUI.Hex("#9FE3C9"), TextAnchor.MiddleCenter, sx + 6, sy + 94, 192, 34, "Screen low"), 11);
-            // the card printer and its blank cards
-            ArcUI.Img(scene, SidLibraryDeskArt.Get("printer"), Color.white, 0, 0, 220, 150, false).rectTransform.CC(PrinterAt.x, PrinterAt.y, 220, 150).name = "Printer";
-            stack = Make("Blank cards", "card_stack", StackAt.x, StackAt.y, 150, 64, Rect.MinMaxRect(-76, -34, 76, 34));
-            // the wand in its cradle, the date stamp on its pad
-            ArcUI.Img(scene, SidLibraryDeskArt.Get("cradle"), Color.white, 0, 0, 100, 46, false).rectTransform.CC(CradleAt.x, CradleAt.y, 100, 46).name = "Cradle";
-            wand = Make("Scanner wand", "wand", WandAt.x, WandAt.y, 64, 150, Rect.MinMaxRect(-36, -76, 36, 76));
-            ArcUI.Img(scene, SidLibraryDeskArt.Get("stamp_pad"), Color.white, 0, 0, 120, 52, false).rectTransform.CC(PadAt.x, PadAt.y, 120, 52).name = "Stamp pad";
-            stamp = Make("Date stamp", "stamp", StampAt.x, StampAt.y, 80, 110, Rect.MinMaxRect(-42, -56, 42, 56));
-            // the returns cart: a name tag on each shelf, a book or two already on it
+            // the date stamp on its pad
+            ArcUI.Img(scene, SidLibraryDeskArt.Get("stamp_pad"), Color.white, 0, 0, 144, 62, false).rectTransform.CC(PadAt.x, PadAt.y, 144, 62).name = "Stamp pad";
+            stamp = Make("Date stamp", "stamp", StampAt.x, StampAt.y, 100, 138, Rect.MinMaxRect(-56, -72, 56, 104));
+            // the returns cart: a name tag on each shelf in its colour
             ArcUI.Img(scene, SidLibraryDeskArt.Get("cart"), Color.white, 0, 0, 290, 280, false).rectTransform.CC(CartAt.x, CartAt.y, 290, 280).name = "Cart";
             for (int i = 0; i < 3; i++)
             {
-                var tag = ArcUI.Panel(scene, GenreColor((Genre)i), 0, 0, 118, 30, SidUI.Pill, "Shelf " + GenreNames[i]);
-                tag.rectTransform.CC(CartX1 - 72, ShelfTop[i] - 22, 118, 30);
-                ArcUI.Fit(ArcUI.Txt(tag.transform, GenreNames[i], 17, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 4, 0, 110, 30), 11);
+                var tag = ArcUI.Panel(scene, GenreColor((Genre)i), 0, 0, 130, 32, SidUI.Pill, "Shelf " + GenreNames[i]);
+                tag.rectTransform.CC(CartX1 - 76, ShelfTop[i] - 22, 130, 32);
+                ArcUI.Fit(ArcUI.Txt(tag.transform, GenreNames[i], 18, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 4, 0, 122, 32), 11);
             }
-            // the patron's card (lending), and the card being printed
-            var cg = ArcUI.Box(scene, "Library card", 0, 0, 130, 82).CC(CardAt.x, CardAt.y, 130, 82);
-            var cimg = ArcUI.Img(cg, SidLibraryDeskArt.Get("card"), Color.white, 0, 0, 130, 82, false); cimg.name = "Art";
-            card = new Thing { name = "Library card", rt = cg, img = cimg, size = new Vector2(130, 82), hit = Rect.MinMaxRect(-66, -42, 66, 42), home = CardAt, pos = CardAt };
-            card.glow = Glow(cg, 160); card.glow.transform.SetAsFirstSibling();
-            ArcUI.Fit(ArcUI.Txt(cg, "SIDNEY LIBRARY", 11, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 1, 130, 18), 8);
-            var photo = ArcUI.Panel(cg, SidUI.Hex("#DCE7DE"), 9, 23, 38, 50, SidUI.Round, "Photo");
-            photo.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            cardPhoto = ArcUI.Img(photo.transform, null, Color.white, -6, 0, 50, 50, true); cardPhoto.name = "Face";
-            cardName = ArcUI.Fit(ArcUI.Txt(cg, "", 15, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleLeft, 54, 28, 72, 26, "Name"), 9);
-            cg.gameObject.SetActive(false);
             // the open book (stamping)
             openBook = ArcUI.Box(scene, "Open book", 0, 0, 300, 196).CC(OpenAt.x, OpenAt.y, 300, 196);
             ArcUI.Img(openBook, SidLibraryDeskArt.Get("book_open"), Color.white, 0, 0, 300, 196, false).name = "Art";
             openBook.gameObject.SetActive(false);
-            // the holds shelf: three books standing, their name slips up
-            for (int i = 0; i < 3; i++) holds[i] = MakeHold(i);
 
             // the library slip and Rowan's tips
             slipRt = ArcUI.Box(scene, "Slip", 24, 24, 330, 570);
@@ -340,30 +307,14 @@ namespace SidneyHarbor.Game
             else { var m = SidUI.Monogram(disc.transform, CoachName, 76, SidUI.SoftTint(CoachName)); m.rectTransform.CC(38, 38, 76, 76); }
             ArcUI.Txt(coachRt, CoachName.ToUpperInvariant() + "'S TIP", 18, ArcUI.Heavy, SidUI.Hex("#3F6B5C"), TextAnchor.MiddleLeft, 106, 22, 210, 28);
             ArcUI.Txt(coachRt, "Head librarian", 18, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleLeft, 106, 50, 210, 28);
-            coachT = ArcUI.Txt(coachRt, "", 21, ArcUI.Bold, ArcUI.Ink, TextAnchor.UpperLeft, 18, 104, 296, 110, "Tip");
-            coachT.lineSpacing = 0.95f;
+            coachT = ArcUI.Txt(coachRt, "", 22, ArcUI.Bold, ArcUI.Ink, TextAnchor.UpperLeft, 18, 104, 296, 110, "Tip");
+            coachT.lineSpacing = 0.95f; coachT.supportRichText = true;
             ArcUI.Fit(coachT, 14); coachT.verticalOverflow = VerticalWrapMode.Truncate;
             coachRt.gameObject.SetActive(false);
 
             handRt = ArcUI.Img(scene, SidLibraryDeskArt.Get("hand"), Color.white, 0, 0, 96, 122, true).rectTransform;
             handRt.name = "Hand"; handRt.pivot = new Vector2(30f / 110, 1 - 8f / 140); handRt.gameObject.SetActive(false);
             NoRays();
-        }
-
-        Thing MakeHold(int i)
-        {
-            var at = HoldAt(i);
-            float w = BookW * HoldScale, h = BookH * HoldScale;
-            var g = ArcUI.Box(scene, "Hold " + (i + 1), 0, 0, w, h + 30).CC(at.x, at.y - 15, w, h + 30);
-            g.pivot = new Vector2(0.5f, 0.5f);
-            var t = new Thing { name = "Hold " + (i + 1), rt = g, size = new Vector2(w, h + 30), hit = Rect.MinMaxRect(-w / 2, -(h + 30) / 2, w / 2, (h + 30) / 2), home = at + new Vector2(0, -15), pos = at + new Vector2(0, -15) };
-            t.glow = Glow(g, h * 1.3f);
-            var slip = ArcUI.Img(g, SidLibraryDeskArt.Get("slip"), Color.white, w / 2 - 32, 0, 64, 40, false); slip.name = "Slip";
-            holdNames[i] = ArcUI.Fit(ArcUI.Txt(g, "", 15, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleCenter, w / 2 - 30, 8, 60, 28, "Name"), 9);
-            t.img = ArcUI.Img(g, Books[i].Cover, Color.white, 0, 30, w, h, false); t.img.name = "Cover";
-            holdTitles[i] = ArcUI.Txt(g, "", 11, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleCenter, 13, 30 + 17, 64, 31, "Title");
-            ArcUI.Fit(holdTitles[i], 7); holdTitles[i].lineSpacing = 0.85f;
-            return t;
         }
 
         Thing Make(string name, string art, float cx, float cy, float w, float h, Rect hit)
@@ -386,29 +337,51 @@ namespace SidneyHarbor.Game
             return g;
         }
 
-        /// <summary>A book on the desk: its cover, the title on its label, its section's sticker.</summary>
-        Thing MakeBook(Book b, Vector2 at, float scale = 1)
+        /// <summary>A book: its cover, the title on its label, its section's sticker (k: its size, 1 = on the desk).</summary>
+        Thing MakeBook(Book b, Vector2 at, float k = 1)
         {
-            float w = BookW, h = BookH;
+            float w = BookW * k, h = BookH * k;
             var g = ArcUI.Box(scene, "Book " + b.title, 0, 0, w, h).CC(at.x, at.y, w, h);
             g.pivot = new Vector2(0.5f, 0.5f);
             var t = new Thing { name = b.title, rt = g, size = new Vector2(w, h), hit = Rect.MinMaxRect(-w / 2, -h / 2, w / 2, h / 2), home = at, pos = at };
             t.glow = Glow(g, h * 1.25f);
             t.img = ArcUI.Img(g, b.Cover, Color.white, 0, 0, w, h, false); t.img.name = "Cover";
-            Label(g, b, w);
-            g.localScale = Vector3.one * scale;
+            Label(g, b, w / 120f);
+            NoRays();
             return t;
         }
 
-        static void Label(RectTransform g, Book b, float w)
+        /// <summary>The label on a cover (the art's label sits at 16..104 x 22..66 of a 120 x 156 cover) and the section
+        /// sticker: a white disc with the section's colour, easy to spot on any cover.</summary>
+        static void Label(RectTransform g, Book b, float k)
         {
-            var tt = ArcUI.Txt(g, b.title, 15, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleCenter, 18, 24, 84, 40, "Title");
+            var tt = ArcUI.Txt(g, b.title, Mathf.RoundToInt(15 * k), ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleCenter, 18 * k, 24 * k, 84 * k, 40 * k, "Title");
             ArcUI.Fit(tt, 8); tt.lineSpacing = 0.85f;
-            // the section sticker: a white disc with the section's colour, easy to spot on any cover
-            var ring = ArcUI.Panel(g, Color.white, 0, 0, 40, 40, SidUI.Circle, "Sticker");
-            ring.rectTransform.CC(w - 24, 130, 40, 40);
+            float d = 44 * k;
+            var ring = ArcUI.Panel(g, Color.white, 0, 0, d, d, SidUI.Circle, "Sticker");
+            ring.rectTransform.CC(120 * k - 26 * k, 128 * k, d, d);
             var o = ring.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0.24f, 0.2f, 0.16f, 0.55f); o.effectDistance = new Vector2(1.5f, -1.5f);
-            ArcUI.Panel(ring.transform, GenreColor(b.genre), 6, 6, 28, 28, SidUI.Circle, "Colour");
+            ArcUI.Panel(ring.transform, GenreColor(b.genre), 6 * k, 6 * k, d - 12 * k, d - 12 * k, SidUI.Circle, "Colour");
+        }
+
+        /// <summary>A new member's library card with their name and photo, ready to be stamped.</summary>
+        Thing MakeCard(Vector2 at)
+        {
+            var g = ArcUI.Box(scene, "New card", 0, 0, CardW, CardH).CC(at.x, at.y, CardW, CardH);
+            g.pivot = new Vector2(0.5f, 0.5f);
+            var t = new Thing { name = "New card", rt = g, size = new Vector2(CardW, CardH), hit = Rect.MinMaxRect(-CardW / 2 - 6, -CardH / 2 - 6, CardW / 2 + 6, CardH / 2 + 6), home = at, pos = at };
+            t.glow = Glow(g, CardW * 1.2f);
+            var c = ArcUI.Box(g, "Card", 0, 0, 130, 82).CC(CardW / 2, CardH / 2, 130, 82);
+            c.localScale = Vector3.one * (CardW / 130);
+            t.img = ArcUI.Img(c, SidLibraryDeskArt.Get("card"), Color.white, 0, 0, 130, 82, false);
+            ArcUI.Fit(ArcUI.Txt(c, "SIDNEY LIBRARY", 11, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 1, 130, 18), 8);
+            var photo = ArcUI.Panel(c, SidUI.Hex("#DCE7DE"), 9, 23, 38, 50, SidUI.Round, "Photo");
+            photo.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var face = SidUI.Portrait(ticket.face);
+            var fi = ArcUI.Img(photo.transform, face, Color.white, -6, 0, 50, 50, true); fi.color = face ? Color.white : new Color(1, 1, 1, 0);
+            ArcUI.Fit(ArcUI.Txt(c, ticket.who, 15, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleLeft, 54, 28, 72, 26, "Name"), 9);
+            NoRays();
+            return t;
         }
 
         void BuildCustomer()
@@ -444,7 +417,7 @@ namespace SidneyHarbor.Game
         void Waiting()
         {
             ticket = null;
-            foreach (var j in jobs) if (j.book != null && j.book.rt && !j.onShelf) Destroy(j.book.rt.gameObject);
+            foreach (var j in jobs) if (j.book != null && j.book.rt) Destroy(j.book.rt.gameObject);
             jobs.Clear(); steps.Clear(); stepIndex = 0;
             busy = false; dragging = false; serving = false; grabbed = null;
             customerRt.gameObject.SetActive(false); nameRt.gameObject.SetActive(false); queueRt.gameObject.SetActive(false);
@@ -456,16 +429,9 @@ namespace SidneyHarbor.Game
             ArcUI.Txt(c.transform, "No one yet", 32, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 20, 300, 290, 50);
             ArcUI.Txt(c.transform, "The patron's library slip shows up here.", 22, ArcUI.Body, ArcUI.InkSoft, TextAnchor.UpperCenter, 30, 360, 270, 90);
             coachRt.gameObject.SetActive(false);
-            card.rt.gameObject.SetActive(false); card.pos = CardAt; card.Sync(); card.rt.localScale = Vector3.one;
-            var ccg = card.rt.GetComponent<CanvasGroup>(); if (ccg) ccg.alpha = 1;
-            if (newCard != null && newCard.rt) Destroy(newCard.rt.gameObject);
-            if (blank != null && blank.rt) Destroy(blank.rt.gameObject);
-            newCard = null; blank = null;
             openBook.gameObject.SetActive(false);
-            wand.pos = WandAt; wand.rot = 0; wand.Sync();
-            stamp.pos = StampAt; stamp.Sync();
-            FillHolds(null);
-            ScreenSay("Sidney Library", "Welcome!", "");
+            stamp.pos = StampAt; stamp.rot = 0; stamp.Sync();
+            FillPicks(null);
             if (stepDot) stepDot.color = SidUI.Hex("#3F6B5C");
             if (stepT) stepT.text = "";
             ArcUI.SetBar(meterFill, 0);
@@ -474,39 +440,22 @@ namespace SidneyHarbor.Game
             NoRays();
         }
 
-        /// <summary>The holds shelf: three books waiting with names on their slips (one of them the patron's, if they
-        /// came for a hold).</summary>
-        void FillHolds(Job mine)
+        /// <summary>The Staff picks shelf: one book of each colour, in a different order and choice each time (never a
+        /// book that is on the desk already).</summary>
+        void FillPicks(ICollection<Book> notThese)
         {
-            var names = ticket?.others ?? new[] { "Ruby", "Felix", "Clara" };
-            int mineSlot = mine != null ? (int)((ticket.serial + 1) % 3) : -1;
-            int o = 0;
-            var usedBooks = new HashSet<Book>(jobs.Select(j => j.r.book).Where(b => b != null));
+            fills++;
+            int turn = (int)((ticket?.serial ?? 0) + fills);
             for (int i = 0; i < 3; i++)
             {
-                var t = holds[i];
-                t.rt.gameObject.SetActive(true);
-                t.pos = t.home; t.Sync(); t.rt.localScale = Vector3.one;
-                var hcg = t.rt.GetComponent<CanvasGroup>(); if (hcg) hcg.alpha = 1;
-                if (i == mineSlot)
-                {
-                    t.img.sprite = mine.r.book.Cover; holdNames[i].text = ticket.who; holdTitles[i].text = mine.r.book.title;
-                    mine.book = t; mine.onShelf = true;
-                }
-                else
-                {
-                    var b = Books.Where(x => !usedBooks.Contains(x)).Skip(((int)(ticket?.serial ?? 0) + i * 2) % 5).FirstOrDefault() ?? Books[i];
-                    usedBooks.Add(b);
-                    t.img.sprite = b.Cover; holdNames[i].text = names[o++ % names.Length]; holdTitles[i].text = b.title;
-                }
+                if (picks[i] != null && picks[i].rt) Destroy(picks[i].rt.gameObject);
+                var g = (Genre)((i + turn) % 3);
+                var choice = Books.Where(x => x.genre == g && (notThese == null || !notThese.Contains(x))).ToArray();
+                var b = choice[(turn / 3 + i) % choice.Length];
+                pickBook[i] = b;
+                picks[i] = MakeBook(b, PickAt(i), PickScale);
+                picks[i].rt.SetSiblingIndex(openBook.GetSiblingIndex());
             }
-        }
-
-        void ScreenSay(string top, string big, string low)
-        {
-            if (screenTop) screenTop.text = top ?? "";
-            if (screenBig) screenBig.text = big ?? "";
-            if (screenLow) screenLow.text = low ?? "";
         }
 
         void Arrive(Ticket t)
@@ -515,27 +464,16 @@ namespace SidneyHarbor.Game
             idle = 0; wiggleClock = 0; handClock = 0;
             waited = 0; lostTime = 0;
             jobs.Clear(); steps.Clear(); stepIndex = 0;
-            // the steps, request by request (the patron's card is scanned once, for the first book they take home)
-            bool cardDone = false; int mat = 0;
             for (int i = 0; i < t.requests.Count; i++)
             {
                 var r = t.requests[i];
-                var j = new Job { r = r, mat = -1 };
+                var j = new Job { r = r, spot = t.requests.Count == 1 ? MatOne : Mats[Mathf.Min(i, 1)] };
                 jobs.Add(j);
                 switch (r.kind)
                 {
-                    case Kind.NewCard:
-                        Add(Act.Print, i); Add(Act.Hand, i); break;
-                    case Kind.Return:
-                        j.mat = mat++; Add(Act.Scan, i); Add(Act.Sort, i); break;
-                    case Kind.Hold:
-                        j.mat = mat++; Add(Act.Find, i);
-                        if (!cardDone) { Add(Act.Card, i); cardDone = true; }
-                        Add(Act.Scan, i); Add(Act.Stamp, i); Add(Act.Hand, i); break;
-                    default:
-                        j.mat = mat++;
-                        if (!cardDone) { Add(Act.Card, i); cardDone = true; }
-                        Add(Act.Scan, i); Add(Act.Stamp, i); Add(Act.Hand, i); break;
+                    case Kind.Return: Add(Act.Sort, i); break;
+                    case Kind.Suggest: Add(Act.Pick, i); Add(Act.Stamp, i); Add(Act.Hand, i); break;
+                    default: Add(Act.Stamp, i); Add(Act.Hand, i); break;      // borrowing, a new card
                 }
             }
             patience = PatienceFor(steps.Count);
@@ -550,24 +488,26 @@ namespace SidneyHarbor.Game
             nameT.text = t.who + (t.player ? " (player)" : "");
             StartCoroutine(SlideIn());
             SidAudio.Play("chime_soft", 0.5f, true);
-            // their card and books come onto the desk; a hold waits on the shelf
-            FillHolds(jobs.FirstOrDefault(j => j.r.kind == Kind.Hold));
-            if (steps.Any(s => s.act == Act.Card))
+            // the books they brought come onto the blotter; a new card is waiting there; a suggestion is up on the shelf
+            var brought = jobs.Where(j => j.r.book != null && j.r.kind != Kind.Suggest).Select(j => j.r.book).ToList();
+            if (brought.Any(b => pickBook.Contains(b))) FillPicks(brought);
+            for (int i = 0; i < jobs.Count; i++)
             {
-                card.rt.gameObject.SetActive(true);
-                cardName.text = t.who; cardPhoto.sprite = face; cardPhoto.color = face ? Color.white : new Color(1, 1, 1, 0);
-                card.pos = PortraitAt + new Vector2(0, 80); card.Sync();
-                StartCoroutine(Move(card, CardAt, 0, 0.45f));
-            }
-            foreach (var j in jobs)
-                if (j.mat >= 0 && j.r.kind != Kind.Hold)
+                var j = jobs[i];
+                if (j.r.kind == Kind.NewCard)
                 {
-                    j.book = MakeBook(j.r.book, PortraitAt + new Vector2(0, 80), 0.8f);
-                    j.book.home = Mats[Mathf.Min(j.mat, 1)];
-                    StartCoroutine(Slide(j.book, j.book.home, 0.5f, 0.1f + j.mat * 0.15f));
+                    j.book = MakeCard(j.spot);
+                    ArcFx.Pop(j.book.rt, 0.35f, 0.3f);
                 }
+                else if (j.r.kind != Kind.Suggest)
+                {
+                    j.book = MakeBook(j.r.book, PortraitAt + new Vector2(0, 80));
+                    j.book.rt.localScale = Vector3.one * 0.8f;
+                    j.book.home = j.spot;
+                    StartCoroutine(Slide(j.book, j.spot, 0.5f, 0.1f + i * 0.15f));
+                }
+            }
             BuildSlip();
-            ScreenSay("Next patron", t.who, t.requests.Count + (t.requests.Count == 1 ? " request" : " requests"));
             busy = true; Later(0.8f, () => { busy = false; Refresh(); });
             Refresh();
         }
@@ -576,18 +516,14 @@ namespace SidneyHarbor.Game
 
         static string Ask(Ticket t)
         {
-            if (t.requests.Count == 2)
-            {
-                var a = t.requests[0].kind; var b = t.requests[1].kind;
-                if (a == Kind.Return || b == Kind.Return) return "Hi! One to return, and one more thing, please.";
-                return "Hello! Two books today, please.";
-            }
-            switch (t.requests.Count == 0 ? Kind.Borrow : t.requests[0].kind)
+            if (t.requests.Count == 2) return t.requests.Any(r => r.kind == Kind.Return) ? "Hi! One to return, and one more thing, please." : "Hello! Two things today, please.";
+            var r = t.requests.Count == 0 ? null : t.requests[0];
+            switch (r?.kind ?? Kind.Borrow)
             {
                 case Kind.Return: return "Hi! I'm returning this one. Lovely read!";
-                case Kind.Renew: return "Could I keep this a little longer, please?";
-                case Kind.Hold: return "Hello! I think a book is waiting for me?";
                 case Kind.NewCard: return "Hi! Could I get a library card, please?";
+                case Kind.Suggest:
+                    return r.genre == Genre.Stories ? "Could you suggest a good story?" : r.genre == Genre.Crafts ? "Anything crafty you'd suggest?" : "Something about nature or the sea?";
                 default: return "Hello! I'd like to borrow this one, please.";
             }
         }
@@ -607,21 +543,18 @@ namespace SidneyHarbor.Game
 
         string StepLabel(Step s)
         {
-            var j = jobs[s.req]; var b = j.r.book;
+            var r = jobs[s.req].r;
             switch (s.act)
             {
-                case Act.Card: return "Scan " + ticket.who + "'s card";
-                case Act.Scan: return j.r.kind == Kind.Return ? "Scan it back in" : "Scan the book";
-                case Act.Stamp: return j.r.kind == Kind.Renew ? "Stamp: renewed" : "Stamp the due date";
-                case Act.Hand: return j.r.kind == Kind.NewCard ? "Hand over the card" : "Hand it over";
-                case Act.Sort: return "Shelve it: <color=" + GenreHex[(int)b.genre] + ">" + GenreNames[(int)b.genre] + "</color>";
-                case Act.Find: return "Find it on the holds shelf";
-                case Act.Print: return "Print a new card";
+                case Act.Pick: return "Pick a " + Tinted(r.genre, ColourWord(r.genre)) + " book";
+                case Act.Stamp: return r.kind == Kind.NewCard ? "Stamp the card" : "Stamp the due date";
+                case Act.Hand: return r.kind == Kind.NewCard ? "Hand over the card" : "Hand it over";
+                case Act.Sort: return "Shelve it: " + Tinted(r.genre, GenreNames[(int)r.genre]);
                 default: return "";
             }
         }
 
-        static string KindName(Kind k) => k == Kind.Borrow ? "Borrow" : k == Kind.Return ? "Return" : k == Kind.Renew ? "Renew" : k == Kind.Hold ? "Pick up a hold" : "New library card";
+        static string KindName(Kind k) => k == Kind.Borrow ? "Borrowing" : k == Kind.Return ? "Returning" : k == Kind.Suggest ? "A good read?" : "New library card";
 
         void BuildSlip()
         {
@@ -629,40 +562,60 @@ namespace SidneyHarbor.Game
             var c = ArcUI.CardPanel(slipRt, 0, 0, 330, 570);
             ArcUI.Panel(c.transform, SidUI.Hex("#3F6B5C"), 14, 12, 302, 10, SidUI.Pill, "Band");
             ArcUI.Fit(ArcUI.Txt(c.transform, ("Library slip for " + ticket.who).ToUpperInvariant(), 18, ArcUI.Heavy, ArcUI.A(ArcUI.InkSoft, 0.9f), TextAnchor.MiddleCenter, 20, 28, 290, 28), 12);
-            ArcUI.Fit(ArcUI.Txt(c.transform, ticket.requests.Count == 1 ? KindName(ticket.requests[0].kind) : "Two requests", 36, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 16, 56, 298, 50, "Title"), 20);
-            int heads = jobs.Count, rowsN = steps.Count;
-            float y = 116, head = 50, step = Mathf.Min(48, (552 - y - heads * head) / Mathf.Max(1, rowsN));
-            int si = 0;
-            for (int r = 0; r < jobs.Count; r++)
+            ArcUI.Fit(ArcUI.Txt(c.transform, ticket.requests.Count == 1 ? KindName(ticket.requests[0].kind) : "Two requests", 38, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 16, 56, 298, 52, "Title"), 20);
+            float y = 120, row = 58;
+            if (jobs.Count == 1)
             {
-                var j = jobs[r];
-                var hd = ArcUI.Panel(c.transform, SidUI.Hex("#F2F5EE"), 14, y, 302, head - 6, SidUI.RoundLg, "Request " + (r + 1));
-                if (j.r.book != null)
+                // one request: a big picture of it, then its steps
+                var r = jobs[0].r;
+                if (r.kind == Kind.Suggest)
                 {
-                    ArcUI.Img(hd.transform, j.r.book.Cover, Color.white, 8, 3, 30, 38, true).name = "Cover";
-                    var tx = ArcUI.Fit(ArcUI.Txt(hd.transform, "<b>" + KindName(j.r.kind) + "</b> · " + j.r.book.title, 17, ArcUI.Body, ArcUI.Ink, TextAnchor.MiddleLeft, 46, 0, 250, head - 6), 10);
+                    var ring = ArcUI.Panel(c.transform, Color.white, 0, 0, 120, 120, SidUI.Circle, "Sticker");
+                    ring.rectTransform.CC(165, 196, 120, 120);
+                    var o = ring.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0.24f, 0.2f, 0.16f, 0.4f); o.effectDistance = new Vector2(2, -2);
+                    ArcUI.Panel(ring.transform, GenreColor(r.genre), 14, 14, 92, 92, SidUI.Circle, "Colour");
+                    ArcUI.Icon(ring.transform, "heart", Color.white, 60, 60, 40);
+                    var tx = ArcUI.Fit(ArcUI.Txt(c.transform, "A " + Tinted(r.genre, GenreNames[(int)r.genre]) + " book", 24, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleCenter, 16, 266, 298, 40, "What"), 14);
                     tx.supportRichText = true;
+                }
+                else if (r.kind == Kind.NewCard)
+                {
+                    ArcUI.Img(c.transform, SidLibraryDeskArt.Get("card"), Color.white, 75, 140, 180, 114, true).name = "Card";
+                    ArcUI.Fit(ArcUI.Txt(c.transform, "For " + ticket.who, 24, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleCenter, 16, 266, 298, 40, "What"), 14);
                 }
                 else
                 {
-                    ArcUI.Img(hd.transform, SidLibraryDeskArt.Get("card"), Color.white, 6, 8, 40, 26, true).name = "Card";
-                    ArcUI.Fit(ArcUI.Txt(hd.transform, "New library card for " + ticket.who, 17, ArcUI.Bold, ArcUI.Ink, TextAnchor.MiddleLeft, 52, 0, 244, head - 6), 10);
+                    ArcUI.Img(c.transform, r.book.Cover, Color.white, 125, 124, 80, 104, true).name = "Cover";
+                    ArcUI.Fit(ArcUI.Txt(c.transform, r.book.title, 22, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleCenter, 16, 236, 298, 64, "What"), 14);
                 }
-                y += head;
-                for (; si < steps.Count && steps[si].req == r; si++)
+                y = 318;
+            }
+            int si = 0;
+            for (int q = 0; q < jobs.Count; q++)
+            {
+                var j = jobs[q];
+                if (jobs.Count > 1)
+                {
+                    var hd = ArcUI.Panel(c.transform, SidUI.Hex("#F2F5EE"), 14, y, 302, 48, SidUI.RoundLg, "Request " + (q + 1));
+                    string what = j.r.kind == Kind.NewCard ? "New card" : j.r.kind == Kind.Suggest ? "A " + GenreNames[(int)j.r.genre] + " book" : j.r.book.title;
+                    var tx = ArcUI.Fit(ArcUI.Txt(hd.transform, "<b>" + KindName(j.r.kind) + "</b> · " + what, 18, ArcUI.Body, ArcUI.Ink, TextAnchor.MiddleLeft, 14, 0, 280, 48), 10);
+                    tx.supportRichText = true;
+                    y += 54;
+                }
+                for (; si < steps.Count && steps[si].req == q; si++)
                 {
                     var s = steps[si];
-                    var row = ArcUI.Panel(c.transform, new Color(1, 1, 1, 0), 14, y, 302, step - 4, SidUI.RoundLg, "Step " + (si + 1));
-                    float dy = (step - 4 - 34) / 2;
-                    s.row = row;
-                    s.dot = ArcUI.Panel(row.transform, SidUI.Hex("#D8E0D4"), 18, dy, 34, 34, SidUI.Circle, "Dot");
-                    s.num = ArcUI.Txt(s.dot.transform, (si + 1).ToString(), 18, ArcUI.Display, Color.white, TextAnchor.MiddleCenter, 0, 0, 34, 34);
-                    s.check = ArcUI.Icon(s.dot.transform, "check", Color.white, 17, 17, 22); s.check.gameObject.SetActive(false);
-                    s.label = ArcUI.Fit(ArcUI.Txt(row.transform, StepLabel(s), 20, ArcUI.Bold, ArcUI.Ink, TextAnchor.MiddleLeft, 64, 0, 232, step - 4), 12);
+                    var rw = ArcUI.Panel(c.transform, new Color(1, 1, 1, 0), 14, y, 302, row - 6, SidUI.RoundLg, "Step " + (si + 1));
+                    float dy = (row - 6 - 36) / 2;
+                    s.row = rw;
+                    s.dot = ArcUI.Panel(rw.transform, SidUI.Hex("#D8E0D4"), 16, dy, 36, 36, SidUI.Circle, "Dot");
+                    s.num = ArcUI.Txt(s.dot.transform, (si + 1).ToString(), 19, ArcUI.Display, Color.white, TextAnchor.MiddleCenter, 0, 0, 36, 36);
+                    s.check = ArcUI.Icon(s.dot.transform, "check", Color.white, 18, 18, 22); s.check.gameObject.SetActive(false);
+                    s.label = ArcUI.Fit(ArcUI.Txt(rw.transform, StepLabel(s), 22, ArcUI.Bold, ArcUI.Ink, TextAnchor.MiddleLeft, 66, 0, 230, row - 6), 13);
                     s.label.supportRichText = true;
-                    y += step;
+                    y += row;
                 }
-                y += 4;
+                y += 6;
             }
             ArcFx.Pop(c, 0.3f);
             NoRays();
@@ -679,34 +632,30 @@ namespace SidneyHarbor.Game
         string HintFor(Act a)
         {
             var j = CurJob; string who = ticket != null ? ticket.who : "the patron";
-            string title = j?.r.book != null ? j.r.book.title : "";
+            if (j == null) return "";
+            var r = j.r; string title = r.book != null ? "\"" + r.book.title + "\"" : "the book";
             switch (a)
             {
-                case Act.Card: return "Scan " + who + "'s library card: drag the scanner wand onto it.";
-                case Act.Scan: return "Scan \"" + title + "\": drag the scanner wand onto the book." + (j.r.kind == Kind.Return ? " (It's being returned.)" : "");
-                case Act.Stamp: return j.r.kind == Kind.Renew ? "Tap the date stamp to stamp the new due date." : "Tap the date stamp to stamp the due date inside the book.";
-                case Act.Hand: return j.r.kind == Kind.NewCard ? "Hand " + who + " their new card: drag it to them." : "Hand \"" + title + "\" to " + who + ": drag it to them.";
-                case Act.Sort: return "Shelve it on the returns cart: drag it to the " + GenreNames[(int)j.r.book.genre] + " shelf (the " + ColourWord(j.r.book.genre) + " sticker).";
-                case Act.Find: return "Find the book with " + who + "'s name slip on the holds shelf, and bring it down.";
-                case Act.Print: return "Drag a blank card from the stack into the card printer.";
+                case Act.Pick: return who + " would like a " + Tinted(r.genre, GenreNames[(int)r.genre]) + " book: drag the one with the " + ColourWord(r.genre) + " sticker down from Staff picks.";
+                case Act.Stamp: return r.kind == Kind.NewCard ? "Tap the stamp to make " + who + "'s new card official." : "Tap the date stamp to stamp when " + title + " is due back.";
+                case Act.Hand: return r.kind == Kind.NewCard ? "Give " + who + " their new card: drag it up to them." : "Give " + title + " to " + who + ": drag it up to them.";
+                case Act.Sort: return "Put it on the returns cart: drag it to the " + Tinted(r.genre, GenreNames[(int)r.genre]) + " shelf, the same colour as its sticker.";
                 default: return "";
             }
         }
 
-        static string ColourWord(Genre g) => g == Genre.Stories ? "coral" : g == Genre.Crafts ? "green" : "blue";
-
         /// <summary>What Rowan says the first time each kind of step comes up.</summary>
         string Coach(Act a)
         {
+            var r = CurJob?.r;
             switch (a)
             {
-                case Act.Card: return "Hi, I'm Rowan! First, their library card: drag the scanner wand onto it. Beep! Their name comes up on the screen.";
-                case Act.Scan: return "Now the book: same trick, wand onto the cover. The computer knows what's going out and what's coming back.";
-                case Act.Stamp: return "Tap the date stamp: the book opens, and the date it's due back goes on the slip inside. Thunk!";
-                case Act.Hand: return "All done: drag it to the patron. Happy reading!";
-                case Act.Sort: return "Returned books go on the cart. See the sticker on the cover? Drag it to the shelf with the same colour.";
-                case Act.Find: return "A hold! Books waiting for patrons sit on the holds shelf with a name slip. Find theirs and drag it down.";
-                case Act.Print: return "A new member! Drag a blank card into the printer: it prints their name and photo.";
+                case Act.Pick: return "A suggestion! The sticker colour tells you the kind of book. Drag the matching one down from Staff picks.";
+                case Act.Stamp:
+                    return r != null && r.kind == Kind.NewCard ? "A new member! Tap the stamp to make their card official. Thunk!"
+                        : "Hi, I'm Rowan! Lending is easy: tap the date stamp and it marks when the book is due back. Thunk!";
+                case Act.Hand: return "Now drag it up to the patron. That's all there is to it. Happy reading!";
+                case Act.Sort: return "Returned books go on the cart. See the coloured sticker on the cover? Drag the book to the shelf with the same colour.";
                 default: return "";
             }
         }
@@ -762,12 +711,17 @@ namespace SidneyHarbor.Game
 
         IEnumerable<Thing> Pickables()
         {
-            if (newCard != null && newCard.rt && newCard.rt.gameObject.activeSelf) yield return newCard;
             foreach (var j in jobs) if (j.book != null && !j.gone && j.book.rt && j.book.rt.gameObject.activeSelf) yield return j.book;
-            foreach (var h in holds) if (h.rt.gameObject.activeSelf && !jobs.Any(j => j.book == h)) yield return h;
-            yield return wand; yield return stamp;
-            if (card.rt.gameObject.activeSelf) yield return card;
-            yield return stack;
+            foreach (var p in picks) if (p != null && p.rt) yield return p;
+            yield return stamp;
+        }
+
+        /// <summary>The Staff picks slot with the colour the current suggestion wants (-1: none).</summary>
+        int RightPick()
+        {
+            var j = CurJob; if (j == null) return -1;
+            for (int i = 0; i < 3; i++) if (picks[i] != null && pickBook[i] != null && pickBook[i].genre == j.r.genre) return i;
+            return -1;
         }
 
         /// <summary>The thing the next step is done with.</summary>
@@ -776,11 +730,9 @@ namespace SidneyHarbor.Game
             var j = CurJob;
             switch (Doing())
             {
-                case Act.Card: case Act.Scan: return wand;
+                case Act.Pick: { int i = RightPick(); return i >= 0 ? picks[i] : null; }
                 case Act.Stamp: return stamp;
-                case Act.Hand: return j.r.kind == Kind.NewCard ? newCard : j.book;
-                case Act.Sort: case Act.Find: return j.book;
-                case Act.Print: return stack;
+                case Act.Hand: case Act.Sort: return j.book;
                 default: return null;
             }
         }
@@ -791,17 +743,13 @@ namespace SidneyHarbor.Game
             var j = CurJob;
             switch (Doing())
             {
-                case Act.Card: return card.pos + new Vector2(0, -WandHead.y);
-                case Act.Scan: return j.book.pos + new Vector2(0, -WandHead.y);
+                case Act.Pick: return j.spot;
                 case Act.Hand: return Handover;
-                case Act.Sort: return ShelfSpot((int)j.r.book.genre);
-                case Act.Find: return Mats[Mathf.Min(j.mat, 1)];
-                case Act.Print: return PrinterIn;
+                case Act.Sort: return ShelfSpot((int)j.r.genre);
                 default: return null;
             }
         }
 
-        static readonly Vector2 WandHead = new Vector2(0, -56);     // the wand's red window, from its centre
         static Vector2 ShelfSpot(int shelf) => new Vector2(CartX0 + 70, ShelfTop[shelf] - 52);
         static int ShelfAt(Vector2 p)
         {
@@ -821,52 +769,33 @@ namespace SidneyHarbor.Game
             pressed = true; pressAt = p; pressTime = Time.unscaledTime;
             if (hit == null)
             {
-                // a tap on a cart shelf puts the returned book there
+                // a tap on a cart shelf puts the returned book there; a tap on the patron hands it over
                 if (a == Act.Sort && shelf >= 0) { TrySort(shelf); return; }
                 if (a == Act.Hand && Vector2.Distance(p, PortraitAt) < 120) { StartCoroutine(HandOver()); return; }
                 return;
             }
+            int pick = Array.IndexOf(picks, hit);
             switch (a)
             {
-                case Act.Card:
-                    if (hit == wand) { Grab(wand, p); return; }
-                    if (hit == card) { StartCoroutine(Scan(card)); return; }
-                    break;
-                case Act.Scan:
-                    if (hit == wand) { Grab(wand, p); return; }
-                    if (hit == j.book) { StartCoroutine(Scan(j.book)); return; }
+                case Act.Pick:
+                    if (pick >= 0)
+                    {
+                        if (pickBook[pick].genre == j.r.genre) { Grab(hit, p); return; }
+                        var g = pickBook[pick].genre;
+                        Nudge(hit, "That's a " + GenreNames[(int)g] + " book (" + ColourWord(g) + " sticker). " + ticket.who + " would like " + GenreNames[(int)j.r.genre] + ": the " + ColourWord(j.r.genre) + " one.");
+                        return;
+                    }
                     break;
                 case Act.Stamp:
                     if (hit == stamp || hit == j.book) { StartCoroutine(Stamp(j)); return; }
                     break;
                 case Act.Hand:
-                    var give = j.r.kind == Kind.NewCard ? newCard : j.book;
-                    if (hit == give) { Grab(give, p); return; }
-                    break;
                 case Act.Sort:
                     if (hit == j.book) { Grab(j.book, p); return; }
                     break;
-                case Act.Find:
-                    if (hit == j.book) { Grab(j.book, p); return; }
-                    int hi = Array.IndexOf(holds, hit);
-                    if (hi >= 0) { Nudge(hit, "That one's for " + holdNames[hi].text + ". Look for " + ticket.who + "'s name."); return; }
-                    break;
-                case Act.Print:
-                    if (hit == stack) { blank = MakeBlank(); Grab(blank, p); return; }
-                    break;
             }
+            if (pick >= 0 && a != Act.Pick) { Nudge(hit, "Those are the Staff picks, for when someone asks for a suggestion."); return; }
             Nudge(hit, null);
-        }
-
-        Thing MakeBlank()
-        {
-            var g = ArcUI.Box(scene, "Blank card", 0, 0, 130, 82).CC(StackAt.x, StackAt.y - 20, 130, 82);
-            g.pivot = new Vector2(0.5f, 0.5f);
-            var t = new Thing { name = "Blank card", rt = g, size = new Vector2(130, 82), hit = Rect.MinMaxRect(-66, -42, 66, 42), home = StackAt + new Vector2(0, -20), pos = StackAt + new Vector2(0, -20) };
-            t.glow = Glow(g, 150);
-            t.img = ArcUI.Img(g, SidLibraryDeskArt.Get("card_blank"), Color.white, 0, 0, 130, 82, false);
-            NoRays();
-            return t;
         }
 
         void Grab(Thing t, Vector2 p)
@@ -874,7 +803,6 @@ namespace SidneyHarbor.Game
             grabbed = t; grabOffset = p - t.pos;
             dragging = true;
             t.rt.SetAsLastSibling(); handRt.SetAsLastSibling();
-            if (t.rt.localScale.x < 0.99f) t.rt.localScale = Vector3.one;
             t.rt.localScale = Vector3.one * 1.06f;
             SidAudio.Play("pickup", 0.45f, true);
         }
@@ -885,12 +813,14 @@ namespace SidneyHarbor.Game
             var a = Doing();
             if (say != null) toast.Hint(say);
             else if (a == Act.Wait) return;
-            else toast.Hint("Not that one yet. " + HintFor(a));
+            else toast.Hint("Not that one yet. " + StripTags(HintFor(a)));
             if (wrong != null) ArcFx.Shake(wrong.rt, 0.3f);
             SidAudio.Play("bonk", 0.25f, true);
             idle = Mathf.Max(idle, 6.5f);
             wiggleClock = 0;
         }
+
+        static string StripTags(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", "<[^>]+>", "");
 
         void PointerFrame()
         {
@@ -899,18 +829,6 @@ namespace SidneyHarbor.Game
             {
                 grabbed.pos = new Vector2(Mathf.Clamp(m.x - grabOffset.x, 40, W - 40), Mathf.Clamp(m.y - grabOffset.y, 60, H - 40));
                 grabbed.Sync();
-                // the wand's window over the card or the book: beep
-                if (grabbed == wand)
-                {
-                    var target = Doing() == Act.Card ? card : CurJob?.book;
-                    var head = wand.pos + WandHead;
-                    if (target != null && Rect.MinMaxRect(target.hit.xMin - 14, target.hit.yMin - 14, target.hit.xMax + 14, target.hit.yMax + 14).Contains(head - target.pos))
-                    {
-                        dragging = false; pressed = false; wand.rt.localScale = Vector3.one; grabbed = null;
-                        StartCoroutine(Scanned(target));
-                        return;
-                    }
-                }
                 if (!Held) Release(m);
             }
             else if (pressed && !Held) pressed = false;
@@ -923,14 +841,13 @@ namespace SidneyHarbor.Game
             t.rt.localScale = Vector3.one;
             bool click = Vector2.Distance(m, pressAt) < 12 && Time.unscaledTime - pressTime < 0.6f;
             var a = Doing(); var j = CurJob;
-            if (t == wand)
-            {
-                if (click) { StartCoroutine(Scan(a == Act.Card ? card : j.book)); return; }
-                StartCoroutine(Back(wand, WandAt, a == Act.Card ? "Wave the wand right over the card." : "Wave the wand right over the book."));
-                return;
-            }
             switch (a)
             {
+                case Act.Pick:
+                    int slot = Array.IndexOf(picks, t);
+                    if (slot >= 0 && (click || t.pos.y > PickBase + 50)) { StartCoroutine(BringDown(j, slot)); return; }
+                    StartCoroutine(Back(t, t.home, "Bring it down onto the desk."));
+                    return;
                 case Act.Hand:
                     if (click || Vector2.Distance(t.pos, Handover) < 190) { StartCoroutine(HandOver()); return; }
                     StartCoroutine(Back(t, t.home, "Drag it up to " + ticket.who + ", over the ledge."));
@@ -938,16 +855,8 @@ namespace SidneyHarbor.Game
                 case Act.Sort:
                     int shelf = ShelfAt(t.pos);
                     if (shelf >= 0) { TrySort(shelf); return; }
-                    if (click) { toast.Hint("Drag it to the shelf with the " + ColourWord(j.r.book.genre) + " tag, or tap that shelf."); return; }
+                    if (click) { toast.Hint("Drag it to the shelf with the " + ColourWord(j.r.genre) + " tag, or tap that shelf."); return; }
                     StartCoroutine(Back(t, t.home, "Drop it on a shelf of the returns cart."));
-                    return;
-                case Act.Find:
-                    if (click || t.pos.y > HoldBase + 60) { StartCoroutine(BringDown(j)); return; }
-                    StartCoroutine(Back(t, t.home, "Bring it down onto the desk."));
-                    return;
-                case Act.Print:
-                    if (click || Vector2.Distance(t.pos, PrinterIn) < 120) { StartCoroutine(Print()); return; }
-                    StartCoroutine(Back(t, t.home, "Feed it into the slot on top of the printer."));
                     return;
             }
         }
@@ -958,63 +867,73 @@ namespace SidneyHarbor.Game
             if (say != null) toast.Hint(say);
             SidAudio.Play("place", 0.35f, true);
             yield return Move(t, to, 0, 0.28f);
-            if (t == blank) { Destroy(t.rt.gameObject); blank = null; }
             busy = false;
         }
 
         // ================================================================== the actions
-        /// <summary>A click on the wand (or on the card or book): the wand goes over it by itself.</summary>
-        IEnumerator Scan(Thing target)
+        /// <summary>The suggestion comes down from Staff picks onto the blotter (a desk book from now on).</summary>
+        IEnumerator BringDown(Job j, int slot)
         {
             busy = true;
-            wand.rt.SetAsLastSibling(); handRt.SetAsLastSibling();
-            yield return Move(wand, target.pos - WandHead + new Vector2(0, -10), -14, 0.3f);
-            yield return Scanned(target);
-        }
-
-        IEnumerator Scanned(Thing target)
-        {
-            busy = true;
-            var a = Doing(); var j = CurJob;
-            SidAudio.Play("beep", 0.55f, true);
-            Bump(target.rt, 1.06f);
-            Sparkle(target.pos + new Vector2(0, -20), 40, 5);
-            if (a == Act.Card) ScreenSay("Patron", ticket.who, "Card OK ✓");
-            else
-            {
-                var r = j.r;
-                ScreenSay(r.kind == Kind.Return ? "Returned" : r.kind == Kind.Renew ? "Renewing" : r.kind == Kind.Hold ? "Hold for " + ticket.who : "Lending", Short(r.book.title),
-                    r.kind == Kind.Return ? "Thank you! ✓" : "Due back in 2 weeks");
-            }
-            yield return Wait(0.15f);
-            yield return Move(wand, WandAt, 0, 0.3f);
+            var shelfBook = picks[slot]; var b = pickBook[slot];
+            picks[slot] = null; pickBook[slot] = null;
+            var from = shelfBook.pos;
+            Destroy(shelfBook.rt.gameObject);
+            SidAudio.Play("pickup", 0.5f, true);
+            var desk = MakeBook(b, from);
+            desk.rt.localScale = Vector3.one * PickScale;
+            desk.home = j.spot;
+            desk.rt.SetAsLastSibling(); handRt.SetAsLastSibling();
+            j.r.book = b; j.book = desk;
+            yield return Slide(desk, j.spot, 0.4f, 0);
+            Bump(desk.rt, 1.08f);
+            Sparkle(j.spot, 60, 5);
+            toast.Good("\"" + b.title + "\": a lovely pick!");
+            NoRays();
             busy = false;
             Done();
         }
-
-        static string Short(string t) => t.Length > 22 && t.StartsWith("The ") ? t.Substring(4) : t;
 
         IEnumerator Stamp(Job j)
         {
             busy = true;
             var b = j.book;
+            stamp.rt.SetAsLastSibling();
+            if (j.r.kind == Kind.NewCard)
+            {
+                // the card is stamped where it lies
+                yield return Move(stamp, b.pos + new Vector2(10, -120), 0, 0.3f);
+                yield return Move(stamp, b.pos + new Vector2(10, -60), 0, 0.09f);
+                SidAudio.Play("stamp", 0.8f, true);
+                var mk = ArcUI.Panel(b.rt, new Color(1, 1, 1, 0), 0, 0, 96, 34, SidUI.Round, "Mark");
+                mk.rectTransform.CC(CardW - 60, CardH - 26, 96, 34); mk.rectTransform.localRotation = Quaternion.Euler(0, 0, 8);
+                var ko = mk.gameObject.AddComponent<Outline>(); ko.effectColor = SidUI.Hex("#C2453A"); ko.effectDistance = new Vector2(2, -2);
+                ArcUI.Fit(ArcUI.Txt(mk.transform, "MEMBER", 18, ArcUI.Heavy, SidUI.Hex("#C2453A"), TextAnchor.MiddleCenter, 2, 0, 92, 34), 10);
+                Bump(b.rt, 1.06f);
+                NoRays();
+                yield return Wait(0.15f);
+                yield return Move(stamp, stamp.home, 0, 0.3f);
+                toast.Good("Welcome to the library, " + ticket.who + "!");
+                busy = false;
+                Done();
+                yield break;
+            }
             // the book opens on the blotter
             b.rt.gameObject.SetActive(false);
-            openBook.gameObject.SetActive(true); openBook.SetAsLastSibling();
+            openBook.gameObject.SetActive(true); openBook.SetAsLastSibling(); stamp.rt.SetAsLastSibling();
             foreach (Transform ch in openBook) if (ch.name == "Mark") Destroy(ch.gameObject);
             SidAudio.Play("paper", 0.5f, true);
             openBook.localScale = new Vector3(0.4f, 1, 1);
             for (float e = 0, secs = 0.25f; e < secs; e += Dt) { openBook.localScale = new Vector3(Mathf.Lerp(0.4f, 1, e / secs), 1, 1); yield return null; }
             openBook.localScale = Vector3.one;
             var slip = OpenAt + new Vector2(80, 0);
-            stamp.rt.SetAsLastSibling();
-            yield return Move(stamp, slip + new Vector2(0, -110), 0, 0.3f);
-            yield return Move(stamp, slip + new Vector2(0, -50), 0, 0.09f);
+            yield return Move(stamp, slip + new Vector2(0, -120), 0, 0.3f);
+            yield return Move(stamp, slip + new Vector2(0, -58), 0, 0.09f);
             SidAudio.Play("stamp", 0.8f, true);
             var mark = ArcUI.Panel(openBook, new Color(1, 1, 1, 0), 0, 0, 104, 50, SidUI.Round, "Mark");
             mark.rectTransform.CC(230, 112, 104, 50); mark.rectTransform.localRotation = Quaternion.Euler(0, 0, 8);
             var mo = mark.gameObject.AddComponent<Outline>(); mo.effectColor = SidUI.Hex("#C2453A"); mo.effectDistance = new Vector2(2, -2);
-            ArcUI.Fit(ArcUI.Txt(mark.transform, j.r.kind == Kind.Renew ? "RENEWED\n2 MORE WEEKS" : "DUE BACK\nIN 2 WEEKS", 15, ArcUI.Heavy, SidUI.Hex("#C2453A"), TextAnchor.MiddleCenter, 2, 0, 100, 50), 9);
+            ArcUI.Fit(ArcUI.Txt(mark.transform, "DUE BACK\nIN 2 WEEKS", 15, ArcUI.Heavy, SidUI.Hex("#C2453A"), TextAnchor.MiddleCenter, 2, 0, 100, 50), 9);
             Bump(openBook, 1.04f);
             NoRays();
             yield return Wait(0.15f);
@@ -1025,33 +944,7 @@ namespace SidneyHarbor.Game
             openBook.gameObject.SetActive(false);
             b.rt.gameObject.SetActive(true);
             Bump(b.rt, 1.06f);
-            toast.Good(j.r.kind == Kind.Renew ? "Renewed for two more weeks!" : "Due back in two weeks!");
-            busy = false;
-            Done();
-        }
-
-        IEnumerator BringDown(Job j)
-        {
-            busy = true;
-            var b = j.book;
-            Learn(Act.Find);
-            SidAudio.Play("pickup", 0.5f, true);
-            // off the shelf: it's a desk book from now on (full size, its title on its label)
-            var to = Mats[Mathf.Min(j.mat, 1)];
-            Vector2 a = b.pos; float s0 = b.rt.localScale.x;
-            for (float e = 0, secs = 0.4f; e < secs; e += Dt)
-            {
-                float k = 1 - Mathf.Pow(1 - e / secs, 3);
-                b.pos = Vector2.Lerp(a, to, k); b.Sync();
-                yield return null;
-            }
-            b.rt.gameObject.SetActive(false);
-            var desk = MakeBook(j.r.book, to);
-            desk.rt.SetAsLastSibling();
-            j.book = desk; j.onShelf = false;
-            Bump(desk.rt, 1.08f);
-            toast.Good("Found " + ticket.who + "'s book!");
-            NoRays();
+            toast.Good("Due back in two weeks!");
             busy = false;
             Done();
         }
@@ -1059,10 +952,10 @@ namespace SidneyHarbor.Game
         void TrySort(int shelf)
         {
             var j = CurJob; var b = j.book;
-            int want = (int)j.r.book.genre;
+            int want = (int)j.r.genre;
             if (shelf != want)
             {
-                toast.Hint("That's the " + GenreNames[shelf] + " shelf. This one has a " + ColourWord(j.r.book.genre) + " sticker: " + GenreNames[want] + ".");
+                toast.Hint("That's the " + GenreNames[shelf] + " shelf. This book has a " + ColourWord(j.r.genre) + " sticker: " + GenreNames[want] + ".");
                 ArcFx.Shake(b.rt, 0.3f);
                 SidAudio.Play("bonk", 0.25f, true);
                 if (b.pos != b.home) StartCoroutine(Back(b, b.home, null));
@@ -1081,7 +974,7 @@ namespace SidneyHarbor.Game
             b.rt.gameObject.SetActive(false);
             var sp = ArcUI.Img(scene, SidLibraryDeskArt.Get("spine"), SidUI.Hex(j.r.book.hex), 0, 0, 24, 96, false);
             sp.rectTransform.CC(at.x, at.y, 24, 96); sp.name = "On cart " + j.r.book.title;
-            var dot = ArcUI.Panel(sp.transform, GenreColor(j.r.book.genre), 0, 0, 14, 14, SidUI.Circle, "Sticker");
+            var dot = ArcUI.Panel(sp.transform, GenreColor(j.r.genre), 0, 0, 14, 14, SidUI.Circle, "Sticker");
             dot.rectTransform.CC(12, 74, 14, 14);
             onCart.Add(sp.gameObject);
             cartCount[shelf] = (cartCount[shelf] + 1) % 5;
@@ -1094,51 +987,11 @@ namespace SidneyHarbor.Game
             Done();
         }
 
-        IEnumerator Print()
-        {
-            busy = true;
-            var bl = blank; blank = null;
-            yield return Move(bl, PrinterIn + new Vector2(0, -20), 0, 0.2f);
-            for (float e = 0, secs = 0.3f; e < secs; e += Dt)
-            {
-                float k = e / secs;
-                bl.pos = PrinterIn + new Vector2(0, -20 + 40 * k); bl.rt.localScale = new Vector3(1, 1 - k, 1); bl.Sync();
-                yield return null;
-            }
-            Destroy(bl.rt.gameObject);
-            SidAudio.Play("pour", 0.25f, true);
-            ArcFx.Shake(scene.Find("Printer"), 0.6f);
-            ScreenSay("New member", ticket.who, "Printing card…");
-            yield return Wait(0.7f);
-            // out comes their card: name and photo
-            var g = ArcUI.Box(scene, "New card", 0, 0, 130, 82).CC(PrinterOut.x, PrinterOut.y, 130, 82);
-            g.pivot = new Vector2(0.5f, 0.5f);
-            var t = new Thing { name = "New card", rt = g, size = new Vector2(130, 82), hit = Rect.MinMaxRect(-66, -42, 66, 42), home = CardAt, pos = PrinterOut };
-            t.glow = Glow(g, 160);
-            t.img = ArcUI.Img(g, SidLibraryDeskArt.Get("card"), Color.white, 0, 0, 130, 82, false);
-            ArcUI.Fit(ArcUI.Txt(g, "SIDNEY LIBRARY", 11, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 1, 130, 18), 8);
-            var photo = ArcUI.Panel(g, SidUI.Hex("#DCE7DE"), 9, 23, 38, 50, SidUI.Round, "Photo");
-            photo.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            var face = SidUI.Portrait(ticket.face);
-            var fi = ArcUI.Img(photo.transform, face, Color.white, -6, 0, 50, 50, true); fi.color = face ? Color.white : new Color(1, 1, 1, 0);
-            ArcUI.Fit(ArcUI.Txt(g, ticket.who, 15, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleLeft, 54, 28, 72, 26, "Name"), 9);
-            newCard = t;
-            t.Sync(); g.SetAsLastSibling();
-            NoRays();
-            yield return Move(t, CardAt, 0, 0.45f);
-            SidAudio.Play("success", 0.4f, true);
-            Sparkle(CardAt, 50, 6);
-            toast.Good(ticket.who + "'s very own library card!");
-            ScreenSay("New member", ticket.who, "Welcome! ✓");
-            busy = false;
-            Done();
-        }
-
         IEnumerator HandOver()
         {
             busy = true;
             var j = CurJob;
-            var t = j.r.kind == Kind.NewCard ? newCard : j.book;
+            var t = j.book;
             t.rt.SetAsLastSibling();
             Vector2 a = t.pos;
             for (float e = 0, secs = 0.35f; e < secs; e += Dt)
@@ -1250,7 +1103,6 @@ namespace SidneyHarbor.Game
             bubbleT.text = say; Bump(bubbleRt); Bump(customerRt, 1.08f);
             moodRt.gameObject.SetActive(false); queueRt.gameObject.SetActive(false);
             SidAudio.Play("success", 0.6f, true);
-            ScreenSay("Thank you!", ticket.who, "Happy reading!");
             var starRow = ArcUI.Stars(scene, stars, 3, PortraitAt.x, PortraitAt.y + 92, 54, true);
             for (int i = 0; i < stars; i++) Later(0.5f + i * 0.28f, () => SidAudio.Play("pop", 0.5f, true));
             for (int i = 0; i < 5; i++)
@@ -1322,11 +1174,11 @@ namespace SidneyHarbor.Game
         IEnumerable<Thing> GuideThings()
         {
             foreach (var j in jobs) yield return j.book;
-            foreach (var h in holds) yield return h;
-            yield return wand; yield return stamp; yield return stack; yield return card; yield return newCard;
+            foreach (var p in picks) yield return p;
+            yield return stamp;
         }
 
-        static void SetA(Image i, float a) { var c = i.color; c.a = a; i.color = c; }
+        static void SetA(Image i, float a) { if (!i) return; var c = i.color; c.a = a; i.color = c; }
 
         void Patience(float dt)
         {
@@ -1401,7 +1253,7 @@ namespace SidneyHarbor.Game
         }
 
         // ================================================================== cards
-        /// <summary>How the desk works: the kinds of requests.  The first visit opens with it.</summary>
+        /// <summary>How the desk works: the three kinds of visit and the sticker colours.  The first visit opens with it.</summary>
         void ShowGuideCard(bool welcome)
         {
             CloseModal();
@@ -1414,25 +1266,31 @@ namespace SidneyHarbor.Game
             if (face) ArcUI.Img(disc.transform, face, Color.white, 0, 0, 110, 110, true);
             else { var m = SidUI.Monogram(disc.transform, CoachName, 110, SidUI.SoftTint(CoachName)); m.rectTransform.CC(55, 55, 110, 110); }
             ArcUI.Fit(ArcUI.Txt(card, welcome ? "Welcome to the front desk!" : "How the front desk works", 52, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleLeft, 186, 36, w - 240, 70, "Title"), 26);
-            ArcUI.Fit(ArcUI.Txt(card, welcome ? "Hi, I'm Rowan, the head librarian! Patrons come to the desk to borrow, return and renew books, pick up holds and get library cards. The slip on the left shows each step. Quick, happy visits earn a bonus!"
-                : "The slip on the left lists each step and lights the next one. Quick, happy visits earn 3 stars and the library's best bonus.", 25, ArcUI.Body, ArcUI.InkSoft, TextAnchor.UpperLeft, 186, 100, w - 240, 80), 16);
-            float cw = 320, gap = 26, x0 = (w - 4 * cw - 3 * gap) / 2;
-            var cols = new (string title, string body, string art, Color c)[]
+            ArcUI.Fit(ArcUI.Txt(card, welcome ? "Hi, I'm Rowan, the head librarian! Patrons come to borrow a book, bring one back, or ask you for a good read. I'll show you each step the first time. Quick, happy visits earn a bonus!"
+                : "The slip on the left shows what the patron wants and lights the next step. Quick, happy visits earn 3 stars and the library's best bonus.", 25, ArcUI.Body, ArcUI.InkSoft, TextAnchor.UpperLeft, 186, 100, w - 240, 80), 16);
+            float cw = 430, gap = 30, x0 = (w - 3 * cw - 2 * gap) / 2;
+            var cols = new (string title, string body, Sprite art, Color c)[]
             {
-                ("Borrow & renew", "Scan their card and the book with the wand, tap the date stamp, then hand the book over.", "wand", SidUI.Hex("#3F6B5C")),
-                ("Returns", "Scan the book in, then put it on the returns cart: the shelf with the same colour as its sticker.", "cart", SidUI.Hex("#E98B73")),
-                ("Holds", "A book waiting for them sits on the holds shelf with their name on a slip. Find it and bring it down.", "slip", SidUI.Hex("#F2C46D")),
-                ("Library cards", "New members: drag a blank card into the printer, then hand them their very own card.", "card", SidUI.Hex("#6FA3D1")),
+                ("Borrowing", "Tap the date stamp, then hand the book over. That's it!", SidLibraryDeskArt.Get("stamp"), SidUI.Hex("#3F6B5C")),
+                ("Returns", "Put the book on the cart, on the shelf with the same colour as its sticker.", SidLibraryDeskArt.Get("cart"), SidUI.Hex("#E98B73")),
+                ("A good read?", "Someone asks for a kind of book: bring down the one with that colour from Staff picks, then stamp it and hand it over.", SidLibraryDeskArt.Get("book_cat"), SidUI.Hex("#6FA3D1")),
             };
             for (int i = 0; i < cols.Length; i++)
             {
                 var d = cols[i]; float x = x0 + i * (cw + gap);
-                var col = ArcUI.Panel(card, SidUI.Hex("#F2F5EE"), x, 196, cw, 452, SidUI.RoundLg, "Kind " + i);
+                var col = ArcUI.Panel(card, SidUI.Hex("#F2F5EE"), x, 196, cw, 380, SidUI.RoundLg, "Kind " + i);
                 ArcUI.Panel(col.transform, d.c, 0, 0, cw, 12, SidUI.Round, "Band");
-                ArcUI.Img(col.transform, SidLibraryDeskArt.Get(d.art), Color.white, cw / 2 - 70, 36, 140, 120, true);
-                ArcUI.Fit(ArcUI.Txt(col.transform, d.title, 32, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 16, 170, cw - 32, 56), 18);
-                ArcUI.Fit(ArcUI.Txt(col.transform, d.body, 23, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.UpperLeft, 26, 236, cw - 52, 200), 14);
+                ArcUI.Img(col.transform, d.art, Color.white, cw / 2 - 65, 34, 130, 120, true);
+                ArcUI.Fit(ArcUI.Txt(col.transform, d.title, 34, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 16, 166, cw - 32, 56), 18);
+                ArcUI.Fit(ArcUI.Txt(col.transform, d.body, 24, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.UpperCenter, 30, 230, cw - 60, 140), 14);
                 ArcFx.Pop(col, 0.3f, 0.08f + i * 0.08f);
+            }
+            // the sticker colours, the one thing to remember
+            ArcUI.Txt(card, "Sticker colours:", 24, ArcUI.Heavy, ArcUI.Ink, TextAnchor.MiddleRight, x0, 596, 330, 48);
+            for (int i = 0; i < 3; i++)
+            {
+                var pill = ArcUI.Panel(card, GenreColor((Genre)i), x0 + 350 + i * 230, 598, 210, 44, SidUI.Pill, "Key " + GenreNames[i]);
+                ArcUI.Fit(ArcUI.Txt(pill.transform, GenreNames[i], 22, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 6, 0, 198, 44), 12);
             }
             var go = ArcUI.Btn(card, welcome ? "Open the desk!" : "Back to the desk", CloseModal, ArcUI.Look.Sage, w / 2 - 170, h - 98, 340, 76, 30, "play");
             go.name = welcome ? "Button Open the desk" : "Button Back";
@@ -1529,7 +1387,7 @@ namespace SidneyHarbor.Game
         internal string TestStepList => string.Join(", ", steps.Select(s => s.act + (jobs.Count > 1 ? "" + (s.req + 1) : "")));
         internal Ticket TestTicket => ticket;
         internal Kind TestKind => CurJob != null ? CurJob.r.kind : Kind.Borrow;
-        internal Genre TestGenre => CurJob?.r.book != null ? CurJob.r.book.genre : Genre.Stories;
+        internal Genre TestGenre => CurJob != null ? CurJob.r.genre : Genre.Stories;
         internal int TestStars => Stars;
         internal int TestLastStars => lastStars;
         internal int TestLastBonus => lastBonus;
@@ -1541,43 +1399,38 @@ namespace SidneyHarbor.Game
         internal bool TestHand => handRt && handRt.gameObject.activeInHierarchy;
         internal bool TestGlow { get { var n = Needed(); return n != null && n.glow && n.glow.color.a > 0.2f; } }
         internal bool TestCoach => coachRt && coachRt.gameObject.activeInHierarchy;
-        internal string TestHint => hintT ? hintT.text : "";
+        internal string TestHint => StripTags(hintT ? hintT.text : "");
         internal string TestToast => toast?.Last;
-        internal string TestScreenText => (screenTop ? screenTop.text : "") + " " + (screenBig ? screenBig.text : "") + " " + (screenLow ? screenLow.text : "");
         internal bool TestWaiting => ticket == null;
         internal string TestCustomer => ticket?.who;
         internal int TestOnCart => onCart.Count;
-        internal string TestNewCardName => newCard != null && newCard.rt ? newCard.rt.GetComponentsInChildren<Text>().Select(t => t.text).LastOrDefault() : "";
-        internal int TestHoldSlot(bool mine)
+        internal string TestBookOnDesk => CurJob?.book != null && CurJob.r.book != null ? CurJob.r.book.title : "";
+        internal string TestPickGenres => string.Join(", ", pickBook.Select(b => b == null ? "-" : b.genre.ToString()));
+        /// <summary>A Staff picks slot holding the wanted colour (right) or another one.</summary>
+        internal int TestPickSlot(bool right)
         {
-            var j = jobs.FirstOrDefault(x => x.r.kind == Kind.Hold);
-            for (int i = 0; i < 3; i++) if ((j != null && j.book == holds[i]) == mine) return i;
+            var j = CurJob; if (j == null) return -1;
+            for (int i = 0; i < 3; i++) if (picks[i] != null && pickBook[i] != null && (pickBook[i].genre == j.r.genre) == right) return i;
             return -1;
         }
-        internal string TestHoldName(int i) => holdNames[i].text;
         internal void TestAge(float seconds) { waited = seconds; }
         internal float TestPatience => patience;
 
-        /// <summary>Where something is on the screen, for a pointer: "wand", "stamp", "card", "book" (the current request's),
-        /// "stack", "printer", "newcard", "handover", "hold0".."hold2", "shelf0".."shelf2" (the cart), "drop" (where the
-        /// current step's thing goes), "next" (the thing it needs).</summary>
+        /// <summary>Where something is on the screen, for a pointer: "stamp", "book" (the current request's), "pick0".."pick2"
+        /// (Staff picks), "handover", "shelf0".."shelf2" (the cart), "drop" (where the current step's thing goes), "next"
+        /// (the thing it needs).</summary>
         internal Vector2 TestScreen(string what)
         {
             Vector2 p;
-            if (what.StartsWith("hold") && int.TryParse(what.Substring(4), out int h) && h < 3) p = holds[h].pos;
+            if (what.StartsWith("pick") && int.TryParse(what.Substring(4), out int k) && k < 3) p = picks[k] != null ? picks[k].pos : PickAt(k);
             else if (what.StartsWith("shelf") && int.TryParse(what.Substring(5), out int s) && s < 3) p = new Vector2(CartX0 + 110, ShelfTop[s] - 40);
             else switch (what)
             {
-                case "wand": p = wand.pos; break;
                 case "stamp": p = stamp.pos; break;
-                case "card": p = card.pos; break;
-                case "book": p = CurJob?.book != null ? CurJob.book.pos : Mats[0]; break;
-                case "stack": p = stack.pos; break;
-                case "printer": p = PrinterIn; break;
-                case "newcard": p = newCard != null ? newCard.pos : CardAt; break;
+                case "book": p = CurJob?.book != null ? CurJob.book.pos : MatOne; break;
                 case "handover": p = Handover; break;
-                case "next": { var n = Needed(); p = n != null ? n.pos : WandAt; break; }
-                default: p = DropAt() ?? WandAt; break;
+                case "next": { var n = Needed(); p = n != null ? n.pos : StampAt; break; }
+                default: p = DropAt() ?? StampAt; break;
             }
             return StageToScreen(p);
         }
@@ -1591,7 +1444,8 @@ namespace SidneyHarbor.Game
         internal void TestPointer(Vector2 screenPos, bool held) { testing = true; testScreen = screenPos; testHeld = held; }
         internal void TestPointerOff() { testing = false; testHeld = false; }
 
-        /// <summary>The current patron asks for these instead (request names: "Borrow: Knots and Nets", "Library card"...).</summary>
+        /// <summary>The current patron asks for these instead (request names: "Borrow: Knots and Nets", "Suggest: Crafts",
+        /// "Library card"...).</summary>
         internal void TestOrder(params string[] requests)
         {
             if (ticket == null) return;
@@ -1601,13 +1455,10 @@ namespace SidneyHarbor.Game
             t.requests.Clear();
             var rng = new System.Random(3);
             foreach (var n in requests) { var r = Parse(n, rng); if (r != null) t.requests.Add(r); }
-            foreach (var j in jobs) if (j.book != null && j.book.rt && !j.onShelf && Array.IndexOf(holds, j.book) < 0) Destroy(j.book.rt.gameObject);
-            if (newCard != null && newCard.rt) Destroy(newCard.rt.gameObject);
-            if (blank != null && blank.rt) Destroy(blank.rt.gameObject);
-            newCard = null; blank = null;
+            foreach (var j in jobs) if (j.book != null && j.book.rt) Destroy(j.book.rt.gameObject);
             openBook.gameObject.SetActive(false);
-            card.rt.gameObject.SetActive(false);
-            wand.pos = WandAt; wand.rot = 0; wand.Sync(); stamp.pos = StampAt; stamp.Sync();
+            stamp.pos = StampAt; stamp.rot = 0; stamp.Sync();
+            FillPicks(null);
             bubbleRt.localScale = Vector3.one; customerRt.localScale = Vector3.one; customerRt.anchoredPosition = new Vector2(CustomerAt.x, -CustomerAt.y);
             var cg = customerRt.GetComponent<CanvasGroup>(); if (cg) cg.alpha = 1;
             jobs.Clear();
