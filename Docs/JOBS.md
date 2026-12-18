@@ -20,7 +20,9 @@ Open the phone (**M**) and choose the **Jobs** tab to start or end a shift, see 
 
 **The townsperson cashier.** While no player works a register, a townsperson stands behind it (Rosa during the café's hours, the bartender at The Harbour Lights, a townsperson elsewhere) and checks shoppers out at once. When a player takes the till they step away, and they come back as soon as the player goes. A player working the café's till keeps it open at any hour.
 
-The counters at the bank (any teller), The Stitchery, the library desk and the arcade's prize counter now have a small menu: a balance enquiry and the daily bank bonus; sewing supplies; borrowing and returning books, and a library card; tokens and treats.
+At Sidney Library, choose **Work as a Librarian** and **Start a Shift**. Press **E** at the circulation desk to greet the next reader, process each request and complete the visit. The shift uses the store cashier pay rate. Readers can borrow and return books or get a library card at the desk.
+
+The other counter menus cover balance enquiries and the daily bank bonus at the bank, sewing supplies at The Stitchery, and tokens and treats at the arcade.
 
 ## Playing together
 

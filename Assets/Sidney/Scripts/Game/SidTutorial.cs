@@ -597,7 +597,7 @@ namespace SidneyHarbor.Game
         internal static void DriveToTown()
         {
             if (!Active || !SidVehicle.Driving) return;
-            I.Show(SidCarCall.DriveTo(SidVehicle.Driving, I.meet, true) ? Step.Ride : Step.Retry);
+            I.Show(SidCarCall.DriveTo(SidVehicle.Driving, I.meet, true, destinationName: Avenue) ? Step.Ride : Step.Retry);
         }
 
         /// <summary>The first stop on foot, once the car has parked by the roundabout.</summary>

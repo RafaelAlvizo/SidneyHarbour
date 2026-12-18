@@ -169,6 +169,9 @@ namespace SidneyHarbor.Game
             if (knocked) return;
             if (!body) return;
             if (seat) { body.Move(0); return; }
+            // Job actors and departing drivers walk without SidNpcMotor.
+            if (!walking && shown && SidSignal.CrosswalkExit(transform.position, Vector3.zero, out var pavement))
+                WalkTo(SidHousing.SafeSpot(pavement, transform.forward, transform.position.y));
             if (walking)
             {
                 var to = target - transform.position; to.y = 0;

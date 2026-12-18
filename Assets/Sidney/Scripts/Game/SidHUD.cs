@@ -629,6 +629,7 @@ namespace SidneyHarbor.Game
             bool swimming = SidPlayer.I && SidPlayer.I.Swimming;
             bool boatBeside = swimming && SidPlayerBoat.Boardable(SidPlayer.I);
             SidDriveMenu.UpdateBar(root, shown && !cinematic);
+            SidDriveMenu.UpdateStatus(root, shown);
             // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
             //  only repeat or contradict it, right over the front of the room)
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;

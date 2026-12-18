@@ -40,8 +40,9 @@ namespace SidneyHarbor.Game
             bool safe = true;
             for (int i=0;i<600;i++)
                 if (SidSignal.StateAt(i*.1f,0) != 2 && SidSignal.StateAt(i*.1f,1) != 2) safe = false;
-            check(safe && SidSignal.StateAt(0,0)==0 && SidSignal.StateAt(12,0)==1 &&
-                SidSignal.StateAt(14,0)==2 && SidSignal.StateAt(15,1)==0, "signal cycle and all-red interval");
+            check(safe && SidSignal.StateAt(0,0)==0 && SidSignal.StateAt(7,0)==1 &&
+                SidSignal.StateAt(9,0)==2 && SidSignal.StateAt(9,1)==2 && SidSignal.StateAt(10,1)==0 &&
+                SidSignal.StateAt(20,0)==0, "20 second signal cycle and all-red interval");
         }
         void Check(bool pass,string description)
         {

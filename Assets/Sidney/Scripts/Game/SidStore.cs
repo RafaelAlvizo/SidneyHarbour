@@ -11,6 +11,8 @@ namespace SidneyHarbor.Game
         public enum Kind { Shop, Apartment, Home, Counter, Residence }     // Residence: a townsperson's home you may visit (Grace's House)
         public static readonly List<SidStore> All = new List<SidStore>();
         public static int Revision { get; private set; }
+        internal const string Bookstore = "Sidney Bookstore";
+        internal const string MarketPreview = "Fresh Market · Coming soon";
         public string id, label;
         public Kind kind;
         /// <summary>The spot on the pavement in front of the door, facing the street.</summary>

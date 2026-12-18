@@ -305,7 +305,8 @@ namespace SidneyHarbor.Game
             if (!Ready(v)) return;
             var door = v.store ? v.store.DoorPosition : v.customer;
             SidRoute.Start(door, v.label);
-            SidHUD.I?.Toast("Head to " + v.label + " and press E on \"Work the register\" beside the counter.", SidUI.Sea, 5);
+            SidHUD.I?.Toast(v.id == SidLibrary.StoreId ? "Head to Sidney Library and choose Work as a Librarian at the desk."
+                : "Head to " + v.label + " and press E on \"Work the register\" beside the counter.", SidUI.Sea, 5);
         }
 
         // ------------------------------------------------------------ the shift
@@ -329,7 +330,8 @@ namespace SidneyHarbor.Game
                 if (SidCamera.I) { SidCamera.I.yaw = v.cashierYaw; SidCamera.I.pitch = 22; SidCamera.I.Snap(); }
             }
             if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.35f);
-            SidHUD.I?.Toast("You're on the register at " + v.label + "! Customers line up at the counter: E serves them, scans each " + (v.service ? "request" : "item") + " and takes payment.", SidUI.Gold, 6);
+            SidHUD.I?.Toast(v.id == SidLibrary.StoreId ? "You're the librarian! Press E at the desk to help readers with loans, returns and library cards."
+                : "You're on the register at " + v.label + "! Customers line up at the counter: E serves them, scans each " + (v.service ? "request" : "item") + " and takes payment.", SidUI.Gold, 6);
         }
 
         internal void End()
@@ -521,7 +523,7 @@ namespace SidneyHarbor.Game
         {
             var parent = v.room ? v.room.transform : null;
             if (!v.startPoint)
-                v.startPoint = SidJobs.Point("cashier:start:" + v.id, "Work the register", StartLabel(v),
+                v.startPoint = SidJobs.Point("cashier:start:" + v.id, v.id == SidLibrary.StoreId ? "Work as a Librarian" : "Work the register", StartLabel(v),
                     parent, Up(v.startSpot, 1f), 1.2f, () => !(SidJobs.Current == SidJob.Cashier && CurrentVenue == v) && CashierPlayer(v) == null);
             if (!v.servePoint)
                 v.servePoint = SidJobs.Point("cashier:serve:" + v.id, "Serve", "", parent, Up(v.cashier, 1f), 1.4f, () => SidJobs.Current == SidJob.Cashier && CurrentVenue == v);
@@ -693,11 +695,12 @@ namespace SidneyHarbor.Game
             if (current == null)
             {
                 var next = Next(v);
-                text = next == null ? "Wait behind the register at " + v.label + ". Customers will line up at the counter."
+                text = next == null ? (v.id == SidLibrary.StoreId ? "Wait at the library desk for the next reader." : "Wait behind the register at " + v.label + ". Customers will line up at the counter.")
                     : next.name + (next.player ? " (a player)" : "") + " is next in line. Press E to serve them.";
             }
             else if (current.sent) text = "Taking " + current.name + "'s payment…";
             else if (current.scanned < current.items.Count) text = (v.service ? "Process " : "Scan ") + current.name + "'s " + (v.service ? "requests" : "items") + ": press E for each one (" + current.scanned + " of " + current.items.Count + " done).";
+            else if (v.id == SidLibrary.StoreId && current.Total == 0) text = "Press E to finish helping " + current.name + ".";
             else text = "Press E to take payment" + (current.Total > 0 ? ": " + current.Total + " coins" : "") + " from " + current.name + ".";
             return new SidQuests.Goal { title = SidJobs.Heading(SidJob.Cashier), text = text, where = v.customer };
         }

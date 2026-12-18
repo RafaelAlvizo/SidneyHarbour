@@ -348,7 +348,7 @@ namespace SidneyHarbor.Game
         /// <summary>Turn towards someone and wave (a beat later, once we're facing them).</summary>
         public void WaveBack(Transform who)
         {
-            if (!who || talking || Knocked) return;
+            if (!who || talking || Knocked || SidSignal.OnCrosswalk(transform.position)) return;
             faceAt = who.position; faceUntil = Time.time + 1.4f;
             waveAt = Time.time + (body.Sitting ? 0.1f : 0.45f);
             body.lookTarget = who; body.lookWeight = 0.8f;

@@ -346,6 +346,7 @@ namespace SidneyHarbor.Game
         }
 
         public void Exit() => Exit(false);
+        internal void ExitForVisit() => Exit(true);
         void Exit(bool townVisit)
         {
             if (Driving != this) return;

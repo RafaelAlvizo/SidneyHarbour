@@ -93,7 +93,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ what SidTownLife can ask of us
         /// <summary>Free for something new: out, walking about, not sitting / chatting / busy.</summary>
         public bool Idle => Booted && Visible && !Knocked && !jogger && !bench && !grassSeat && !chatting && !meeting && !goingToDance && activity != Activity.Dance
-                            && agent && agent.enabled && agent.isOnNavMesh;
+                            && agent && agent.enabled && agent.isOnNavMesh && !SidSignal.OnCrosswalk(transform.position);
         public bool Chatting => chatting;
         public bool Busy => !Idle;
         public bool Snacking => activity == Activity.Eat;
@@ -102,7 +102,7 @@ namespace SidneyHarbor.Game
         /// <summary>Walk over to meet a friend and have a chat when you both get there.</summary>
         public void Meet(SidWalker other, Vector3 spot)
         {
-            if (!Idle) return;
+            if (!Idle || SidSignal.OnCrosswalk(spot)) return;
             pause = 0;
             meeting = other; meetSpot = spot; meetUntil = Time.time + Patience(spot);
             agent.SetDestination(spot); repath = Patience(spot);
@@ -111,10 +111,11 @@ namespace SidneyHarbor.Game
         public void DanceAt(Vector3 spot, float seconds)
         {
             if (!Idle) return;
+            if (NavMesh.SamplePosition(spot, out var h, 3f, NavMesh.AllAreas)) spot = h.position;
+            if (SidSignal.OnCrosswalk(spot)) return;
             if (activity == Activity.Eat) StopActivity();
             pause = 0;
             goingToDance = true; danceFor = seconds;
-            if (NavMesh.SamplePosition(spot, out var h, 3f, NavMesh.AllAreas)) spot = h.position;
             agent.SetDestination(spot); repath = Patience(spot);
         }
         /// <summary>A snack on the go (or wherever we sit down next).</summary>
@@ -269,7 +270,7 @@ namespace SidneyHarbor.Game
         /// <summary>Somebody waved at us: turn to them and wave back.</summary>
         public void WaveBack(Transform who)
         {
-            if (!who || Knocked) return;
+            if (!who || Knocked || SidSignal.OnCrosswalk(transform.position)) return;
             faceAt = who.position; faceUntil = Time.time + 1.5f; waveAt = Time.time + (bench || grassSeat ? 0.1f : 0.5f);
             if (!bench && !grassSeat) pause = Mathf.Max(pause, 1.8f);
         }
@@ -355,7 +356,8 @@ namespace SidneyHarbor.Game
                 if (meeting.chatting == this) return;
                 float apart = (meeting.transform.position - transform.position).sqrMagnitude;
                 bool here = !agent.pathPending && agent.remainingDistance < 0.8f;
-                if (apart < 1.7f * 1.7f || (here && apart < 4f * 4f && meeting.meeting == this))
+                if ((apart < 1.7f * 1.7f || (here && apart < 4f * 4f && meeting.meeting == this)) &&
+                    !SidSignal.OnCrosswalk(transform.position) && !SidSignal.OnCrosswalk(meeting.transform.position))
                 {
                     StartChat(meeting, 14 + (float)rng.NextDouble() * 14);
                     return;
@@ -365,6 +367,7 @@ namespace SidneyHarbor.Game
             }
             if (!agent.pathPending && agent.remainingDistance < 0.7f)
             {
+                if (SidSignal.OnCrosswalk(transform.position)) return; // the motor is clearing the crossing
                 if (benchGoal) { SitDown(benchGoal); return; }
                 if (goingToDance)
                 {

@@ -117,7 +117,7 @@ namespace SidneyHarbor.Game
 
             var flowers = SidStore.Get("flowers"); var stitch = SidStore.Get(SidStitchery.StoreId); var books = SidStore.Get("books");
             if (flowers) yield return Trip(player, car, "Beacon Avenue (Seaside Florist)", flowers.DoorPosition);
-            if (books) yield return Trip(player, car, "West end (Booktown)", books.DoorPosition);
+            if (books) yield return Trip(player, car, "West end (Sidney Bookstore)", books.DoorPosition);
             if (stitch) yield return Trip(player, car, "Beacon Avenue (The Stitchery)", stitch.DoorPosition);
 
             // places the streets don't reach (the park east of the roundabout, the marina): the car comes to the nearest street anyway

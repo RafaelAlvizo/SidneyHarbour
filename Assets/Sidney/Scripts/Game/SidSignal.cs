@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
         public Renderer[] lamps;      // three per pole: red, amber, green
         public int[] poleAxis;        // 0 = traffic arriving along x, 1 = along z
         public Material redOn, amberOn, greenOn, redOff, amberOff, greenOff;
-        const float Green = 11f, Amber = 2.6f, AllRed = 1.4f;
+        const float Green = 7f, Amber = 2f, AllRed = 1f;
         static float Cycle => 2 * (Green + Amber + AllRed);
         int shownA = -1, shownB = -1;
 
@@ -42,6 +42,39 @@ namespace SidneyHarbor.Game
             return true;
         }
 
+        // The same junction legs and stripe dimensions as SidneyStreets.Crosswalks.
+        // Include unsignalled junctions and leave room for a pedestrian's feet.
+        internal static bool OnCrosswalk(Vector3 p) => CrosswalkExit(p, Vector3.zero, out _);
+        internal static bool CrosswalkExit(Vector3 p, Vector3 heading, out Vector3 pavement, bool opposite = false)
+        {
+            pavement = default;
+            if (Mathf.Abs(p.y) >= 5 || !SidTraffic.I) return false;
+            var graph = SidTraffic.I.Adj;
+            foreach (var junction in graph)
+            {
+                if (junction.Value.Count < 3) continue;
+                var centre = SidCozyData.Nodes[junction.Key];
+                var delta = p - centre;
+                if (delta.sqrMagnitude > 300) continue;
+                foreach (var next in junction.Value)
+                {
+                    var road = (SidCozyData.Nodes[next] - centre).normalized;
+                    float along = Vector3.Dot(delta, road);
+                    float start = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(junction.Key, road, graph));
+                    if (along < start - .3f || along > start + SidTraffic.CrosswalkWidth + .3f) continue;
+                    var right = Vector3.Cross(Vector3.up, road);
+                    float side = Vector3.Dot(delta, right), half = SidTraffic.HalfWidth(junction.Key, next);
+                    if (Mathf.Abs(side) > half + .25f) continue;
+                    float direction = Vector3.Dot(heading, right);
+                    float sign = Mathf.Sign(Mathf.Abs(direction) > .35f ? direction : side);
+                    if (opposite) sign = -sign;
+                    pavement = centre + road * (start + SidTraffic.CrosswalkWidth * .5f) + right * (sign * (half + 1.6f));
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // Test only entry at the kerb. A pedestrian already on the crossing must
         // finish, even when a light changes behind them.
         internal static bool WaitAtKerb(Vector3 p, Vector3 heading) => WaitAtKerb(p, heading, out _);
@@ -50,6 +83,7 @@ namespace SidneyHarbor.Game
             crossing = false;
             if (!SidTraffic.I || !SidCozyData.Load()) return false;
             heading.y = 0; heading.Normalize();
+            if (OnCrosswalk(p)) { crossing = true; return false; }
             foreach (var pair in At)
             {
                 if (!pair.Value || !SidCozyData.Nodes.TryGetValue(pair.Key, out var centre)) continue;

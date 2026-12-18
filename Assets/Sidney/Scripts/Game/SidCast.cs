@@ -71,7 +71,7 @@ namespace SidneyHarbor.Game
             },
 
             new SidPerson {
-                id = "daniel", name = "Daniel Okafor", first = "Daniel", role = "Bookseller at Sidney Booktown", shop = "books",
+                id = "daniel", name = "Daniel Okafor", first = "Daniel", role = "Bookseller at " + SidStore.Bookstore, shop = "books",
                 loves = new[] { "tea", "furn_lantern" }, likes = new[] { "coffee", "scone", "quilt" }, dislikes = new[] { "fish_herring" },
                 day = new[] { new SidSlot(7, Act.Sit, "cafe"), new SidSlot(9.5f, Act.Work, "shop:books"), new SidSlot(18, Act.Wander, "promenade"), new SidSlot(20, Act.Home, "home") },
                 weekend = new[] { new SidSlot(8, Act.Wander, "park"), new SidSlot(10, Act.Work, "shop:books"), new SidSlot(17, Act.Sit, "bench:park"), new SidSlot(20, Act.Home, "home") },

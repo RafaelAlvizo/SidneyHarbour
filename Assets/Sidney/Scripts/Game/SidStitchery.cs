@@ -13,9 +13,7 @@ namespace SidneyHarbor.Game
     /// ("Visit · Thea Dueck's designs": it opens her website, <see cref="OpenDesigns"/>);
     /// "display": the central display tables; "counter": the checkout counter; "craft": the workshop table.</item>
     /// </list>
-    /// The seats seat you, the counter sells and the display opens the website.  The rest answer with a short note: shopping for needlework supplies
-    /// and embroidery are not approved gameplay yet, so none of it is implemented.  The zones (<see cref="SidStitcheryZone"/>) mark
-    /// the areas so that gameplay can be attached later.</summary>
+    /// Players can sit, shop at the counter, browse free patterns at the display and find courses at the workshop table.</summary>
     public class SidStitchery : MonoBehaviour
     {
         public static SidStitchery I;
@@ -33,9 +31,12 @@ namespace SidneyHarbor.Game
         {
             I = this;
             SidGame.Handlers[SidKind.Stitchery] = Use;
-            // the hoop and pattern display shows Thea Dueck's designs (the scene's point still carries its first name)
+            // Keep the authored interaction points and give the workshop its course prompt.
             foreach (var it in GetComponentsInChildren<SidInteractable>(true))
+            {
                 if (it.kind == SidKind.Stitchery && it.id == DesignsPoint) { it.verb = DesignsVerb; it.label = DesignsLabel; }
+                else if (it.kind == SidKind.Stitchery && it.id == "craft") { it.verb = "Browse"; it.label = "Stitchery courses"; }
+            }
             // the shop is seen from one fixed camera, with an Exit button; its display is clicked on itself (SidStitcheryView)
             if (!GetComponent<SidStitcheryView>()) gameObject.AddComponent<SidStitcheryView>();
         }
@@ -44,14 +45,20 @@ namespace SidneyHarbor.Game
         public const string DesignsPoint = "hoops", DesignsVerb = "Visit", DesignsLabel = "Thea Dueck's designs";
         /// <summary>Thea Dueck's free patterns (opened in the player's browser; the address is never shown in the game).</summary>
         const string DesignsUrl = "https://www.theadueck.com/login?redirect=%2Ffree-patterns";
+        internal const string SamplerUrl = "https://victoriasampler.com/";
+        internal const string CoursesUrl = SamplerUrl + "pages/course-catalog";
         /// <summary>Opens a web page.  Null: the player's browser (automated runs open nothing); the checks put their own here.</summary>
         public static System.Action<string> WebsiteOpener;
 
         /// <summary>The display's action: Thea Dueck's designs, in the browser.</summary>
-        public static void OpenDesigns()
+        public static void OpenDesigns() => OpenWebsite(DesignsUrl);
+        internal static void OpenCourses() => OpenWebsite(CoursesUrl);
+        internal static void OpenSampler() => OpenWebsite(SamplerUrl);
+
+        static void OpenWebsite(string url)
         {
-            if (WebsiteOpener != null) WebsiteOpener(DesignsUrl);
-            else if (!SidAccount.Automated) Application.OpenURL(DesignsUrl);
+            if (WebsiteOpener != null) WebsiteOpener(url);
+            else if (!SidAccount.Automated) Application.OpenURL(url);
         }
 
         void OnDisable()
@@ -115,7 +122,7 @@ namespace SidneyHarbor.Game
                     break;
                 case "craft":
                     SidAudio.Play("paper", 0.4f);
-                    SidHUD.I?.Toast("The workshop table. Sewing and embroidery sessions are coming soon.", SidUI.Gold, 4);
+                    OpenCourses();
                     break;
             }
         }
