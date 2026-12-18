@@ -123,6 +123,8 @@ namespace SidneyHarbor.Game
             toastBox = SidUI.VStack(root, 10, 0, TextAnchor.UpperCenter, false);
             toastBox.At(new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(700, 400));
             var nameLeaders = SidUI.New("Player name leaders", root); nameLeaders.Fill();
+            // "This is your car", over the player's own car after Call My Car (under the names and every button)
+            SidUI.New("Your car tag layer", root).Fill().gameObject.AddComponent<SidCarTag>();
             barkLayer = SidUI.New("Barks", root); barkLayer.Fill();
             var playerNames = SidUI.New("Player names", root); playerNames.Fill(); playerNames.gameObject.AddComponent<SidPlayerNames>().Init(nameLeaders);
             BuildMinimap();
@@ -631,6 +633,7 @@ namespace SidneyHarbor.Game
             bool swimming = SidPlayer.I && SidPlayer.I.Swimming;
             bool boatBeside = swimming && SidPlayerBoat.Boardable(SidPlayer.I);
             SidDriveMenu.UpdateBar(root, shown && !cinematic);
+            SidDriveMenu.UpdateStatus(root, shown);
             // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
             //  only repeat or contradict it, right over the front of the room)
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;

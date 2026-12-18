@@ -79,6 +79,7 @@ namespace SidneyHarbor.Game
             var lane = Kerb(from.stand, out bool road);
             var side = SidJobs.Flat(from.stand - lane);
             var wait = road && side.magnitude > 0.5f ? lane + side.normalized * Mathf.Min(side.magnitude, 4.2f) : from.stand;
+            if (SidSignal.CrosswalkExit(wait, side.normalized, out var pavement)) wait = pavement;
             wait = Ground(wait);
             int seed = Random.Range(1, int.MaxValue);
             var f = new Fare { task = SidJobs.NewTaskId("ride"), name = SidJobs.NameFor(seed), from = from, to = to, waitAt = wait, dropAt = Kerb(to.stand, out _), since = Time.time };

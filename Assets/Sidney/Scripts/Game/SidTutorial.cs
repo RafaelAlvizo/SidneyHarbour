@@ -661,7 +661,7 @@ namespace SidneyHarbor.Game
         {
             if (!Active || !SidVehicle.Driving) return;
             I.rideTries = 0;
-            I.Show(SidCarCall.DriveTo(SidVehicle.Driving, I.downtown, true) ? Step.Ride : Step.Retry);
+            I.Show(SidCarCall.DriveTo(SidVehicle.Driving, I.downtown, true, destinationName: Avenue) ? Step.Ride : Step.Retry);
         }
 
         /// <summary>The car has parked on the avenue: on to the first stop on foot.  Parked at the store's own kerb, the
@@ -685,7 +685,7 @@ namespace SidneyHarbor.Game
         void RideBlocked()
         {
             var car = SidVehicle.Driving;
-            if (car && rideTries++ < 1 && SidCarCall.DriveTo(car, downtown, true))
+            if (car && rideTries++ < 1 && SidCarCall.DriveTo(car, downtown, true, destinationName: Avenue))
             {
                 lastCar = car.transform.position; stillSince = Time.time;
                 return;

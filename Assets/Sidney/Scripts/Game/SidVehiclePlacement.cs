@@ -411,6 +411,8 @@ namespace SidneyHarbor.Game
                 if (npc && npc.isActiveAndEnabled && !npc.atHome && PersonTouches(b, position, rotation, npc.transform.position)) return false;
             foreach (var walker in SidWalker.All)
                 if (walker && walker.isActiveAndEnabled && PersonTouches(b, position, rotation, walker.transform.position)) return false;
+            foreach (var actor in SidJobActor.All)
+                if (actor && actor.OnFoot && PersonTouches(b, position, rotation, actor.transform.position)) return false;
             var center = position + rotation * b.center;
             instance.probe.center = Vector3.zero; instance.probe.size = b.size + Vector3.one * (Gap * 2);
             foreach (var collider in Physics.OverlapBox(center, half + Vector3.one * Gap, rotation, ~(1 << 4), QueryTriggerInteraction.Ignore))

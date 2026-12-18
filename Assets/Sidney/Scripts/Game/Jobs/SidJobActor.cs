@@ -47,6 +47,13 @@ namespace SidneyHarbor.Game
             }
         }
 
+        /// <summary>The model a seed's townsperson wears (as <see cref="Spawn"/> picks it first), for their portrait.</summary>
+        public static string ModelFor(int seed)
+        {
+            var list = Models;
+            return list.Count == 0 ? null : list[(int)((uint)seed % (uint)list.Count)];
+        }
+
         /// <summary>A body for a seed (the same seed gives the same look on every machine), standing at <paramref name="at"/>.
         /// Null when the catalog has no townsfolk to wear.</summary>
         public static SidJobActor Spawn(int seed, string name, Vector3 at, float yaw, Transform parent = null)
@@ -169,6 +176,9 @@ namespace SidneyHarbor.Game
             if (knocked) return;
             if (!body) return;
             if (seat) { body.Move(0); return; }
+            // Job actors and departing drivers walk without SidNpcMotor.
+            if (!walking && shown && SidSignal.CrosswalkExit(transform.position, Vector3.zero, out var pavement))
+                WalkTo(SidHousing.SafeSpot(pavement, transform.forward, transform.position.y));
             if (walking)
             {
                 var to = target - transform.position; to.y = 0;

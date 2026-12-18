@@ -94,7 +94,7 @@ MonoBehaviour:
   - id: daniel
     displayName: Daniel
     fullName: Daniel Okafor
-    role: Bookseller at Sidney Booktown
+    role: Bookseller at Sidney Bookstore
     group: Neighbours
     resource: PlayerModels/daniel
     portrait: Portraits/daniel

@@ -23,7 +23,7 @@ namespace SidneyHarbor.Game
             readonly SidCozyData.Place dropOff;
             internal Vector3 DriveStop => dropOff?.stand ?? position;
             internal bool StartDrive(SidVehicle car) => SidCarCall.DriveTo(car, DriveStop, dropOff != null,
-                dropOff != null ? position : (Vector3?)null);
+                dropOff != null ? position : (Vector3?)null, label);
             internal bool Available => outside && outside.gameObject.activeInHierarchy && (!door || IsEntrance(door));
 
             internal Place(string label, string icon, SidInteractable door, Transform outside, SidCozyData.Place dropOff = null)
@@ -37,7 +37,25 @@ namespace SidneyHarbor.Game
             door.kind == SidKind.Door && door.interior && door.target && door.Available &&
             !door.occupied && !SidRoom.Of(door.transform) && SidRoom.Of(door.target);
 
-        internal static IEnumerable<Place> Places()
+        /// <summary>The order the destinations are listed in, six to a page, by the name each shows (lower case).  Both ways
+        /// into the list (Choose a destination, and the Destinations button on the road) read it from <see cref="Places"/>.
+        /// A place not named here keeps its turn after these, in the order it had.</summary>
+        static readonly string[] Order =
+        {
+            "my home", "grace's house", "harbour homes realty", "sidney harbour department store", "the stitchery", "sidney library",
+            SidStore.MarketPreview.ToLowerInvariant(), "fish market", "sidney harbour bank", SidStore.Bookstore.ToLowerInvariant(), "needle & thread", "saanich motors",
+            "morning tide coffee house", "the harbour lights", "harbour arcade", "seaside florist", "gulf islands house", "orchard court",
+            "shoal harbour flats",
+        };
+        static int Rank(string label)
+        {
+            int at = Array.IndexOf(Order, (label ?? "").Trim().ToLowerInvariant());
+            return at < 0 ? Order.Length : at;
+        }
+
+        internal static IEnumerable<Place> Places() => Found().OrderBy(p => Rank(p.label));      // (a stable sort)
+
+        static IEnumerable<Place> Found()
         {
             var housing = SidHousing.I;
             if (housing && housing.HouseDoor && housing.HouseOutside)
@@ -58,7 +76,8 @@ namespace SidneyHarbor.Game
             foreach (var store in stores)
             {
                 var door = entrances[store.room].OrderBy(d => (d.transform.position - store.DoorPosition).sqrMagnitude).FirstOrDefault();
-                if (door && seen.Add(door)) yield return new Place(store.label, IconFor(store), door, store.outside);
+                if (door && seen.Add(door)) yield return new Place(store.id == "market" ? SidStore.MarketPreview : store.label,
+                    IconFor(store), door, store.outside);
             }
         }
 
@@ -69,7 +88,8 @@ namespace SidneyHarbor.Game
             switch (store.id)
             {
                 case "supplies": return "yarn";
-                case "books": return "book";
+                case "books": case "library": return "book";
+                case "stitchery": return "yarn";
                 case "cafe": return "teacup";
                 case "flowers": return "tulip";
                 case "wardrobe": return "ribbon";
@@ -164,6 +184,47 @@ namespace SidneyHarbor.Game
         static Button routes, park;
         static Text speedLabel;
         static int shownSpeed;
+        static RectTransform status;
+        static Text modeLabel;
+        static Image progress;
+        static string shownDestination;
+        static int shownPercent;
+
+        internal static void UpdateStatus(RectTransform hud, bool visible)
+        {
+            bool automatic = SidCarCall.DrivingRoute(SidVehicle.Driving);
+            bool show = visible && SidVehicle.Driving && SidGame.I &&
+                (SidGame.I.Mode == SidGame.GameMode.Play || SidGame.I.Mode == SidGame.GameMode.Overview) &&
+                (automatic || !SidTutorial.Active);
+            if (status && status.gameObject.activeSelf != show) status.gameObject.SetActive(show);
+            if (!show) return;
+            if (!status)
+            {
+                status = SidUI.Panel(hud, Navy, SidUI.Round, "Driving mode").rectTransform;
+                status.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+                modeLabel = SidUI.Label(status, "", 21, SidUI.Bold, Cream, TextAnchor.MiddleCenter);
+                modeLabel.resizeTextForBestFit = true;
+                modeLabel.resizeTextMinSize = 15;
+                modeLabel.resizeTextMaxSize = 21;
+                progress = SidUI.Bar(status, 0, SidUI.Gold, 510, 10);
+                var track = progress.transform.parent.GetComponent<Image>();
+                track.color = SidUI.Hex("#526986");
+                track.rectTransform.At(new Vector2(.5f, 0), new Vector2(0, 11), new Vector2(510, 10));
+                shownPercent = -2;
+            }
+            bool tour = SidTutorial.Active;
+            float y = tour ? -100 : SidCamera.CinematicActive ? 36 : SidTownOverview.Active ? 110 : 186;
+            status.At(new Vector2(.5f, tour ? 1 : 0), new Vector2(0, y), automatic ? new Vector2(550, 62) : new Vector2(370, 44));
+            string destination = SidCarCall.DestinationName;
+            int percent = automatic ? Mathf.FloorToInt(100 * SidCarCall.Progress) : -1;
+            if (automatic) SidUI.SetBar(progress, SidCarCall.Progress);
+            if (shownPercent == percent && shownDestination == destination) return;
+            shownPercent = percent; shownDestination = destination;
+            progress.transform.parent.gameObject.SetActive(automatic);
+            modeLabel.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(14, automatic ? 22 : 0), new Vector2(-14, 0));
+            modeLabel.text = automatic ? "Automatic  ·  " + destination + "  ·  " + percent + "%" : "Manual  ·  Click the street to drive";
+        }
+
         internal static void UpdateBar(RectTransform hud, bool visible)
         {
             var car = SidVehicle.Inside;
@@ -234,7 +295,12 @@ namespace SidneyHarbor.Game
                 return;
             }
             var panel = Sheet("Where to?", 340);
-            Tile(panel,"Drive around","wheel",32,233,352,76,SidWindows.CloseTop);
+            Tile(panel,"Drive around","wheel",32,233,352,76,() =>
+            {
+                SidWindows.CloseTop();
+                SidCarCall.Manual(car);
+                SidHUD.I?.Toast("Click on the street to drive", SidUI.Sea, 2.5f);
+            });
             Tile(panel,"Choose a destination","round_pushpin",398,233,362,76,() =>
             {
                 SidWindows.CloseTop();

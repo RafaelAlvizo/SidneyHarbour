@@ -232,6 +232,21 @@ namespace SidneyHarbor.Game
             var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true;
         }
 
+        /// <summary>Call My Car: the car is set down here at once, parked and ready to get into.  It does not drive over
+        /// (SidCarCall has already found a pose that is on the road, out of the lanes and clear of cars and people).
+        /// Online its pose is published like any parked car's, so friends see it at its new place too.</summary>
+        internal void SetDown(Vector3 position, Quaternion rotation)
+        {
+            HoldStill(); StopFollowing();
+            placementRequested = true; parkingWatch = default;
+            transform.SetPositionAndRotation(position, rotation);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
+            Physics.SyncTransforms();
+            if (door) door.enabled = true;
+            var s = SidSave.State;
+            if (s != null && this == Player) { s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true; }
+        }
+
         /// <summary>Pose the car somewhere for the title screen.</summary>
         public void Stage(Vector3 pos, float yaw, bool street = true)
         {
@@ -290,11 +305,13 @@ namespace SidneyHarbor.Game
 
         void CameraIn()
         {
-            if (SidCamera.I) { SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7f); SidCamera.I.yaw = transform.eulerAngles.y; SidCamera.I.pitch = 14; }
+            if (!SidCamera.I || SidCamera.I.Board(transform)) return;       // (point and click: the view glides over to the car)
+            SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7f); SidCamera.I.yaw = transform.eulerAngles.y; SidCamera.I.pitch = 14;
         }
         void CameraOut()
         {
-            if (SidCamera.I) { SidCamera.I.target = SidPlayer.I.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap(); }
+            if (!SidCamera.I || SidCamera.I.Alight(SidPlayer.I.transform)) return;      // (and glides back to you)
+            SidCamera.I.target = SidPlayer.I.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap();
         }
 
         /// <summary>A free spot to stand beside the car: our own side first, then the other side, then behind and in front.</summary>
@@ -346,6 +363,7 @@ namespace SidneyHarbor.Game
         }
 
         public void Exit() => Exit(false);
+        internal void ExitForVisit() => Exit(true);
         void Exit(bool townVisit)
         {
             if (Driving != this) return;

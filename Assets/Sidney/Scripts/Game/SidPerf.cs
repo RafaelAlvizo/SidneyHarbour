@@ -59,7 +59,9 @@ namespace SidneyHarbor.Game
                 float d2 = (q - p).sqrMagnitude;
                 bool awake = w.gameObject.activeSelf;
                 if (changes >= 2) continue;
-                if (awake && d2 > sleepBeyond * sleepBeyond) { w.gameObject.SetActive(false); changes++; }
+                // Let the walker reach the pavement before suspending its agent.
+                if (awake && d2 > sleepBeyond * sleepBeyond && !SidSignal.OnCrosswalk(w.transform.position))
+                { w.gameObject.SetActive(false); changes++; }
                 else if (!awake && d2 < wakeWithin * wakeWithin) { w.gameObject.SetActive(true); changes++; }
             }
         }

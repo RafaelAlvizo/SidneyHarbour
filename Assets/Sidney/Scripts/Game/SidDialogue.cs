@@ -72,7 +72,7 @@ namespace SidneyHarbor.Game
             var opts = new List<(string, Action)>();
             bool working = npc.CurrentSlot().act == Act.Work;
             if (working && person.shop != null) opts.Add(("Browse the shop", () => { Close(); SidWindows.Shop(person.shop, npc); }));
-            if (person.id == "rosa" && working) opts.Add(("Help behind the counter", () => { Close(); SidCafe.Open(); }));
+            if (person.id == "rosa" && working) opts.Add(("Help behind the counter", () => { Close(); SidJobs.Start(SidJob.Cashier, SidCoffeeShop.StoreId); }));      // the coffee bar (SidCoffeeBar)
             if (person.id == "evelyn" && working) opts.Add(("Arrange a bouquet", () => { Close(); SidFlowers.Open(); }));
             if (person.id == "hal" && working)
                 opts.Add((SidPlayerBoat.Unlocked ? "Ask about my boat" : "Ask about boats", () => Say(SidPlayerBoat.Unlocked

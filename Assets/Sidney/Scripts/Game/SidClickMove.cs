@@ -40,6 +40,29 @@ namespace SidneyHarbor.Game
         public bool Steering => steering;
         /// <summary>Where the walk goes through from here (tests).</summary>
         public IReadOnlyList<Vector3> Path => path;
+        /// <summary>How many times the player has asked to go somewhere: it changes on the frame of every click (and as
+        /// the walk follows a held pointer), so the camera can turn with the walk from that very frame.</summary>
+        public int Orders { get; private set; }
+
+        /// <summary>Where the walk is heading: the spot <paramref name="reach"/> metres on along its way from here (round
+        /// the corners it will take), or its end when that is nearer.  False when no walk is on, or it is all but over
+        /// (a step or two is not somewhere to look towards).</summary>
+        public bool Ahead(float reach, out Vector3 point)
+        {
+            point = goal;
+            if (!active) return false;
+            var from = pl.transform.position; var end = path.Count > 0 ? path[path.Count - 1] : goal;
+            if (Flat(end - from).sqrMagnitude < 1.4f * 1.4f) return false;
+            float left = reach;
+            for (int i = Mathf.Clamp(index, 0, path.Count); i < path.Count; i++)
+            {
+                var leg = Flat(path[i] - from); float length = leg.magnitude;
+                if (length >= left) { point = from + leg / length * left; return true; }
+                left -= length; from = path[i];
+            }
+            point = end;
+            return true;
+        }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
         static bool Usable(SidInteractable it) => it && it.isActiveAndEnabled && !it.occupied && it.Available;
@@ -291,6 +314,7 @@ namespace SidneyHarbor.Game
         {
             if (!active) { tracked = false; moveDir = Vector3.zero; }
             active = true; stall = 0; replans = 0; far = false;
+            Orders++;
             Plan(false);
         }
 

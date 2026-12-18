@@ -13,10 +13,7 @@ namespace SidneyHarbor.Game
     /// <item>"shelf": a bookshelf (fiction, harbour and history, children's corner, gardening and crafts, the new arrivals table);</item>
     /// <item>"board": the community notice board.</item>
     /// </list>
-    /// Only the seats do something (the existing sit action).  The desk, shelves and notice board answer with a short note:
-    /// borrowing books, library cards, reading or any other library activity is not approved gameplay yet, so none of it is
-    /// implemented.  The zones (<see cref="SidLibraryZone"/>) mark the reception, the stacks, the reading areas and the
-    /// entrance so that gameplay can be attached to them later.
+    /// The desk supports librarian shifts and circulation. The room pins also link to Thea's reader resources.
     ///
     /// One shelf is more than a note: the island bookcase in the middle of the room (the stacks of books on its top) is
     /// "Thea's Books", the library's action in the Current Sitemap.  Using it opens the author's own page of books
@@ -33,6 +30,9 @@ namespace SidneyHarbor.Game
         // ---------------------------------------------------------------- Thea's Books (Current Sitemap: Locations > Library)
         /// <summary>The author's page of books, and the same address as it is shown to the player.</summary>
         public const string TheaBooksUrl = "https://www.theadueck.com/books", TheaBooksSite = "theadueck.com/books";
+        internal const string BookshopUrl = "https://bookspace.com/theadueck";
+        internal const string AuthorUrl = "https://www.theadueck.com/";
+        internal const string PuzzlesUrl = AuthorUrl + "crossword-puzzles";
         /// <summary>The author's name, as her own website writes it.</summary>
         public const string TheaName = "Thea Dueck";
         /// <summary>What the books are called when the pointer is on them, and the little sign that stands over them.</summary>
@@ -70,13 +70,18 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Thea's Books: the author's page opens in the player's web browser (the game keeps running behind it).</summary>
-        public static void VisitTheaBooks()
+        public static void VisitTheaBooks() => Visit(TheaBooksUrl, TheaBooksLabel + " (" + TheaBooksSite + ")");
+        internal static void BuyTheaBooks() => Visit(BookshopUrl, "Thea Dueck’s BookSpace shop");
+        internal static void VisitAuthor() => Visit(AuthorUrl, "Thea Dueck’s website");
+        internal static void VisitPuzzles() => Visit(PuzzlesUrl, "Thea Dueck’s crosswords");
+
+        static void Visit(string url, string label)
         {
             SidAudio.Play("paper", 0.4f);
-            LastLink = TheaBooksUrl; LinksOpened++;
-            SidHUD.I?.Toast("Opening " + TheaBooksLabel + " (" + TheaBooksSite + ") in your web browser.", SidUI.Gold, 5);
-            if (OpenLink != null) OpenLink(TheaBooksUrl);
-            else if (!SidAccount.Automated) Application.OpenURL(TheaBooksUrl);      // (automated runs never open a browser)
+            LastLink = url; LinksOpened++;
+            SidHUD.I?.Toast("Opening " + label + " in your web browser.", SidUI.Gold, 5);
+            if (OpenLink != null) OpenLink(url);
+            else if (!SidAccount.Automated) Application.OpenURL(url);
         }
 
         // ---------------------------------------------------------------- the sign on the author's bookcase

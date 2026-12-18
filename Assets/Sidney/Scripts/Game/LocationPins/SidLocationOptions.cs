@@ -35,10 +35,21 @@ namespace SidneyHarbor.Game
             void Start()
             {
                 if (SidJobs.Current == SidJob.Cashier && SidJobCashier.I && SidJobCashier.I.CurrentVenue?.id == store)
-                { Note("You're already working here. Press E at the counter to serve the next customer."); return; }
+                {
+                    if (store == SidCoffeeShop.StoreId) { SidCoffeeBar.Open(); return; }
+                    if (store == SidDepartmentStore.StoreId) { SidCheckout.Open(); return; }
+                    if (store == SidLibrary.StoreId) { SidLibraryDesk.Open(); return; }
+                    Note("You're already working here. Press E at the counter to serve the next customer."); return;
+                }
                 SidJobs.Start(SidJob.Cashier, store);
             }
-            void Details() => SidWindows.Confirm(title, "Work at the counter. Press E to greet a customer, process each request and finish the sale. Earn " +
+            void Details() => SidWindows.Confirm(title, (store == SidCoffeeShop.StoreId
+                ? "Make coffee behind the counter: a cup of coffee, a latte or a mocha, and pastries from the platter, step by step from the order ticket (Rosa shows you how). Happy customers tip. Earn "
+                : store == SidDepartmentStore.StoreId
+                ? "Run the checkout: swipe each thing over the scanner, wrap the fragile ones, stamp furniture for home delivery, take card or cash (and count the change) and hand over the bag (Morgan shows you how). Happy customers tip. Earn "
+                : store == SidLibrary.StoreId
+                ? "Run the front desk: stamp due dates and lend books, put returns on the cart by colour, and suggest a good read (Rowan shows you how). Quick, happy visits earn a bonus. Earn "
+                : "Work at the counter. Press E to greet a customer, process each request and finish the sale. Earn ") +
                 SidJobs.PayFor(SidJob.Cashier) + " coins per customer. End the shift from Jobs on your phone.", "Start a Shift", Start, "Close", null);
             return new SidLocationOptions(at, "Work as a " + role, title, ("Start a Shift", Start), ("View Job Details", Details)) { job = true };
         }
@@ -134,8 +145,9 @@ namespace SidneyHarbor.Game
                     ("Inspect the Clue", Clue), ("View Club Board", () => SidMystery.UseBoard())),
                 Books(At(660,522), "Browse New Arrivals", "New Arrivals", 0),
                 Seats(At(958,423,.6f), "Reading Circle", seats.Where(i => i.label == "Armchair"), true),
-                new SidLocationOptions(At(960,616), "Visit Thea Dueck’s Books", "Thea Dueck’s Books",
-                    ("Open Website", SidLibrary.VisitTheaBooks)) { external = true },
+                new SidLocationOptions(At(960,616), "Explore Thea Dueck’s Books", "Thea Dueck",
+                    ("Explore the Books", SidLibrary.VisitTheaBooks), ("Meet the Author", SidLibrary.VisitAuthor),
+                    ("Crossword Puzzles", SidLibrary.VisitPuzzles)) { external = true },
                 Books(At(1293,531), "Browse Staff Picks", "Staff Picks", 2),
                 Books(At(1333,253,2), "Browse the Shelf", "Bookshelf", 4, true),
                 Job(At(1539,664), id, "Librarian", "Librarian Job")
@@ -203,7 +215,25 @@ namespace SidneyHarbor.Game
                 if (it.kind == SidKind.Landmark) verb = "View Postcard";
                 var pin = new SidLocationOptions(at, label, title, (verb, () => Use(it))) { target = it, external = link };
                 if (link)
-                    pin.choices = new (string, Action)[] { ("Open Website", SidStitchery.OpenDesigns) };
+                    pin.choices = new (string, Action)[] { ("Thea’s Free Patterns", SidStitchery.OpenDesigns),
+                        ("The Victoria Sampler", SidStitchery.OpenSampler) };
+                else if (it.kind == SidKind.Stitchery && it.id == "craft")
+                {
+                    pin.external = true;
+                    pin.choices = new (string, Action)[] { ("Browse Academy Courses", SidStitchery.OpenCourses),
+                        ("The Victoria Sampler", SidStitchery.OpenSampler) };
+                }
+                else if (it.kind == SidKind.Shop && it.id == "books")
+                {
+                    pin.label = "Buy Thea Dueck’s Books";
+                    pin.choices = new (string, Action)[] { ("Buy Thea’s Books Online", SidLibrary.BuyTheaBooks),
+                        ("Browse Shop", () => Use(it)), ("View Inventory", () => SidPhone.Open("inventory")) };
+                }
+                else if (it.kind == SidKind.Shop && it.id == "market")
+                {
+                    pin.label = pin.title = SidStore.MarketPreview;
+                    pin.choices = new (string, Action)[] { ("Preview Market", () => Use(it)), ("View Inventory", () => SidPhone.Open("inventory")) };
+                }
                 else if (it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId)
                     pin.choices = new (string, Action)[] { ("See Menu", () => SidShops.Open(it.id)), ("Invite a Friend", SidInviteView.OpenPicker) };
                 else if (it.kind == SidKind.Shop && it.id != "realestate" && it.id != "fishmarket")

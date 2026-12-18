@@ -465,6 +465,14 @@ namespace SidneyHarbor.Game
             s.inventory.RemoveAll(i => i != null && (i.id == "thimble" || i.id == "letter"));
             if (s.garden == null) s.garden = new List<SidPlot>();
             if (s.flags == null) s.flags = new List<string>();
+            // SH-058 job screens (coffee bar, dept checkout, library desk) are new to everyone: whatever was played
+            // before (the old E-E-E till, or a test build of these screens), each one starts once more with its
+            // welcome card, guided first customer and coach tips.  Runs once per save.
+            if (!s.flags.Contains("jobscreens_v1"))
+            {
+                s.flags.RemoveAll(f => f != null && (f.StartsWith("coffeebar_") || f.StartsWith("checkout_") || f.StartsWith("libdesk_")));
+                s.flags.Add("jobscreens_v1");
+            }
             if (s.journal == null) s.journal = new List<string>();
             if (s.houses == null) s.houses = new List<SidHouse>();
             foreach (var h in s.houses) if (h != null) { if (h.garden == null) h.garden = new SidGardenData(); SidGardenRules.Normalize(h.garden); }
