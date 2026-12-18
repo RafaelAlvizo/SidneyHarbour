@@ -49,7 +49,7 @@ Townsfolk's baskets are mostly everyday things, sometimes something fragile, now
 
 Guidance, the tutorial, stars and tips work as at the coffee bar: Morgan, the head cashier, has the welcome card (**How to** in the top bar shows it again) and explains each new kind of step the first time (`checkout_<step>` flags: scan, wrap, stamp, card, note, change, hand). Patience is 20 seconds plus 8 per action (each scan, wrap or stamp, the payment, counting change, the hand-over): two everyday things by card get 52 s. A player customer online has paid at the shelves already: their things are scanned and packed (or stamped for delivery) and handed over, with no payment step and no tip. Exit offers **Keep going**, **Take a break** (E at the register, now labelled "Checkout", opens it again) or **End shift**.
 
-**The Sidney Library's front desk.** Starting the library's shift (the Librarian pin or "Work the register" at the desk) opens a full-screen front desk instead of the E-to-process desk. It is kept calm on purpose: a green blotter where the book lies, the date stamp beside it, the returns cart under the patron and a small Staff picks shelf on the wall. The patron shows in the archway on the right with one request:
+**The Sidney Library's front desk.** Choose **Work as a Librarian** and **Start a Shift** to open the full-screen front desk. It is kept calm on purpose: a green blotter where the book lies, the date stamp beside it, the returns cart under the patron and a small Staff picks shelf on the wall. The patron shows in the archway on the right with one request:
 
 | Request | Steps |
 | --- | --- |
@@ -63,7 +63,9 @@ Guidance, the tutorial, stars and the Exit choices work as at the coffee bar: Ro
 
 **The townsperson cashier.** While no player works a register, a townsperson stands behind it (Rosa during the café's hours, the bartender at The Harbour Lights, a townsperson elsewhere) and checks shoppers out at once. When a player takes the till they step away, and they come back as soon as the player goes. A player working the café's till keeps it open at any hour.
 
-The counters at the bank (any teller), The Stitchery, the library desk and the arcade's prize counter now have a small menu: a balance enquiry and the daily bank bonus; sewing supplies; borrowing and returning books, and a library card; tokens and treats.
+The librarian shift uses the store cashier pay rate. Readers can borrow and return books or get a library card at the desk.
+
+The other counter menus cover balance enquiries and the daily bank bonus at the bank, sewing supplies at The Stitchery, and tokens and treats at the arcade.
 
 ## Playing together
 

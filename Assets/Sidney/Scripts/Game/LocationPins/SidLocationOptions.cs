@@ -145,8 +145,9 @@ namespace SidneyHarbor.Game
                     ("Inspect the Clue", Clue), ("View Club Board", () => SidMystery.UseBoard())),
                 Books(At(660,522), "Browse New Arrivals", "New Arrivals", 0),
                 Seats(At(958,423,.6f), "Reading Circle", seats.Where(i => i.label == "Armchair"), true),
-                new SidLocationOptions(At(960,616), "Visit Thea Dueck’s Books", "Thea Dueck’s Books",
-                    ("Open Website", SidLibrary.VisitTheaBooks)) { external = true },
+                new SidLocationOptions(At(960,616), "Explore Thea Dueck’s Books", "Thea Dueck",
+                    ("Explore the Books", SidLibrary.VisitTheaBooks), ("Meet the Author", SidLibrary.VisitAuthor),
+                    ("Crossword Puzzles", SidLibrary.VisitPuzzles)) { external = true },
                 Books(At(1293,531), "Browse Staff Picks", "Staff Picks", 2),
                 Books(At(1333,253,2), "Browse the Shelf", "Bookshelf", 4, true),
                 Job(At(1539,664), id, "Librarian", "Librarian Job")
@@ -214,7 +215,25 @@ namespace SidneyHarbor.Game
                 if (it.kind == SidKind.Landmark) verb = "View Postcard";
                 var pin = new SidLocationOptions(at, label, title, (verb, () => Use(it))) { target = it, external = link };
                 if (link)
-                    pin.choices = new (string, Action)[] { ("Open Website", SidStitchery.OpenDesigns) };
+                    pin.choices = new (string, Action)[] { ("Thea’s Free Patterns", SidStitchery.OpenDesigns),
+                        ("The Victoria Sampler", SidStitchery.OpenSampler) };
+                else if (it.kind == SidKind.Stitchery && it.id == "craft")
+                {
+                    pin.external = true;
+                    pin.choices = new (string, Action)[] { ("Browse Academy Courses", SidStitchery.OpenCourses),
+                        ("The Victoria Sampler", SidStitchery.OpenSampler) };
+                }
+                else if (it.kind == SidKind.Shop && it.id == "books")
+                {
+                    pin.label = "Buy Thea Dueck’s Books";
+                    pin.choices = new (string, Action)[] { ("Buy Thea’s Books Online", SidLibrary.BuyTheaBooks),
+                        ("Browse Shop", () => Use(it)), ("View Inventory", () => SidPhone.Open("inventory")) };
+                }
+                else if (it.kind == SidKind.Shop && it.id == "market")
+                {
+                    pin.label = pin.title = SidStore.MarketPreview;
+                    pin.choices = new (string, Action)[] { ("Preview Market", () => Use(it)), ("View Inventory", () => SidPhone.Open("inventory")) };
+                }
                 else if (it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId)
                     pin.choices = new (string, Action)[] { ("See Menu", () => SidShops.Open(it.id)), ("Invite a Friend", SidInviteView.OpenPicker) };
                 else if (it.kind == SidKind.Shop && it.id != "realestate" && it.id != "fishmarket")

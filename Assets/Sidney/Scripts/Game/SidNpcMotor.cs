@@ -47,6 +47,9 @@ namespace SidneyHarbor.Game
         /// <summary>Speed this person walks at where you can see them.</summary>
         public float Cruise => cruise;
         internal bool WaitingAtKerb { get; private set; }
+        float nextClearance, stalledOnRoad, crossingTime;
+        Vector3 crossingPosition;
+        NavMeshPath clearancePath;
 
         bool ready, hasTurn, hasStop, hasStart, errand, faceWanted, faceHad, stopArmed, startFired;
         Behaviour owner;
@@ -110,6 +113,44 @@ namespace SidneyHarbor.Game
             hasStop &= mirror;
         }
 
+        // A partial path or a change of plans can leave an agent on the stripes.
+        // Check both pavements for a complete route. Measure real displacement
+        // because avoidance can report velocity while a walker is pinned in place.
+        void ClearCrosswalk(Vector3 pos, Vector3 heading, float dt)
+        {
+            crossingTime += dt;
+            if ((pos - crossingPosition).sqrMagnitude > .25f * .25f)
+            {
+                crossingPosition = pos;
+                stalledOnRoad = 0;
+            }
+            stalledOnRoad += dt;
+            // A walker shuffling back and forth in a crowd never counts as
+            // stationary. Bound the wait even then, allowing a full Beacon crossing.
+            bool pinned = stalledOnRoad > 4f || crossingTime > 11f;
+            if (Time.time < nextClearance) return;
+            bool moving = stalledOnRoad < 1.5f && agent.hasPath && agent.remainingDistance > agent.stoppingDistance + .75f;
+            if (!pinned && (agent.pathPending || moving)) return;
+            nextClearance = Time.time + .5f;
+            var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+            for (int side = 0; side < 2; side++)
+            {
+                if (!SidSignal.CrosswalkExit(pos, heading.normalized, out var pavement, side == 1)) return;
+                if (pinned) pavement = SidVehiclePlacement.KeepOutsideCars(SidVehiclePlacement.KeepOutsidePeople(pavement));
+                if (!NavMesh.SamplePosition(pavement, out var hit, 1.5f, filter) || SidSignal.OnCrosswalk(hit.position)) continue;
+                if (pinned)
+                {
+                    if (SidVehiclePlacement.KeepOutsideCars(hit.position) != hit.position ||
+                        SidVehiclePlacement.KeepOutsidePeople(hit.position) != hit.position || !agent.Warp(hit.position)) continue;
+                    agent.ResetPath();
+                    return;
+                }
+                clearancePath ??= new NavMeshPath();
+                if (agent.CalculatePath(hit.position, clearancePath) && clearancePath.status == NavMeshPathStatus.PathComplete &&
+                    agent.SetPath(clearancePath)) return;
+            }
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;
@@ -155,7 +196,10 @@ namespace SidneyHarbor.Game
                     if (agent.hasPath && !hold) correction += side * Mathf.Sign(along) * dt * .85f;
                     agent.Move(correction);
                 }
-                waiting = agent.hasPath && SidSignal.WaitAtKerb(pos, agent.steeringTarget - pos, out crossing);
+                var heading = agent.hasPath ? agent.steeringTarget - pos : transform.forward;
+                waiting = SidSignal.WaitAtKerb(pos, heading, out crossing) && agent.hasPath;
+                if (crossing && SidSignal.OnCrosswalk(pos)) ClearCrosswalk(pos, heading, dt);
+                else stalledOnRoad = crossingTime = 0;
                 if (waiting && !agent.isStopped) agent.isStopped = true;
             }
             WaitingAtKerb = waiting;
@@ -168,7 +212,8 @@ namespace SidneyHarbor.Game
             // on the way somewhere: face where the feet go (or, setting off, the next corner); a nudge from a passer-by
             // while standing doesn't turn anyone round
             Vector3 want = Vector3.zero;
-            if (!hold && route) { want = v > 0.12f ? vel : agent.steeringTarget - pos; want.y = 0; }
+            bool stop = hold && !crossing;
+            if (!stop && route) { want = v > 0.12f ? vel : agent.steeringTarget - pos; want.y = 0; }
 
             // ------------------------------------------------------------ heading
             float yaw = transform.eulerAngles.y, target = yaw; bool steer = false, facing = false;
@@ -195,14 +240,14 @@ namespace SidneyHarbor.Game
             float top = errand ? errandSpeed : cruise;
             if (crossing) top = Mathf.Max(top, 1.35f);
             float speedWanted = 0;
-            if (!hold && route)
+            if (!stop && route)
             {
                 float brake = Mathf.Sqrt(2 * BrakeDecel * Mathf.Max(0, agent.remainingDistance - agent.stoppingDistance)) + 0.08f;
                 float align = Mathf.Clamp01((Mathf.Cos(Mathf.Abs(diff) * Mathf.Deg2Rad) - 0.26f) / 0.74f);   // nothing beyond ~75 degrees off
                 speedWanted = turnDir != 0 ? 0 : Mathf.Min(top, brake) * align;
             }
             if (Mathf.Abs(agent.speed - speedWanted) > 0.01f) agent.speed = speedWanted;
-            if (hold || waiting) { if (v < 0.04f && !agent.isStopped) agent.isStopped = true; }
+            if (stop || waiting) { if (v < 0.04f && !agent.isStopped) agent.isStopped = true; }
             else if (agent.isStopped) agent.isStopped = false;
 
             // ------------------------------------------------------------ gait
@@ -259,8 +304,8 @@ namespace SidneyHarbor.Game
             var quality = d2 < 15 * 15 ? ObstacleAvoidanceType.MedQualityObstacleAvoidance
                 : d2 < 90 * 90 ? ObstacleAvoidanceType.LowQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
             if (agent.obstacleAvoidanceType != quality) agent.obstacleAvoidanceType = quality;
-            // standing people are rocks the others flow round; joggers give way to everyone
-            int priority = hold || agent.velocity.sqrMagnitude < 0.0025f ? 20 : jogger ? 70 : 40 + seed % 20;
+            // Give someone leaving a crossing priority over the crowd at the kerb.
+            int priority = crossingTime > 0 ? 10 + seed % 10 : hold || agent.velocity.sqrMagnitude < 0.0025f ? 20 : jogger ? 70 : 40 + seed % 20;
             if (agent.avoidancePriority != priority) agent.avoidancePriority = priority;
             float accel = errand ? 6 : Mathf.Max(1.6f, cruise * 3.5f);
             if (agent.acceleration != accel) agent.acceleration = accel;

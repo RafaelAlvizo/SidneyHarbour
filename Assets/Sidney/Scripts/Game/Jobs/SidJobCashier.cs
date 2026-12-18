@@ -315,7 +315,8 @@ namespace SidneyHarbor.Game
             if (!Ready(v)) return;
             var door = v.store ? v.store.DoorPosition : v.customer;
             SidRoute.Start(door, v.label);
-            SidHUD.I?.Toast("Head to " + v.label + " and press E on \"Work the register\" beside the counter.", SidUI.Sea, 5);
+            SidHUD.I?.Toast(v.id == SidLibrary.StoreId ? "Head to Sidney Library and choose Work as a Librarian at the desk."
+                : "Head to " + v.label + " and press E on \"Work the register\" beside the counter.", SidUI.Sea, 5);
         }
 
         // ------------------------------------------------------------ the shift
@@ -704,7 +705,7 @@ namespace SidneyHarbor.Game
         {
             var parent = v.room ? v.room.transform : null;
             if (!v.startPoint)
-                v.startPoint = SidJobs.Point("cashier:start:" + v.id, "Work the register", StartLabel(v),
+                v.startPoint = SidJobs.Point("cashier:start:" + v.id, v.id == SidLibrary.StoreId ? "Work as a Librarian" : "Work the register", StartLabel(v),
                     parent, Up(v.startSpot, 1f), 1.2f, () => !(SidJobs.Current == SidJob.Cashier && CurrentVenue == v) && CashierPlayer(v) == null);
             if (!v.servePoint)
                 v.servePoint = SidJobs.Point("cashier:serve:" + v.id, "Serve", "", parent, Up(v.cashier, 1f), 1.4f, () => SidJobs.Current == SidJob.Cashier && CurrentVenue == v);

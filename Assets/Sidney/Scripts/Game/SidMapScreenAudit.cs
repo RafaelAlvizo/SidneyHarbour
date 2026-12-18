@@ -257,7 +257,7 @@ namespace SidneyHarbor.Game
                 var m = name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                 Check(Mathf.Abs(R(name).center.x - pill.center.x) < 1f && Mathf.Abs(R(name).center.y - pill.center.y) < 1.5f && m.x < pill.width - 24, "\"" + name.text + "\" is centred on its pill and fits (" + F(m.x) + " px of " + F(pill.width) + ")");
             }
-            string[] labels = { "My Home", "Arcade", "Bank", "Dept. Store", "Book Store", "Library", "Coffee House", "The Stitchery", "Fresh Market", "Homes Realty" };
+            string[] labels = { "My Home", "Arcade", "Bank", "Dept. Store", "Sidney Bookstore", "Sidney Library", "Coffee House", "The Stitchery", "Fresh Market", "Homes Realty" };
             Check(left.Concat(right).Select(id => S.TextOf("loc-" + id + "-name")).SequenceEqual(labels), "the ten places read as in the design, in its order");
 
             // pins: the prototype has them at these centres with the player at home (the home pin is replaced by the red marker)
@@ -399,6 +399,7 @@ namespace SidneyHarbor.Game
             Pointer(EventType.MouseDown, ViewToPanel(at)); yield return null;
             Pointer(EventType.MouseUp, ViewToPanel(at)); yield return Wait(0.8f);
             Check(S.ModalOpen && S.ModalPlace == "market" && S.TextOf("mp-modal-title") == "You are about to be teleported to the Fresh Market", "clicking a pin asks before travelling (\"" + S.TextOf("mp-modal-title") + "\")");
+            Check(S.TextOf("mp-modal-note") == "Coming soon", "Fresh Market shows its status");
             Check(S.Element("mp-modal").resolvedStyle.opacity > 0.95f && S.Element("mp-scrim").resolvedStyle.opacity > 0.95f && Has("mp-root", "is-modal"), "the pop-up is up and the map is shaded");
             Check(S.Element("mp-modal-thumb").resolvedStyle.backgroundImage.texture == Resources.Load<Texture2D>("UI/Map/place-market"), "it shows the Fresh Market's building");
             Check(!S.Places.Any(p => Has("loc-" + p.id, "is-active")), "nothing stays highlighted behind the pop-up");

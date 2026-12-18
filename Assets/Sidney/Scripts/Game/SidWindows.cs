@@ -313,12 +313,12 @@ namespace SidneyHarbor.Game
         public static void Shop(string fn, SidNPC keeper, string selected = null)
         {
             var s = SidSave.State;
-            string title = fn == "supplies" ? "Needle & Thread" : fn == "cafe" ? SidCoffeeShop.VenueName : fn == "flowers" ? "Seaside Florist" : fn == "furniture" ? "Woods & Co." : fn == "market" ? "Fresh Market" : fn == "books" ? "Sidney Booktown" : fn == "wardrobe" ? "Coastal Threads" : fn == "fishmarket" ? "Fish Market" : fn == "restaurant" ? SidRestaurant.VenueName : "Shop";
+            string title = fn == "supplies" ? "Needle & Thread" : fn == "cafe" ? SidCoffeeShop.VenueName : fn == "flowers" ? "Seaside Florist" : fn == "furniture" ? "Woods & Co." : fn == "market" ? "Fresh Market" : fn == "books" ? SidStore.Bookstore : fn == "wardrobe" ? "Coastal Threads" : fn == "fishmarket" ? "Fish Market" : fn == "restaurant" ? SidRestaurant.VenueName : "Shop";
             if (fn == "wardrobe") { Wardrobe(title); return; }
             var items = SidCatalog.Shop(fn).Where(i => i != null).ToList();
             if (fn == "fishmarket") { SellFish(); return; }
             int discount = keeper && s.Friend(keeper.person.id).Hearts >= 4 ? 10 : 0;
-            var body = Open(title, 1500, 860, "You have " + s.coins + " coins" + (discount > 0 ? " · friend discount 10%" : ""));
+            var body = Open(fn == "market" ? SidStore.MarketPreview : title, 1500, 860, "You have " + s.coins + " coins" + (discount > 0 ? " · friend discount 10%" : ""));
             var cols = SidUI.HStack(body, 30, 0, TextAnchor.UpperLeft, true); cols.Fill();
             var view = SidUI.Scroll(cols, out var content); view.Flex(1, 1);
             var grid = content.gameObject.AddComponent<GridLayoutGroup>(); grid.cellSize = new Vector2(232, 300); grid.spacing = new Vector2(18, 18); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 4;
@@ -349,6 +349,12 @@ namespace SidneyHarbor.Game
             }, SidUI.Style.Primary, 26, 240, 64);
             ((RectTransform)buy.transform).At(new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(240, 64));
             buy.interactable = false;
+            if (fn == "books")
+            {
+                var books = SidUI.Button(dr, "Buy Thea’s Books Online", SidLibrary.BuyTheaBooks, SidUI.Style.Secondary, 21, 296, 60);
+                ((RectTransform)books.transform).At(new Vector2(.5f, 0), new Vector2(0, 108), new Vector2(296, 60));
+                dDesc.rectTransform.offsetMin = new Vector2(24, 180);
+            }
             foreach (var it in items)
             {
                 var item = it;

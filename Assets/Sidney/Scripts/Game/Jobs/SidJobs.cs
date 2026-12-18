@@ -177,7 +177,7 @@ namespace SidneyHarbor.Game
         public static void Stop(string why = null, bool quiet = false)
         {
             if (Current == SidJob.None || !I) return;
-            var was = Current; Current = SidJob.None;
+            var was = Current; string role = ShiftTitle(was); Current = SidJob.None;
             switch (was)
             {
                 case SidJob.Taxi: I.taxi.End(); break;
@@ -186,7 +186,7 @@ namespace SidneyHarbor.Game
             }
             I.Unguide();
             if (!quiet)
-                SidHUD.I?.Toast(why ?? (ShiftTasks == 0 ? "Your " + Title(was).ToLowerInvariant() + " shift is over."
+                SidHUD.I?.Toast(why ?? (ShiftTasks == 0 ? "Your " + role.ToLowerInvariant() + " shift is over."
                     : "Shift over: " + ShiftTasks + (ShiftTasks == 1 ? " task, " : " tasks, ") + ShiftEarned + " coins earned. Thanks!"), SidUI.Sea, 5);
             Raise();
         }
@@ -208,7 +208,9 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>The shift's heading on the goal card: "Taxi driver · 40 coins this shift".</summary>
-        internal static string Heading(SidJob job) => Title(job) + (ShiftEarned > 0 ? " · " + ShiftEarned + " coins this shift" : " · " + PayFor(job) + " coins a task");
+        static string ShiftTitle(SidJob job) => job == SidJob.Cashier && I && I.cashier && I.cashier.CurrentVenue?.id == SidLibrary.StoreId
+            ? "Librarian" : Title(job);
+        internal static string Heading(SidJob job) => ShiftTitle(job) + (ShiftEarned > 0 ? " · " + ShiftEarned + " coins this shift" : " · " + PayFor(job) + " coins a task");
 
         Vector3? guided; string guidedLabel; bool routeMine;
         /// <summary>Directions on the minimap to the shift's next stop (null: none).  A route is only planned again when the stop
@@ -319,7 +321,7 @@ namespace SidneyHarbor.Game
             var page = SidUI.VStack(content, 18, 0, TextAnchor.UpperLeft, true); page.Fill();
             var head = SidUI.Label(page, "Work in town", 40, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft); head.rectTransform.Size(0, 52);
             string status = Current == SidJob.None ? "You're off duty. Pick a job: every finished task pays straight into your purse."
-                : "On shift: " + Title(Current) + (Current == SidJob.Cashier && I ? " at " + I.cashier.CurrentVenueLabel : "") + " · " + ShiftTasks + (ShiftTasks == 1 ? " task · " : " tasks · ") + ShiftEarned + " coins so far.";
+                : "On shift: " + ShiftTitle(Current) + (Current == SidJob.Cashier && I ? " at " + I.cashier.CurrentVenueLabel : "") + " · " + ShiftTasks + (ShiftTasks == 1 ? " task · " : " tasks · ") + ShiftEarned + " coins so far.";
             var st = SidUI.Label(page, status, 23, SidUI.Bold, Current == SidJob.None ? SidUI.InkSoft : SidUI.SageDark, TextAnchor.UpperLeft); st.rectTransform.Size(0, 34);
             var row = SidUI.HStack(page, 22, 0, TextAnchor.UpperLeft, true); row.Size(0, 560);
             JobCard(row, SidJob.Taxi, "Pick up townsfolk waiting by the road (and players who ask for a player taxi at a taxi stand) and drive them where they're going. Any car you can drive will do.",

@@ -150,6 +150,24 @@ namespace SidneyHarbor.Game
                     store.id + " has " + pins.Count + " pins, " + pins.Count(p => p.Shown) + " in view");
                 if (store.id == "restaurant") Check(pins.Any(p => p.data.target && p.data.target.kind == SidKind.Shop), "the back bar has a menu pin");
                 if (store.id == "stitchery") Check(pins.Any(p => p.data.external), "the design display has a website pin");
+                if (store.id == "market") Check(pins.Any(p => p.Shown && p.data.title == "Fresh Market · Coming soon"), "market status");
+                if (store.id == "books" || store.id == "library" || store.id == "stitchery")
+                {
+                    var links = new List<string>();
+                    var library = SidLibrary.OpenLink;
+                    var stitchery = SidStitchery.WebsiteOpener;
+                    try
+                    {
+                        SidLibrary.OpenLink = SidStitchery.WebsiteOpener = links.Add;
+                        foreach (var option in pins.Where(p => p.Shown).Select(p => p.data))
+                            foreach (var choice in option.choices)
+                                if (option.external || choice.label == "Buy Thea’s Books Online") choice.run();
+                    }
+                    finally { SidLibrary.OpenLink = library; SidStitchery.WebsiteOpener = stitchery; }
+                    if (store.id == "books") Check(store.label == "Sidney Bookstore" && links.SequenceEqual(new[] { SidLibrary.BookshopUrl }), "bookstore purchase link");
+                    if (store.id == "library") Check(links.SequenceEqual(new[] { SidLibrary.TheaBooksUrl, SidLibrary.AuthorUrl, SidLibrary.PuzzlesUrl }), "library reader links");
+                    if (store.id == "stitchery") Check(links.Contains("https://victoriasampler.com/") && links.Contains(SidStitchery.CoursesUrl), "Stitchery courses and sampler links");
+                }
                 if (expected != 0) Check(pins.Count(p => p.data.job) == 1 && pins.All(p => p.Shown), store.id + " has one shift and all pins in view");
                 foreach (var pin in pins.Where(p => p.Shown).ToArray())
                 {
@@ -165,6 +183,14 @@ namespace SidneyHarbor.Game
                         try { SidLibrary.OpenLink = url => opened = url; hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke(); }
                         finally { SidLibrary.OpenLink = old; }
                         Check(opened == SidLibrary.TheaBooksUrl, "author link uses the library URL");
+                    }
+                    else if (store.id == "library" && pin.data.job)
+                    {
+                        hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke();
+                        yield return new WaitForSecondsRealtime(.8f);
+                        Check(SidJobs.Current == SidJob.Cashier && SidJobCashier.I.CurrentVenue?.id == "library" &&
+                            SidJobs.Goal().title.StartsWith("Librarian"), "start a librarian shift at Sidney Library");
+                        SidJobs.Stop();
                     }
                     else SidWindows.Escape();
                     yield return null;
@@ -225,6 +251,7 @@ namespace SidneyHarbor.Game
         IEnumerator AuditDriving()
         {
             yield return WaitFor(() => SidGame.I.CanUseGameplayInput && SidTownOverview.Blocked() == null, 6);
+            yield return CheckCrosswalks();
             var view = SidHUD.I.viewButton;
             var caption = view.GetComponentInChildren<Text>();
             Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == "Town view",
@@ -240,14 +267,22 @@ namespace SidneyHarbor.Game
             var car = SidVehicle.Player;
             car.Enter();
             yield return null;
-            if (SidWindows.HasOpen) SidWindows.CloseTop();
+            var around = GameObject.Find("Drive around")?.GetComponent<Button>();
+            if (around) around.onClick.Invoke();
+            else if (SidWindows.HasOpen) SidWindows.CloseTop();
             yield return null;
             Check(SidVehicle.Driving == car, "driver entered");
+            Check(SidHUD.I.GetComponentsInChildren<Text>().Any(t => t.text == "Click on the street to drive"), "Drive around prompt");
+            var mode = HudPart("Driving mode");
+            Check(mode && mode.activeInHierarchy && mode.GetComponentInChildren<Text>().text.StartsWith("Manual") &&
+                !mode.GetComponent<CanvasGroup>().blocksRaycasts, "manual mode leaves street clicks available");
 
             var stops = SidDriveMenu.Places().Where(p => p.Available).ToList();
             Check(stops.Any(p => p.DriveStop == SidCozyData.Get("wharf").stand && p.position != p.DriveStop),
                 "pedestrian Fish Market uses the wharf drop-off");
             Check(stops.Count > 0, "destinations available");
+            Check(stops.Any(s => s.label == "Sidney Bookstore") && stops.Any(s => s.label == "Sidney Library") &&
+                stops.Any(s => s.label == "Fresh Market · Coming soon"), "distinct bookstore, library and market stops");
             foreach (var stop in stops)
             {
                 bool planned = stop.StartDrive(car);
@@ -324,7 +359,7 @@ namespace SidneyHarbor.Game
                 float yaw = Quaternion.LookRotation(b-a).eulerAngles.y;
                 if (!SidVehiclePlacement.TryPose(car.transform, car.Footprint, lane, yaw, out var at, out var rot)) continue;
                 car.transform.SetPositionAndRotation(at, rot); Physics.SyncTransforms();
-                if (car.ObstacleAhead(14) || car.ObstacleBehind(5) || !SidCarCall.DriveTo(car, at, true)) continue;
+                if (car.ObstacleAhead(14) || car.ObstacleBehind(20) || !SidCarCall.DriveTo(car, at, true)) continue;
                 Check(SidCarCall.PathLength < 28, $"local parking path {SidCarCall.PathLength:F1}m from {at:F1}");
                 var blocker = new GameObject("Temporary traffic obstruction");
                 blocker.transform.position = at + car.transform.forward * 2.8f + Vector3.up;
@@ -340,6 +375,136 @@ namespace SidneyHarbor.Game
                 yield break;
             }
             Check(false, "found a street for parking checks");
+        }
+
+        IEnumerator CheckCrosswalks()
+        {
+            var graph = SidTraffic.I.Adj;
+            var samples = new List<Vector3>();
+            int unsafeLegs = 0;
+            foreach (var junction in graph.Where(j => j.Value.Count >= 3))
+            foreach (var next in junction.Value)
+            {
+                var centre = SidCozyData.Nodes[junction.Key];
+                var road = (SidCozyData.Nodes[next] - centre).normalized;
+                var across = Vector3.Cross(Vector3.up, road);
+                float start = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(junction.Key, road, graph));
+                var mid = centre + road * (start + SidTraffic.CrosswalkWidth / 2);
+                samples.Add(mid);
+                if (SidSignal.WaitAtKerb(mid, across) || !SidSignal.CrosswalkExit(mid, across, out var exit) ||
+                    SidSignal.OnCrosswalk(exit) || Vector3.Dot(exit - mid, across) <= SidTraffic.HalfWidth(junction.Key, next)) unsafeLegs++;
+            }
+            Check(samples.Count > 0 && unsafeLegs == 0, $"crossing exits for {samples.Count} town junction legs, {unsafeLegs} unsafe");
+            var eye = SidCamera.I.transform.position;
+            foreach (bool distant in new[] { false, true })
+            {
+                var walker = SidWalker.All.FirstOrDefault(w => w && w.Idle && w.areaRadius <= 0);
+                bool placed = false;
+                if (walker)
+                {
+                    foreach (var mid in samples.OrderBy(p => (p - eye).sqrMagnitude * (distant ? -1 : 1)))
+                    {
+                        if (!UnityEngine.AI.NavMesh.SamplePosition(mid, out var hit, .5f, walker.agent.areaMask) ||
+                            !walker.agent.Warp(hit.position)) continue;
+                        placed = true;
+                        walker.agent.ResetPath();
+                        walker.WaveBack(SidPlayer.I.transform);
+                        Check(!walker.Idle && SidSignal.OnCrosswalk(walker.transform.position), "no idle activity on crossing " + mid);
+                        float until = Time.time + 12;
+                        while (Time.time < until && SidSignal.OnCrosswalk(walker.transform.position)) yield return null;
+                        Check(!SidSignal.OnCrosswalk(walker.transform.position), $"walker clears {mid}, now at {walker.transform.position}, awake {walker.isActiveAndEnabled}");
+                        break;
+                    }
+                }
+                if (!placed) Check(false, "found a walker and navigable crossing");
+            }
+        }
+
+        // Opt in to actual end-to-end trips, including a blocked departure and the
+        // Fish Market's final walk. Keep the ordinary planning audit fast.
+        IEnumerator AllDrives()
+        {
+            var car = SidVehicle.Player;
+            yield return new WaitForSeconds(.5f);
+            if (!SidVehicle.Driving) car.Enter();
+            if (SidWindows.HasOpen) SidWindows.CloseTop();
+            yield return null;
+            var stops = SidDriveMenu.Places().Where(p => p.Available).OrderBy(p => p.position != p.DriveStop)
+                .ThenBy(p => p.position.x).ToList();
+            var mode = HudPart("Driving mode");
+            Check(stops.Count > 0 && mode && SidVehicle.Driving == car, "ready for all destination drives");
+            if (!mode || stops.Count == 0) yield break;
+            var track = mode.transform.Find("Bar/Fill") as RectTransform;
+            float previousStep = Time.captureDeltaTime;
+            Time.captureDeltaTime = .08f;
+            try
+            {
+                var distant = stops.Where(s => s.position == s.DriveStop && s != stops[0])
+                    .OrderByDescending(s => (s.DriveStop - car.transform.position).sqrMagnitude).First();
+                var blockers = new GameObject("Blocked departure");
+                foreach (float direction in new[] { -1f, 1f })
+                {
+                    var wall = blockers.AddComponent<BoxCollider>();
+                    wall.center = car.transform.position + car.transform.forward * (direction * 2.8f) + Vector3.up;
+                    wall.size = new Vector3(1.2f, 2, 1.2f);
+                }
+                Physics.SyncTransforms();
+                distant.StartDrive(car);
+                float limit = Time.time + 30;
+                while (SidCarCall.Active && Time.time < limit) yield return null;
+                Check(SidCarCall.Outcome == "arrived" && Vector3.Distance(distant.DriveStop, car.transform.position) < 24.1f &&
+                    SidVehiclePlacement.LegalParking(car.transform, car.Footprint), "blocked departure recovered at " + distant.label + " " + SidCarCall.Debug);
+                Destroy(blockers);
+                yield return null;
+                foreach (var stop in stops)
+                {
+                    bool started = stop.StartDrive(car);
+                    float start = Time.time, last = 0;
+                    bool backwards = false, shown = false;
+                    while (SidCarCall.Active && Time.time - start < 605)
+                    {
+                        float progress = SidCarCall.Progress;
+                        backwards |= progress < last;
+                        last = progress;
+                        if (!shown && track && track.gameObject.activeInHierarchy && track.anchorMax.x > 0 &&
+                            mode.GetComponentInChildren<Text>().text.StartsWith("Automatic  ·  " + stop.label)) shown = true;
+                        yield return null;
+                    }
+                    float walk = Vector3.Distance(car.transform.position, stop.DriveStop);
+                    Check(started && SidCarCall.Outcome == "arrived" && walk < 24.1f && !car.Autopilot && !backwards && shown && last > .9f &&
+                        SidCarCall.HeldJunction == null && SidVehiclePlacement.LegalParking(car.transform, car.Footprint),
+                        $"{stop.label} reached in {Time.time - start:F1}s, walk {walk:F1}m, progress {last:P0}, visible {shown}, {SidCarCall.Debug}");
+                    if (SidCarCall.Active) { SidCarCall.Cancel(); yield break; }
+                }
+                // Fill every visitor bay near a distant entrance, leaving the
+                // pavement free. The driver must still arrive at the door.
+                yield return new WaitForSeconds(1);
+                if (!SidVehicle.Driving) car.Enter();
+                if (SidWindows.HasOpen) SidWindows.CloseTop();
+                var full = stops.First();
+                var lot = new GameObject("Occupied curb");
+                foreach (var bay in SidVehiclePlacement.Bays(car.transform, car.Footprint, full.DriveStop, 24, visiting: true))
+                {
+                    var obstacle = lot.AddComponent<BoxCollider>();
+                    obstacle.center = bay.pos + Vector3.up * .7f;
+                    obstacle.size = new Vector3(1, 1.4f, 1);
+                }
+                Physics.SyncTransforms();
+                Check(full.StartDrive(car), "a full block still accepts a destination");
+                SidCarCall.Manual(car);
+                yield return new WaitForSeconds(1.5f);
+                Check(SidVehicle.Driving == car && !car.Autopilot && SidCarCall.Outcome == "cancelled" &&
+                    Vector3.Distance(SidPlayer.I.transform.position, full.position) > 24, "manual control cancels assisted travel");
+                full.StartDrive(car);
+                limit = Time.time + 5;
+                while (SidCarCall.Active && Time.time < limit) yield return null;
+                Check(SidCarCall.Outcome == "arrived" && !SidVehicle.Driving && !car.Autopilot &&
+                    Vector3.Distance(SidPlayer.I.transform.position, full.position) < 4,
+                    "doorstep drop-off with every curb occupied, " + SidCarCall.Debug);
+                Destroy(lot);
+                yield return new WaitForSeconds(.5f);
+            }
+            finally { Time.captureDeltaTime = previousStep; }
         }
 
         IEnumerator Run()
@@ -359,8 +524,19 @@ namespace SidneyHarbor.Game
             bool PicketTop(Vector3 p) => p.x < -30 && Mathf.Abs(p.y - 1.239f) < .0002f && Mathf.Abs(p.z) > 87;
             Check(ground.Length > 0 && ground.All(m => !m.sharedMesh.vertices.Any(v => PicketTop(m.transform.TransformPoint(v)))),
                 $"no picket tops baked into {ground.Length} ground meshes");
-            if (Environment.GetCommandLineArgs().Contains("-sidneyDriveChecks")) { yield return AuditDriving(); yield break; }
-            if (Environment.GetCommandLineArgs().Contains("-sidneyPinsOnly")) { yield return AuditPins(); yield break; }
+            var args = Environment.GetCommandLineArgs();
+            if (args.Contains("-sidneyDriveChecks"))
+            {
+                // Give navigation and braking the same simulation step on slow
+                // batch machines as in the end-to-end driving checks.
+                float previousStep = Time.captureDeltaTime;
+                Time.captureDeltaTime = .08f;
+                try { yield return AuditDriving(); }
+                finally { Time.captureDeltaTime = previousStep; }
+            }
+            if (args.Contains("-sidneyAllDrives")) yield return AllDrives();
+            if (args.Contains("-sidneyPinsOnly")) yield return AuditPins();
+            if (args.Contains("-sidneyDriveChecks") || args.Contains("-sidneyAllDrives") || args.Contains("-sidneyPinsOnly")) yield break;
             var store = SidStore.Get("arcade");
             var room = store ? store.room : null;
             var view = room ? room.GetComponent<SidLocationView>() : null;

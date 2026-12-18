@@ -159,7 +159,7 @@ namespace SidneyHarbor.Game
         static readonly string[] Wanted =
         {
             "My home", "Grace's House", "Harbour Homes Realty", "Sidney Harbour Department Store", "The Stitchery", "Sidney Library",
-            "Fresh Market", "Fish Market", "Sidney Harbour Bank", "Sidney Booktown", "Needle & Thread", "Saanich Motors",
+            "Fresh Market · Coming soon", "Fish Market", "Sidney Harbour Bank", "Sidney Bookstore", "Needle & Thread", "Saanich Motors",
             "Morning Tide Coffee House", "The Harbour Lights", "Harbour Arcade", "Seaside Florist", "Gulf Islands House", "Orchard Court",
             "Shoal Harbour Flats",
         };
@@ -267,7 +267,7 @@ namespace SidneyHarbor.Game
             var flowers = SidStore.Get("flowers"); var stitch = SidStore.Get(SidStitchery.StoreId); var books = SidStore.Get("books");
             float Facing(SidStore s) => s.outside ? s.outside.eulerAngles.y : 0;
             if (flowers) yield return Trip(player, car, "Florist (Beacon Avenue)", flowers.DoorPosition, Facing(flowers), 30f, true);
-            if (books) yield return Trip(player, car, "Booktown (west end)", books.DoorPosition, Facing(books));
+            if (books) yield return Trip(player, car, "Sidney Bookstore (west end)", books.DoorPosition, Facing(books));
             if (stitch) yield return Trip(player, car, "Stitchery (Beacon Avenue)", stitch.DoorPosition, Facing(stitch));
             // outside the player's own home, and with their back to the street (the nearest space is then behind them)
             var mine = housing.Mine;

@@ -43,8 +43,8 @@ namespace SidneyHarbor.Game
             P("arcade", "Arcade", "the Arcade", "gamepad", "arcade", true),
             P("bank", "Bank", "the Bank", "banknote", "bank", true),
             P("dept", "Dept. Store", "the Department Store", "store", "dept", true),
-            P("book", "Book Store", "the Book Store", "book-open", "books", true),
-            P("library", "Library", "the Library", "library", "library", false),
+            P("book", SidStore.Bookstore, SidStore.Bookstore, "book-open", "books", true),
+            P("library", SidLibrary.VenueName, SidLibrary.VenueName, "library", "library", false),
             P("coffee", "Coffee House", "the Coffee House", "coffee", "cafe", false),
             P("stitchery", "The Stitchery", "The Stitchery", "scissors", "stitchery", false),
             P("market", "Fresh Market", "the Fresh Market", "apple", "market", false),
@@ -585,7 +585,8 @@ namespace SidneyHarbor.Game
             if (!art) art = Resources.Load<Texture2D>("UI/Map/icon-" + p.icon);
             modalThumb.style.backgroundImage = art ? new StyleBackground(art) : new StyleBackground(StyleKeyword.None);
             string why = Blocked();
-            modalNote.text = why ?? ""; modalNote.EnableInClassList("is-shown", why != null);
+            modalNote.text = why ?? (p.id == "market" ? "Coming soon" : "");
+            modalNote.EnableInClassList("is-shown", modalNote.text.Length > 0);
             confirmBtn.SetEnabled(why == null);
             modalOpen = true;
             SetFocusable(false);

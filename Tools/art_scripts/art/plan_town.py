@@ -306,7 +306,7 @@ places = [
     {'id': 'wharf', 'label': 'Fish Market & Wharf', 'stand': [-36.0, -11.5], 'yaw': 90, 'look': [10.0, 0.0]},
     {'id': 'pier', 'label': 'Fishing Pier', 'stand': [-44.0, -73.5], 'yaw': 90, 'look': [0.0, -80.0]},
     {'id': 'marina', 'label': 'Port Sidney Marina', 'stand': [-38.0, 160.0], 'yaw': 90, 'look': [-14.0, 175.0]},
-    {'id': 'library', 'label': 'Sidney Booktown', 'stand': [-160.0, -11.0], 'yaw': 90, 'look': [-152.0, -20.0]},
+    {'id': 'library', 'label': 'Sidney Bookstore', 'stand': [-160.0, -11.0], 'yaw': 90, 'look': [-152.0, -20.0]},
 ]
 player_car = {'pos': [-121.5, -83.7], 'yaw': 90}      # at the kerb of the narrowed Bevan Avenue
 for pl in places + [{'stand': player_car['pos']}]:
