@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
             backing = false; attempts = 0; retryAt = 0;
             Outcome = "started";
         }
-        int seg; float total, stuckFor, bestRemaining, trip, saveAt, replanAt, waitedFor;
+        int seg; float total, stuckFor, bestRemaining, trip, saveAt, replanAt, waitedFor, tourWait;
         Vector3 bayPos, requestedStop; float bayYaw;
         bool finishing; float finishT;
         int hops;
@@ -467,6 +467,29 @@ namespace SidneyHarbor.Game
                 v = Mathf.Min(v, 1.8f);
                 blocked = solid = false;
             }
+            // Summer's tour: a new player's ride never stands still for long.  The kerb seen straight ahead across a bend
+            // is no reason to stop when the way the car is turning is clear, and a car that holds the way steps aside.
+            bool tour = occupied && SidTutorial.Active, tourHeld = false;
+            if (tour && solid)
+            {
+                var toward = Flat(target) - pos;
+                if (toward.sqrMagnitude > .01f && !car.ObstacleToward(toward.normalized, Mathf.Max(1.4f, speed * speed / 10f + .8f)))
+                {
+                    v = Mathf.Min(v, 4f);
+                    blocked = solid = false;
+                }
+            }
+            if (tour && blocked && car.ObstacleCar)
+            {
+                tourHeld = true;
+                if ((tourWait += dt) > .6f) { SidTourTraffic.StepAside(car.ObstacleCar); tourWait = 0; }
+            }
+            // (a passer-by standing in front of it steps back out of the way)
+            else if (tour && blocked && car.ObstaclePerson)
+            {
+                tourHeld = true;
+                if ((tourWait += dt) > 1f) { SidTourTraffic.MakeWay(car.ObstaclePerson, car.transform); tourWait = 0; }
+            }
             if (blocked) { v = 0; waitedFor += dt; } else waitedFor = 0;
             bool yielding = false; string waitReason = "";
             if (crossing < crossings.Count)
@@ -489,10 +512,22 @@ namespace SidneyHarbor.Game
                     {
                         yielding = true;
                         waitReason = " " + junction.node + ">" + junction.next + (red ? " red" : !clear ? " exit" : " queue");
+                        // (on the tour: the car in the way out, or crossing in front, steps aside after a moment)
+                        if (tour && !red && !blocked)
+                        {
+                            tourHeld = true;
+                            if ((tourWait += dt) > 1f)
+                            {
+                                tourWait = 0;
+                                var other = !clear ? net.ExitBlocker(junction.node, junction.next, halfLength, halfWidth) : net.JunctionHolder(junction.node);
+                                if (other) SidTourTraffic.StepAside(other);
+                            }
+                        }
                         v = Mathf.Min(v, Mathf.Sqrt(2 * 3.8f * Mathf.Max(0, toLine - .35f)));
                     }
                 }
             }
+            if (!tourHeld) tourWait = 0;
             float throttle = Mathf.Clamp((v - speed) * 0.9f, -1f, 1f);
             bool hold = v <= 0.01f && speed < 1.5f;
 
@@ -644,5 +679,110 @@ namespace SidneyHarbor.Game
 
         /// <summary>The adventure ended or a new one began: drop the call.</summary>
         public static void Cancel() { if (I && I.active) I.Stop("cancelled", null); }
+    }
+
+    /// <summary>Summer's tour: a traffic car that holds up the new player's ride steps aside.  It shrinks away out of the
+    /// traffic (no lane, no junction, no sound) and later comes back on a free lane, far from the player and the tour car
+    /// and out of the camera's sight, as a fresh start.  A passer-by standing in front of the car steps back beside it.</summary>
+    internal sealed class SidTourTraffic : MonoBehaviour
+    {
+        static SidTourTraffic I;
+        sealed class Away { public SidTrafficCar car; public Vector3 scale; public float since; public bool gone; }
+        sealed class Step { public Transform who; public UnityEngine.AI.NavMeshAgent agent; public Vector3 dir; public float left; }
+        readonly List<Away> away = new List<Away>();
+        readonly List<Step> steps = new List<Step>();
+        readonly System.Random rng = new System.Random(64);
+        /// <summary>Checks: cars that stepped aside since the game started.</summary>
+        internal static int Stepped { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { I = null; Stepped = 0; }
+
+        internal static void StepAside(SidTrafficCar c)
+        {
+            if (!c || !c.enabled || !c.gameObject.activeInHierarchy || !c.Ambient || !SidTraffic.I) return;
+            if (!I) I = new GameObject("Tour traffic").AddComponent<SidTourTraffic>();
+            if (I.away.Any(a => a.car == c)) return;
+            c.YieldToDriver();
+            SidVehiclePlacement.Forget(c.transform);
+            I.away.Add(new Away { car = c, scale = c.transform.localScale, since = Time.time });
+            Stepped++;
+        }
+
+        /// <summary>A passer-by (not a player) in front of the tour car steps back beside it, about a metre clear.</summary>
+        internal static void MakeWay(Transform who, Transform car)
+        {
+            if (!who || !car || (SidPlayer.I && who == SidPlayer.I.transform) || who.GetComponent<SidNetPlayer>()) return;
+            if (!I) I = new GameObject("Tour traffic").AddComponent<SidTourTraffic>();
+            if (I.steps.Any(s => s.who == who)) return;
+            var side = car.right; side.y = 0;
+            float across = Vector3.Dot(who.position - car.position, side);
+            I.steps.Add(new Step { who = who, agent = who.GetComponent<UnityEngine.AI.NavMeshAgent>(), dir = side.normalized * (across < 0 ? -1 : 1),
+                left = Mathf.Max(.6f, 2.3f - Mathf.Abs(across)) });
+        }
+
+        void Update()
+        {
+            for (int i = steps.Count - 1; i >= 0; i--)
+            {
+                var st = steps[i];
+                if (!st.who || st.left <= 0) { steps.RemoveAt(i); continue; }
+                float d = Mathf.Min(st.left, 3.2f * Time.deltaTime); st.left -= d;
+                if (st.agent && st.agent.enabled && st.agent.isOnNavMesh) st.agent.Move(st.dir * d);
+                else st.who.position += st.dir * d;
+            }
+            var net = SidTraffic.I;
+            for (int i = away.Count - 1; i >= 0; i--)
+            {
+                var a = away[i];
+                if (!a.car) { away.RemoveAt(i); continue; }
+                if (!a.gone)
+                {
+                    float k = Mathf.Clamp01((Time.time - a.since) / .35f);
+                    a.car.transform.localScale = a.scale * (1 - Mathf.SmoothStep(0, 1, k));
+                    if (k >= 1) { a.gone = true; a.car.gameObject.SetActive(false); }
+                    continue;
+                }
+                if (Time.time - a.since < 6 || !net || !net.BuildGraph() || !FreeLane(net, out var from, out var to, out var t, out var at)) continue;
+                a.car.transform.localScale = a.scale;
+                a.car.gameObject.SetActive(true);
+                a.car.Rejoin(from, to, t, at);
+                away.RemoveAt(i);
+            }
+        }
+
+        /// <summary>A free spot in a lane, as traffic is placed at the start: away from the player, the tour car and the camera.</summary>
+        bool FreeLane(SidTraffic net, out string from, out string to, out float t, out Vector3 at)
+        {
+            from = to = null; t = 0; at = default;
+            var edges = SidCozyData.Edges;
+            if (edges == null || edges.Count == 0) return false;
+            for (int tries = 0; tries < 8; tries++)
+            {
+                var (a, b) = edges[rng.Next(edges.Count)];
+                if (rng.Next(2) == 0) (a, b) = (b, a);
+                if (!net.ValidEdge(a, b) || Vector3.Distance(SidCozyData.Nodes[a], SidCozyData.Nodes[b]) < 40) continue;
+                float f = .3f + (float)rng.NextDouble() * .4f;
+                var p = net.LanePosition(a, b, f);
+                var dir = (SidCozyData.Nodes[b] - SidCozyData.Nodes[a]).normalized;
+                if (!Clear(p) || !net.SpawnClear(p, dir)) continue;
+                from = a; to = b; t = f; at = p;
+                return true;
+            }
+            return false;
+        }
+
+        static bool Clear(Vector3 at)
+        {
+            if (SidVehicle.Driving && (SidVehicle.Driving.transform.position - at).sqrMagnitude < 55 * 55) return false;
+            if (SidPlayer.I && (SidPlayer.I.transform.position - at).sqrMagnitude < 45 * 45) return false;
+            var cam = SidCamera.I ? SidCamera.I.cam : null;
+            if (cam)
+            {
+                var v = cam.WorldToViewportPoint(at);
+                if (v.z > 0 && v.x > -.15f && v.x < 1.15f && v.y > -.15f && v.y < 1.15f) return false;
+            }
+            return true;
+        }
     }
 }

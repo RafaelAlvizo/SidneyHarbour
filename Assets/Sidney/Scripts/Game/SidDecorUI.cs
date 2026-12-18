@@ -27,6 +27,11 @@ namespace SidneyHarbor.Game
         const float ViewWidth = 420;
         Image cozyFill;
         Button growButton, shrinkButton; Text growText;
+        /// <summary>The coins in the player's purse, in the tray's bottom-right corner.</summary>
+        Text coinsText; int coinsShown = -1;
+        /// <summary>Room at the tray's right for the purse (reference pixels).</summary>
+        const float PurseWidth = 200;
+        internal string CoinsLine => coinsText ? coinsText.text : "";
         readonly List<Tab> tabs = new List<Tab>();
         readonly List<Tile> tiles = new List<Tile>();
         readonly List<Swatch> swatches = new List<Swatch>();
@@ -141,7 +146,23 @@ namespace SidneyHarbor.Game
             ((RectTransform)shrinkButton.transform).At(new Vector2(1, 1), new Vector2(-22 - ViewWidth - 16 - 250 - 10, -15), new Vector2(150, 50));
             shrinkButton.gameObject.SetActive(false);
             var view = SidUI.Scroll(tr, out content, false);
-            view.Place(Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -76));
+            view.Place(Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18 - PurseWidth, -76));
+            // the purse: what the player has to spend, in the bottom-right corner
+            var purse = SidUI.Panel(tr, CreamLip, SidUI.Pill, "Coins");
+            purse.raycastTarget = false;
+            ((RectTransform)purse.transform).At(new Vector2(1, 0), new Vector2(-22, 22), new Vector2(PurseWidth - 14, 58));
+            var purseFace = SidUI.Panel(purse.transform, SidUI.Cream, SidUI.Pill, "Face");
+            purseFace.raycastTarget = false;
+            ((RectTransform)purseFace.transform).Place(Vector2.zero, Vector2.one, new Vector2(2, 5), new Vector2(-2, -2));
+            var coin = SidUI.Icon(purseFace.transform, SidUI.Circle, SidUI.Gold, 34);
+            coin.raycastTarget = false;
+            ((RectTransform)coin.transform).At(new Vector2(0, .5f), new Vector2(14, 0), new Vector2(34, 34));
+            var rim = SidUI.Icon(coin.transform, SidUI.Ring, SidUI.Hex("#C98A1E"), 34);
+            rim.raycastTarget = false; ((RectTransform)rim.transform).Fill(4);
+            coinsText = SidUI.Label(purseFace.transform, "", 20, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, "Coins");
+            coinsText.raycastTarget = false;
+            coinsText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(56, 0), new Vector2(-10, 0));
+            coinsText.resizeTextForBestFit = true; coinsText.resizeTextMinSize = 14; coinsText.resizeTextMaxSize = 20;
             content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f);
             content.offsetMin = content.offsetMax = Vector2.zero;
             var h = content.gameObject.AddComponent<HorizontalLayoutGroup>(); h.spacing = 12; h.padding = new RectOffset(4, 4, 4, 4);
@@ -264,6 +285,7 @@ namespace SidneyHarbor.Game
         {
             if (!root) return;
             var s = SidSave.State; bool paint = group == "paint";
+            Purse();
             order.Clear();
             int disc = Discount();
             foreach (var t in tiles)
@@ -398,6 +420,16 @@ namespace SidneyHarbor.Game
         {
             Place(reason, reasonText, cam, holding && why != null, heldTop, why);
             Place(hoverTag, hoverText, cam, !holding && hovering, hoverTop, hoverLine);
+            Purse();
+        }
+
+        /// <summary>The purse's words, when the coins change (a purchase, a refund).</summary>
+        void Purse()
+        {
+            var s = SidSave.State;
+            if (!coinsText || s == null || s.coins == coinsShown) return;
+            coinsShown = s.coins;
+            coinsText.text = s.coins.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins";
         }
         void Place(RectTransform r, Text t, Camera cam, bool show, Vector3 world, string text)
         {

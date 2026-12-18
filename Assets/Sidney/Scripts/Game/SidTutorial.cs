@@ -38,10 +38,12 @@ namespace SidneyHarbor.Game
         internal static bool TownAllowed => Active && I.Current >= Step.Town;
         /// <summary>Summer stands where the minimap is.  It comes back, with the way drawn on it, while the player walks a leg.</summary>
         internal static bool HidesMinimap => Active && !(I.walkTo.HasValue && !I.expanded);
-        static bool pending;
+        static bool pending, skippedEarly;
+        /// <summary>Skip was chosen on the character screen, before the town: the tour does not start.</summary>
+        internal static bool SkippedEarly => skippedEarly;
         /// <summary>Play tutorial was pressed and its town is on the way (the welcome screen has been shown).</summary>
         internal static bool Pending => pending;
-        bool waiting, opened, placed, framing, going, routeMine, gift, bonusWaiting, markerWalk, picked;
+        bool waiting, opened, placed, framing, going, routeMine, gift, gifted, bonusWaiting, markerWalk, picked;
         float walkIdle; int walkTries, rideTries; Vector3 walkFrom;
         // a first catch at the wharf: the fish landed (and when), how often the walk to the water's edge was tried
         string caught; float caughtAt; int edgeTries;
@@ -62,7 +64,7 @@ namespace SidneyHarbor.Game
         Button labelled; string[] labelledFor;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; pending = false; FromTitle = false; }
+        static void ResetStatics() { I = null; pending = false; skippedEarly = false; FromTitle = false; }
 
         void OnEnable() { SidDeptShop.ItemChosen += ItemChosen; }
         void OnDisable() { SidDeptShop.ItemChosen -= ItemChosen; }
@@ -78,6 +80,7 @@ namespace SidneyHarbor.Game
         public static void StartFromTitle()
         {
             if (!SidGame.I || SidGame.I.Starting || !SidAccount.CanPlay || SidSummer.WelcomeOpen) return;
+            skippedEarly = false;
             SidSummer.Welcome(BeginFromTitle, null);
         }
 
@@ -109,6 +112,7 @@ namespace SidneyHarbor.Game
                 SidTownLoading.Visible || (SidHousing.I && (SidHousing.I.Choosing || SidHousing.I.Building))))
                 yield return null;
             waiting = false; FromTitle = false;          // (the screens before the town have been and gone)
+            if (skippedEarly) { skippedEarly = false; yield break; }          // (Skip, on the character screen)
             if (!game || !game.Started) yield break;
             house = SidHousing.I ? SidHousing.I.Mine : null;
             bankDoor = SidTownOverview.DoorInto(SidStore.Get(SidBank.StoreId));
@@ -146,7 +150,7 @@ namespace SidneyHarbor.Game
         internal static void Restart()
         {
             if (!Active) return;
-            I.going = false;
+            I.going = false; I.gifted = false;
             SidCarCall.Cancel();
             if (SidVehicle.Driving) SidVehicle.Driving.Exit();
             SidGame.I.PlaceAt(I.house.ctx.outside);
@@ -194,9 +198,10 @@ namespace SidneyHarbor.Game
                     task = "Click the highlighted " + SeatName(seat);
                     break;
                 case Step.Decorate:
-                    if (!s.Flag(GiftFlag) && SidCatalog.Get(GiftItem) != null)
+                    // her housewarming fern, on every tour (a replay too), unless one is still waiting in the bag
+                    if (!gifted && SidCatalog.Get(GiftItem) != null)
                     {
-                        s.SetFlag(GiftFlag);
+                        gifted = true; s.SetFlag(GiftFlag);
                         if (s.Count(GiftItem) < 1) s.Add(GiftItem, 1);
                     }
                     gift = s.Count(GiftItem) > 0;
@@ -345,15 +350,18 @@ namespace SidneyHarbor.Game
                 case Step.TownLook:
                     chapter = "Town view"; sticky = true; turnsFrom = SidTownOverview.Turns;
                     line = "Here’s the whole town from above! Drag to move around, scroll to zoom, and click the arrows at the sides to turn the view. Try an arrow now.";
+                    task = "Click an arrow at the side to turn the view";
                     Offer("Next", () => { turned = true; Show(Step.HomePin); }, false);
                     break;
                 case Step.HomePin:
                     chapter = "Town view"; label = "My home"; pose = SidSummer.Pose.Point; sticky = true;
                     line = "Every pin is a place you can visit. That one is your home: click it!";
+                    task = "Click the pin on your home";
                     break;
                 case Step.Teleport:
                     chapter = "Town view"; sticky = true;
                     line = "Teleport to front door takes you home in a blink. Or click Back to me to stay right where you are.";
+                    task = "Click Teleport to front door, or Back to me";
                     break;
                 case Step.Finale:
                     chapter = "That’s the tour!"; pose = SidSummer.Pose.Wave; sticky = true;
@@ -1026,6 +1034,7 @@ namespace SidneyHarbor.Game
             // (leaving in the middle of the catch: put the rod away, which gives the controls back)
             if (I.panel && I.Current == Step.Fish && SidFishing.Current) SidFishing.Current.Quit();
             I.ReleaseShot(); I.EndRoute();
+            SidTourArrows.Hide();
             I.going = false; I.walkTo = null; I.target = null;
             if (I.panel) Destroy(I.panel.gameObject);
             I.panel = null; I.toastDown = 0;
@@ -1035,7 +1044,21 @@ namespace SidneyHarbor.Game
         /// <summary>Checks: jump to a stop.</summary>
         internal void TestShow(Step step) => Show(step);
 
-        public static void NotHere() => SidHUD.I?.Toast("That opens after the tour. Finish it, or choose Skip tour.", SidUI.Sea, 2.5f);
+        public static void NotHere() => SidHUD.I?.Toast("That opens after the tour. Finish it, or choose Skip at the top left.", SidUI.Sea, 2.5f);
+
+        /// <summary>Skip on the progress card, once its question has been answered: the tour ends where the player is, or,
+        /// on the character screen, the town opens without it.</summary>
+        internal static void SkipFromBar()
+        {
+            if (Active)
+            {
+                Leave();
+                SidHUD.I?.Toast("Tour skipped. Play tutorial on the title screen starts it again.", SidUI.Sea, 4);
+                return;
+            }
+            skippedEarly = true; pending = false; FromTitle = false;
+            SidSave.State?.SetFlag(DoneFlag);
+        }
 
         /// <summary>The pause menu's Unstuck me: back to where this stop began.</summary>
         public static void Unstuck()

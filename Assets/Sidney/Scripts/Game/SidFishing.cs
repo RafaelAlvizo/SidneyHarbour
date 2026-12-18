@@ -131,7 +131,7 @@ namespace SidneyHarbor.Game
                     Bob(0.02f);
                     timer -= Time.deltaTime;
                     if (down) { Missed("Too early! The fish swam off."); break; }
-                    if (timer <= 0) { phase = Phase.Bite; timer = 1.4f; SidAudio.Play("bite", 0.8f); }
+                    if (timer <= 0) { phase = Phase.Bite; timer = 7.4f; SidAudio.Play("bite", 0.8f); }      // (seven seconds and a half to click: time to read the sign and press)
                     break;
                 case Phase.Bite:
                     label.text = "<b>A bite!</b> Click now!";
