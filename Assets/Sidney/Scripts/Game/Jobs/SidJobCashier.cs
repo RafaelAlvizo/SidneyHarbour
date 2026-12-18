@@ -82,7 +82,7 @@ namespace SidneyHarbor.Game
             Add("stitchery", SidStitchery.VenueName, "Stitchery", false, true, LocateStitchery, StitcheryWares);
             Add("dept", SidDepartmentStore.VenueName, "Dept. store", false, false, LocateDept, DeptWares);
             Add("library", "Sidney Library", "Library", true, true, LocateLibrary, LibraryWares);
-            Add("arcade", "Harbor Arcade", "Arcade", false, true, LocateArcade, ArcadeWares);
+            Add("arcade", "Harbour Arcade", "Arcade", false, true, LocateArcade, ArcadeWares);
             // Venue indices travel over the network. Append new counters to keep existing indices stable.
             Add("dealership", "Saanich Motors", "Motors", true, false, LocateSales, () => new List<Ware>());
         }

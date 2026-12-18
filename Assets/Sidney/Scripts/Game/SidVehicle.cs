@@ -232,6 +232,21 @@ namespace SidneyHarbor.Game
             var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true;
         }
 
+        /// <summary>Call My Car: the car is set down here at once, parked and ready to get into.  It does not drive over
+        /// (SidCarCall has already found a pose that is on the road, out of the lanes and clear of cars and people).
+        /// Online its pose is published like any parked car's, so friends see it at its new place too.</summary>
+        internal void SetDown(Vector3 position, Quaternion rotation)
+        {
+            HoldStill(); StopFollowing();
+            placementRequested = true; parkingWatch = default;
+            transform.SetPositionAndRotation(position, rotation);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
+            Physics.SyncTransforms();
+            if (door) door.enabled = true;
+            var s = SidSave.State;
+            if (s != null && this == Player) { s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true; }
+        }
+
         /// <summary>Pose the car somewhere for the title screen.</summary>
         public void Stage(Vector3 pos, float yaw, bool street = true)
         {

@@ -110,7 +110,7 @@ namespace SidneyHarbor.Game
             Check(SidStore.All.Count(s => s && s.id == "arcade") == 1, "exactly one Harbor Arcade in the town");
             Check(SidMapMarkers.NearestStreet(doorAt, 15f) == "Beacon Ave", "the arcade's door is on Beacon Avenue (" + (SidMapMarkers.NearestStreet(doorAt, 15f) ?? "no street") + ", door spot " + doorAt.ToString("F1") + ")");
             Check(poi != null && Vector3.ProjectOnPlane(poi.V3("door") - doorAt, Vector3.up).magnitude < 3f, "the door matches the arcade's lot in the town data (" + (poi != null ? poi.V3("door").ToString("F1") : "no POI") + ")");
-            var activity = SidMapMarkers.Activities().Where(a => a.label.StartsWith("Harbor Arcade")).ToList();
+            var activity = SidMapMarkers.Activities().Where(a => a.label.StartsWith("Harbour Arcade")).ToList();
             Check(activity.Count == 1 && Vector3.Distance(activity[0].pos, doorAt) < 0.01f, "the map's Harbor Arcade activity marker is at the new door (" + string.Join(", ", activity.Select(a => a.label + " " + a.pos.ToString("F1"))) + ")");
             Check(activity.Count == 1 && !activity[0].label.Contains("coming soon"), "the map label is current (" + (activity.Count > 0 ? activity[0].label : "none") + ")");
             // the old lot on First Street: nothing of the arcade (or anything else) stands there any more
@@ -234,7 +234,7 @@ namespace SidneyHarbor.Game
                 var screen = SidArcadeMachine.Current;
                 bool seated = player.IsSeated && player.SeatedOn == m;
                 Check(seated, "machine " + n + ": sits the player on the stool, facing the cabinet");
-                Check(screen && game.Mode == SidGame.GameMode.Minigame && !screen.InGame && screen.CardCount == catalog.Count && PromptShows("HARBOR ARCADE"),
+                Check(screen && game.Mode == SidGame.GameMode.Minigame && !screen.InGame && screen.CardCount == catalog.Count && PromptShows("HARBOUR ARCADE"),
                     "machine " + n + ": the full-screen selection menu is open with all " + catalog.Count + " games (" + (screen ? screen.CardCount : 0) + ")");
                 Check(!PromptShows("Coming soon"), "machine " + n + ": the Part 1 'Coming soon' placeholder is gone");
                 Check(Visible(screen ? screen.ExitButton : null), "machine " + n + ": the Exit button is on screen");

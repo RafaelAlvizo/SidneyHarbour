@@ -520,7 +520,7 @@ namespace SidneyHarbor.EditorTools
             var fwd = b.forward; fwd.y = 0; fwd.Normalize();
             var door = b.TransformPoint(new Vector3(0, 0, 0.07f)); door.y = SidneyCozyTownGround(door.x, door.z);
             outside = Spot(front, "Outside Harbor Arcade", door + fwd * 1.7f + Vector3.up * 0.05f, Quaternion.LookRotation(fwd).eulerAngles.y);
-            Door(front, door + fwd * 0.55f + Vector3.up * 1.0f, "Harbor Arcade", "Go inside", arrive, true, 2.2f);
+            Door(front, door + fwd * 0.55f + Vector3.up * 1.0f, "Harbour Arcade", "Go inside", arrive, true, 2.2f);
             var mat = new MB();
             mat.Box(Vector3.zero, new Vector3(1.7f, 0.02f, 0.85f), H("#E05BC1"));
             mat.Box(new Vector3(0, 0.006f, 0), new Vector3(1.56f, 0.02f, 0.71f), H("#4B2E83"));
@@ -915,7 +915,7 @@ namespace SidneyHarbor.EditorTools
         static void RugWords(Transform parent, Vector3 at, Quaternion roomRot)
         {
             if (!signFont) return;
-            foreach (var (words, col, dz, size) in new[] { ("Harbor", H("#FFFFFF"), -0.28f, 0.42f), ("Arcade", H("#F5D447"), 0.26f, 0.46f) })
+            foreach (var (words, col, dz, size) in new[] { ("Harbour", H("#FFFFFF"), -0.28f, 0.42f), ("Arcade", H("#F5D447"), 0.26f, 0.46f) })
             {
                 var g = new GameObject("Rug lettering " + words); g.transform.SetParent(parent, true);
                 // flat on the rug, reading the right way for someone walking in from the door

@@ -22,10 +22,10 @@ namespace SidneyHarbor.Game
         IEnumerator EnterArcade()
         {
             var v = Arcade;
-            Check(v && v.outside && v.room && v.label == "Harbor Arcade", "the Harbor Arcade is in this town");
+            Check(v && v.outside && v.room && v.label == "Harbour Arcade", "the Harbor Arcade is in this town");
             if (!v) yield break;
             Check(SidMapMarkers.NearestStreet(v.DoorPosition, 15f) == "Beacon Ave", "its door is on Beacon Avenue (" + (SidMapMarkers.NearestStreet(v.DoorPosition, 15f) ?? "no street") + ", " + v.DoorPosition.ToString("F1") + ")");
-            Check(SidMapMarkers.Activities().Count(a => a.label.StartsWith("Harbor Arcade") && Vector3.Distance(a.pos, v.DoorPosition) < 0.01f) == 1, "the map's arcade marker is at that door");
+            Check(SidMapMarkers.Activities().Count(a => a.label.StartsWith("Harbour Arcade") && Vector3.Distance(a.pos, v.DoorPosition) < 0.01f) == 1, "the map's arcade marker is at that door");
             Event("arcade door at " + v.DoorPosition.ToString("F2"));
             SidPlayer.I.Teleport(v.outside.position, v.outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.5f);
