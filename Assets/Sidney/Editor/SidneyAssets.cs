@@ -76,7 +76,8 @@ namespace SidneyHarbor.EditorTools
                 t.textureCompression = assetPath.EndsWith(".jpg") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
             }
             // Morning Tide's coffee bar (the café cashier job): drawn pieces loaded as UI sprites (SidCoffeeArt)
-            if (assetPath.Contains("/Resources/CoffeeBar/"))
+            // the Department Store's checkout (SidCheckoutArt) and the library's front desk (SidLibraryDeskArt)
+            if (assetPath.Contains("/Resources/CoffeeBar/") || assetPath.Contains("/Resources/Checkout/") || assetPath.Contains("/Resources/LibraryDesk/"))
             {
                 t.textureType = TextureImporterType.Sprite; t.spriteImportMode = SpriteImportMode.Single; t.mipmapEnabled = false;
                 t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Bilinear; t.anisoLevel = 1;

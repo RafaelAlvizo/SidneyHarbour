@@ -8,7 +8,7 @@ Open the phone (**M**) and choose the **Jobs** tab to start or end a shift, see 
 | --- | --- | --- |
 | Taxi driver | Drive any car you may drive (yours, or a friend's online). A townsperson waves you down at one of the town's taxi stops: pull up beside them and stop, and they get in the back. Drive them to their stop and stop at the kerb. | 20 coins per ride |
 | Delivery worker | Press **E** on "Pick up the order" at a shop's door, then hand it to the customer (**E** at them) or leave it on the doorstep of the right house (**E** at the door). Walk or drive. | 20 coins per delivery |
-| Store cashier | Work the register at Morning Tide, The Harbour Lights (the restaurant, bar and dance floor), the bank, The Stitchery, the department store, the library or the arcade. At Morning Tide you make each customer's order (a drink, a pastry or both) at the **coffee bar** (below). Elsewhere, **E** serves the next customer, **E** scans each item (or processes a bank or library request), and a last **E** takes payment. | 10 coins per customer (plus tips at Morning Tide) |
+| Store cashier | Work the register at Morning Tide, The Harbour Lights (the restaurant, bar and dance floor), the bank, The Stitchery, the department store, the library or the arcade. At Morning Tide you make each customer's order (a drink, a pastry or both) at the **coffee bar**, at the department store you run the **checkout**, and at the library the **front desk** (all below). Elsewhere, **E** serves the next customer, **E** scans each item (or processes a bank or library request), and a last **E** takes payment. | 10 coins per customer (plus tips at Morning Tide and the department store, and the library's bonus) |
 
 ## Details
 
@@ -34,6 +34,33 @@ Everything is dragged onto the mug, the drip tray or the pick-up mat; a plain cl
 The tutorial is spread over the first drinks: the very first visit opens with Rosa's welcome card (the three recipes; **Recipes** in the top bar shows it again), the first customer ever asks for a cup of coffee, and the first time each step comes up Rosa's tip explains it and the hand shows it straight away. Steps learned are kept in the save (`coffeebar_<step>` flags).
 
 **Stars and tips.** A badge under the customer shows the stars they'd give right now and the tip that goes with them: 3 stars (+4 coins tip), 2 stars (+2), 1 star (no tip). A star goes for extra-hot milk, and one each time the customer's patience runs out: 20 seconds plus 9 per step of the order (a cup of coffee 56 s, a mocha and a pastry 74 s), a second star at twice that. The clock stops while Rosa explains a new step or a card is open, so the tutorial never costs stars; the star about to go blinks for its last 12 seconds. Serving pays the cashier job as before (once per customer) plus the townsperson's tip (`SidJobs.Tip`: into the purse and the shift's earnings, not counted as a task), counts a coffee served for drinks (profile and phone), and the customer beams. A player customer pays for their own order and doesn't tip. Exit asks: **Keep brewing**, **Take a break** (the shift goes on; E at the register, now labelled "Coffee bar", opens it again) or **End shift**. A player customer online gets the first coffee in their basket made at the bar and a blueberry scone plated; anything else, or a basket with neither, is handed over in a bag.
+
+**The Department Store's checkout.** Starting the store's cashier shift opens a full-screen checkout instead of the E-to-scan till. The customer shows in the frame on the right; their things (one to four) roll in on the conveyor belt. Each is swiped over the scanner (drag it there, or click it and it slides over by itself): it beeps, rings up on the till's screen and on the receipt card on the left, then goes its own way:
+
+| Kind | What happens |
+| --- | --- |
+| Everyday things (dish soap, tea towels, a scrub brush, light bulbs, potting soil, a plant mister, seed packets, honey, tea, a biscuit tin, and the store's small things: Dutch oven, knife block, steam iron, sewing bits) | Drop straight into the store bag |
+| Fragile things (the store's lamps, the dish set, pantry jars, fruit bowl, diffuser trio) | Stop on the tissue paper: a tap wraps them, then they go in the bag. Nothing else can be scanned until it's wrapped |
+| Furniture and appliances (every other store item) | Comes as an order card with its picture: a tap on the stamp marks it **DELIVERY** and it goes in the home delivery box |
+
+Then the customer pays. **By card:** tap the card reader on the ledge; they tap their card. **Cash** (only for totals up to 40, about half the time): their note lies in the dish on the ledge; drag it into the till's drawer (it slides out under the counter) and the till shows the change. Tap coins and notes (1, 2, 5, 10, 20) to put that much in the dish: one that would be too much is refused, and the payment completes on its own when the change is right. Last, the receipt prints and drops into the bag, and the bag is dragged up to the customer; an order that is all furniture hands over just the receipt.
+
+Townsfolk's baskets are mostly everyday things, sometimes something fragile, now and then (at most one) piece of furniture; the first customer ever buys dish soap and tea towels and pays by card. Prices come from the store's catalogue where the Harbour Office set one, otherwise a fixed fair price per item.
+
+Guidance, the tutorial, stars and tips work as at the coffee bar: Morgan, the head cashier, has the welcome card (**How to** in the top bar shows it again) and explains each new kind of step the first time (`checkout_<step>` flags: scan, wrap, stamp, card, note, change, hand). Patience is 20 seconds plus 8 per action (each scan, wrap or stamp, the payment, counting change, the hand-over): two everyday things by card get 52 s. A player customer online has paid at the shelves already: their things are scanned and packed (or stamped for delivery) and handed over, with no payment step and no tip. Exit offers **Keep going**, **Take a break** (E at the register, now labelled "Checkout", opens it again) or **End shift**.
+
+**The Sidney Library's front desk.** Starting the library's shift (the Librarian pin or "Work the register" at the desk) opens a full-screen front desk instead of the E-to-process desk. The patron shows in the archway on the right and comes with one request, sometimes two:
+
+| Request | Steps |
+| --- | --- |
+| Borrow, Renew | Scan their library card with the scanner wand (drag the wand onto it), scan the book the same way, tap the date stamp (the book opens and the due-date slip inside is stamped: "Due back in 2 weeks", or "Renewed"), drag the book to the patron |
+| Return | Scan the book back in, then shelve it on the returns cart: the shelf whose colour matches the sticker on its cover (Stories coral, Crafts green, Nature & Sea blue). A wrong shelf is refused and the right one named. Drag it there, or tap the shelf |
+| Pick up a hold | Three books wait on the holds shelf, each with a name slip: bring down the one with the patron's name (someone else's is refused), then card, scan, stamp, hand over |
+| New library card | Drag a blank card from the stack into the card printer: it prints their name and photo. Hand it to them. A new card is always a visit of its own |
+
+The card is scanned once a visit, for the first book that goes home. Nine books, three of each section: The Tidal Quilt, Stitches in Time, Patchwork for Beginners (Crafts); Harbour Lights at Dusk, The Lighthouse Keeper's Cat, The Picnic on Pier Street (Stories); Knots and Nets, A Year of Sweet Peas, Tide Pools of the Saanich Shore (Nature & Sea). Townsfolk borrow (36 %), return (30 %), renew (12 %), pick up a hold (14 %) or get a new card (8 %); about a third come with two requests; the first patron ever borrows one book. A player at the desk's counter menu gets "Borrow a book" or "Return a book" as a book of the library's, and "Library card" as a new card.
+
+Guidance, the tutorial, stars and the Exit choices work as at the coffee bar: Rowan, the head librarian, has the welcome card (**How to** shows it again) and explains each new kind of step the first time (`libdesk_<step>` flags: card, scan, stamp, hand, sort, find, print). Patience is 20 seconds plus 8 per step (a borrow: 52 s). Library visits are free, so instead of a tip happy patrons earn the library's **bonus** (same amounts: 3 stars +4, 2 stars +2, paid like a tip, not for player patrons). Take a break, then E at the desk (now labelled "Front desk") opens it again.
 
 **The townsperson cashier.** While no player works a register, a townsperson stands behind it (Rosa during the café's hours, the bartender at The Harbour Lights, a townsperson elsewhere) and checks shoppers out at once. When a player takes the till they step away, and they come back as soon as the player goes. A player working the café's till keeps it open at any hour.
 
@@ -67,10 +94,14 @@ Every task has an id, and `SidJobs.Award` refuses an id it has paid before. Task
 | `Scripts/Game/Jobs/SidJobCashier.cs` | The seven registers, the townsperson cashier, the shared customer line, checkout, the counter menus |
 | `Scripts/Game/Jobs/SidCoffeeBar.cs` | Morning Tide's coffee bar: the three drinks and three pastries, drag-and-drop, guidance and tutorial, stars and tips, serving |
 | `Scripts/Game/Jobs/SidCoffeeBarAudit.cs` | `-sidneyCoffeeBarAudit [dir]`: plays the bar in the real game (`LocalToolData/coffeebar-run.ps1 [-Build]`) |
+| `Scripts/Game/Jobs/SidCheckout.cs` | The Department Store's checkout: the catalogue and baskets, belt and scanner, wrapping, delivery stamps, card and cash with change, guidance and tutorial, stars and tips |
+| `Scripts/Game/Jobs/SidCheckoutAudit.cs` | `-sidneyCheckoutAudit [dir]`: plays the checkout in the real game (`LocalToolData/checkout-run.ps1 [-Build]`) |
+| `Scripts/Game/Jobs/SidLibraryDesk.cs` | The Sidney Library's front desk: the books and requests, the scanner wand, the date stamp, the returns cart, the holds shelf, the card printer, guidance and tutorial, stars and the bonus |
+| `Scripts/Game/Jobs/SidLibraryDeskAudit.cs` | `-sidneyLibraryDeskAudit [dir]`: plays the desk in the real game (`LocalToolData/librarydesk-run.ps1 [-Build]`) |
 | `Scripts/Game/Jobs/SidJobCustomer.cs` | The customer side online: ride requests, baskets, delivery orders, refunds |
 | `Scripts/Game/Jobs/SidJobActor.cs` | The townsfolk bodies the jobs bring along |
 | `Scripts/Game/Online/SidNetPlayerJobs.cs` | Shift and request sync, the host's matching, checks and payouts |
 
-The coffee bar's pictures are drawn by `python Tools/art_scripts/art/make_coffee_bar.py . [--preview]` into `Resources/CoffeeBar` (plus `Resources/Audio/steam.wav`).
+The coffee bar's pictures are drawn by `python Tools/art_scripts/art/make_coffee_bar.py . [--preview]` into `Resources/CoffeeBar` (plus `Resources/Audio/steam.wav`); the checkout's by `python Tools/art_scripts/art/make_checkout.py . [--preview]` into `Resources/Checkout`; its sounds are `Resources/Audio/beep.wav` and `stamp.wav`; the front desk's by `python Tools/art_scripts/art/make_library_desk.py . [--preview]` into `Resources/LibraryDesk` (it borrows the checkout's stamp and the coffee bar's hand).
 
 The register spots are measured from each room's counter (see the venue builders under `Assets/Sidney/Editor`), so nothing was added to the scene.

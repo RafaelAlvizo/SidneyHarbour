@@ -37,12 +37,18 @@ namespace SidneyHarbor.Game
                 if (SidJobs.Current == SidJob.Cashier && SidJobCashier.I && SidJobCashier.I.CurrentVenue?.id == store)
                 {
                     if (store == SidCoffeeShop.StoreId) { SidCoffeeBar.Open(); return; }
+                    if (store == SidDepartmentStore.StoreId) { SidCheckout.Open(); return; }
+                    if (store == SidLibrary.StoreId) { SidLibraryDesk.Open(); return; }
                     Note("You're already working here. Press E at the counter to serve the next customer."); return;
                 }
                 SidJobs.Start(SidJob.Cashier, store);
             }
             void Details() => SidWindows.Confirm(title, (store == SidCoffeeShop.StoreId
                 ? "Make coffee behind the counter: a cup of coffee, a latte or a mocha, and pastries from the platter, step by step from the order ticket (Rosa shows you how). Happy customers tip. Earn "
+                : store == SidDepartmentStore.StoreId
+                ? "Run the checkout: swipe each thing over the scanner, wrap the fragile ones, stamp furniture for home delivery, take card or cash (and count the change) and hand over the bag (Morgan shows you how). Happy customers tip. Earn "
+                : store == SidLibrary.StoreId
+                ? "Run the front desk: scan library cards and books with the scanner wand, stamp due dates, sort returns onto the cart by colour, find holds and print new library cards (Rowan shows you how). Quick, happy visits earn a bonus. Earn "
                 : "Work at the counter. Press E to greet a customer, process each request and finish the sale. Earn ") +
                 SidJobs.PayFor(SidJob.Cashier) + " coins per customer. End the shift from Jobs on your phone.", "Start a Shift", Start, "Close", null);
             return new SidLocationOptions(at, "Work as a " + role, title, ("Start a Shift", Start), ("View Job Details", Details)) { job = true };

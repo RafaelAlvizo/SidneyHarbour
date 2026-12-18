@@ -1470,7 +1470,7 @@ namespace SidneyHarbor.Game
                 if (!modal && (waitPoll -= dt) <= 0)
                 {
                     waitPoll = 0.5f;
-                    cash.HurryCafe();
+                    cash.Hurry();
                     var t = cash.CafeTake();
                     if (t != null) Arrive(t);
                 }
@@ -1479,7 +1479,7 @@ namespace SidneyHarbor.Game
             {
                 if (!modal) PointerFrame(dt);
                 Patience(real);
-                int behind = cash.CafeWaitingBehind;
+                int behind = cash.WaitingBehind;
                 queueRt.gameObject.SetActive(behind > 0 && !serving);
                 if (behind > 0) queueT.text = behind + " more in line";
             }
