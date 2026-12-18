@@ -5,9 +5,10 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Scenario carcall: the host calls its own car to the spot where it stands (Actions, Call car) and the visitor watches
-    /// it drive through its own copy of the town: it moves smoothly (no jumps), its wheels turn, it ends where the host's machine
-    /// parked it, and it is one car, never two.  The host's Call car never touches the visitor's car.</summary>
+    /// <summary>Scenario carcall: the host calls its own car to the spot where it stands (Call My Car): it is set down in front of
+    /// the host at once (it does not drive there), with the "This is your car" tag over it on the host's screen only.  The
+    /// visitor sees the host's car at its new place, where the host's machine parked it, as one car, never two, and never
+    /// sees a tag on it (a tag marks the visitor's own car alone).  The host's call never touches the visitor's car.</summary>
     public partial class SidOnlineTest
     {
         static float Flat2(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
@@ -35,15 +36,16 @@ namespace SidneyHarbor.Game
             Check(Flat2(parked, SidPlayer.I.transform.position) > 40, "our car is parked well away from us (" + Flat2(parked, SidPlayer.I.transform.position).ToString("0") + " m)");
             visitorCarAt = visitorCar ? visitorCar.transform.position : Vector3.zero;       // after it settled at its own home
             Event("call car from " + SidPlayer.I.transform.position.ToString("F1") + ", car at " + parked.ToString("F1"));
-            SidCarCall.Call(); yield return null;
-            Check(SidCarCall.Outcome == "started" && SidCarCall.Active, "Call car starts the trip (" + SidCarCall.Outcome + ")");
-            SidCarCall.Call(); yield return null;
-            Check(SidCarCall.Outcome == "busy", "a second call is refused, one trip at a time (" + SidCarCall.Outcome + ")");
+            float called = Time.realtimeSinceStartup;
+            SidCarCall.Call();
+            float took = Time.realtimeSinceStartup - called;
+            Check(SidCarCall.Outcome == "arrived" && !SidCarCall.Active && !car.Autopilot, "Call My Car sets the car down at once, it does not drive (" + SidCarCall.Outcome + ")");
+            Check(took < 3f, "within 3 seconds (" + took.ToString("0.00") + " s)");
+            yield return null;
             int cars = FindObjectsByType<SidVehicle>(FindObjectsInactive.Include).Count(v => v.playerCar);
             Check(cars == 1, "only one car of ours exists (" + cars + ")");
-            yield return Until(() => !SidCarCall.Active, 160);
-            Check(waited && SidCarCall.Outcome == "arrived", "the car arrived (" + SidCarCall.Outcome + ", " + (Time.unscaledTime - t0).ToString("0") + " s)");
-            Check(Flat2(car.transform.position, SidPlayer.I.transform.position) < 52, "it stopped near us (" + Flat2(car.transform.position, SidPlayer.I.transform.position).ToString("0") + " m)");
+            Check(Flat2(car.transform.position, SidPlayer.I.transform.position) < 30, "it stands right by us (" + Flat2(car.transform.position, SidPlayer.I.transform.position).ToString("0") + " m)");
+            Check(SidCarTag.Over == car, "the “" + SidCarTag.Words + "” tag is over our own car");
             Event("car arrived at " + car.transform.position.ToString("F1"));
             yield return new WaitForSecondsRealtime(2);
             Check(Flat2(SidNetPlayer.Local.Car.pos, car.transform.position) < 0.5f, "the position we publish is where the car stopped");
@@ -66,25 +68,25 @@ namespace SidneyHarbor.Game
             var car = SidNetCars.VehicleOf(hostId);
             Check(car, "the host's car stands in our town");
             if (!car) yield break;
-            // wait for the host to be standing away from it, then for the car to start moving
+            // wait for the host to be standing away from it, then for the car to be set down beside the host
             var start = car.transform.position;
-            yield return Until(() => Flat2(car.transform.position, start) > 3f, 150);
-            Check(waited, "the host's car sets off on our screen");
-            float t = Time.unscaledTime, maxStep = 0, maxSpeed = 0, still = 0; var last = car.transform.position; float drove = 0;
-            while (Time.unscaledTime - t < 160)
+            yield return Until(() => Flat2(car.transform.position, start) > 20f, 150);
+            Check(waited, "the host's car leaves its old place on our screen");
+            float t = Time.unscaledTime, still = 0, wandered = 0; var last = car.transform.position;
+            while (Time.unscaledTime - t < 20)
             {
                 yield return null;
                 var p = car.transform.position; float step = Flat2(p, last); last = p;
-                maxStep = Mathf.Max(maxStep, step); drove += step; maxSpeed = Mathf.Max(maxSpeed, Mathf.Abs(car.Speed));
                 bool settled = host.HasCar && Flat2(p, host.Car.pos) < 0.8f && step < 0.002f;
+                if (!settled) wandered += step;
                 still = settled ? still + Time.unscaledDeltaTime : 0;
-                if (still > 3f && drove > 20f) break;
+                if (still > 3f) break;
             }
-            Check(still > 3f, "it comes to rest on our screen where the host stopped it");
+            Check(still > 3f, "it stands on our screen where the host set it down");
             Check(host.HasCar && Flat2(car.transform.position, host.Car.pos) < 1f, "and that is where the host's machine says it is (" + Flat2(car.transform.position, host.Car.pos).ToString("0.0") + " m)");
-            Check(drove > 20f, "we watched it drive " + drove.ToString("0") + " m");
-            Check(maxStep < 3f, "it moved smoothly, never jumping (largest step in one frame " + maxStep.ToString("0.00") + " m)");
-            Check(maxSpeed > 2f, "its wheels turned while it rolled (" + maxSpeed.ToString("0.0") + " m/s)");
+            Check(Flat2(car.transform.position, host.transform.position) < 30f, "right by the host (" + Flat2(car.transform.position, host.transform.position).ToString("0") + " m)");
+            Check(wandered < 12f, "it appears there, it does not drive across the town (" + wandered.ToString("0") + " m of movement seen after the jump)");
+            Check(SidCarTag.Over != car, "no “" + SidCarTag.Words + "” tag on the host's car here: the tag marks our own car only");
             int copies = FindObjectsByType<SidVehicle>(FindObjectsInactive.Include).Count(v => v.Remote && v.NetOwner == hostId);
             Check(copies == 1, "the host's car is one car here, not two (" + copies + ")");
             Check(car.gameObject.activeInHierarchy && Mathf.Abs(car.transform.position.y - 0.06f) < 0.6f, "it stays on the street surface");
