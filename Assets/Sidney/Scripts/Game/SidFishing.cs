@@ -8,7 +8,8 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Fishing off the wharf or the pier, played in the world: hold to cast, wait for
-    /// the bobber to dip, then keep the fish inside the reel zone.</summary>
+    /// the bobber to dip, then keep the fish inside the reel zone.  The zone follows the cursor while it is over the
+    /// reel bar (no button to hold); away from the bar, holding the button or Space lifts it as before.</summary>
     public class SidFishing : MonoBehaviour
     {
         enum Phase { Aim, Wait, Bite, Reel, Done }
@@ -16,6 +17,8 @@ namespace SidneyHarbor.Game
         GameObject bobber, rod; LineRenderer line; Transform hand;
         RectTransform ui; Image powerFill, zoneImg, fishImg, progressFill; Text label;
         string catchId; Vector3 waterDir;
+        /// <summary>Reeling: the player has taken the bar in hand (until then, for a few seconds, the line does not slip).</summary>
+        bool engaged; float reelAt;
         static readonly (string id, float weight, float difficulty)[] Fish = { ("fish_herring", 34, 0.2f), ("fish_rockfish", 24, 0.45f), ("fish_sole", 20, 0.35f), ("crab", 10, 0.3f), ("fish_salmon", 8, 0.7f), ("fish_lingcod", 4, 0.85f) };
 
         public static void Open(SidInteractable spot)
@@ -34,6 +37,9 @@ namespace SidneyHarbor.Game
         internal string LastCatch { get; private set; }
         internal RectTransform PowerBar => ui ? (RectTransform)ui.Find("Power") : null;
         internal RectTransform ReelMeter => ui ? (RectTransform)ui.Find("Reel") : null;
+        /// <summary>Why the last try ended without a fish, and when (the tour's coach says it for a moment).</summary>
+        internal string Miss { get; private set; }
+        internal float MissAt { get; private set; }
         void OnDestroy() { if (Current == this) Current = null; }
 
         /// <summary>Checks: move on as the player's hands would (cast, a bite, hook it, land it).</summary>
@@ -48,7 +54,7 @@ namespace SidneyHarbor.Game
                     break;
                 case Phase.Wait: timer = 0; break;
                 case Phase.Bite:
-                    phase = Phase.Reel; progress = 0.3f; zone = 0.4f;
+                    phase = Phase.Reel; progress = 0.3f; zone = 0.4f; engaged = false; reelAt = Time.time;
                     ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true);
                     break;
                 case Phase.Reel: Caught(); break;
@@ -80,6 +86,8 @@ namespace SidneyHarbor.Game
             ui = SidUI.New("FishingUI", SidUI.RootRT); ui.Fill();
             var card = SidUI.Panel(ui, new Color(1, 0.985f, 0.955f, 0.94f), SidUI.Pill, "Help", true);
             ((RectTransform)card.transform).At(new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(900, 70));
+            // (on Summer's tour her coach gives the instructions, at the top of the screen: one voice at a time)
+            if (SidTutorial.Active) card.gameObject.SetActive(false);
             label = SidUI.Label(card.transform, "", 25, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)label.transform).Fill();
             var pb = SidUI.Panel(ui, new Color(1, 1, 1, 0.85f), SidUI.Pill, "Power", true);
             ((RectTransform)pb.transform).At(new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(500, 26));
@@ -122,40 +130,75 @@ namespace SidneyHarbor.Game
                     label.text = "Wait for a bite...";
                     Bob(0.02f);
                     timer -= Time.deltaTime;
-                    if (down) { label.text = "Too early! The fish swam off."; Reset(); break; }
-                    if (timer <= 0) { phase = Phase.Bite; timer = 1.4f; SidAudio.Play("bite", 0.8f); }
+                    if (down) { Missed("Too early! The fish swam off."); break; }
+                    if (timer <= 0) { phase = Phase.Bite; timer = 7.4f; SidAudio.Play("bite", 0.8f); }      // (seven seconds and a half to click: time to read the sign and press)
                     break;
                 case Phase.Bite:
                     label.text = "<b>A bite!</b> Click now!";
                     Bob(0.12f, 18);
                     timer -= Time.deltaTime;
-                    if (down) { phase = Phase.Reel; progress = 0.3f; zone = 0.4f; ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true); SidAudio.Play("reel", 0.6f); }
-                    else if (timer <= 0) { label.text = "It got away. Try again!"; Reset(); }
+                    if (down) { phase = Phase.Reel; progress = 0.3f; zone = 0.4f; engaged = false; reelAt = Time.time; ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true); SidAudio.Play("reel", 0.6f); }
+                    else if (timer <= 0) Missed("Too slow! It got away.");
                     break;
                 case Phase.Reel:
                 {
-                    label.text = "Hold to lift the green zone and keep the fish inside it";
+                    label.text = "Move your cursor over the bar: the green zone follows it. Keep the fish inside!";
                     float diff = Fish.First(f => f.id == catchId).difficulty;
                     fishTimer -= Time.deltaTime;
                     if (fishTimer <= 0) { fishTimer = UnityEngine.Random.Range(0.5f, 1.6f) * (1.2f - diff); fishTarget = UnityEngine.Random.Range(0.05f, 0.95f); }
                     fishPos = Mathf.MoveTowards(fishPos, fishTarget, Time.deltaTime * (0.25f + diff * 0.6f));
-                    zoneVel += (press ? 2.2f : -1.8f) * Time.deltaTime; zoneVel *= 0.92f;
-                    zone = Mathf.Clamp(zone + zoneVel * Time.deltaTime, 0.0f, 1 - ZoneSize(diff));
-                    if (zone <= 0 || zone >= 1 - ZoneSize(diff)) zoneVel *= -0.3f;
+                    bool steering = Steer(out float aim);
+                    if (steering || press || Time.time - reelAt > 4) engaged = true;
+                    if (steering)
+                    {
+                        // the cursor is over the bar: the zone's middle goes to its height (no button, no timing)
+                        zoneVel = 0;
+                        zone = Mathf.Lerp(zone, Mathf.Clamp(aim - ZoneSize(diff) / 2, 0, 1 - ZoneSize(diff)), 1 - Mathf.Exp(-16 * Time.deltaTime));
+                    }
+                    else
+                    {
+                        // away from the bar (or on the keyboard): hold to lift it, let go to lower it
+                        zoneVel += (press ? 2.2f : -1.8f) * Time.deltaTime; zoneVel *= 0.92f;
+                        zone = Mathf.Clamp(zone + zoneVel * Time.deltaTime, 0.0f, 1 - ZoneSize(diff));
+                        if (zone <= 0 || zone >= 1 - ZoneSize(diff)) zoneVel *= -0.3f;
+                    }
                     bool inside = fishPos >= zone && fishPos <= zone + ZoneSize(diff);
-                    progress = Mathf.Clamp01(progress + (inside ? 0.28f : -0.16f) * Time.deltaTime);
+                    // (a moment to bring the cursor over to the bar before the line can slip)
+                    progress = Mathf.Clamp01(progress + (inside ? 0.28f : engaged ? -0.16f : 0) * Time.deltaTime);
                     var zr = zoneImg.rectTransform; zr.anchorMin = new Vector2(0.08f, zone); zr.anchorMax = new Vector2(0.92f, zone + ZoneSize(diff)); zr.offsetMin = zr.offsetMax = Vector2.zero;
                     var fr = fishImg.rectTransform; fr.anchorMin = fr.anchorMax = new Vector2(0.5f, fishPos); fr.anchoredPosition = Vector2.zero;
                     progressFill.rectTransform.anchorMax = new Vector2(1, progress);
                     Bob(0.06f, 9);
                     if (progress >= 1) Caught();
-                    else if (progress <= 0) { label.text = "The line went slack. It got away!"; Reset(); }
+                    else if (progress <= 0) Missed("The line went slack. It got away!");
                     break;
                 }
             }
         }
 
         static float ZoneSize(float diff) => Mathf.Lerp(0.32f, 0.2f, diff);
+
+        /// <summary>Checks: where the pointer is (screen pixels), in place of the mouse.</summary>
+        internal static Vector2? TestPointer;
+        /// <summary>Checks: the fish is inside the green zone right now.</summary>
+        internal bool FishInZone => phase == Phase.Reel && fishPos >= zone && fishPos <= zone + ZoneSize(Fish.First(f => f.id == catchId).difficulty);
+        /// <summary>Checks: the fish's height on the reel bar, as a point on the screen.</summary>
+        internal Vector2 FishOnScreen => fishImg ? RectTransformUtility.WorldToScreenPoint(null, fishImg.rectTransform.position) : Vector2.zero;
+
+        /// <summary>The cursor is over the reel bar (or beside it: the bar is narrow, so its column is wide): how high up
+        /// the bar it is, from 0 at the bottom to 1 at the top.</summary>
+        bool Steer(out float height)
+        {
+            height = 0;
+            var bar = zoneImg ? zoneImg.rectTransform.parent as RectTransform : null;
+            if (!bar) return false;
+            Vector2 at = TestPointer ?? (Vector2)Input.mousePosition;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(bar, at, null, out var p)) return false;
+            var r = bar.rect;
+            if (p.x < r.xMin - 150 || p.x > r.xMax + 150) return false;
+            height = Mathf.Clamp01(Mathf.InverseLerp(r.yMin, r.yMax, p.y));
+            return true;
+        }
 
         void Bob(float amp, float speed = 2.4f)
         {
@@ -174,6 +217,12 @@ namespace SidneyHarbor.Game
             fishImg.sprite = SidUI.ItemIcon(catchId);
         }
 
+        void Missed(string why)
+        {
+            label.text = why; Miss = why; MissAt = Time.unscaledTime;
+            Reset();
+        }
+
         void Reset()
         {
             phase = Phase.Aim; timer = 0; power = 0; powerFill.rectTransform.anchorMax = new Vector2(0, 1);
@@ -190,7 +239,7 @@ namespace SidneyHarbor.Game
             Catches++; LastCatch = catchId;
             SidAudio.Play("splash", 0.8f); SidAudio.Play("success", 0.6f);
             SidPlayer.I.body.Do(SidCharacter.Action.PickUp);
-            SidHUD.I.Toast("You caught a " + SidCatalog.Name(catchId) + "!", SidUI.Gold);
+            if (!SidTutorial.Active) SidHUD.I.Toast("You caught a " + SidCatalog.Name(catchId) + "!", SidUI.Gold);      // (on the tour Summer says it)
             label.text = "Caught a " + SidCatalog.Name(catchId) + "! Cast again, or press Esc to stop.";
             phase = Phase.Aim; timer = 0; bobber.SetActive(false); line.enabled = false;
             ui.Find("Reel").gameObject.SetActive(false); ui.Find("Progress").gameObject.SetActive(false);

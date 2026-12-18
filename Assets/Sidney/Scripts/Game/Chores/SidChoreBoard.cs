@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
         Button exitBtn, backBtn;
         ChoreGame game;
         ChoreEntry gameEntry;
-        GameObject modal;
+        GameObject modal; string introId;
         bool showAll, leaveAsked;
         readonly List<(float at, Action a)> timers = new List<(float, Action)>();
         readonly List<(RectTransform rt, ChoreEntry e)> notes = new List<(RectTransform, ChoreEntry)>();
@@ -186,6 +186,7 @@ namespace SidneyHarbor.Game
         {
             if (!running || game != null) return;
             CloseModal();
+            introId = e.id;
             SidAudio.Play("paper", 0.5f, true);
             bool today = SidChores.IsToday(e.id), done = SidChores.IsDone(e.id);
             float w = 860, h = 640;
@@ -441,6 +442,10 @@ namespace SidneyHarbor.Game
         internal bool ModalOpen => modal;
         internal RectTransform BoardView => boardView;
         internal void TestIntro(string id) => Intro(SidChoreCatalog.Get(id));
+        /// <summary>Open a chore's start card (the HUD's list sends the player here for the chore they clicked).</summary>
+        internal void Introduce(ChoreEntry e) { if (e != null) Intro(e); }
+        /// <summary>Checks: the chore whose start card is open (null: none).</summary>
+        internal string IntroOf => modal ? introId : null;
         internal bool TestStart() { var b = modal ? modal.GetComponentsInChildren<Button>().FirstOrDefault(x => x.name == "Button Start") : null; if (!b) return false; b.onClick.Invoke(); return true; }
         internal void TestBack() { if (backBtn) backBtn.onClick.Invoke(); }
         internal void TestExit() { if (exitBtn) exitBtn.onClick.Invoke(); }

@@ -195,9 +195,13 @@ namespace SidneyHarbor.Game
         public bool ExitClear(string node, string next, SidTrafficCar car) =>
             ExitClear(node, next, car.HalfLength, car.HalfWidth, car);
 
-        internal bool ExitClear(string node, string next, float halfLength, float halfWidth, SidTrafficCar car = null)
+        internal bool ExitClear(string node, string next, float halfLength, float halfWidth, SidTrafficCar car = null) =>
+            ValidEdge(node, next) && !ExitBlocker(node, next, halfLength, halfWidth, car);
+
+        /// <summary>The car standing in the way out of a junction towards <paramref name="next"/> (null: the way is clear).</summary>
+        internal SidTrafficCar ExitBlocker(string node, string next, float halfLength, float halfWidth, SidTrafficCar car = null)
         {
-            if (!ValidEdge(node, next)) return false;
+            if (!ValidEdge(node, next)) return null;
             var dir = (SidCozyData.Nodes[next] - SidCozyData.Nodes[node]).normalized;
             var side = Vector3.Cross(Vector3.up, dir);
             var lane = SidCozyData.Nodes[node] + side * LaneFor(node, next);
@@ -210,10 +214,13 @@ namespace SidneyHarbor.Game
                 if (other.To == node && other.HeldJunction != node) continue;
                 var d = other.transform.position - lane;
                 float ahead = Vector3.Dot(d, dir);
-                if (ahead > CrossHalf(node, dir, Adj) - other.HalfLength && ahead < required && Mathf.Abs(Vector3.Dot(d, side)) < halfWidth + other.ProjectedRadius(side) + .25f) return false;
+                if (ahead > CrossHalf(node, dir, Adj) - other.HalfLength && ahead < required && Mathf.Abs(Vector3.Dot(d, side)) < halfWidth + other.ProjectedRadius(side) + .25f) return other;
             }
-            return true;
+            return null;
         }
+
+        /// <summary>The traffic car crossing a junction now (null: none, or not a traffic car).</summary>
+        internal SidTrafficCar JunctionHolder(string node) => Reserved.TryGetValue(node, out var driver) ? driver as SidTrafficCar : null;
 
         public static void Honk(Vector3 at)
         {

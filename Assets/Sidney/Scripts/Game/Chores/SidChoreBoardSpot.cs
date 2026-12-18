@@ -68,13 +68,15 @@ namespace SidneyHarbor.Game
         /// <summary>Checks: the shortcut is still on its way to the board.</summary>
         public static bool Fetching => I && I.fetching;
 
-        /// <summary>The HUD's "chores left" card was clicked: go to the board in the player's own home.  From the town (or a
-        /// shop) that is the front door's own way in, behind its fade; then the player walks up to the board and it opens.
+        /// <summary>A chore on the HUD's "chores left" list was clicked: go to the board in the player's own home.  From the
+        /// town (or a shop, or Town view) that is the front door's own way in, behind its fade; then the player walks up to
+        /// the board and it opens, on <paramref name="chore"/>'s own card (how it is played, and Start) when one is named.
         /// False (with a word why) when there is no home yet or the player is in a car.</summary>
-        public static bool GoToBoard()
+        public static bool GoToBoard(string chore = null)
         {
             var g = SidGame.I; var pl = SidPlayer.I;
-            if (!I || !g || !pl || g.Mode != SidGame.GameMode.Play || I.fetching) return false;
+            bool overview = g && g.Mode == SidGame.GameMode.Overview && SidTownOverview.Active;
+            if (!I || !g || !pl || (g.Mode != SidGame.GameMode.Play && !overview) || I.fetching || SidTutorial.Active) return false;
             var h = SidHousing.I ? SidHousing.I.Mine : null;
             if (h == null || h.rising || !h.door || h.ctx == null)
             {
@@ -86,14 +88,21 @@ namespace SidneyHarbor.Game
                 SidHUD.I?.Toast("Step out first, then click again to go to your chore board.", SidUI.Sea, 3.5f);
                 return false;
             }
-            I.StartCoroutine(I.Fetch(h));
+            I.StartCoroutine(I.Fetch(h, chore));
             return true;
         }
 
-        System.Collections.IEnumerator Fetch(SidHousing.House h)
+        System.Collections.IEnumerator Fetch(SidHousing.House h, string chore)
         {
             fetching = true;
             var g = SidGame.I; var pl = SidPlayer.I; var housing = SidHousing.I;
+            if (g.Mode == SidGame.GameMode.Overview)
+            {
+                // (from Town view: back down to the character first, then the front door as from anywhere else)
+                g.SetMode(SidGame.GameMode.Play);
+                yield return null;
+                if (!g || !pl || g.Mode != SidGame.GameMode.Play) { fetching = false; yield break; }
+            }
             if (!housing.InsideHouse)
             {
                 // through the front door, wherever the player is: the door's own fade covers the trip
@@ -127,6 +136,9 @@ namespace SidneyHarbor.Game
             }
             // (another room of the house, or something in the way: the board opens all the same)
             if (g && g.Mode == SidGame.GameMode.Play && !SidChoreBoard.IsOpen && housing.InsideHouse) SidChoreBoard.Open(board);
+            // the chore that was asked for: its own card, with how it is played and Start
+            var entry = string.IsNullOrEmpty(chore) ? null : SidChoreCatalog.Get(chore);
+            if (entry != null && SidChoreBoard.Current) SidChoreBoard.Current.Introduce(entry);
             fetching = false;
         }
 

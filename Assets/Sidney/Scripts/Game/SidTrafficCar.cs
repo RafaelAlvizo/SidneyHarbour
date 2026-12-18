@@ -186,6 +186,28 @@ namespace SidneyHarbor.Game
             }
             return true;
         }
+        /// <summary>Ordinary traffic on no errand of its own (no planned trip, no kerbside visit): the tour may ask it to
+        /// step aside for the new player's car.</summary>
+        internal bool Ambient => route == null && !arriving && !visiting && !Parked && onArrive == null && !pullOver;
+
+        /// <summary>Back into traffic after stepping aside for the tour car: a fresh start on a free lane, holding no
+        /// junction and in no queue (the old plan went with <see cref="YieldToDriver"/>).</summary>
+        internal void Rejoin(string a, string b, float t, Vector3 at)
+        {
+            from = a; to = b;
+            reserved = false; heldNode = null; pullOver = false;
+            signal = pendingSignal = 0; stuckFor = 0; retryAt = 0; checkExitAt = 0;
+            BuildEdge(a, b, t);
+            path[0] = at;
+            transform.position = at;
+            if (path.Count > 1) transform.rotation = Quaternion.LookRotation(Flat(path[1] - path[0]));
+            speed = cruise * .6f;
+            progressAnchor = transform.position; progressAt = Time.time;
+            SidVehiclePlacement.Register(transform, footprint);
+            if (!net.Cars.Contains(this)) net.Cars.Add(this);
+            enabled = true;
+        }
+
         /// <summary>Forget any route and just wander like ordinary traffic.</summary>
         public void Release()
         {

@@ -265,7 +265,9 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- turning from the HUD
         /// <summary>The HUD's turn buttons: a click turns an eighth of the way round (it glides there).</summary>
-        public static void Turn(float degrees) { if (Active && !I.returning) I.wantYaw += degrees; }
+        public static void Turn(float degrees) { if (Active && !I.returning) { I.wantYaw += degrees; Turns++; } }
+        /// <summary>How often the view has been turned (Summer's tour waits for a first turn).</summary>
+        internal static int Turns { get; private set; }
 
         // ---------------------------------------------------------------- the camera (SidCamera.LateUpdate hands it over)
         internal static void Drive(SidCamera c) { if (I && I.active) I.DriveCamera(c); }

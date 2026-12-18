@@ -244,6 +244,8 @@ namespace SidneyHarbor.Game
         internal Image edge, faceImage, dots, ring, glyph;
         internal RectTransform face;
         internal Text text;
+        /// <summary>A screen with a palette of its own (Summer's welcome): the face and the stroke in its colours.</summary>
+        internal Color? fillTint, strokeTint;
         Button button; bool over, down, focus; int shown = -1;
 
         void Awake() => button = GetComponent<Button>();
@@ -281,8 +283,8 @@ namespace SidneyHarbor.Game
             if (alt) { face.offsetMin = new Vector2(2, 2); face.offsetMax = new Vector2(-2, -2); }
             else if (look == 2) { face.offsetMin = new Vector2(2, 3); face.offsetMax = new Vector2(-2, -5); }
             else { face.offsetMin = new Vector2(2, 6); face.offsetMax = new Vector2(-2, -2); }
-            Color fill = primary ? SidDesign.Primary : SidDesign.Background1;
-            Color stroke = look == 3 ? new Color(0.56f, 0.58f, 0.61f) : SidDesign.Strokes;
+            Color fill = fillTint ?? (primary ? SidDesign.Primary : SidDesign.Background1);
+            Color stroke = look == 3 ? new Color(0.56f, 0.58f, 0.61f) : strokeTint ?? SidDesign.Strokes;
             if (alt) stroke = look == 1 ? SidDesign.Strokes : look == 2 ? new Color(0.66f, 0.69f, 0.74f) : fill;
             edge.color = stroke; faceImage.color = fill;
             dots.enabled = look == 1 || look == 2;

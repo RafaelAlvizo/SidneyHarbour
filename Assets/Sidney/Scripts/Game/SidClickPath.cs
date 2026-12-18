@@ -30,6 +30,9 @@ namespace SidneyHarbor.Game
             public bool strict;
             /// <summary>Something low the walk goes straight over with a hop (the tutorial's log), not round.</summary>
             public Collider hop;
+            /// <summary>Keep to the pavements and crossings (the town navmesh) even where the road is open: the way
+            /// Summer's tour draws with its arrows (SidRoute plans the same navmesh path).</summary>
+            public bool pavement;
         }
 
         static readonly RaycastHit[] hits = new RaycastHit[48];
@@ -114,6 +117,17 @@ namespace SidneyHarbor.Game
         public static void Plan(Vector3 from, Vector3 to, in Body body, List<Vector3> path)
         {
             path.Clear();
+            if (body.pavement && !body.wet && Nav(from, to, navPoints, out _) > 0)
+            {
+                // (held up by somebody: round them on the grid to a spot a few metres along, then on along the pavements)
+                if (body.strict && Along(from, navPoints, 5f, out int next, out var ahead) && Grid(from, ahead, body, gridPath, out _) == 2)
+                {
+                    path.AddRange(gridPath);
+                    for (int i = next; i < navPoints.Count; i++) path.Add(navPoints[i]);
+                    return;
+                }
+                path.AddRange(navPoints); return;
+            }
             if (body.wet || Clear(from, to, body)) { path.Add(to); return; }
             int grid = 0; float gridMiss = float.MaxValue;
             if (Flat(to - from).magnitude < (Reach - 4) * CellSize)
@@ -126,6 +140,20 @@ namespace SidneyHarbor.Game
             if (grid == 1 && (nav == 0 || gridMiss <= navMiss + 0.5f)) { path.AddRange(gridPath); return; }
             if (nav == 1) { path.AddRange(navPoints); return; }
             path.Add(to);                                           // no way found: walk towards it as far as it goes
+        }
+
+        /// <summary>The spot <paramref name="metres"/> along a path that starts at <paramref name="from"/>, and the first
+        /// corner after it.  False when the path is shorter.</summary>
+        static bool Along(Vector3 from, List<Vector3> pts, float metres, out int next, out Vector3 at)
+        {
+            var prev = from; next = 0; at = from;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                float l = Flat(pts[i] - prev).magnitude;
+                if (l >= metres) { at = Vector3.Lerp(prev, pts[i], metres / l); next = i; return true; }
+                metres -= l; prev = pts[i];
+            }
+            return false;
         }
 
         // ------------------------------------------------------------ the town navmesh (long trips)

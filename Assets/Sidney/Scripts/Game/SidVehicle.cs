@@ -445,15 +445,21 @@ namespace SidneyHarbor.Game
         public float WheelBaseLength => wheelBase;
         /// <summary>A person, traffic car or solid thing within <paramref name="ahead"/> metres of the bumper, straight ahead.</summary>
         public string ObstacleName; public bool ObstacleStatic;
+        /// <summary>The traffic car the last look ahead found (null: none, or something else).</summary>
+        public SidTrafficCar ObstacleCar;
+        /// <summary>The person the last look ahead found (null: none, or something else).</summary>
+        public Transform ObstaclePerson;
         /// <summary>A person, traffic car or solid thing within <paramref name="ahead"/> metres of the bumper, straight ahead.</summary>
         public bool ObstacleAhead(float ahead) => ObstacleAlong(transform.forward, ahead);
+        /// <summary>The same, the way the car is turning (a bend: the kerb straight ahead is not in its way).</summary>
+        public bool ObstacleToward(Vector3 dir, float ahead) => ObstacleAlong(dir, ahead);
         /// <summary>The same, behind the car (backing out of a parking space).</summary>
         public bool ObstacleBehind(float behind) => ObstacleAlong(-transform.forward, behind);
         bool ObstacleAlong(Vector3 dir, float ahead)
         {
-            ObstacleName = null; ObstacleStatic = false;
-            var who = PersonAhead(dir, ahead); if (who) { ObstacleName = "person " + who.name; return true; }
-            var other = CarAhead(dir, ahead); if (other) { ObstacleName = "traffic car " + other.name; return true; }
+            ObstacleName = null; ObstacleStatic = false; ObstacleCar = null; ObstaclePerson = null;
+            var who = PersonAhead(dir, ahead); if (who) { ObstacleName = "person " + who.name; ObstaclePerson = who; return true; }
+            var other = CarAhead(dir, ahead); if (other) { ObstacleName = "traffic car " + other.name; ObstacleCar = other; return true; }
             var center = transform.position + transform.up * (halfExtents.y + 0.35f);
             if (box) box.enabled = false;
             bool hit = Physics.BoxCast(center, new Vector3(halfExtents.x * 0.92f, halfExtents.y * 0.6f, 0.2f), dir, out var h, transform.rotation, ahead + halfExtents.z * 0.5f, Mask, QueryTriggerInteraction.Ignore)

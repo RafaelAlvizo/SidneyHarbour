@@ -26,8 +26,8 @@
                     <ui:Button name="settings" text="Settings" focusable="true" class="sh-button sh-button--half" />
                     <ui:Button name="exit" text="Exit" focusable="true" class="sh-button sh-button--half" />
                 </ui:VisualElement>
-                <!-- not in the Figma frame: keeps the existing "Play tutorial" and sign-in hint reachable -->
-                <ui:Button name="tutorial" text="Play tutorial" focusable="true" class="sh-link" />
+                <!-- not in the Figma frame: Summer's walkthrough tour (a button like Single Player) and the sign-in hint -->
+                <ui:Button name="tutorial" text="Play Walkthrough Tutorial" focusable="true" class="sh-button sh-button--wide sh-button--tutorial" />
                 <ui:Label name="play-hint" text="Log in to start playing" picking-mode="Ignore" class="play-hint" />
             </ui:VisualElement>
         </ui:VisualElement>

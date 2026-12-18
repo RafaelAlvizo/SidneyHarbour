@@ -30,7 +30,7 @@ namespace SidneyHarbor.Game
 
         // The stepped plus from the reference's 10 x 10 glyph.
         static Sprite plus;
-        static Image Plus(Transform parent, Color ink)
+        internal static Image Plus(Transform parent, Color ink)
         {
             if (!plus)
             {
