@@ -85,7 +85,7 @@ namespace SidneyHarbor.Game
             Check(tour.Words.Contains(part), label + " · “" + tour.Words + "”");
         }
 
-        /// <summary>Continue under her words (twice when a word of praise comes first): her words go, the task bar and the
+        /// <summary>Ok under her words (twice when a word of praise comes first): her words go, the task bar and the
         /// marker come.</summary>
         IEnumerator Continue(string label, bool marker = true)
         {
@@ -99,7 +99,7 @@ namespace SidneyHarbor.Game
             }
             yield return null;
             Check(waited && !tour.Expanded && tour.TaskBarLow && (!marker || tour.MarkerShown),
-                label + ": Continue puts her words away; the task bar (“" + tour.TaskLine + "”) is at the bottom" + (marker ? " and the marker shows" : ""));
+                label + ": Ok puts her words away; the task bar (“" + tour.TaskLine + "”) is at the bottom" + (marker ? " and the marker shows" : ""));
         }
 
         /// <summary>The progress card at the top left says this stage.</summary>
@@ -122,6 +122,11 @@ namespace SidneyHarbor.Game
                 "Summer steps aside while walking: task card “" + tour.TaskLine + "” and the minimap show");
             Check(SidTourArrows.Shown >= 4, "Gold arrows on the ground lead the way to " + place + " (" + SidTourArrows.Shown + ")");
             if (look) yield return Shot("walking-to-" + place.ToLowerInvariant().Replace(' ', '-'), .2f);
+            // the way the arrows show, from here (the same navmesh path): the walk keeps to it, on the pavements
+            var lane = SidRoute.Make(SidPlayer.I.transform.position, SidRoute.Destination ?? SidPlayer.I.transform.position, SidRoute.Mode.Walk).points;
+            float strayed = 0; var strayAt = Vector3.zero; bool told = false;
+            string Pts(IEnumerable<Vector3> ps) => string.Join(" ", ps.Take(8).Select(q => "(" + q.x.ToString("0") + "," + q.z.ToString("0") + ")"));
+            Write("  arrows from " + SidPlayer.I.transform.position + ": " + Pts(lane) + " · walk: " + Pts(SidPlayer.I.Click.PathAhead));
             Time.timeScale = 3;
             // a player whose walk stops short (a car in the way, a crowd) clicks the marker again: so does the test, and says so
             float end = Time.realtimeSinceStartup + 240, still = 0; int again = 0;
@@ -129,6 +134,8 @@ namespace SidneyHarbor.Game
             while (Step != next && SidTutorial.Active && Time.realtimeSinceStartup < end)
             {
                 still = SidPlayer.I.Click.Active ? 0 : still + Time.unscaledDeltaTime;
+                if (again == 0 && Off(lane, SidPlayer.I.transform.position) > strayed) { strayed = Off(lane, SidPlayer.I.transform.position); strayAt = SidPlayer.I.transform.position; }
+                if (!told && strayed >= 1.6f) { told = true; Write("  off the arrows at " + strayAt + " · walk ahead: " + Pts(SidPlayer.I.Click.PathAhead) + " · route: " + Pts(SidRoute.Current?.points ?? new List<Vector3>())); }
                 if (still > 2.5f && tour.TargetButton.isActiveAndEnabled)
                 {
                     still = 0; again++;
@@ -142,7 +149,21 @@ namespace SidneyHarbor.Game
             }
             Time.timeScale = 1;
             Check(again == 0, "Walked to " + place + " on one click (" + Vector3.Distance(from, SidPlayer.I.transform.position).ToString("0") + " m, extra clicks: " + again + ")");
+            Check(strayed < 1.6f, "The walk to " + place + " follows the arrows’ path (at most " + strayed.ToString("0.0") + " m off it" + (strayed >= 1.6f ? ", at " + strayAt : "") + ")");
             yield return At(next, 1);
+        }
+
+        /// <summary>How far a spot is from a path on the ground (flat).</summary>
+        static float Off(List<Vector3> path, Vector3 at)
+        {
+            at.y = 0; float best = float.MaxValue;
+            for (int i = 1; i < path.Count; i++)
+            {
+                var a = path[i - 1]; var b = path[i]; a.y = b.y = 0;
+                var d = b - a; float k = d.sqrMagnitude > 1e-4f ? Mathf.Clamp01(Vector3.Dot(at - a, d) / d.sqrMagnitude) : 0;
+                best = Mathf.Min(best, Vector3.Distance(at, a + d * k));
+            }
+            return path.Count < 2 ? 0 : best;
         }
 
         IEnumerator Run()
@@ -150,6 +171,12 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidGame.I && SidPlayer.I && SidUI.RootRT, 60);
             yield return new WaitForSecondsRealtime(2);
             Check(SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), "Play tutorial on title screen");
+            var title = SidTitleScreen.Current;
+            Check(title != null && title.TextOf("tutorial") == "Play Walkthrough Tutorial" && title.Element("tutorial").ClassListContains("sh-button--wide") &&
+                Mathf.Abs(title.Element("tutorial").worldBound.width - title.Element("single-player").worldBound.width) < 1 &&
+                title.Element("tutorial").worldBound.y > title.Element("settings").worldBound.yMax,
+                "Play Walkthrough Tutorial is a button like Single Player, under Settings and Exit");
+            yield return Shot("title", .2f);
             foreach (SidSummer.Pose p in System.Enum.GetValues(typeof(SidSummer.Pose))) Check(SidSummer.Picture(p), "Summer’s picture: " + p);
             Check(SidSummer.Face && !Resources.Load<Texture2D>("Harbour/mayor1") && !Resources.Load<Texture2D>("Harbour/mayor2"), "Summer’s face is in; the mayor’s pictures are gone");
             SidTutorial.StartFromTitle();
@@ -168,7 +195,9 @@ namespace SidneyHarbor.Game
             Check(SidAppearance.Created(s.look), "Done on the character screen keeps the character");
             yield return Says("front door", "Home: one thing to do");
             Progress("Home 2/7");
-            Check(!tour.MarkerShown && tour.ContinueButton.isActiveAndEnabled, "Her words come first, with Continue · Enter; the marker waits");
+            Check(!tour.MarkerShown && tour.ContinueButton.isActiveAndEnabled, "Her words come first, with Ok (Enter works too); the marker waits");
+            Check(tour.ContinueButton.GetComponentInChildren<Text>()?.text == "Ok" && tour.ContinueButton.GetComponent<SidDesignButton>()?.kind == SidDesign.ButtonKind.Primary,
+                "Summer’s Ok button");
             yield return Shot("house");
             yield return Continue("Home");
             yield return Shot("house-marker", .3f);

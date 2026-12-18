@@ -123,6 +123,7 @@
 
 .sh-button--wide { width: 400px; }
 .sh-button--half { width: 194px; margin-bottom: 0; }
+.sh-button--tutorial { margin-top: 22px; margin-bottom: 0; }   /* where the "Play tutorial" link stood */
 
 .sh-button--login {
     position: absolute;

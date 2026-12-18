@@ -10,9 +10,9 @@ namespace SidneyHarbor.Game
     /// <summary>What Summer's tour puts on the screen (the route itself is SidTutorial.cs).  Everything is sized to be
     /// read at a glance, and only one of these asks for attention at a time.
     /// Her words: Summer in the bottom-left corner with her words in big letters and the chapter.  A stop with a choice
-    /// has its buttons (the main one, in blue, on the right); every other stop has Continue · Enter, which puts her words
+    /// has its buttons (the main one, in blue, on the right); every other stop has Ok (or the Enter key), which puts her words
     /// away.  A finished step gets a word of praise first, then the next thing to do.
-    /// The task bar: once her words are away (Continue, or the player sets off or opens a screen), a bar with her face
+    /// The task bar: once her words are away (Ok, or the player sets off or opens a screen), a bar with her face
     /// at the bottom of the screen keeps the one thing to do (at the top over a window or the decorating tray).  A
     /// click on it brings her back.
     /// The marker, shown once her words are away: a gold label in the style of the town's own location pins, with a
@@ -60,7 +60,7 @@ namespace SidneyHarbor.Game
         SidSummer.Pose? cheerPose;
         int praise;
         Vector3 lastSpot;
-        const float BubbleX = 304, BubbleWidth = 780, OfferHeight = 66, PinHeight = 72, CoachGap = 236, OnwardHeight = 60, ArrowBox = 56;
+        const float BubbleX = 304, BubbleWidth = 780, OfferHeight = 66, PinHeight = 72, CoachGap = 236, OnwardHeight = 66, OkWidth = 170, ArrowBox = 56;
         static readonly Color Gold = SidUI.Hex("#FFD868"), GoldLight = SidUI.Hex("#FFF4C9"), LampOff = SidUI.Hex("#C9CFD8");
         /// <summary>The tour's stages, as the progress card counts them: the character screen, then the five chapters in
         /// town and Town view.</summary>
@@ -102,23 +102,12 @@ namespace SidneyHarbor.Game
             offerRow = SidUI.New("Choices", bubble);
             offerRow.Place(Vector2.zero, new Vector2(1, 0), new Vector2(34, 60), new Vector2(-34, 60 + OfferHeight));
 
-            // Continue · Enter: her words away, and on to the thing to do
-            var edge = SidUI.Panel(bubble, SidDesign.Strokes, SidUI.Pill, "Continue");
-            onward = edge.rectTransform.At(new Vector2(1, 0), new Vector2(-30, 24), new Vector2(246, OnwardHeight));
-            var face = SidUI.Panel(onward, Color.white, SidUI.Pill, "Face");
-            face.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(2, 5), new Vector2(-2, -2));
-            var go = SidUI.Label(face.transform, "Continue", 25, SidDesign.SecondaryBold, SidDesign.FontColor, TextAnchor.MiddleLeft, "Label");
-            go.raycastTarget = false;
-            go.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(26, 0), new Vector2(-104, 0));
-            var key = SidUI.Panel(face.transform, SidDesign.Strokes, SidUI.Round, "Key");
-            key.raycastTarget = false;
-            key.rectTransform.At(new Vector2(1, .5f), new Vector2(-8, 0), new Vector2(86, 40));
-            var enter = SidUI.Label(key.transform, "Enter", 20, SidDesign.SecondaryBold, Color.white, TextAnchor.MiddleCenter, "Enter");
-            enter.raycastTarget = false; enter.rectTransform.Fill();
-            ContinueButton = onward.gameObject.AddComponent<Button>(); ContinueButton.targetGraphic = face;
+            // Ok: her words away, and on to the thing to do (the Enter key does the same)
+            ContinueButton = SidDesign.Button(bubble, "Ok", Dismiss, SidDesign.ButtonKind.Primary, OkWidth, name: "Ok",
+                height: OnwardHeight, type: SidDesign.Type.GeneralBold);
             ContinueButton.navigation = new Navigation { mode = Navigation.Mode.None };
-            ContinueButton.onClick.AddListener(() => { SidAudio.Click(); Dismiss(); });
-            onward.gameObject.AddComponent<SidHover>();
+            onward = (RectTransform)ContinueButton.transform;
+            onward.At(new Vector2(1, 0), new Vector2(-34, 24), new Vector2(OkWidth, OnwardHeight));
 
             // (over her words, so an open hand reaches across the bubble's edge)
             summer = SidUI.New("Summer", stage).gameObject.AddComponent<RawImage>();
@@ -371,7 +360,7 @@ namespace SidneyHarbor.Game
             Say(line, pose, true);
         }
 
-        /// <summary>Put a line in the bubble and size the bubble to it: with this stop's buttons, or with Continue.</summary>
+        /// <summary>Put a line in the bubble and size the bubble to it: with this stop's buttons, or with Ok.</summary>
         void Say(string text, SidSummer.Pose stance, bool choices)
         {
             bool buttons = choices && offerButtons.Count > 0;
@@ -405,7 +394,7 @@ namespace SidneyHarbor.Game
             expanded = false;
         }
 
-        /// <summary>Continue · Enter: the word of praise gives way to the next thing to do; her words give way to the task
+        /// <summary>Ok (or Enter): the word of praise gives way to the next thing to do; her words give way to the task
         /// bar and the marker.  (A stop with a choice waits for one of its buttons.)</summary>
         internal void Dismiss()
         {
@@ -457,14 +446,14 @@ namespace SidneyHarbor.Game
                 bubble.localScale = Vector3.one * (1 - .06f * bounce);
                 float breath = calm ? 0 : 4 * Mathf.Sin(now * 2.2f);
                 summer.rectTransform.anchoredPosition = new Vector2(146, -190 + breath + 14 * bounce);
-                // Enter is Continue (the Skip question, when it is up, has the keys)
+                // Enter is Ok (the Skip question, when it is up, has the keys)
                 if ((Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) && !SidTourBar.Asking && now - shownAt > .15f)
                 {
                     if (cheering) EndCheer();
                     else if (offers.Count == 0) { SidAudio.Click(); Dismiss(); }
                 }
             }
-            // her words are up and wait for Continue: the marker comes after them
+            // her words are up and wait for Ok: the marker comes after them
             bool reading = showStage && offers.Count == 0;
             // walking a leg (the avenue, the pier): gold arrows on the ground lead the way
             SidTourArrows.Draw(walkTo.HasValue && !reading && play && !window && !player.InInterior && !SidRoom.Current && !SidVehicle.Driving);
@@ -857,7 +846,7 @@ namespace SidneyHarbor.Game
             sheet.At(Vector2.one * .5f, Vector2.zero, new Vector2(660, 300));
             var heading = SidUI.Label(sheet, "Skip Tutorial?", 46, SidDesign.PrimaryBold, SidDesign.FontColor, TextAnchor.MiddleCenter, "Title");
             heading.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(30, -100), new Vector2(-30, -34));
-            var note = SidUI.Label(sheet, "You can take the tour again any time: choose Play tutorial on the title screen.", 23,
+            var note = SidUI.Label(sheet, "You can take the tour again any time: choose Play Walkthrough Tutorial on the title screen.", 23,
                 SidDesign.SecondarySemiBold, SidDesign.FontColor, TextAnchor.MiddleCenter, "Note");
             note.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -170), new Vector2(-40, -104));
             back = SidDesign.Button(sheet, "Back to Tutorial", Close, SidDesign.ButtonKind.Secondary, 270, height: 64, type: SidDesign.Type.GeneralBold);

@@ -19,6 +19,8 @@ namespace SidneyHarbor.Game
         const float MaxRay = 400f, PickRange = 45f, HoldDelay = 0.28f, Arrive = 0.14f, Braking = 4.5f, TurnRate = 7f;
         readonly SidPlayer pl; readonly CharacterController cc;
         readonly List<Vector3> path = new List<Vector3>();
+        /// <summary>Checks: the corners still ahead of this walk.</summary>
+        internal IEnumerable<Vector3> PathAhead => System.Linq.Enumerable.Skip(path, index);
         int index, replans;
         Vector3 goal, plannedFor, moveDir;
         SidInteractable use;
@@ -262,9 +264,10 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ setting off
         /// <summary>Walk to a spot on the ground (or swim to one in the sea).</summary>
-        public void GoTo(Vector3 point, bool water = false, bool hurried = false, Vector3? normal = null, bool mark = true)
+        /// <param name="pavement">Keep to the pavements and crossings all the way (Summer's tour, along its arrows).</param>
+        public void GoTo(Vector3 point, bool water = false, bool hurried = false, Vector3? normal = null, bool mark = true, bool pavement = false)
         {
-            use = null; goal = point; goalWater = water; hurry = hurried;
+            use = null; goal = point; goalWater = water; hurry = hurried; onPavement = pavement;
             Begin();
             if (mark) SidClickMarker.Show(point, normal ?? Vector3.up, false, true);
         }
@@ -274,7 +277,7 @@ namespace SidneyHarbor.Game
         {
             if (!Usable(it)) return;
             if (it.kind == SidKind.Vehicle) it.GetComponentInParent<SidTownCar>()?.AwaitPickup(pl.transform.position);
-            use = it; goal = it.transform.position; goalWater = false; hurry = false;
+            use = it; goal = it.transform.position; goalWater = false; hurry = false; onPavement = false;
             Begin();
             SidClickMarker.Show(Foot(goal), Vector3.up, true, true);
         }
@@ -283,7 +286,7 @@ namespace SidneyHarbor.Game
         static Vector3 Foot(Vector3 at) =>
             Physics.Raycast(at + Vector3.up * 0.3f, Vector3.down, out var hit, 4f, SidClickPath.Mask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.5f ? hit.point : at;
 
-        Vector3 lastAt; bool tracked;
+        Vector3 lastAt; bool tracked, onPavement;
         void Begin()
         {
             if (!active) { tracked = false; moveDir = Vector3.zero; }
@@ -312,7 +315,7 @@ namespace SidneyHarbor.Game
                 // furniture edges are not stairs (SidPlayerNavigation.Move): indoors only rugs are stepped over
                 step = strict ? 0.1f : interior ? Mathf.Min(step, 0.12f) : step,
                 outdoors = !interior && SidWorld.I, sea = SidWorld.I ? SidWorld.I.seaY : -1.7f,
-                wet = pl.Swimming || goalWater, strict = strict, hop = HopOver,
+                wet = pl.Swimming || goalWater, strict = strict, hop = HopOver, pavement = onPavement && !interior,
             };
         }
 
@@ -391,8 +394,9 @@ namespace SidneyHarbor.Game
             index = Mathf.Min(index, path.Count - 1);
             // the stops on the way are rounded, not touched...
             while (index < path.Count - 1 && Flat(path[index] - at).magnitude < 0.45f) index++;
-            // ...and skipped as soon as the one after is in plain view
-            if (index < path.Count - 1 && Time.time > lookAt)
+            // ...and skipped as soon as the one after is in plain view (not on the tour's pavement walks: no short cut
+            // across the road, the corners are the arrows' path)
+            if (index < path.Count - 1 && Time.time > lookAt && !onPavement)
             {
                 lookAt = Time.time + 0.2f;
                 if (SidClickPath.Clear(at, path[index + 1], Body())) index++;
@@ -432,7 +436,7 @@ namespace SidneyHarbor.Game
             {
                 stall = 0;
                 if (use && InReach(use, at, 1.4f)) { arrived = use; Finish(); return false; }
-                if (replans++ < 2) Plan(true);
+                if (replans++ < (onPavement ? 6 : 2)) Plan(true);       // (a busy pavement: a few more tries)
                 else { Finish(); return false; }
             }
             return true;

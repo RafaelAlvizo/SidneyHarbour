@@ -118,7 +118,7 @@ namespace SidneyHarbor.Game
             bankDoor = SidTownOverview.DoorInto(SidStore.Get(SidBank.StoreId));
             if (house?.ctx == null || !house.door || !SidVehicle.Player || !bankDoor || !SidBank.I)
             {
-                SidHUD.I?.Toast("The tour needs a home, a car and an open bank. Try Play tutorial from the title.", SidUI.Sea, 5);
+                SidHUD.I?.Toast("The tour needs a home, a car and an open bank. Try Play Walkthrough Tutorial on the title screen.", SidUI.Sea, 5);
                 yield break;
             }
             FindPlaces();
@@ -645,7 +645,7 @@ namespace SidneyHarbor.Game
             if (walkTo.HasValue)
             {
                 if (player.IsSeated) player.Stand();
-                player.Click.GoTo(walkTo.Value, false, true);
+                player.Click.GoTo(walkTo.Value, false, true, pavement: true);
                 markerWalk = true; walkIdle = 0; walkTries = 0; walkFrom = player.transform.position;
                 Collapse();
                 return;
@@ -870,7 +870,7 @@ namespace SidneyHarbor.Game
                 else if ((walkIdle += Time.deltaTime) > 1.2f)
                 {
                     walkIdle = 0;
-                    if (walkTries++ < 4 && !Near(at, walkTo.Value, 3)) player.Click.GoTo(walkTo.Value, false, true);
+                    if (walkTries++ < 4 && !Near(at, walkTo.Value, 3)) player.Click.GoTo(walkTo.Value, false, true, pavement: true);
                     else markerWalk = false;
                 }
             }
@@ -1053,7 +1053,7 @@ namespace SidneyHarbor.Game
             if (Active)
             {
                 Leave();
-                SidHUD.I?.Toast("Tour skipped. Play tutorial on the title screen starts it again.", SidUI.Sea, 4);
+                SidHUD.I?.Toast("Tour skipped. Play Walkthrough Tutorial on the title screen starts it again.", SidUI.Sea, 4);
                 return;
             }
             skippedEarly = true; pending = false; FromTitle = false;
