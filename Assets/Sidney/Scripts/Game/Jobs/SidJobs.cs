@@ -114,7 +114,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>Pay one finished task into the purse, once: a task id that was paid before pays nothing.  Returns the coins
         /// paid.  <paramref name="what"/> names the task on the toast ("Ride to the marina").</summary>
-        public static int Award(SidJob job, string task, string what)
+        public static int Award(SidJob job, string task, string what, bool toast = true)
         {
             var s = SidSave.State; var g = SidGame.I;
             if (job == SidJob.None || string.IsNullOrEmpty(task) || s == null || !(g && g.Started)) return 0;
@@ -124,11 +124,29 @@ namespace SidneyHarbor.Game
             if (job == SidJob.Taxi) s.jobRides++; else if (job == SidJob.Delivery) s.jobDeliveries++; else s.jobCheckouts++;
             ShiftEarned += pay; ShiftTasks++; Paid++;
             SidSave.Save();
-            SidAudio.Play("coin", 0.7f);
-            SidHUD.I?.Toast("+" + pay + " coins · " + what, SidUI.Gold, 4);
+            if (toast)
+            {
+                SidAudio.Play("coin", 0.7f);
+                SidHUD.I?.Toast("+" + pay + " coins · " + what, SidUI.Gold, 4);
+            }
             Debug.Log("jobs: paid " + pay + " coins for " + Key(job) + " task " + task + " (" + what + ")");
             Raise();
             return pay;
+        }
+
+        /// <summary>A tip on top of a task's pay (a happy café customer): into the purse and the shift's earnings, but not a
+        /// task of its own.  Returns the coins added.</summary>
+        public static int Tip(SidJob job, int coins, string what)
+        {
+            var s = SidSave.State; var g = SidGame.I;
+            if (job == SidJob.None || coins <= 0 || s == null || !(g && g.Started)) return 0;
+            coins = Mathf.Min(coins, MaxPay);
+            s.coins += coins; s.jobEarned += coins;
+            ShiftEarned += coins;
+            SidSave.Save();
+            Debug.Log("jobs: tip of " + coins + " coins for " + Key(job) + " (" + what + ")");
+            Raise();
+            return coins;
         }
 
         internal static void Raise() { try { Changed?.Invoke(); } catch (Exception e) { Debug.LogException(e); } }

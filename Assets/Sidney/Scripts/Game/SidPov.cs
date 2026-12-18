@@ -14,8 +14,9 @@ namespace SidneyHarbor.Game
     ///
     /// There are exactly two camera views (<see cref="ViewMode"/>), switched with C, the HUD's View button or
     /// Settings ▸ Controls ▸ Camera view:
-    /// * <b>Follow</b> (the HUD offers "Town view"): the everyday camera.  It looks down on you from behind and above
-    ///   and glides round behind the way you walk (SidCamera.ClickView).
+    /// * <b>Follow</b> (the HUD offers "Town view"): the everyday camera.  It looks down on you from above, from the
+    ///   front as you come out of a door, and keeps you in plain view as you walk and drive: it looks over or round
+    ///   houses and trees rather than through them (SidCamera.ClickView, SidCameraSight).
     /// * <b>Town Overview</b>: a free camera high over the town (SidTownOverview).  Pan, turn and zoom to look round
     ///   Sidney Harbour while your character stands still where you left it; going back to Follow brings the camera
     ///   back down to you.
@@ -35,7 +36,7 @@ namespace SidneyHarbor.Game
         /// <summary>The two camera views, in the order C and the View button step through them.</summary>
         public enum ViewMode { Follow, TownOverview }
 
-        /// <summary>Follow: from behind and a little above, coming round behind you as you walk.</summary>
+        /// <summary>Follow: from a little above, keeping you in plain view as you walk.</summary>
         public static readonly View Follow = new View { name = "Follow", about = "Follows you as you walk", pitch = 26, distance = 6.5f, fov = 55 };
         /// <summary>The names the HUD, the controls list and Settings show, by <see cref="ViewMode"/>.</summary>
         public static readonly string[] ViewNames = { "Follow", "Town Overview" };
@@ -56,7 +57,7 @@ namespace SidneyHarbor.Game
                 if (forced < 0)
                 {
                     var args = Environment.GetCommandLineArgs();
-                    forced = args.Contains("-sidneyTutorialAudit") || args.Contains("-sidneyClickMove") || args.Contains("-sidneyClickMoveAudit") || args.Contains("-sidneyTownOverviewAudit") ? 2 : SidAccount.Automated ? 1 : 0;
+                    forced = args.Contains("-sidneyTutorialAudit") || args.Contains("-sidneyClickMove") || args.Contains("-sidneyClickMoveAudit") || args.Contains("-sidneyTownOverviewAudit") || args.Contains("-sidneyCameraSightAudit") ? 2 : SidAccount.Automated ? 1 : 0;
                 }
                 return forced != 1;
             }

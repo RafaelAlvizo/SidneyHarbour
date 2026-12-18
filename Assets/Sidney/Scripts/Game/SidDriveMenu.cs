@@ -37,7 +37,25 @@ namespace SidneyHarbor.Game
             door.kind == SidKind.Door && door.interior && door.target && door.Available &&
             !door.occupied && !SidRoom.Of(door.transform) && SidRoom.Of(door.target);
 
-        internal static IEnumerable<Place> Places()
+        /// <summary>The order the destinations are listed in, six to a page, by the name each shows (lower case).  Both ways
+        /// into the list (Choose a destination, and the Destinations button on the road) read it from <see cref="Places"/>.
+        /// A place not named here keeps its turn after these, in the order it had.</summary>
+        static readonly string[] Order =
+        {
+            "my home", "grace's house", "harbour homes realty", "sidney harbour department store", "the stitchery", "sidney library",
+            SidStore.MarketPreview.ToLowerInvariant(), "fish market", "sidney harbour bank", SidStore.Bookstore.ToLowerInvariant(), "needle & thread", "saanich motors",
+            "morning tide coffee house", "the harbour lights", "harbour arcade", "seaside florist", "gulf islands house", "orchard court",
+            "shoal harbour flats",
+        };
+        static int Rank(string label)
+        {
+            int at = Array.IndexOf(Order, (label ?? "").Trim().ToLowerInvariant());
+            return at < 0 ? Order.Length : at;
+        }
+
+        internal static IEnumerable<Place> Places() => Found().OrderBy(p => Rank(p.label));      // (a stable sort)
+
+        static IEnumerable<Place> Found()
         {
             var housing = SidHousing.I;
             if (housing && housing.HouseDoor && housing.HouseOutside)

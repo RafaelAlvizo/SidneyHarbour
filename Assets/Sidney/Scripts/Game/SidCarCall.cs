@@ -5,11 +5,14 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>"Call car" (phone, Actions): the player's own car drives itself, along the town's streets, to a free parking bay at the
-    /// kerb near where the player stands.  Only the caller's own car can be called (it is the one SidVehicle.Player); one call at a
-    /// time (the same car is moved, nothing is ever spawned); it stops for people and other cars; it parks in a bay that leaves every
-    /// traffic lane free and clear of other cars and people.  Online, the car's pose is published like any parked car's, so friends see
-    /// it glide in (SidNetCars / SidVehicle.Follow).  If no street or bay is reachable the player is told so.</summary>
+    /// <summary>"Call My Car" (phone): the player's own car is set down at once in the free parking space in front of where the
+    /// player stands (FindSpot) — it does not drive there — with a "This is your car" tag over it (SidCarTag).  Only the caller's
+    /// own car can be called (it is the one SidVehicle.Player; the same car is moved, nothing is ever spawned); it is put in a bay
+    /// that leaves every traffic lane free and is clear of other cars and people.  Online, the car's pose is published like any
+    /// parked car's, so friends see it at its new place (SidNetCars / SidVehicle.Follow).  If no bay is free nearby the player is
+    /// told so.
+    /// The same component still drives the car itself along the town's streets when the player, at the wheel, picks a
+    /// destination or asks it to park (DriveTo): it stops for people and other cars and parks in a free bay.</summary>
     [DefaultExecutionOrder(-30)]          // after SidNetCars (-40), before the car reads its controls
     public sealed class SidCarCall : MonoBehaviour
     {
@@ -115,7 +118,7 @@ namespace SidneyHarbor.Game
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
         // ------------------------------------------------------------ the request
-        /// <summary>The Actions button: send our own car to the spot where we stand.</summary>
+        /// <summary>Call My Car: our own car appears in front of where we stand.</summary>
         public static void Call()
         {
             if (!I) Boot();
@@ -149,15 +152,78 @@ namespace SidneyHarbor.Game
             if (SidVehicle.Driving || SidVehicle.Riding || vehicle.Following || SidNetCars.Occupied(vehicle) || SidVehiclePlacement.Waiting(vehicle.transform))
             { Outcome = "busy"; Say("Your car is in use right now.", SidUI.Coral); return; }
             if (Vector3.Distance(Flat(pl.transform.position), Flat(vehicle.transform.position)) < 8f)
-            { Outcome = "here"; Say("Your car is already right here!", SidUI.Sea); return; }
-            if (!Plan(vehicle, pl.transform.position, out var reason))
+            { Outcome = "here"; SidCarTag.Show(vehicle); Say("Your car is already right here!", SidUI.Sea); return; }
+            // The car does not drive over: it is set down at once in the free kerbside space in front of the player.
+            if (!FindSpot(vehicle, pl, out var spot, out var facing))
             {
-                Outcome = "unreachable"; Say(reason, SidUI.Coral, 5f); return;
+                Outcome = "unreachable";
+                Say("Your car can't reach you here: there's no road or free parking space close enough. Walk to a street and call it again.", SidUI.Coral, 5f);
+                return;
             }
-            Begin(vehicle, false);
-            int seconds = Mathf.Max(5, Mathf.RoundToInt(total / 8f / 5f) * 5);
-            Say("Your car is on its way: about " + seconds + " seconds. Wait for it near the kerb.", SidUI.Gold, 5f);
-            SidAudio.Play("phone", 0.35f, true);
+            vehicle.SetDown(spot, facing);
+            bayPos = vehicle.transform.position; bayYaw = vehicle.transform.eulerAngles.y;
+            Outcome = "arrived";
+            SidCarTag.Show(vehicle);
+            float away = Vector3.Distance(Flat(pl.transform.position), Flat(bayPos));
+            // the HUD's banner (SidPhoneScreen) says it; the toast stays for a game without the phone HUD, and for a
+            // spot so hemmed in that the nearest free kerb is a walk away
+            if (away > BesideYou) Say("Your car is waiting at the nearest free kerb, " + SidMapMarkers.WhereIs(bayPos) + ". Look for “" + SidCarTag.Words + "”.", SidUI.Sea, 6f);
+            else if (SidPhoneScreen.I) SidPhoneScreen.CarArrived(Destination);
+            else Say(SidPov.Text("Your car is here! Click on its door to get in.", "Your car is here! Walk up to it and press E to get in."), SidUI.Sea, 5f);
+            SidAudio.PlayAt("car_horn", Destination, 0.5f);
+        }
+
+        // ------------------------------------------------------------ Call My Car: where the car is set down
+        /// <summary>How far in front of the player the car is aimed for, and how near it must end up to be "beside you".</summary>
+        const float FrontReach = 5f, BesideYou = 28f;
+
+        /// <summary>Where Call My Car sets the car down: the free parking space nearest the spot a few steps in front of
+        /// the player, the way they face — at the kerb of the street they stand on, or the nearest one.  A space is free
+        /// when the whole car stands on the road there, out of every traffic lane, clear of other cars, of people (the
+        /// player, townsfolk, friends online) and of anything solid, with room beside it to walk up and get in.  Spaces
+        /// ahead of the player come before spaces behind them; the search widens only when nothing nearer is free.</summary>
+        static bool FindSpot(SidVehicle vehicle, SidPlayer pl, out Vector3 position, out Quaternion rotation)
+        {
+            position = default; rotation = Quaternion.identity;
+            if (!SidCozyData.Load()) return false;
+            var shape = vehicle.Footprint;
+            var at = pl.transform.position; var ahead = Flat(pl.transform.forward).normalized;
+            var front = at + ahead * FrontReach;
+            float Cost(Bay b) => Flat(b.pos - front).magnitude + (Vector3.Dot(Flat(b.pos - at), ahead) < 0 ? 14f : 0f);
+            var tried = new HashSet<Vector3>();
+            foreach (float reach in new[] { 16f, 30f, ReachBay, 88f, 155f })
+            {
+                var bays = SidVehiclePlacement.Bays(vehicle.transform, shape, at, reach, null, true);
+                bays.Sort((a, b) => Cost(a).CompareTo(Cost(b)));
+                foreach (var bay in bays)
+                {
+                    if (!tried.Add(bay.pos)) continue;          // (looked at in a nearer ring)
+                    var along = Quaternion.Euler(0, bay.yaw, 0);
+                    if (!SidVehiclePlacement.ParkingClear(vehicle.transform, shape, bay.pos, along)) continue;
+                    if (!SidVehiclePlacement.TryPose(vehicle.transform, shape, bay.pos, bay.yaw, out var p, out var q, true)) continue;
+                    if (!RoomToGetIn(vehicle, shape, p, q)) continue;
+                    position = p; rotation = q;
+                    Debug = "Set down " + Flat(p - at).magnitude.ToString("F1") + " m from the player, " + tried.Count + " spaces looked at.";
+                    return true;
+                }
+            }
+            Debug = "No free kerbside space within 155 m (" + tried.Count + " looked at).";
+            return false;
+        }
+
+        /// <summary>Somebody can stand at one of the car's sides to open a door (a hedge or a wall is not hard against both).</summary>
+        static bool RoomToGetIn(SidVehicle vehicle, Bounds shape, Vector3 position, Quaternion rotation)
+        {
+            var body = SidVehiclePlacement.Scaled(shape, vehicle.transform);
+            const int solid = ~((1 << 2) | (1 << 4) | (1 << 8));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var stand = position + rotation * new Vector3(body.center.x + side * (body.extents.x + 0.55f), 0, body.center.z);
+                if (!SidVehiclePlacement.Ground(stand, out float ground)) continue;
+                var feet = new Vector3(stand.x, ground, stand.z);
+                if (!Physics.CheckCapsule(feet + Vector3.up * 0.5f, feet + Vector3.up * 1.4f, 0.3f, solid, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------ planning

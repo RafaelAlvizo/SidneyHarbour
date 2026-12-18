@@ -85,7 +85,7 @@ namespace SidneyHarbor.Game
                 bulb.rectTransform.CC(SW / 2 - 650 + i * 52, 24, 14, 14);
                 var fx = ArcFx.Pulse(bulb, 0.35f, 4 + (i % 3)); fx.name = "Bulb";
             }
-            ArcUI.NeonText(menuView, "HARBOR ARCADE", 100, ArcUI.Neon, TextAnchor.MiddleCenter, SW / 2 - 640, 40, 1280, 120);
+            ArcUI.NeonText(menuView, "HARBOUR ARCADE", 100, ArcUI.Neon, TextAnchor.MiddleCenter, SW / 2 - 640, 40, 1280, 120);
             ArcUI.Txt(menuView, "Pick a game. Every machine has the whole collection.", 27, ArcUI.Bold, ArcUI.Teal, TextAnchor.MiddleCenter, SW / 2 - 640, 160, 1280, 40, "Subtitle");
             // free play & cleared counter
             var coin = ArcUI.Panel(menuView, ArcUI.A(Color.white, 0.08f), 60, 56, 250, 64, SidUI.Pill, "Free play");

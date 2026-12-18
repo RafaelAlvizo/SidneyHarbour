@@ -245,7 +245,7 @@ namespace SidneyHarbor.Game
             AddCounter(list, "cafe", "rosa", "Café shift", "cup");
             AddCounter(list, "flowers", "evelyn", "Bouquet workshop", "flower");
             var arcade = SidStore.Get("arcade");
-            if (arcade) list.Add(new Spot { label = "Harbor Arcade · arcade games on Beacon Avenue", glyph = "joystick", pos = arcade.DoorPosition });
+            if (arcade) list.Add(new Spot { label = "Harbour Arcade · arcade games on Beacon Avenue", glyph = "joystick", pos = arcade.DoorPosition });
             var restaurant = SidStore.Get(SidRestaurant.StoreId);
             if (restaurant) list.Add(new Spot { label = SidRestaurant.VenueName + " · dinner and dancing", glyph = "note", pos = restaurant.DoorPosition });
             var garden = w.Poi("home_spot", "garden");
