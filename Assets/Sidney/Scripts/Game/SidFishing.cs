@@ -8,7 +8,8 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Fishing off the wharf or the pier, played in the world: hold to cast, wait for
-    /// the bobber to dip, then keep the fish inside the reel zone.</summary>
+    /// the bobber to dip, then keep the fish inside the reel zone.  The zone follows the cursor while it is over the
+    /// reel bar (no button to hold); away from the bar, holding the button or Space lifts it as before.</summary>
     public class SidFishing : MonoBehaviour
     {
         enum Phase { Aim, Wait, Bite, Reel, Done }
@@ -16,6 +17,8 @@ namespace SidneyHarbor.Game
         GameObject bobber, rod; LineRenderer line; Transform hand;
         RectTransform ui; Image powerFill, zoneImg, fishImg, progressFill; Text label;
         string catchId; Vector3 waterDir;
+        /// <summary>Reeling: the player has taken the bar in hand (until then, for a few seconds, the line does not slip).</summary>
+        bool engaged; float reelAt;
         static readonly (string id, float weight, float difficulty)[] Fish = { ("fish_herring", 34, 0.2f), ("fish_rockfish", 24, 0.45f), ("fish_sole", 20, 0.35f), ("crab", 10, 0.3f), ("fish_salmon", 8, 0.7f), ("fish_lingcod", 4, 0.85f) };
 
         public static void Open(SidInteractable spot)
@@ -51,7 +54,7 @@ namespace SidneyHarbor.Game
                     break;
                 case Phase.Wait: timer = 0; break;
                 case Phase.Bite:
-                    phase = Phase.Reel; progress = 0.3f; zone = 0.4f;
+                    phase = Phase.Reel; progress = 0.3f; zone = 0.4f; engaged = false; reelAt = Time.time;
                     ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true);
                     break;
                 case Phase.Reel: Caught(); break;
@@ -134,21 +137,34 @@ namespace SidneyHarbor.Game
                     label.text = "<b>A bite!</b> Click now!";
                     Bob(0.12f, 18);
                     timer -= Time.deltaTime;
-                    if (down) { phase = Phase.Reel; progress = 0.3f; zone = 0.4f; ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true); SidAudio.Play("reel", 0.6f); }
+                    if (down) { phase = Phase.Reel; progress = 0.3f; zone = 0.4f; engaged = false; reelAt = Time.time; ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true); SidAudio.Play("reel", 0.6f); }
                     else if (timer <= 0) Missed("Too slow! It got away.");
                     break;
                 case Phase.Reel:
                 {
-                    label.text = "Hold to lift the green zone and keep the fish inside it";
+                    label.text = "Move your cursor over the bar: the green zone follows it. Keep the fish inside!";
                     float diff = Fish.First(f => f.id == catchId).difficulty;
                     fishTimer -= Time.deltaTime;
                     if (fishTimer <= 0) { fishTimer = UnityEngine.Random.Range(0.5f, 1.6f) * (1.2f - diff); fishTarget = UnityEngine.Random.Range(0.05f, 0.95f); }
                     fishPos = Mathf.MoveTowards(fishPos, fishTarget, Time.deltaTime * (0.25f + diff * 0.6f));
-                    zoneVel += (press ? 2.2f : -1.8f) * Time.deltaTime; zoneVel *= 0.92f;
-                    zone = Mathf.Clamp(zone + zoneVel * Time.deltaTime, 0.0f, 1 - ZoneSize(diff));
-                    if (zone <= 0 || zone >= 1 - ZoneSize(diff)) zoneVel *= -0.3f;
+                    bool steering = Steer(out float aim);
+                    if (steering || press || Time.time - reelAt > 4) engaged = true;
+                    if (steering)
+                    {
+                        // the cursor is over the bar: the zone's middle goes to its height (no button, no timing)
+                        zoneVel = 0;
+                        zone = Mathf.Lerp(zone, Mathf.Clamp(aim - ZoneSize(diff) / 2, 0, 1 - ZoneSize(diff)), 1 - Mathf.Exp(-16 * Time.deltaTime));
+                    }
+                    else
+                    {
+                        // away from the bar (or on the keyboard): hold to lift it, let go to lower it
+                        zoneVel += (press ? 2.2f : -1.8f) * Time.deltaTime; zoneVel *= 0.92f;
+                        zone = Mathf.Clamp(zone + zoneVel * Time.deltaTime, 0.0f, 1 - ZoneSize(diff));
+                        if (zone <= 0 || zone >= 1 - ZoneSize(diff)) zoneVel *= -0.3f;
+                    }
                     bool inside = fishPos >= zone && fishPos <= zone + ZoneSize(diff);
-                    progress = Mathf.Clamp01(progress + (inside ? 0.28f : -0.16f) * Time.deltaTime);
+                    // (a moment to bring the cursor over to the bar before the line can slip)
+                    progress = Mathf.Clamp01(progress + (inside ? 0.28f : engaged ? -0.16f : 0) * Time.deltaTime);
                     var zr = zoneImg.rectTransform; zr.anchorMin = new Vector2(0.08f, zone); zr.anchorMax = new Vector2(0.92f, zone + ZoneSize(diff)); zr.offsetMin = zr.offsetMax = Vector2.zero;
                     var fr = fishImg.rectTransform; fr.anchorMin = fr.anchorMax = new Vector2(0.5f, fishPos); fr.anchoredPosition = Vector2.zero;
                     progressFill.rectTransform.anchorMax = new Vector2(1, progress);
@@ -161,6 +177,28 @@ namespace SidneyHarbor.Game
         }
 
         static float ZoneSize(float diff) => Mathf.Lerp(0.32f, 0.2f, diff);
+
+        /// <summary>Checks: where the pointer is (screen pixels), in place of the mouse.</summary>
+        internal static Vector2? TestPointer;
+        /// <summary>Checks: the fish is inside the green zone right now.</summary>
+        internal bool FishInZone => phase == Phase.Reel && fishPos >= zone && fishPos <= zone + ZoneSize(Fish.First(f => f.id == catchId).difficulty);
+        /// <summary>Checks: the fish's height on the reel bar, as a point on the screen.</summary>
+        internal Vector2 FishOnScreen => fishImg ? RectTransformUtility.WorldToScreenPoint(null, fishImg.rectTransform.position) : Vector2.zero;
+
+        /// <summary>The cursor is over the reel bar (or beside it: the bar is narrow, so its column is wide): how high up
+        /// the bar it is, from 0 at the bottom to 1 at the top.</summary>
+        bool Steer(out float height)
+        {
+            height = 0;
+            var bar = zoneImg ? zoneImg.rectTransform.parent as RectTransform : null;
+            if (!bar) return false;
+            Vector2 at = TestPointer ?? (Vector2)Input.mousePosition;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(bar, at, null, out var p)) return false;
+            var r = bar.rect;
+            if (p.x < r.xMin - 150 || p.x > r.xMax + 150) return false;
+            height = Mathf.Clamp01(Mathf.InverseLerp(r.yMin, r.yMax, p.y));
+            return true;
+        }
 
         void Bob(float amp, float speed = 2.4f)
         {

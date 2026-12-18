@@ -65,6 +65,10 @@ namespace SidneyHarbor.Game
             "First, we’ll create an avatar that feels like you. Then we’ll visit your new home and find a spot for your first decoration.",
             "After that, we’ll ride along Beacon Avenue, visit the Bank and the Department Store, and take in the waterfront. We’ll finish back on Sidney Avenue. Ready? Let’s go!",
         };
+        /// <summary>The welcome screen's palette, taken from the painting behind it: lavender for the title and Get started,
+        /// a blush paper, a plum line and plum ink.</summary>
+        internal static readonly Color Lavender = SidUI.Hex("#9079DC");
+        static readonly Color WelcomePaper = SidUI.Hex("#FFF8FB"), WelcomeLine = SidUI.Hex("#4F4480"), WelcomeInk = SidUI.Hex("#3E3760");
         static GameObject welcome;
         internal static bool WelcomeOpen => welcome;
         /// <summary>The welcome screen's two buttons (the checks press them).</summary>
@@ -99,9 +103,11 @@ namespace SidneyHarbor.Game
             portrait.texture = Picture(Pose.Mic); portrait.raycastTarget = false;
             portrait.rectTransform.At(Vector2.zero, new Vector2(0, -30), new Vector2(600, 900));
 
-            const float width = 1120, pad = 52, startWidth = 340, exitWidth = 220, buttonHeight = 82;
-            var card = SidDesign.Panel(sheet, "Summer’s welcome words");
-            var tail = SidUI.Icon(card, SidDesign.BubbleTail, SidDesign.Strokes, 30);
+            // (the painting's own sunset colours: a blush paper, a plum line, lavender for the title and the way in)
+            const float width = 1120, pad = 52, startWidth = 340, buttonHeight = 82;
+            var card = SidDesign.Panel(sheet, "Summer’s welcome words", WelcomePaper);
+            card.GetComponent<Image>().color = WelcomeLine;
+            var tail = SidUI.Icon(card, SidDesign.BubbleTail, WelcomeLine, 30);
             tail.raycastTarget = false; tail.preserveAspect = false;
             tail.rectTransform.At(new Vector2(0, .5f), new Vector2(-17, 70), new Vector2(32, 19));
             tail.rectTransform.pivot = new Vector2(.5f, .5f);
@@ -113,20 +119,28 @@ namespace SidneyHarbor.Game
                 text.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(pad, -y - height), new Vector2(-pad, -y));
                 y += height + gap;
             }
-            Line(SidDesign.Label(card, WelcomeTitle, SidDesign.Type.H1, SidDesign.Primary, TextAnchor.UpperLeft, "Welcome"), 20);
+            Line(SidDesign.Label(card, WelcomeTitle, SidDesign.Type.H1, Lavender, TextAnchor.UpperLeft, "Welcome"), 20);
             foreach (string line in WelcomeLines)
             {
-                var words = SidUI.Label(card, line, 34, SidDesign.SecondarySemiBold, Ink, TextAnchor.UpperLeft, "Summer’s words");
+                var words = SidUI.Label(card, line, 34, SidDesign.SecondarySemiBold, WelcomeInk, TextAnchor.UpperLeft, "Summer’s words");
                 words.lineSpacing = 1.14f;
                 Line(words, 24);
             }
             y += 12;
+            // the way in, on the right; the way out is only a word, lit softly, in the bottom-left corner
             WelcomeStart = SidDesign.Button(card, "Get started", () => { Introduced = true; CloseWelcome(start); },
                 SidDesign.ButtonKind.Primary, startWidth, height: buttonHeight, type: SidDesign.Type.H3);
-            ((RectTransform)WelcomeStart.transform).At(new Vector2(0, 1), new Vector2(pad, -y), new Vector2(startWidth, buttonHeight));
-            WelcomeExit = SidDesign.Button(card, "Exit", () => CloseWelcome(exit),
-                SidDesign.ButtonKind.Secondary, exitWidth, height: buttonHeight, type: SidDesign.Type.H3);
-            ((RectTransform)WelcomeExit.transform).At(new Vector2(0, 1), new Vector2(pad + startWidth + 22, -y), new Vector2(exitWidth, buttonHeight));
+            ((RectTransform)WelcomeStart.transform).At(Vector2.one, new Vector2(-pad, -y), new Vector2(startWidth, buttonHeight));
+            var look = WelcomeStart.GetComponent<SidDesignButton>();
+            look.fillTint = Lavender; look.strokeTint = WelcomeLine; look.Refresh(true);
+            var leave = SidUI.Label(card, "Exit", 26, SidDesign.SecondaryBold, Lavender, TextAnchor.MiddleLeft, "Exit");
+            leave.rectTransform.At(new Vector2(0, 1), new Vector2(pad, -y - (buttonHeight - 48) / 2), new Vector2(110, 48));
+            leave.raycastTarget = true;
+            var glow = leave.gameObject.AddComponent<Outline>(); glow.effectColor = new Color(Lavender.r, Lavender.g, Lavender.b, .3f); glow.effectDistance = new Vector2(2, -2);
+            WelcomeExit = leave.gameObject.AddComponent<Button>(); WelcomeExit.targetGraphic = leave;
+            WelcomeExit.transition = Selectable.Transition.None; WelcomeExit.navigation = new Navigation { mode = Navigation.Mode.None };
+            WelcomeExit.onClick.AddListener(() => { SidAudio.Click(); CloseWelcome(exit); });
+            var lit = leave.gameObject.AddComponent<SidSummerGlow>(); lit.text = leave; lit.glow = glow; lit.colour = Lavender; lit.bright = WelcomeLine;
             y += buttonHeight + pad;
             card.At(new Vector2(1, .5f), Vector2.zero, new Vector2(width, y));
 
@@ -351,6 +365,25 @@ namespace SidneyHarbor.Game
                 portrait.anchoredPosition = rest + Vector2.up * (calm ? 0 : 5 * Mathf.Sin(age * 2.2f));
             }
             if (transform.GetSiblingIndex() != transform.parent.childCount - 1) transform.SetAsLastSibling();
+        }
+    }
+
+    /// <summary>A word that is a way out and not a button (Exit on the welcome screen): it glows softly, and lights up
+    /// under the pointer.</summary>
+    internal sealed class SidSummerGlow : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler
+    {
+        internal Text text; internal Outline glow; internal Color colour, bright;
+        bool over; float lit;
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { over = true; SidAudio.Hover(); }
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { over = false; }
+        void OnDisable() { over = false; }
+        void Update()
+        {
+            bool calm = SidSave.Settings != null && SidSave.Settings.reduceMotion;
+            lit = Mathf.MoveTowards(lit, over ? 1 : 0, Time.unscaledDeltaTime / .12f);
+            float breath = calm ? .5f : .5f + .5f * Mathf.Sin(Time.unscaledTime * 2.4f);
+            if (text) text.color = Color.Lerp(colour, bright, lit);
+            if (glow) glow.effectColor = new Color(colour.r, colour.g, colour.b, Mathf.Lerp(.16f + .2f * breath, .6f, lit));
         }
     }
 

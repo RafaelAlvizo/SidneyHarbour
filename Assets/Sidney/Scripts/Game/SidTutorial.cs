@@ -10,7 +10,8 @@ namespace SidneyHarbor.Game
     /// <summary>Summer's tour (Docs/SH-050.md): the Sidney BC News reporter welcomes a new player on a screen of her own
     /// (SidSummer.Welcome: Get started or Exit), then walks them through their home and a first decoration, a drive to
     /// Beacon Avenue, the Department Store (a little window-shopping), the bank's daily reward and Beacon Wharf, where
-    /// she lends her rod for a first catch and says goodbye.
+    /// she lends her rod for a first catch, shows Town view and says goodbye.  Before leaving the house she points
+    /// out the chore board (to explore then, or later).
     /// The guide watches the ordinary game screens and moves on when the player does the thing: only a stop to look at
     /// something (the view, the goodbye) has a button.  This file is the route and its rules; SidTutorialStage.cs draws
     /// Summer, her words, the task card, the marker and the fishing coach.</summary>
@@ -19,12 +20,12 @@ namespace SidneyHarbor.Game
     {
         internal enum Step
         {
-            Welcome, Home, Sit, Decorate, LeaveHome,
+            Welcome, Home, Sit, Decorate, Chores, LeaveHome,
             Car, Choose, Ride, Retry,
             ToStore, Store, StoreInside, StoreMore, LeaveStore,
             ToBank, Bank, Teller, LeaveBank,
-            ToWharf, View, Fish, Fished, Finale,
-            Town, HomePin, Teleport
+            ToWharf, View, Fish, Fished,
+            Town, TownLook, HomePin, Teleport, Finale
         }
         internal Step Current { get; private set; }
         public static SidTutorial I { get; private set; }
@@ -48,7 +49,11 @@ namespace SidneyHarbor.Game
         int itemsBefore;
         Vector3 lastCar, meet, wharf, wharfMark, seaward, indoorFrom, downtown;
         Vector3? walkTo; string walkLabel, task = "";
-        SidInteractable target, bankDoor, storeDoor, seat;
+        SidInteractable target, bankDoor, storeDoor, seat, board;
+        /// <summary>Sections of the store looked into since the choice became the player's (the whole store is theirs).</summary>
+        int browsed;
+        /// <summary>The town view's two lessons: it has been turned, and where it stood when the lesson began.</summary>
+        int turnsFrom; bool turned;
         SidStore store;
         /// <summary>The section of the store Summer opened with the player (the others are theirs to pick from).</summary>
         string seenSection;
@@ -200,6 +205,17 @@ namespace SidneyHarbor.Game
                         : "Now let’s find a spot for your first decoration. Click Decorate, pick a piece and set it down where you like.";
                     task = "Click Decorate";
                     break;
+                case Step.Chores:
+                    // before heading out: the chore board, to explore now or to leave for later
+                    board = FindBoard();
+                    if (!board) { Show(Step.LeaveHome, cheer); return; }
+                    s.SetFlag("summer_tip_chores");          // (her tip about the board, after the tour, has been given here)
+                    target = board; label = "Chore board"; pose = SidSummer.Pose.Notepad;
+                    line = "Before we go: that cork board on the wall is your chore board. A few small jobs show up on it every day, and each one is a quick little game. Want to take a look?";
+                    task = "Explore the chore board, or continue the tour";
+                    Offer("Explore the chore board", Select);
+                    Offer("Continue the tour", () => Show(Step.LeaveHome), false);
+                    break;
                 case Step.LeaveHome:
                     pose = SidSummer.Pose.Point;
                     line = "This home is all yours. Ready to see the town? Click Exit house.";
@@ -247,16 +263,18 @@ namespace SidneyHarbor.Game
                     var section = FirstSection();
                     target = SectionPoint(section);
                     if (section == null || !target) { Show(Step.LeaveStore, cheer); return; }
-                    label = section.name; seenSection = section.id;
+                    label = section.name; seenSection = section.id; browsed = 0;
                     line = "Welcome to the " + StoreName + "! Every section has its own sign. Let’s window-shop: click the " + section.name + " sign to see what’s on the shelves.";
                     task = "Click the " + section.name + " sign";
                     break;
                 }
                 case Step.StoreMore:
                     chapter = StoreName;
-                    line = "Your turn! Click any other section and have a look around. Nothing needs buying today.";
-                    task = "Click a section to look inside";
-                    Offer("Continue the tour", () => Show(Step.LeaveStore), false);
+                    // the whole store is the player's now: every section, as often as they like, until they say so
+                    line = browsed == 0 ? "Your turn! The whole store is yours to explore: click any section to see its shelves. Nothing needs buying today."
+                        : "Keep exploring as long as you like! Click any section, or choose Continue the tour when you’re ready.";
+                    task = "Click any section, or continue the tour";
+                    Offer("Continue the tour", () => Show(Step.LeaveStore), browsed > 0);
                     break;
                 case Step.LeaveStore:
                     chapter = StoreName; target = StoreExit(); label = "Exit"; pose = SidSummer.Pose.Point;
@@ -278,14 +296,14 @@ namespace SidneyHarbor.Game
                     chapter = SidBank.VenueName; pose = SidSummer.Pose.Notepad;
                     target = BankPoint("teller", SidBankZone.Kind.Teller) ?? BankPoint("atm", SidBankZone.Kind.Atm); label = "Teller";
                     bonusWaiting = SidBankAccount.TodaysBonus.ready;
-                    line = bonusWaiting ? "A daily reward is waiting for you here! Click the highlighted teller, then choose Daily bank bonus."
-                        : "You’ve already had today’s reward, so come back tomorrow for more. Click the teller to say hello, then close the window.";
-                    task = bonusWaiting ? "Click the teller to collect your daily reward" : "Click the teller to say hello";
+                    line = bonusWaiting ? "A daily reward is waiting for you here! Walk up to the teller’s window, or click its marker, then choose Daily bank bonus."
+                        : "You’ve already had today’s reward, so come back tomorrow for more. Walk up to the teller to say hello, then close the window.";
+                    task = bonusWaiting ? "Go to the teller to collect your daily reward" : "Go to the teller to say hello";
                     break;
                 case Step.LeaveBank:
                     chapter = SidBank.VenueName; target = BankPoint(null, SidBankZone.Kind.Entrance) ?? ExitOf(SidBank.I.store.room); label = "Exit"; pose = SidSummer.Pose.Point;
-                    line = hasWharf ? "Last stop: the waterfront! Click the door to head out." : "That’s the bank. Click the door to head out.";
-                    task = "Click the door to head out";
+                    line = hasWharf ? "Last stop: the waterfront! Head for the door, or click its marker, to step out." : "That’s the bank. Head for the door, or click its marker, to step out.";
+                    task = "Go to the door to head out";
                     break;
                 case Step.ToWharf:
                     chapter = "The waterfront"; pose = SidSummer.Pose.Point; Walk(wharf, Wharf);
@@ -298,7 +316,7 @@ namespace SidneyHarbor.Game
                     line = "This is " + Wharf + ". Take a moment to enjoy the view! You can fish right off the pier, too. Want to try? I’ll lend you my rod.";
                     task = "Enjoy the view";
                     Offer("Try fishing", () => Show(Step.Fish));
-                    Offer("Skip fishing", () => Show(Step.Finale), false);
+                    Offer("Skip fishing", () => Show(Step.Town), false);
                     break;
                 case Step.Fish:
                     // the fishing game itself, with the coach at the top of the screen (SidTutorialStage: four lamps, one instruction)
@@ -312,27 +330,35 @@ namespace SidneyHarbor.Game
                     line = (caught != null ? "You caught a " + SidCatalog.Name(caught) + "! It’s in your bag. " : "No catch this time? The fish will still be here. ") +
                         "To fish on your own, press I outdoors, pick Fishing rod, then press E by the water.";
                     task = "Fish again, or continue the tour";
-                    Offer("Continue the tour", () => Show(Step.Finale));
+                    Offer("Continue the tour", () => Show(Step.Town));
                     Offer("Fish again", () => Show(Step.Fish), false);
+                    break;
+                // the last lesson, one small step at a time with an arrow on each: Town view (open it, turn it, find
+                // home on it, teleport there or come back), then the goodbye
+                case Step.Town:
+                    chapter = "Town view"; pose = SidSummer.Pose.Point; sticky = true; turned = false;
+                    line = "One last thing before I go: Town view, your bird’s-eye map of Sidney Harbour. Click the Town view button to open it.";
+                    task = "Click Town view";
+                    // (played with the keys there is no row of buttons: hers opens it)
+                    if (!SidPov.Click) Offer("Open Town view", () => SidPov.SetView(SidPov.ViewMode.TownOverview, false));
+                    break;
+                case Step.TownLook:
+                    chapter = "Town view"; sticky = true; turnsFrom = SidTownOverview.Turns;
+                    line = "Here’s the whole town from above! Drag to move around, scroll to zoom, and click the arrows at the sides to turn the view. Try an arrow now.";
+                    Offer("Next", () => { turned = true; Show(Step.HomePin); }, false);
+                    break;
+                case Step.HomePin:
+                    chapter = "Town view"; label = "My home"; pose = SidSummer.Pose.Point; sticky = true;
+                    line = "Every pin is a place you can visit. That one is your home: click it!";
+                    break;
+                case Step.Teleport:
+                    chapter = "Town view"; sticky = true;
+                    line = "Teleport to front door takes you home in a blink. Or click Back to me to stay right where you are.";
                     break;
                 case Step.Finale:
                     chapter = "That’s the tour!"; pose = SidSummer.Pose.Wave; sticky = true;
-                    line = "That’s our tour! Your phone’s map shows the way to everything, and Add Friends is where you’ll find your neighbours. Shall I show you the quick way home to " + house.plot.street + "?";
-                    Offer("Take me home", () => Show(Step.Town));
-                    Offer("Stay and explore", Finish, false);
-                    break;
-                case Step.Town:
-                    chapter = "The way home"; pose = SidSummer.Pose.Point; sticky = true;
-                    line = "Here’s a handy shortcut. Click Town view for a bird’s-eye look at Sidney Harbour.";
-                    task = "Click Town view";
-                    break;
-                case Step.HomePin:
-                    chapter = "The way home"; label = "My home"; sticky = true;
-                    line = "Here’s the whole town from above! Find your house and click it.";
-                    break;
-                case Step.Teleport:
-                    chapter = "The way home"; pose = SidSummer.Pose.Wave; sticky = true;
-                    line = "Choose Teleport to front door and you’re home. I’ll see you around town!";
+                    line = "That’s our tour! Town view takes you anywhere, and today’s chores wait on the card at the top left: click one and you’ll go home to do it. See you around town!";
+                    Offer("Finish the tour", Finish);
                     break;
             }
             if (walkTo.HasValue && label == "") label = walkLabel;
@@ -402,6 +428,20 @@ namespace SidneyHarbor.Game
                     it.GetComponentInParent<SidFurniture>() is SidFurniture f && f.home == ctx && InRoom(it))
                 .OrderBy(it => SeatName(it) == "chair" ? 1 : 0)
                 .ThenBy(it => (it.transform.position - SidPlayer.I.transform.position).sqrMagnitude).FirstOrDefault();
+        }
+
+        /// <summary>The chore board, when it hangs in the room on screen.</summary>
+        SidInteractable FindBoard()
+        {
+            var ctx = house.ctx; int room = ctx.layout.rooms.Count > 0 ? SidHomeRooms.Current(ctx) : -1;
+            return SidInteractable.All.FirstOrDefault(it =>
+            {
+                if (!it || it.kind != SidKind.Chores || !it.isActiveAndEnabled || !ctx.Contains(it.transform.position, -.6f)) return false;
+                if (room < 0) return true;
+                var l = ctx.ToLocal(it.transform.position);
+                var r = ctx.layout.rooms[room];
+                return new Rect(r.xMin - .5f, r.yMin - .5f, r.width + 1, r.height + 1).Contains(new Vector2(l.x, l.z));
+            });
         }
 
         static string SeatName(SidInteractable it)
@@ -494,17 +534,7 @@ namespace SidneyHarbor.Game
                     // (the store is three lots wide: further back, to see its sign)
                     back = Current == Step.Home ? 11 : Current == Step.Store ? 17 : 13; elevation = 5;
                     break;
-                case Step.Teller:
-                case Step.LeaveBank:
-                case Step.LeaveStore:
-                    if (!target) return;
-                    centre = target.transform.position;
-                    var middle = Current == Step.LeaveStore ? null : SidBank.I.Zones.FirstOrDefault(z => z.kind == SidBankZone.Kind.Waiting);
-                    outward = Vector3.ProjectOnPlane((middle ? middle.transform.position : indoorFrom) - centre, Vector3.up);
-                    outward = outward.sqrMagnitude < 1f ? target.transform.forward : outward.normalized;
-                    centre.y = player.transform.position.y + 1.1f;
-                    back = 3.4f; elevation = 1.25f; cut = true;
-                    break;
+                // (inside the bank and the store the view is the game's own: the whole room, and the player free to walk it)
                 case Step.View:
                 case Step.Fished:
                 case Step.Finale:
@@ -560,8 +590,8 @@ namespace SidneyHarbor.Game
             switch (I.Current)
             {
                 case Step.LeaveHome: return it == I.house.plot.exitDoor;
-                // (their own pick of the sections; the way out is open too, for a player who has seen enough)
-                case Step.StoreMore: return it.kind == SidKind.DepartmentStore || it == I.StoreExit();
+                // (the whole store: its sections, anything else on the sales floor, and the way out for a player who has seen enough)
+                case Step.StoreMore: return it.kind == SidKind.DepartmentStore || SidRoom.Of(it.transform) == I.store.room;
                 case Step.Teller: return it.kind == SidKind.Bank && (it.id == "atm" || it.id == "teller");
             }
             return false;
@@ -666,18 +696,19 @@ namespace SidneyHarbor.Game
         internal static void ReturnedHome(Transform spot)
         {
             if (!TownAllowed || spot != I.house.outside || (SidPlayer.I.transform.position - spot.position).sqrMagnitude > 4) return;
-            Leave();
-            SidHUD.I?.Toast("Welcome home! Enjoy exploring Sidney Harbour.", SidUI.Sea, 5);
+            // (home by Town view: the goodbye at the front door)
             SidAudio.Play("success", .45f, true);
+            I.cheerPose = SidSummer.Pose.Clap;
+            I.Show(Step.Finale, "Welcome home!");
         }
 
-        /// <summary>Stay and explore: Summer waves goodbye where the player stands.</summary>
+        /// <summary>Finish the tour: Summer waves goodbye where the player stands (the wharf, or their own front door).</summary>
         void Finish()
         {
             Leave();
             SidSummer.Confetti(new Vector2(0, -120), 34);
             SidAudio.Play("success", .5f, true);
-            SidHUD.I?.Toast("That’s the tour! Explore at your own pace. Town view takes you home whenever you like.", SidUI.Sea, 6);
+            SidHUD.I?.Toast("That’s the tour! Explore Sidney Harbour at your own pace.", SidUI.Sea, 5);
         }
 
         static bool Near(Vector3 from, Vector3 to, float within)
@@ -699,13 +730,22 @@ namespace SidneyHarbor.Game
                 opened = true;
                 if (!SidDecor.Held && house.ctx.items.Count > itemsBefore) placed = true;
             }
+            if (Current == Step.Chores && SidChoreBoard.IsOpen) opened = true;
             if (Current == Step.Teller && (SidAtm.IsOpen || SidWindows.HasOpen)) opened = true;
             if (InStore && SidDeptShop.IsOpen) opened = true;
             if (Current == Step.Fish) { FishTick(); return; }
-            if (TownAllowed && SidTownOverview.Active && !SidTownOverview.Busy)
+            if (TownAllowed && Current != Step.Finale && SidTownOverview.Active && !SidTownOverview.Busy)
             {
-                var next = SidTownOverview.Card?.kind == SidTownOverview.PickKind.YourHome ? Step.Teleport : Step.HomePin;
-                if (Current != next) Show(next);
+                if (Current == Step.TownLook && !turned && SidTownOverview.Turns != turnsFrom)
+                {
+                    turned = true; Celebrate();
+                    Show(Step.HomePin, "That’s it! The whole town turns with you.");
+                }
+                else
+                {
+                    var next = SidTownOverview.Card?.kind == SidTownOverview.PickKind.YourHome ? Step.Teleport : turned ? Step.HomePin : Step.TownLook;
+                    if (Current != next) Show(next);
+                }
             }
             if (!play || SidTownOverview.Busy) return;
             var at = player.transform.position;
@@ -726,8 +766,11 @@ namespace SidneyHarbor.Game
                     if (opened && !SidDecor.Active)
                     {
                         if (placed) Celebrate();
-                        Show(Step.LeaveHome, placed ? "That looks good there!" : null);
+                        Show(Step.Chores, placed ? "That looks good there!" : null);
                     }
+                    break;
+                case Step.Chores:
+                    if (opened && !SidChoreBoard.IsOpen) Show(Step.LeaveHome, "Now you know where your chores live!");
                     break;
                 case Step.LeaveHome:
                     if (!player.InInterior) Show(Step.Car);
@@ -767,7 +810,11 @@ namespace SidneyHarbor.Game
                     if (opened && !SidDeptShop.IsOpen) { Celebrate(); Show(Step.StoreMore, "Lovely find!"); }
                     break;
                 case Step.StoreMore:
-                    if (opened && !SidDeptShop.IsOpen) { Celebrate(); Show(Step.LeaveStore, "You’re a natural shopper!"); }
+                    if (opened && !SidDeptShop.IsOpen)
+                    {
+                        if (browsed++ == 0) { Celebrate(); Show(Step.StoreMore, "You’re a natural shopper!"); }
+                        else Show(Step.StoreMore);
+                    }
                     else if (!player.InInterior && !SidRoom.Current) Show(Step.ToBank);
                     break;
                 case Step.LeaveStore:
@@ -787,7 +834,7 @@ namespace SidneyHarbor.Game
                     }
                     break;
                 case Step.LeaveBank:
-                    if (!player.InInterior && !SidRoom.Current) Show(hasWharf ? Step.ToWharf : Step.Finale);
+                    if (!player.InInterior && !SidRoom.Current) Show(hasWharf ? Step.ToWharf : Step.Town);
                     break;
                 case Step.ToWharf:
                     if (Near(at, wharfMark, 9)) { Celebrate(); Show(Step.View, "We made it!"); }
@@ -797,9 +844,11 @@ namespace SidneyHarbor.Game
                 case Step.Finale:
                     if (!SidSave.Settings.reduceMotion) Frame();
                     break;
+                case Step.TownLook:
                 case Step.HomePin:
                 case Step.Teleport:
-                    Show(Step.Town);
+                    // (Back to me: the view was closed without going home.  The goodbye, where the player stands)
+                    Show(Step.Finale);
                     break;
             }
             if (Current != before) return;
@@ -843,6 +892,8 @@ namespace SidneyHarbor.Game
         {
             switch (Current)
             {
+                case Step.Chores:
+                    return SidChoreBoard.IsOpen ? "" : task;          // (the board is a screen of its own, with its own way out)
                 case Step.Decorate:
                     if (!SidDecor.Active) return task;
                     if (SidDecor.Held) return "Move it to an open spot, then click to set it down  ·  R turns it";
@@ -883,7 +934,7 @@ namespace SidneyHarbor.Game
                 case 0: return (0, "Hold", SidDesign.Tertiary, "Hold the mouse button to fill the bar, then let go to cast.", null);
                 case 1: return (1, "Wait", SidDesign.Error, "Wait for the bobber to dip. Don’t click yet!", null);
                 case 2: return (2, "Click!", SidDesign.Success, "A bite! Click now!", null);
-                default: return (3, "Reel", SidDesign.Primary, "Hold to lift the green zone, let go to lower it. Keep the fish inside!", null);
+                default: return (3, "Reel", SidDesign.Primary, "Move your cursor over the bar: the green zone follows it. Keep the fish inside!", null);
             }
         }
 
@@ -896,7 +947,7 @@ namespace SidneyHarbor.Game
             labelled = SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.GetComponentInChildren<Text>() is Text t && starts.Any(t.text.StartsWith));
             return labelled ? (RectTransform)labelled.transform : null;
         }
-        static readonly string[] DriveChoices = { "Choose a destination", Avenue }, BonusChoice = { "Daily bank bonus" };
+        static readonly string[] DriveChoices = { "Choose a destination", Avenue }, BonusChoice = { "Daily bank bonus" }, TeleportChoice = { SidTownOverview.TeleportHome };
 
         /// <summary>The button on the game's own screens that the arrow points at (pointFromSide: from its right, not from above).</summary>
         RectTransform Highlight()
@@ -932,6 +983,10 @@ namespace SidneyHarbor.Game
                     var fishing = SidFishing.Current;
                     return !fishing || caught != null ? null : fishing.Stage == 0 ? fishing.PowerBar : fishing.Stage == 3 ? fishing.ReelMeter : null;
                 case Step.Town: return (RectTransform)SidHUD.I.viewButton.transform;
+                case Step.TownLook: return SidHUD.I.TurnRightButton ? (RectTransform)SidHUD.I.TurnRightButton.transform : null;
+                case Step.Teleport:
+                    pointFromSide = true;
+                    return Labelled(TeleportChoice);
                 case Step.Teller:
                     if (SidAtm.IsOpen)
                     {
@@ -996,7 +1051,7 @@ namespace SidneyHarbor.Game
                 case Step.Welcome: case Step.Home: game.PlaceAt(t.house.ctx.outside); break;
                 case Step.Car: SidVehicle.Player.ParkAtHome(true); game.PlaceAt(t.house.ctx.outside); break;
                 case Step.Choose: break;
-                case Step.Sit: case Step.Decorate: case Step.LeaveHome: game.PlaceAt(t.house.ctx.entrance); break;
+                case Step.Sit: case Step.Decorate: case Step.Chores: case Step.LeaveHome: game.PlaceAt(t.house.ctx.entrance); break;
                 case Step.Store: case Step.StoreInside: case Step.StoreMore: case Step.LeaveStore:
                     if (SidDeptShop.IsOpen) SidDeptShop.CloseCurrent();
                     game.PlaceAt(Spot(t.store.outside.position)); t.Show(Step.Store); return;
@@ -1009,7 +1064,10 @@ namespace SidneyHarbor.Game
                     if (SidFishing.Current) SidFishing.Current.Quit();
                     game.PlaceAt(Spot(t.wharf)); t.Show(Step.View); return;
                 case Step.View: game.PlaceAt(Spot(t.wharf)); break;
-                default: game.PlaceAt(Spot(t.hasWharf ? t.wharf : SidBank.I.store.DoorPosition)); break;
+                case Step.Finale: break;          // (the goodbye is said where the player stands)
+                default:
+                    if (SidTownOverview.Active) SidTownOverview.Exit();
+                    game.PlaceAt(Spot(t.hasWharf ? t.wharf : SidBank.I.store.DoorPosition)); t.Show(Step.Town); return;
             }
             t.Show(t.Current);
         }

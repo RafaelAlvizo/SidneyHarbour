@@ -386,6 +386,8 @@ namespace SidneyHarbor.Game
                     break;
             }
             for (int i = n; i < rows.Count; i++) rows[i].go.SetActive(false);
+            // (on Summer's tour her task card says the one thing to do: the list of keys would only crowd a first look)
+            if (controls.gameObject.activeSelf == SidTutorial.Active) controls.gameObject.SetActive(!SidTutorial.Active);
             actionBar.gameObject.SetActive(st == "floor" || st == "rug" || st == "surface" || st == "wall");
         }
 

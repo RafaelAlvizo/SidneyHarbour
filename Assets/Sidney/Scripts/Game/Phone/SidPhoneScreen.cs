@@ -341,14 +341,16 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>The chores still to do today, under the quest card: one row each, so the list is as long as what is
-        /// left and gets shorter as chores are done.  It opens at home and in the street (the card is a button wherever it
-        /// shows; inside a shop it is put away), and shuts by itself in a shop, when the phone comes up and when nothing is left.</summary>
+        /// left and gets shorter as chores are done.  It opens at home, in the street and in Town view (the card is a button
+        /// wherever it shows; inside a shop it is put away), and shuts by itself in a shop, when the phone comes up and when
+        /// nothing is left.  Each row is a button too: it takes the player home to that chore.</summary>
         void UpdateChores(SidGame.GameMode mode)
         {
             List<ChoreEntry> left = null;
             try { left = SidChores.Today().Where(c => !SidChores.IsDone(c.id)).ToList(); } catch (Exception) { }
             int n = left != null ? left.Count : 0;
-            bool can = hudShown && !questAway && n > 0 && mode == SidGame.GameMode.Play;
+            // (in Town view too: the card is on the screen there, so it is a button there)
+            bool can = hudShown && !questAway && n > 0 && (mode == SidGame.GameMode.Play || mode == SidGame.GameMode.Overview);
             if (can != choresCan)
             {
                 choresCan = can;
@@ -368,7 +370,26 @@ namespace SidneyHarbor.Game
                 var tint = new StyleColor(left[i].color);
                 box.style.borderTopColor = tint; box.style.borderRightColor = tint; box.style.borderBottomColor = tint; box.style.borderLeftColor = tint;
                 T(left[i].title, "t-p-lg-bold chore__title", row);
+                // a click on a chore takes the player home to do it (SidChoreBoardSpot.GoToBoard)
+                string id = left[i].id;
+                row.AddManipulator(new Clickable(() => DoChore(id)));
+                row.RegisterCallback<PointerEnterEvent>(_ => { row.AddToClassList("chore--hover"); SidAudio.Hover(); });
+                row.RegisterCallback<PointerLeaveEvent>(_ => row.RemoveFromClassList("chore--hover"));
             }
+        }
+
+        /// <summary>A chore on the list was clicked: home, up to the chore board, with that chore's card open and ready to start.</summary>
+        void DoChore(string id)
+        {
+            if (!choresCan) return;
+            SidAudio.Click();
+            if (SidChoreBoardSpot.GoToBoard(id)) SetChores(false);
+        }
+        /// <summary>Checks: click a row of the open chores list (false: no such row, or the trip home did not start).</summary>
+        internal static bool TestClickChore(string id)
+        {
+            if (!I || !I.choresCan || !I.choresOpen) return false;
+            return SidChoreBoardSpot.GoToBoard(id);
         }
 
         void SetChores(bool on)

@@ -479,6 +479,8 @@ namespace SidneyHarbor.Game
                 else if (toLine < 20)
                 {
                     var net = SidTraffic.I;
+                    // (Summer's tour: no red light holds the ride for more than two seconds)
+                    if (SidTutorial.Active) SidSignal.Hurry(junction.node, junction.dir, 2f);
                     bool red = SidSignal.MustStop(junction.node, junction.dir, toLine, speed);
                     bool clear = !blocked && net.ExitClear(junction.node, junction.next, halfLength, halfWidth);
                     queued = junction.node;

@@ -135,6 +135,8 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
         internal Button cinemaButton, viewButton;
         Button turnLeft, turnRight;
+        /// <summary>The side arrow that turns the view to the right (Summer's tour points at it in Town view).</summary>
+        internal Button TurnRightButton => turnRight;
         RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>How far above the bottom of the screen the row of view buttons stands ("Town view", and "Go to Shore" in the middle).</summary>
         const float ViewRowY = 32;

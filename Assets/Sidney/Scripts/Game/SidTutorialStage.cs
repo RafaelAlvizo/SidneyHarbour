@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
     /// The stage steps aside when the player starts moving or opens a screen, and a card with her face keeps the
     /// task at the top of the screen (click it, or stand still a moment, and she is back).
     /// The marker: a gold label with a bouncing arrow and a pulsing ring over the place to click, in the world or on a button.
-    /// In the Department Store, when the choice is the player's, every other section wears a gold label of its own.
+    /// In the Department Store, when the choice is the player's, every section wears a gold label of its own.
     /// The fishing coach (in place of the task card while fishing): four lamps, Cast, Wait, Hook and Reel, the one in
     /// turn lit and pulsing and the ones behind it green; a signal with one word (Hold, Wait, Click!, Reel) in the colour
     /// of what to do; and one instruction.</summary>
@@ -37,7 +37,7 @@ namespace SidneyHarbor.Game
         readonly List<Button> offerButtons = new List<Button>();
         readonly List<Image> pips = new List<Image>(), lamps = new List<Image>(), links = new List<Image>();
         readonly List<Text> lampNames = new List<Text>();
-        /// <summary>The gold labels over the store's sections while the player picks one (Step.StoreMore).</summary>
+        /// <summary>The gold labels over the store's sections while the player explores it (Step.StoreMore).</summary>
         readonly List<(Button button, SidInteractable point)> aisles = new List<(Button, SidInteractable)>();
         internal Button SectionPin(string id) => aisles.FirstOrDefault(a => a.point && a.point.id == id).button;
         bool expanded, sticky, armed, cheering, pointFromSide;
@@ -50,7 +50,7 @@ namespace SidneyHarbor.Game
         Vector3 lastSpot;
         const float BubbleX = 304, BubbleWidth = 780, OfferHeight = 66, PinHeight = 72, CoachGap = 236;
         static readonly Color Gold = SidUI.Hex("#FFD868"), LampOff = SidUI.Hex("#C9CFD8");
-        static readonly string[] Chapters = { "Home", "Drive", "Store", "Bank", "Waterfront", "Finish" };
+        static readonly string[] Chapters = { "Home", "Drive", "Store", "Bank", "Waterfront", "Town view" };
         static readonly string[] FishSteps = { "Cast", "Wait", "Hook", "Reel" };
 
         void Offer(string label, Action act, bool primary = true) => offers.Add((label, act, primary));
@@ -204,8 +204,8 @@ namespace SidneyHarbor.Game
             coach.gameObject.SetActive(false);
         }
 
-        /// <summary>A gold label over each section of the Department Store the player has not opened yet: a click on one
-        /// walks up to it and opens its shop.  (The store's own markers are put away during the tour.)</summary>
+        /// <summary>A gold label over every section of the Department Store once the choice is the player's: a click on one
+        /// walks up to it and opens its shop, as often as they like.  (The store's own markers are put away during the tour.)</summary>
         void BuildAisles()
         {
             foreach (var aisle in aisles) if (aisle.button) Destroy(aisle.button.gameObject);
@@ -213,7 +213,7 @@ namespace SidneyHarbor.Game
             if (Current != Step.StoreMore || !SidDepartmentStore.I) return;
             foreach (var point in SidDepartmentStore.I.ShopPoints)
             {
-                var section = point && point.isActiveAndEnabled && point.id != seenSection ? SidDeptCatalog.Get(point.id) : null;
+                var section = point && point.isActiveAndEnabled ? SidDeptCatalog.Get(point.id) : null;
                 if (section == null) continue;
                 var rim = SidUI.Panel(panel, SidDesign.Strokes, SidUI.Pill, "Section " + section.id, true);
                 var label = rim.rectTransform.At(Vector2.one * .5f, Vector2.zero, new Vector2(200, 62));

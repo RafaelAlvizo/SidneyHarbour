@@ -147,7 +147,7 @@ namespace SidneyHarbor.Game
             Write("Home " + house.type.id + " rooms " + house.ctx.layout.rooms.Count);
             yield return Shot("praise", .3f);
 
-            // ---- sit down (the chore board is a tip after the tour now, not a stop)
+            // ---- sit down
             yield return Says("sit down", "Sitting down: one thing to do");
             yield return Shot("sit");
             Check(!SidLocationHud.I.ExitButton.interactable && SidLocationHud.I.Actions.All(a => !a.button.interactable), "No Decorate or Exit before their turn");
@@ -176,6 +176,8 @@ namespace SidneyHarbor.Game
                 yield return null; yield return null;
             }
             Check(tour.TaskLine.StartsWith("Pick your"), "Task: " + tour.TaskLine);
+            var keys = SidUI.RootRT.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Controls" && t.GetComponent<VerticalLayoutGroup>());
+            Check(keys && !keys.gameObject.activeInHierarchy, "The decorating controls card stays away during the tour");
             yield return Shot("decor-gift", .2f);
             Press(tray.TileOf(SidTutorial.GiftItem) ? tray.TileOf(SidTutorial.GiftItem).GetComponent<Button>() : null, "The gift’s tile");
             yield return null; yield return null;
@@ -209,6 +211,19 @@ namespace SidneyHarbor.Game
                 "Gift placed for free · " + tour.TaskLine);
             yield return Shot("decor-placed", .2f);
             Press(tray.DoneButton ? tray.DoneButton.GetComponent<Button>() : null, "Done decorating");
+
+            // ---- the chore board, before leaving: explore it now, or carry on
+            yield return At(SidTutorial.Step.Chores);
+            if (finished) yield break;
+            yield return Says("chore board", "Before leaving: what the chore board is");
+            Check(tour.Choice(0) && tour.Choice(1) && tour.TargetButton.gameObject.activeInHierarchy && !SidLocationHud.I.ExitButton.interactable,
+                "Explore the chore board or Continue the tour, with the board marked");
+            yield return Shot("chore-board-stop");
+            Press(tour.Choice(0), "Explore the chore board");
+            yield return Until(() => SidChoreBoard.IsOpen, 20);
+            Check(SidChoreBoard.IsOpen && tour.TaskLine == "", "The chore board opens, with nothing of the tour over it");
+            yield return Shot("chore-board", .8f);
+            if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
             yield return At(SidTutorial.Step.LeaveHome);
             if (finished) yield break;
             yield return Says("Exit house", "Leaving home: Exit house");
@@ -308,18 +323,31 @@ namespace SidneyHarbor.Game
             Press(SidDeptShop.Current.CloseButton, "Close the shop");
             yield return At(SidTutorial.Step.StoreMore);
             if (finished) yield break;
-            // part two: any other section, the player's own choice (or Continue the tour, or the door)
-            yield return Says("Your turn", "Department Store: a section of your own choosing");
+            // part two: the whole store, every section as often as the player likes, until Continue the tour (or the door)
+            yield return Says("Your turn", "Department Store: the whole store to explore");
             yield return Shot("store-more");
             var another = SidDepartmentStore.I.ShopPoints.FirstOrDefault(p => p && p.isActiveAndEnabled && p.id != first);
             Check(tour.StartButton && another && SidTutorial.Allows(another) && !SidTutorial.Allows(bank), "Continue the tour is offered, and every section answers");
-            var labels = SidDepartmentStore.I.ShopPoints.Where(p => p && p.id != first).Select(p => tour.SectionPin(p.id)).ToList();
-            Check(labels.Count == 4 && labels.All(b => b && b.gameObject.activeInHierarchy) && !tour.SectionPin(first), "Each of the four other sections wears a gold label to click");
+            var labels = SidDepartmentStore.I.ShopPoints.Where(p => p).Select(p => tour.SectionPin(p.id)).ToList();
+            Check(labels.Count == SidDeptCatalog.Sections.Count() && labels.All(b => b && b.gameObject.activeInHierarchy), "Every section (" + labels.Count + ") wears a gold label to click");
             Press(tour.SectionPin(another.id), "Click the " + another.id + " label");
             yield return Until(() => SidDeptShop.IsOpen, 25);
             Check(SidDeptShop.IsOpen && SidDeptShop.Current.Section.id == another.id, "A second section opens (" + another.id + ")");
             yield return new WaitForSecondsRealtime(.4f);
             SidDeptShop.CloseCurrent();
+            yield return Says("Keep exploring", "After a second section the store is still the player’s to explore");
+            Check(Step == SidTutorial.Step.StoreMore && tour.StartButton, "Still exploring: only Continue the tour moves on");
+            // (and a third: the one seen with Summer can be opened again, like any other)
+            yield return Until(() => tour.SectionPin(first) && tour.SectionPin(first).gameObject.activeInHierarchy, 6);
+            Press(tour.SectionPin(first), "Click the " + first + " label again");
+            yield return Until(() => SidDeptShop.IsOpen, 25);
+            Check(SidDeptShop.IsOpen && SidDeptShop.Current.Section.id == first, "A third look opens too (" + first + ")");
+            yield return new WaitForSecondsRealtime(.4f);
+            SidDeptShop.CloseCurrent();
+            yield return new WaitForSecondsRealtime(1f);
+            Check(Step == SidTutorial.Step.StoreMore, "The store stays open to explore after any number of sections");
+            yield return Shot("store-keep-exploring", .2f);
+            Press(tour.StartButton, "Continue the tour");
             yield return At(SidTutorial.Step.LeaveStore);
             if (finished) yield break;
             Check(s.coins == coins, "Nothing was bought");
@@ -341,6 +369,8 @@ namespace SidneyHarbor.Game
 
             // ---- the daily reward, with the teller
             yield return Says("teller", "Bank: the teller");
+            yield return new WaitForSecondsRealtime(.6f);
+            Check(SidCamera.I.mode == SidCamera.CamMode.Follow, "Inside the bank the view is the game’s own (" + SidCamera.I.mode + ")");
             yield return Shot("teller");
             var bonus = SidBankAccount.TodaysBonus;
             var balance = s.coins;
@@ -357,6 +387,7 @@ namespace SidneyHarbor.Game
             yield return At(SidTutorial.Step.LeaveBank);
             if (finished) yield break;
             yield return Shot("leave-bank", 1.2f);
+            Check(SidCamera.I.mode == SidCamera.CamMode.Follow, "Leaving the bank keeps the same view (" + SidCamera.I.mode + ")");
             Press(tour.TargetButton, "Exit bank");
             yield return At(SidTutorial.Step.ToWharf, 30);
             if (finished) yield break;
@@ -393,6 +424,17 @@ namespace SidneyHarbor.Game
                 yield return null; yield return null;
                 Check(tour.TaskLine.StartsWith("Step 4") && tour.CoachLamp == 3, "Fishing: lamp 4, “" + tour.TaskLine + "”");
                 yield return Shot("fishing-reel", .2f);
+                // the cursor over the bar steers the green zone: no button held, no timing
+                int onFish = 0, frames = 0; float steerEnd = Time.realtimeSinceStartup + 1.4f;
+                while (Time.realtimeSinceStartup < steerEnd && SidFishing.Current && SidFishing.Current.Stage == 3)
+                {
+                    SidFishing.TestPointer = SidFishing.Current.FishOnScreen;
+                    yield return null;
+                    if (++frames > 20 && SidFishing.Current && SidFishing.Current.FishInZone) onFish++;
+                }
+                SidFishing.TestPointer = null;
+                Check(onFish > 10 && onFish >= (frames - 20) * .8f, "Reeling: the green zone follows the cursor over the bar (on the fish " + onFish + " of " + (frames - 20) + " frames)");
+                if (!SidFishing.Current || SidFishing.Current.Stage != 3) { Check(false, "Still reeling after steering"); Finish(); yield break; }
                 SidFishing.Current.TestStep();
                 yield return null; yield return null;
                 Check(s.fishCaught == fishBefore + 1 && tour.CoachLamp == 4, "The fish goes in the bag and all four lamps are green · " + tour.TaskLine);
@@ -414,35 +456,47 @@ namespace SidneyHarbor.Game
             yield return Says("No catch this time", "Stopping without a catch is fine too");
             Check(SidGame.I.Mode == SidGame.GameMode.Play && s.fishCaught == fishBefore + 1, "Controls are back after Stop fishing");
             Press(tour.StartButton, "Continue the tour");
-            yield return At(SidTutorial.Step.Finale);
-            if (finished) yield break;
 
-            // ---- goodbye at the wharf (no walk back to the noticeboard, no phone)
-            yield return Says("That’s our tour", "Goodbye at the wharf");
-            yield return Shot("finale");
-            Check(tour.Choice(0) && tour.Choice(1) && !SidPhone.IsOpen && SidGame.I.Mode == SidGame.GameMode.Play, "Take me home and Stay and explore");
-
-            // ---- the way home
-            Press(tour.Choice(0), "Take me home");
+            // ---- the last lesson: Town view, one small step at a time with an arrow on each
             yield return At(SidTutorial.Step.Town);
+            if (finished) yield break;
+            yield return Says("Town view", "Before the goodbye: how to open Town view");
             yield return Shot("town-view-button");
             Press(SidHUD.I.viewButton, "Town view");
-            yield return At(SidTutorial.Step.HomePin);
+            yield return At(SidTutorial.Step.TownLook);
+            if (finished) yield break;
             yield return new WaitForSecondsRealtime(2.2f);
+            yield return Says("arrows", "Town view: drag, zoom and the side arrows");
+            Check(tour.Expanded && SidHUD.I.TurnRightButton && SidHUD.I.TurnRightButton.gameObject.activeInHierarchy && tour.StartButton, "The side arrow is there to try, and Next for a player who would rather not");
+            yield return Shot("town-look");
             SidTownOverview.TestPan = Vector2.right * 4;
             SidTownOverview.TestZoom = .3f;
             yield return null; yield return null;
             SidTownOverview.TestPan = Vector2.zero; SidTownOverview.TestZoom = 0;
+            Check(Step == SidTutorial.Step.TownLook, "Looking around does not hurry the lesson");
+            Press(SidHUD.I.TurnRightButton, "Turn the view with the side arrow");
+            yield return At(SidTutorial.Step.HomePin);
+            if (finished) yield break;
+            yield return Says("your home", "Town view: every pin is a place, and one is home");
             yield return Shot("town");
             Press(tour.TargetButton, "Select home in Town view");
             yield return At(SidTutorial.Step.Teleport);
+            if (finished) yield break;
             yield return Shot("teleport");
             Check(SidTownOverview.TestButton(SidTownOverview.TeleportHome), "Teleport to front door");
-            yield return Until(() => !SidTutorial.Active && !SidTownOverview.Busy, 5);
-            Check(!SidTutorial.Active && s.Flag(SidTutorial.DoneFlag) &&
-                Vector3.Distance(SidPlayer.I.transform.position, house.outside.position) < 2, "Completed at home");
 
-            // ---- replay: skip, and Stay and explore where you stand
+            // ---- the goodbye, at the front door
+            yield return At(SidTutorial.Step.Finale, 8);
+            if (finished) yield break;
+            yield return Until(() => !SidTownOverview.Busy, 5);
+            Check(Vector3.Distance(SidPlayer.I.transform.position, house.outside.position) < 2 && SidGame.I.Mode == SidGame.GameMode.Play, "Home by Town view");
+            yield return Says("That’s our tour", "Goodbye at the front door");
+            yield return Shot("finale");
+            Check(tour.StartButton && !tour.Choice(1) && !SidPhone.IsOpen, "One button: Finish the tour");
+            Press(tour.StartButton, "Finish the tour");
+            Check(!SidTutorial.Active && s.Flag(SidTutorial.DoneFlag) && SidGame.I.Mode == SidGame.GameMode.Play, "Completed at home");
+
+            // ---- replay: skip, Skip fishing, and Back to me in place of the teleport home
             SidTutorial.BeginAfterArrival(false);
             yield return At(SidTutorial.Step.Welcome);
             if (finished) yield break;
@@ -462,10 +516,22 @@ namespace SidneyHarbor.Game
             yield return null; yield return null;
             Press(tour.Choice(1), "Skip fishing");
             yield return null; yield return null;
-            Check(Step == SidTutorial.Step.Finale && !SidFishing.Current, "The wharf can be left without fishing: straight to the goodbye");
+            Check(Step == SidTutorial.Step.Town && !SidFishing.Current, "The wharf can be left without fishing: straight to Town view");
             Check(s.Count(SidTutorial.GiftItem) == 0, "The gift comes once");
-            Press(tour.Choice(1), "Stay and explore");
-            Check(!SidTutorial.Active && s.Flag(SidTutorial.DoneFlag) && SidGame.I.Mode == SidGame.GameMode.Play, "Stay and explore ends it on the spot");
+            var stood = SidPlayer.I.transform.position;
+            Press(SidHUD.I.viewButton, "Town view again");
+            yield return At(SidTutorial.Step.TownLook);
+            if (finished) yield break;
+            Press(tour.StartButton, "Next, without turning");
+            yield return At(SidTutorial.Step.HomePin);
+            if (finished) yield break;
+            yield return new WaitForSecondsRealtime(2.2f);
+            Press(SidHUD.I.viewButton, "Back to me");
+            yield return At(SidTutorial.Step.Finale, 10);
+            if (finished) yield break;
+            Check(Vector3.Distance(stood, SidPlayer.I.transform.position) < 1.5f && SidGame.I.Mode == SidGame.GameMode.Play, "Back to me: the goodbye where the player stands");
+            Press(tour.StartButton, "Finish the tour");
+            Check(!SidTutorial.Active && s.Flag(SidTutorial.DoneFlag) && SidGame.I.Mode == SidGame.GameMode.Play, "Finish the tour ends it on the spot");
             yield return Shot("finished", .5f);
 
             yield return Greetings();
@@ -489,6 +555,10 @@ namespace SidneyHarbor.Game
             Check(SidSummer.WelcomeStart && SidSummer.WelcomeExit && !SidGame.I.Starting && !SidGame.I.Started && !SidCustomizer.IsOpen,
                 "Get started and Exit are offered; nothing else has started");
             if (!SidSummer.WelcomeOpen) { Finish(); yield break; }
+            Check(SidSummer.WelcomeStart.transform.position.x > SidSummer.WelcomeExit.transform.position.x + 300 &&
+                SidSummer.WelcomeExit.GetComponent<Text>() && !SidSummer.WelcomeExit.GetComponent<SidDesignButton>() &&
+                SidSummer.WelcomeStart.GetComponent<SidDesignButton>().fillTint == SidSummer.Lavender,
+                "Get started is the lavender button on the right; Exit is a word in the bottom-left corner, not a button");
             yield return Shot("welcome-screen");
             Press(SidSummer.WelcomeExit, "Exit");
             yield return null; yield return null;
@@ -572,8 +642,9 @@ namespace SidneyHarbor.Game
             Check(!SidCustomizer.IsOpen && SidGame.I.Mode == SidGame.GameMode.Play, "Back in the town after the greetings");
         }
 
-        /// <summary>Free play: the HUD's "chores left" card is a button in the street (as at home).  A click opens today's
-        /// chores under it and leaves the player where they are (no trip home); inside a shop the card is put away.</summary>
+        /// <summary>Free play: the HUD's "chores left" card is a button in the street (as at home) and in Town view.  A click
+        /// opens today's chores under it and leaves the player where they are; inside a shop the card is put away.  A click on
+        /// one of the chores takes the player home, up to the board, with that chore's card open.</summary>
         IEnumerator ChoresCard()
         {
             var market = SidStore.Get("market");
@@ -600,7 +671,30 @@ namespace SidneyHarbor.Game
                 yield return Until(() => SidRoom.Current == market.room && SidGame.I.Mode == SidGame.GameMode.Play, 8);
                 yield return new WaitForSecondsRealtime(.8f);
                 Check(SidPhoneScreen.QuestAway && !SidPhoneScreen.ChoresOpen && !SidPhoneScreen.QuestLinksToChores, "Inside the market the card and its list are put away");
+                var wayOut = SidInteractable.All.FirstOrDefault(it => it && it.kind == SidKind.Door && it.target && it.isActiveAndEnabled && SidRoom.Of(it.transform) == market.room && SidRoom.Of(it.target) != market.room);
+                if (wayOut) SidGame.I.Interact(wayOut);
+                yield return Until(() => !SidRoom.Current && SidGame.I.Mode == SidGame.GameMode.Play, 8);
+                yield return new WaitForSecondsRealtime(.8f);
             }
+            // in Town view the card is a button too, and a chore on its list is the way home to that chore
+            if (SidRoom.Current || SidPlayer.I.InInterior) yield break;
+            Check(SidPov.SetView(SidPov.ViewMode.TownOverview, false), "Town view opens in free play");
+            yield return Until(() => SidTownOverview.Active && SidPhoneScreen.QuestLinksToChores, 8);
+            yield return new WaitForSecondsRealtime(2.2f);
+            Check(SidTownOverview.Active && SidPhoneScreen.QuestLinksToChores && SidPhoneScreen.QuestTakesPointer, "In Town view the chores card is a button");
+            SidPhoneScreen.TestClickQuest();
+            yield return Until(() => SidPhoneScreen.ChoresOpen && SidPhoneScreen.Animating == 0, 5);
+            Check(SidPhoneScreen.ChoresOpen && SidPhoneScreen.ChoreRows > 0 && SidTownOverview.Active, "A click opens today's chores over Town view");
+            yield return Shot("chores-town-view", .4f);
+            var chore = SidChores.Today().FirstOrDefault(c => !SidChores.IsDone(c.id));
+            Check(chore != null && SidPhoneScreen.TestClickChore(chore.id), "A click on a chore starts the trip home" + (chore != null ? " (" + chore.title + ")" : ""));
+            yield return Until(() => SidChoreBoard.IsOpen && !SidChoreBoardSpot.Fetching, 30);
+            yield return new WaitForSecondsRealtime(.6f);
+            Check(SidHousing.I.InsideHouse && SidChoreBoard.IsOpen && chore != null && SidChoreBoard.Current.IntroOf == chore.id && !SidTownOverview.Active,
+                "At home, at the chore board, with the chosen chore ready to start" + (SidChoreBoard.IsOpen ? " (" + SidChoreBoard.Current.IntroOf + ")" : ""));
+            yield return Shot("chore-chosen", .4f);
+            if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
+            yield return null;
         }
 
         IEnumerator ExitActions()
