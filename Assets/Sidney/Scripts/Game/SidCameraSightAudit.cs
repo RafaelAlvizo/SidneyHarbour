@@ -242,8 +242,12 @@ namespace SidneyHarbor.Game
             var trees = Trees(mine != null ? mine.outside.position : Pl.transform.position, 6);
             Info("places: " + (mine != null ? "a home, " : "no home, ") + stores.Count + " shops, " + houses.Count + " house sides, " + trees.Count + " trees");
 
-            // (-sidneyCameraSightPart car: only the driving half, for a quick second look)
-            bool carOnly = SidSave.Arg("-sidneyCameraSightPart") == "car";
+            // (-sidneyCameraSightPart car | walk: only the driving half, or only click-to-move, for a quick second look)
+            string part = SidSave.Arg("-sidneyCameraSightPart");
+            bool carOnly = part == "car", walkOnly = part == "walk";
+            // ---- click to move: the view turns to look where the walk is going
+            if (!carOnly) yield return ClickTurns(mine);
+            if (walkOnly) { Check(errors == 0, "no errors or exceptions in the log (" + errors + ")"); yield break; }
             for (int pass = 0; pass < 2 && !carOnly; pass++)
             {
                 bool after = pass == 1;
@@ -368,6 +372,88 @@ namespace SidneyHarbor.Game
             return list;
         }
 
+        // ------------------------------------------------------------------ click to move turns the view
+        static float Heading(Vector3 from, Vector3 to) { var d = Flat(to - from); return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+        static float Off(float heading) => Mathf.Abs(Mathf.DeltaAngle(Cam.transform.eulerAngles.y, heading));
+
+        /// <summary>One click: where the view looks from the frame of the click until it has settled, sampled every frame.</summary>
+        IEnumerator Click(string name, Vector3 goal, float seconds, System.Action<float, float, float, float, bool> done)
+        {
+            float yaw0 = Cam.transform.eulerAngles.y, dist0 = Cam.Reach;
+            float want = Heading(Pl.transform.position, goal);
+            Pl.Click.GoTo(goal);
+            float started = -1, fastest = 0, zoomed = 0, t = 0, last = yaw0, made = 0; bool goalSeen = false;
+            float end = Time.time + seconds; int frames = 0;
+            while ((Time.time < end || frames < 8) && frames < 900)
+            {
+                frames++; made = Time.deltaTime; yield return null;
+                float now = Cam.transform.eulerAngles.y; t += made;
+                if (started < 0 && Mathf.Abs(Mathf.DeltaAngle(yaw0, now)) > 1f) started = t;
+                if (made > 0) fastest = Mathf.Max(fastest, Mathf.Abs(Mathf.DeltaAngle(last, now)) / made);
+                last = now;
+                zoomed = Mathf.Max(zoomed, Mathf.Abs(Cam.Reach - dist0));
+                var vp = Cam.cam.WorldToViewportPoint(goal + Vector3.up * 0.1f);
+                if (t > 1.2f && vp.z > 0 && vp.x > 0.03f && vp.x < 0.97f && vp.y > 0.03f && vp.y < 0.97f) goalSeen = true;
+            }
+            Info(name + ": the destination is " + F(Mathf.Abs(Mathf.DeltaAngle(yaw0, want))) + " degrees round from where the view looked; the view began to turn " + (started < 0 ? "never" : F(started) + " s after the click")
+                + ", turned at most " + F(fastest) + " degrees a second, and ended " + F(Off(Heading(Pl.transform.position, goal))) + " degrees off the way to the destination; camera distance changed by at most " + F(zoomed) + " m");
+            done(started, fastest, zoomed, Off(Heading(Pl.transform.position, goal)), goalSeen);
+        }
+
+        IEnumerator ClickTurns(SidHousing.House mine)
+        {
+            SidCameraSight.Enabled = true;
+            var home = mine != null ? new SidSpawn { pos = mine.outside.position, yaw = mine.outside.eulerAngles.y } : Game.TownStart();
+            Game.PlaceAt(home);
+            yield return Settle(2f);
+            var at = Pl.transform.position; var fwd = Flat(Pl.transform.forward).normalized; var right = Vector3.Cross(Vector3.up, fwd);
+            // along the street to the right of where the view looks, then back the other way, then a third way
+            Vector3 Spot(Vector3 p) => Ground(p, out var g) ? g : p;
+            var first = Spot(at + fwd * 3.5f + right * 16f); var second = Spot(at + fwd * 3.5f - right * 14f);
+            float began = 0, fastest = 0, zoom = 0, off = 0; bool seen = false;
+            yield return Click("a click to the right", first, 2.6f, (b, f, z, o, s) => { began = b; fastest = f; zoom = z; off = o; seen = s; });
+            Check(began >= 0 && began < 0.35f, "click to move: the view starts turning with the click (" + (began < 0 ? "it never turned" : F(began) + " s after it") + ")");
+            Check(off < 30f, "click to move: the view comes round to the way the walk is going (" + F(off) + " degrees off after 2.6 s)");
+            Check(fastest < 200f, "click to move: it turns smoothly, no snap (" + F(fastest) + " degrees a second at most)");
+            Check(zoom < 2.5f && Mathf.Abs(Cam.Reach - SidPov.Follow.distance * Mathf.Clamp(SidSave.Settings.viewZoom <= 0 ? 1 : SidSave.Settings.viewZoom, SidPov.MinZoom, SidPov.MaxZoom)) < 0.6f,
+                "click to move: the camera keeps its distance (" + F(Cam.Reach) + " m once round; it came in by " + F(zoom) + " m at most on the way, past a tree)");
+            Check(seen, "click to move: the destination is in the picture as the player walks to it");
+            Check(Cam.FollowingWalk && Pl.Click.Active, "click to move: the walk goes on, the view with it");
+            float shown = Seen(Subject(), "click-turn-first");
+            Check(shown >= 0.6f, "click to move: the player is in plain view on the way (" + Pct(shown) + ")");
+            // a new click the other way, in the middle of the walk
+            yield return Click("a new click the other way", second, 3.4f, (b, f, z, o, s) => { began = b; fastest = f; zoom = z; off = o; seen = s; });
+            Check(began >= 0 && began < 0.35f, "a new destination: the view starts turning at once (" + (began < 0 ? "it never turned" : F(began) + " s") + ")");
+            Check(off < 30f, "a new destination: the view comes round to the new way (" + F(off) + " degrees off after 3.4 s)");
+            Check(fastest < 200f, "a new destination: smoothly (" + F(fastest) + " degrees a second at most)");
+            Check(zoom < 2.5f && Mathf.Abs(Cam.Reach - SidPov.Follow.distance * Mathf.Clamp(SidSave.Settings.viewZoom <= 0 ? 1 : SidSave.Settings.viewZoom, SidPov.MinZoom, SidPov.MaxZoom)) < 0.6f,
+                "a new destination: the camera keeps its distance (" + F(Cam.Reach) + " m once round; it came in by " + F(zoom) + " m at most on the way)");
+            Check(seen, "a new destination: it is in the picture");
+            shown = Seen(Subject(), "click-turn-second");
+            Check(shown >= 0.6f, "a new destination: the player is in plain view (" + Pct(shown) + ")");
+            // the way ahead: more of the picture is in front of the player than behind
+            var ahead = Cam.cam.WorldToViewportPoint(Pl.transform.position + Flat(Pl.transform.forward).normalized * 12f);
+            var feet = Cam.cam.WorldToViewportPoint(Pl.transform.position);
+            Info("walking: the player's feet are " + F(feet.y) + " up the picture, a spot 12 m ahead " + F(ahead.y) + " up it");
+            Check(ahead.z > 0 && ahead.y > feet.y && ahead.y < 0.98f && feet.y < 0.5f, "walking: the way ahead fills the picture above the player (12 m ahead is on screen)");
+            // the player's own turning still has the last word for a moment
+            float before = Cam.transform.eulerAngles.y; Cam.Turn(70);
+            yield return Settle(0.9f);
+            Check(Mathf.Abs(Mathf.DeltaAngle(before + 70, Cam.transform.eulerAngles.y)) < 25f, "walking: turning the view yourself still works (it went " + F(Mathf.DeltaAngle(before, Cam.transform.eulerAngles.y)) + " of 70 degrees)");
+            Pl.Click.Stop();
+            yield return Settle(1.0f);
+            // a step or two is not worth turning the town for; and standing still the view stays put
+            float still = Cam.transform.eulerAngles.y;
+            Pl.Click.GoTo(Spot(Pl.transform.position - Flat(Cam.transform.forward).normalized * 0.9f));
+            yield return Settle(1.4f);
+            Check(Mathf.Abs(Mathf.DeltaAngle(still, Cam.transform.eulerAngles.y)) < 12f, "a step back: the view does not swing round for it (" + F(Mathf.Abs(Mathf.DeltaAngle(still, Cam.transform.eulerAngles.y))) + " degrees)");
+            Pl.Click.Stop();
+            yield return Settle(0.6f);
+            still = Cam.transform.eulerAngles.y;
+            yield return Settle(1.5f);
+            Check(Mathf.Abs(Mathf.DeltaAngle(still, Cam.transform.eulerAngles.y)) < 2f && !Cam.FollowingWalk, "standing still: the view keeps its heading");
+        }
+
         // ------------------------------------------------------------------ walking
         IEnumerator Walk(SidHousing.House mine, bool after)
         {
@@ -455,6 +541,8 @@ namespace SidneyHarbor.Game
             else
             {
                 float least = 2, sum = 0, swing = 0, far = 0; int n = 0, clear = 0, inside = 0, road = 0; var from = car.transform.position;
+                // (the lights by the house may be red: the looks begin once the car is under way)
+                for (float give = Time.time + 45f; Time.time < give && SidVehicle.Driving == car && Vector3.Distance(from, car.transform.position) < 5f;) yield return null;
                 var lastRot = Cam.transform.rotation; string looks = "";
                 for (int i = 0; i < 12 && Elapsed < 1420 && SidVehicle.Driving == car; i++)
                 {
@@ -480,6 +568,7 @@ namespace SidneyHarbor.Game
                 string figures = "drove " + F(far) + " m, " + n + " looks: the car shows " + Pct(n > 0 ? sum / n : 0) + " on average, " + Pct(least) + " at worst, in plain view in " + clear + " of " + n
                     + "; the road ahead is in the picture in " + road + " of " + n + "; the view turned at most " + F(swing) + " degrees a second (" + looks.Trim() + ")";
                 Info("driving, " + when + ": " + figures);
+                if (far < 15f) Info("driving, " + when + ": the car hardly moved: route " + SidCarCall.Outcome + ", " + SidCarCall.Debug);
                 if (after)
                 {
                     Check(far > 15f, "driving: the car drives on (" + F(far) + " m)");

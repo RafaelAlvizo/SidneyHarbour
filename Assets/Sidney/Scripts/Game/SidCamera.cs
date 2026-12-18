@@ -246,7 +246,7 @@ namespace SidneyHarbor.Game
             bool look = game && (game.Mode == SidGame.GameMode.Play || game.Mode == SidGame.GameMode.Decorate) && Cursor.lockState == CursorLockMode.Locked;
             bool click = SidPov.Click;
             Shader.SetGlobalVector(PovFocusId, Vector4.zero);     // (set again below while the overhead view follows you on foot)
-            if (!click || mode != CamMode.Follow) { dragTurn = overheadCast = false; liftNow = 0; }
+            if (!click || mode != CamMode.Follow) { dragTurn = overheadCast = FollowingWalk = false; liftNow = 0; }
             if (click && game && game.Started) SidCameraSight.Tick();
             if (cinema && cinema.enabled)
             {
@@ -398,6 +398,11 @@ namespace SidneyHarbor.Game
             }
             // (point and click: a softer follow, and you in the middle of the picture rather than over a shoulder)
             bool onFoot = SidPlayer.I && target == SidPlayer.I.transform && !SidVehicle.Inside;
+            // on a click-to-move walk the lens aims a little ahead of the player: more of the way ahead in the picture
+            // than of the way behind.  The camera stays where it is (no change of distance); only its aim moves.
+            bool leading = click && FollowingWalk && mode == CamMode.Follow && cutawayBlend < 0.5f && SidPlayer.I && !SidPlayer.I.InInterior;
+            var aheadWant = leading ? Quaternion.Euler(0, yaw, 0) * Vector3.forward * (WalkLead * Mathf.Clamp01(leadNow.magnitude / 2f)) : Vector3.zero;
+            aheadNow = snapped ? Vector3.Lerp(aheadNow, aheadWant, 1 - Mathf.Exp(-2.2f * Time.deltaTime)) : Vector3.zero;
             // (from you to the car and back the view takes its time: an unhurried glide for the first moment, then as ever)
             float follow = Mathf.Lerp(3.5f, click && onFoot ? 7 : 12, SwitchEase);
             pivot = snapped ? Vector3.Lerp(pivot, targetPivot, 1 - Mathf.Exp(-follow * Time.deltaTime)) : targetPivot;
@@ -425,6 +430,7 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I && SidPlayer.I.Swimming && SidWorld.I && transform.position.y < SidWorld.I.seaY + 0.35f)
                 transform.position = new Vector3(transform.position.x, SidWorld.I.seaY + 0.35f, transform.position.z);
             transform.rotation = rot;
+            if (aheadNow.sqrMagnitude > 0.0004f && curDist > 2f) transform.rotation = Quaternion.LookRotation(pivot + aheadNow - transform.position);
             if (garageBlend > 0.001f)
             {
                 float k = Mathf.SmoothStep(0, 1, garageBlend);
@@ -532,17 +538,27 @@ namespace SidneyHarbor.Game
         // (stepping aside from a tree trunk takes a smaller turn than coming round a house); how long one has been in the way
         static readonly float[] AsideOffsets = { 22, -22, 44, -44, 66, -66, 90, -90 };
         float trunkFor;
+        // Click to move: the view turns to look where the walk is going.  The last order it has seen, how fast it is
+        // turning, when the player last turned the view themself, and how far ahead of the player it is looking.
+        int walkOrder = -1; float walkYawVel, manualAt = -9; Vector3 aheadNow;
+        /// <summary>How far on along the walk's way the view looks for its heading, how fast it may turn to it (degrees a
+        /// second), how long that takes to ease in, and how far ahead of the player the picture is centred while walking.</summary>
+        const float WalkLook = 4.5f, WalkTurnSpeed = 170f, WalkEase = 0.42f, WalkLead = 1.7f;
+        /// <summary>How far from the point it turns on the camera stands right now (tests: a change is a zoom).</summary>
+        public float Reach => curDist;
+        /// <summary>The view is turning with a click-to-move walk this frame (tests).</summary>
+        public bool FollowingWalk { get; private set; }
         // when the view last changed whom it follows (into or out of a car), and how far it is back to its usual pace (0 … 1)
         float switchedAt = -9;
         float SwitchEase => Mathf.Clamp01((Time.time - switchedAt) / 0.9f);
         /// <summary>The last look found an angle from which the player is in plain view (tests).</summary>
         public bool ViewClear => viewClear;
         /// <summary>Turn the view by this many degrees (the HUD's turn buttons); it glides there.</summary>
-        public void Turn(float degrees) { turnLeft = Mathf.Clamp(turnLeft + degrees, -180, 180); autoTurning = false; }
+        public void Turn(float degrees) { turnLeft = Mathf.Clamp(turnLeft + degrees, -180, 180); autoTurning = false; manualAt = Time.time; }
         /// <summary>Turn the view to this compass direction, the short way round.</summary>
-        public void TurnTo(float heading) { turnLeft = Mathf.DeltaAngle(yaw, heading); autoTurning = false; }
+        public void TurnTo(float heading) { turnLeft = Mathf.DeltaAngle(yaw, heading); autoTurning = false; manualAt = Time.time; }
         /// <summary>A turn button kept pressed: this many degrees, this frame.</summary>
-        public void TurnHeld(float degrees) { yaw += degrees; turnLeft = 0; turnedAt = Time.time; autoTurning = false; }
+        public void TurnHeld(float degrees) { yaw += degrees; turnLeft = 0; turnedAt = Time.time; autoTurning = false; manualAt = Time.time; }
         /// <summary>How much steeper than its view the overhead camera is looking right now, to see over something (tests).</summary>
         public float OverheadLift => liftNow;
 
@@ -572,7 +588,7 @@ namespace SidneyHarbor.Game
                 if (dragTurn)
                 {
                     float dx = Input.GetAxis("Mouse X") * 2.2f * st.mouse;
-                    if (Mathf.Abs(dx) > 0.001f) { yaw += dx; turnLeft = 0; turnedAt = Time.time; autoTurning = false; }
+                    if (Mathf.Abs(dx) > 0.001f) { yaw += dx; turnLeft = 0; turnedAt = Time.time; autoTurning = false; manualAt = Time.time; }
                 }
                 float wheel = Input.GetAxis("Mouse ScrollWheel");
                 if (Mathf.Abs(wheel) > 0.01f && !overUI)
@@ -580,7 +596,7 @@ namespace SidneyHarbor.Game
                     st.viewZoom = Mathf.Clamp(st.viewZoom - wheel * 0.9f, SidPov.MinZoom, SidPov.MaxZoom);
                     zoomSaveAt = Time.unscaledTime + 2f;         // (remembered with the other settings once the wheel rests)
                 }
-                if (Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.R)) { turnLeft = 0; turnedAt = Time.time; }     // (turned further down, as ever)
+                if (Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.R)) { turnLeft = 0; turnedAt = Time.time; manualAt = Time.time; }     // (turned further down, as ever)
             }
             else dragTurn = false;
             if (zoomSaveAt > 0 && Time.unscaledTime > zoomSaveAt) { zoomSaveAt = 0; SidSave.SaveSettings(); }
@@ -608,7 +624,7 @@ namespace SidneyHarbor.Game
             }
             wasHome = atHome;
             float wantPitch, wantDist; bool trail = false;
-            overheadCast = false; clickFov = FollowFov;
+            overheadCast = false; clickFov = FollowFov; FollowingWalk = false;
             if (!pl || target != pl.transform || SidVehicle.Inside)
             {
                 // at the wheel, at the helm or in a taxi: from behind and a little above, coming round as it turns
@@ -637,7 +653,8 @@ namespace SidneyHarbor.Game
             {
                 // a shop or a lobby, its ceiling on: the camera keeps under it, a few steps behind you and coming round as
                 // you walk; with a wall at your back it rises to look down over your head instead of crowding in on it
-                wantPitch = InteriorPitch; wantDist = Mathf.Min(view.distance * zoom, 5.5f); trail = true;
+                wantPitch = InteriorPitch; wantDist = Mathf.Min(view.distance * zoom, 5.5f);
+                trail = !(FollowingWalk = SidCameraSight.Enabled && FollowWalk(pl, dt));       // (walked with the keys: as ever)
                 float lift = Lift(yaw, wantPitch, wantDist, InteriorMaxPitch - 1, InteriorPitch, Vector3.zero);
                 liftNow = snapped ? Mathf.MoveTowards(liftNow, lift, (lift > liftNow ? 60f : 20f) * dt) : lift;
                 wantPitch += liftNow;
@@ -645,14 +662,18 @@ namespace SidneyHarbor.Game
             else
             {
                 wantPitch = view.pitch; wantDist = view.distance * zoom; clickFov = view.fov;
-                // Out in the town the view keeps the heading it has: it met you from the front at the door, and walking
-                // on does not swing it round behind you (you are seen from the front or the side as often as from
-                // behind).  It turns when you turn it, or by itself only to see round something (LookRound).
+                // Out in the town a click to go somewhere turns the view to look that way, from the frame of the click
+                // (FollowWalk), so the player sees where the walk is heading.  Otherwise the view keeps the heading it
+                // has — it met you from the front at the door, and standing or walking with the keys does not swing it
+                // round — and turns when you turn it, or by itself only to see round something (LookRound).
+                FollowingWalk = SidCameraSight.Enabled && FollowWalk(pl, dt);
                 trail = !sightOn;
                 overheadCast = true;         // (posts, people and parked cars never push this camera about)
                 // something tall between the lens and you (a house, its roof, a crown): look over it rather than zoom in
                 float lift = Lift(yaw, wantPitch, wantDist, 80, 14, lead);
-                if (sightOn && (!viewClear || lift > TurnLift)) { trunkFor = 0; LookRound(wantPitch, wantDist, lead, RoundOffsets); }
+                // (on a walk the way ahead comes first: the view looks over what is in the way rather than turn from it)
+                if (FollowingWalk) trunkFor = 0;
+                else if (sightOn && (!viewClear || lift > TurnLift)) { trunkFor = 0; LookRound(wantPitch, wantDist, lead, RoundOffsets); }
                 else if (sightOn)
                 {
                     // a tree trunk is too thin to turn the view for as you walk past it; one that stays right in the
@@ -732,6 +753,26 @@ namespace SidneyHarbor.Game
             if (pivotUp > 1.5f && SidCameraSight.Cast(head, dir, dist, 0.3f, head.y + 0.5f, target, out float thin, true) && thin > dist * 0.5f)
             { clear = false; free = Mathf.Min(free, thin); }
             return clear;
+        }
+
+        /// <summary>Click to move: the view turns to look where the walk is going — along the way it will take, a few
+        /// steps on (SidClickMove.Ahead), so it faces the destination at once and comes round each corner with the
+        /// player.  It starts on the frame of the click and eases there (no snap); a new click sends it the new way.
+        /// The player's own turning of the view (dragging, Q / R, the HUD's arrows) has the last word for a moment, and
+        /// a new click takes it back.  True while a walk is on: the view is the walk's.</summary>
+        bool FollowWalk(SidPlayer pl, float dt)
+        {
+            var walk = pl.Click;
+            if (!walk.Active || pl.IsSeated) { walkYawVel = 0; return false; }
+            if (walk.Orders != walkOrder) { walkOrder = walk.Orders; if (!walk.Steering) manualAt = -9; turnLeft = 0; autoTurning = false; }
+            if (dragTurn || Time.time - manualAt < 2f) { walkYawVel = 0; return true; }
+            if (!walk.Ahead(WalkLook, out var point)) { walkYawVel = Mathf.MoveTowards(walkYawVel, 0, 400f * dt); return true; }
+            var to = point - target.position; to.y = 0;
+            if (to.sqrMagnitude < 0.25f) return true;
+            float heading = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            // (the button held down, the walk follows the pointer, and the pointer the view: gentler, or it would chase itself)
+            yaw = Mathf.SmoothDampAngle(yaw, heading, ref walkYawVel, walk.Steering ? WalkEase * 2.2f : WalkEase, WalkTurnSpeed, Mathf.Max(dt, 0.0001f));
+            return true;
         }
 
         /// <summary>No angle at this heading sees the player without looking almost straight down (a house stands
