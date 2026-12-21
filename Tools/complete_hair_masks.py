@@ -11,6 +11,14 @@ texture and the mask), and adds to the hair channel what is plainly hair the fir
   * the brows, even where the first pass took them for skin (hair-coloured patches just above the eyes);
   * locks the first pass took for skin (the temples, the undersides of curls): only plainly of the hair's colours
     (four times likelier than the skin's), only above the mouth, never round the eyes;
+  * inside the hair, pale or shadowed texels that share colours with the clothes (a blonde mane over a cream
+    cardigan) and patches mostly ringed by hair;
+  * small pieces of surface inside the hair painted with the skin's or a shadow's colour, ringed only by hair: hidden
+    in the bind pose, they show beside the face and on the shoulders once the arms come down (Golden Meadow Doll);
+  * the fans prepare_character.py adds to close its cuts round the arms: they have no texture of their own (every
+    corner on ONE point of it), so a fan joined to the hair gets that point marked as hair.  On Golden Meadow Doll a
+    fan behind the left shoulder showed the sleeve's cream as a "wing" beside the hair once the arms came down;
+    what stays up with the chest when the arms come down (simulated from the FBX's own skin weights) is also hair;
   * with "hairEnds": true in Tools/characters.json, the ends of long hair down the back below the hair's floor, down to
     "hairFloor" (looser colours there: the clothes below share the ends' dark shades).  Off by default: a necklace
     that runs behind the neck would join a blonde character's hair through it.
@@ -73,8 +81,7 @@ def _fbx_node(f, ver):
 def _child(node, name):
     return next((k for k in node[2] if k[0] == name), None)
 
-def fbx_mesh(path):
-    """Vertices (n,3; z up), triangles (m,3) and their corner UVs (m,3,2) of the FBX's mesh."""
+def fbx_nodes(path):
     with open(path, 'rb') as f:
         if f.read(21) != b'Kaydara FBX Binary  \0': raise ValueError(str(path) + ' is not a binary FBX')
         f.read(2); ver = struct.unpack('<I', f.read(4))[0]
@@ -83,6 +90,45 @@ def fbx_mesh(path):
             n = _fbx_node(f, ver)
             if n is None: break
             nodes.append(n)
+    return nodes
+
+def fbx_skin(path, nv):
+    """Per bone: its weights per vertex (nv) and its bind matrix (4x4, the scene's y-up axes)."""
+    nodes = fbx_nodes(path)
+    objects = next(n for n in nodes if n[0] == 'Objects'); conns = next(n for n in nodes if n[0] == 'Connections')
+    models = {k[1][0]: k[1][1].split(b'\x00')[0].decode() for k in objects[2] if k[0] == 'Model' and len(k[1]) > 1}
+    linked = {}
+    for c in conns[2]:
+        if c[1][0] == b'OO': linked.setdefault(c[1][1], []).append(c[1][2]); linked.setdefault(c[1][2], []).append(c[1][1])
+    weights, binds = {}, {}
+    for k in objects[2]:
+        if k[0] != 'Deformer' or len(k[1]) < 3 or k[1][2] != b'Cluster': continue
+        bone = next((models[x] for x in linked.get(k[1][0], []) if x in models), None)
+        idx, w, link = _child(k, 'Indexes'), _child(k, 'Weights'), _child(k, 'TransformLink')
+        if bone is None or idx is None or link is None: continue
+        arr = np.zeros(nv); arr[idx[1][0]] = w[1][0]
+        weights[bone] = arr; binds[bone] = np.array(link[1][0]).reshape(4, 4)
+    return weights, binds
+
+def arms_down(v, weights, binds, degrees=70):
+    """The mesh with both arms lowered at the shoulders (linear blend skinning), as the game's idle pose has them."""
+    names = list(weights)
+    M = np.stack([weights[k] for k in names], 1); M /= np.maximum(M.sum(1, keepdims=True), 1e-9)
+    out = np.zeros_like(v)
+    for b, name in enumerate(names):
+        p = v.copy()
+        side = 'Left' if name.startswith('Left') else 'Right' if name.startswith('Right') else None
+        if side and any(x in name for x in ('UpperArm', 'LowerArm', 'Hand')) and side + 'UpperArm' in binds:
+            jx, jz = binds[side + 'UpperArm'][3, 0], binds[side + 'UpperArm'][3, 1]     # (the scene is y up; the mesh, z up)
+            a = np.radians(degrees if jx < 0 else -degrees); c, s = np.cos(a), np.sin(a)
+            dx, dz = p[:, 0] - jx, p[:, 2] - jz
+            p[:, 0] = jx + c * dx - s * dz; p[:, 2] = jz + s * dx + c * dz
+        out += M[:, b:b + 1] * p
+    return out
+
+def fbx_mesh(path):
+    """Vertices (n,3; z up), triangles (m,3) and their corner UVs (m,3,2) of the FBX's mesh."""
+    nodes = fbx_nodes(path)
     objects = next(n for n in nodes if n[0] == 'Objects')
     geo = next(k for k in objects[2] if k[0] == 'Geometry' and _child(k, 'Vertices'))
     v = _child(geo, 'Vertices')[1][0].reshape(-1, 3)
@@ -228,8 +274,82 @@ def complete(cid, entry, cfg):
     hairish_t, _ = per_triangle(hairish.astype(np.float32))
     allowed = (hairish_t > .5) & ((cz > floor) | ((cz > low) & behind)) & (iris_t < .2) & ~sclera & (texels > 0)
     grown = grow(is_hair | (allowed & brow), allowed | is_hair, t, by_v)
+
+    # holes: the inner layers of a mane, where pale locks have the colours of a cream cardigan below them.  A patch
+    # mostly ringed by hair, of colours at least as likely the hair's as anything else's, is hair (a closing on the mesh)
+    loose = (p_hair > p_not) & (p_hair > 2e-6) & (m[..., 0] < .5) & (m[..., 1] < .5)
+    loose_t, _ = per_triangle(loose.astype(np.float32))
+    may = (loose_t > .5) & (cz > floor) & (iris_t < .2) & ~sclera & ~near_eye & (texels > 0) & ~grown
+    holes = np.zeros(nt, bool)
+    for _ in range(40):
+        cur = grown | holes
+        share = np.array([np.mean([cur[j] for x in t[i] for j in by_v[x]]) if may[i] else 0 for i in range(nt)])
+        more = may & ~holes & (share >= .6)
+        if not more.any(): break
+        holes |= more
+    grown |= holes
+
+    # islands: small pieces of surface inside the hair that the export painted with the skin's or a shadow's colour
+    # (hidden under the hair in the bind pose; uncovered beside the face and on the shoulders once the arms come down).
+    # A piece of not-hair, small, and ringed (almost) only by hair is hair, whatever its colour.  Not an iris, not an eye
+    # white; an earring or a necklace is joined to the ear or the chest, so it is never ringed by hair alone.
+    lab = np.full(nt, -1); island = np.zeros(nt, bool); n_islands = 0
+    cur = grown.copy()
+    for i in range(nt):
+        if cur[i] or lab[i] >= 0: continue
+        lab[i] = i; stack = [i]; mem = []
+        while stack:
+            k = stack.pop(); mem.append(k)
+            for x in t[k]:
+                for j in by_v[x]:
+                    if not cur[j] and lab[j] < 0: lab[j] = i; stack.append(j)
+        if len(mem) > 400: continue                         # (the body, the face, the clothes)
+        ring = {j for k in mem for x in t[k] for j in by_v[x] if lab[j] != i}
+        if ring and np.mean([cur[j] for j in ring]) >= .7 and iris_t[mem].max() < .2 and not sclera[mem].any() and cz[mem].min() > low - .02 * hgt:
+            island[mem] = True; n_islands += 1
+    grown |= island
+    hairish |= has & island[tid] & (m[..., 1] < .5)
+
+    # what stays up when the arms come down: locks that lay on the arms in the bind pose are carried by the chest, so in
+    # the game they stand out beside the shoulders, showing the undersides the export painted with the sleeve's colour.
+    # Joined to the hair, they are part of the hair as the player sees it.
+    stays_up = np.zeros(nt, bool)
+    weights, binds = fbx_skin(CH / cid / (cid + '.fbx'), len(v))
+    if weights and 'LeftUpperArm' in binds and 'RightUpperArm' in binds:
+        pv = arms_down(v, weights, binds)
+        carried_by_head = sum(weights.get(k, 0) for k in ('Head', 'Neck'))
+        up = np.zeros(len(v), bool)
+        for side in ('Left', 'Right'):
+            jx, jz = binds[side + 'UpperArm'][3, 0], binds[side + 'UpperArm'][3, 1]
+            up |= (pv[:, 0] * np.sign(jx) > abs(jx) + .015) & (pv[:, 2] > jz - .06)
+        up &= np.asarray(carried_by_head) < .5
+        stays_up = grow(grown, up[t].all(1) & (iris_t < .2), t, by_v) & ~grown
+        grown |= stays_up
+        hairish |= has & stays_up[tid] & (m[..., 1] < .5)
+    # inside the hair (triangles the hair holds or has joined), a texel need only be likelier the hair's than anything else's
+    hairish |= loose & grown[tid]
+    # and in a triangle that is mostly hair already, every texel is hair unless it is plainly something else's colour
+    # (the dark undersides of curls share the shades of a dark skirt)
+    hairish |= has & is_hair[tid] & ~(p_not > 4 * p_hair) & (m[..., 0] < .5) & (m[..., 1] < .5)
     add = has & hairish & grown[tid] & ~is_hair[tid]
     add |= has & hairish & grown[tid] & (m[..., 2] < .5) & (m[..., 3] > .5)    # (ragged edges inside a lock the first pass found)
+
+    # fans with no texture of their own: prepare_character.py closes the cuts it makes (round the arms) with triangles
+    # whose corners share ONE point of the texture, so the whole fan shows that point's colour.  A fan joined to the hair
+    # is hair: its point (and the texels the filtering reads round it) becomes hair, where nothing else owns them or what
+    # owns them lies right beside the fan.
+    uv_area = np.abs((uv[:, 1, 0] - uv[:, 0, 0]) * (uv[:, 2, 1] - uv[:, 0, 1]) - (uv[:, 2, 0] - uv[:, 0, 0]) * (uv[:, 1, 1] - uv[:, 0, 1])) * n * n / 2
+    hair_vertex = np.zeros(len(v), bool); hair_vertex[t[grown].ravel()] = True
+    fans = np.nonzero((uv_area < .5) & hair_vertex[t].any(1) & (iris_t < .2))[0]
+    fan_texels = 0
+    for i in fans:
+        x0 = int(np.clip(uv[i, :, 0].mean() * n, 0, n - 1)); y0 = int(np.clip((1 - uv[i, :, 1].mean()) * n, 0, n - 1))
+        for y in range(max(0, y0 - 2), min(n, y0 + 3)):
+            for x in range(max(0, x0 - 2), min(n, x0 + 3)):
+                o = ids[y, x]
+                if o < 0 or grown[o] or np.linalg.norm(C[o] - C[i]) < .03 * hgt:
+                    if not add[y, x] and m[y, x, 2] < .5: fan_texels += 1
+                    add[y, x] = True
 
     # a texel or two into the gutter round what was added, so the texture's filtering shows no old colour at the seams
     a = add.astype(np.float32)
@@ -240,7 +360,7 @@ def complete(cid, entry, cfg):
     out[..., 0] = np.where(add, 0, m[..., 0])
     notes = dict(hair_texels=int((m[..., 2] > .5).sum()), added_texels=int(add.sum()),
                  added_share=round(float(add.sum()) / max(1, int((m[..., 2] > .5).sum())), 4),
-                 joined_triangles=int((grown & ~is_hair).sum()), floor=round(float(floor / hgt), 3))
+                 joined_triangles=int((grown & ~is_hair).sum()), holes=int(holes.sum()), islands=n_islands, island_triangles=int(island.sum()), stays_up=int(stays_up.sum()), fans=len(fans), fan_texels=fan_texels, floor=round(float(floor / hgt), 3))
     if ends: notes['ends_floor'] = round(float(low / hgt), 3)
     return (out, mode), notes
 
