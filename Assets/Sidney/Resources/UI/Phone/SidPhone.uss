@@ -330,7 +330,18 @@
     border-color: var(--primary-300);
     background-color: #ffffff;
 }
-.chore__title { flex-shrink: 1; color: var(--neutral-700); white-space: normal; }
+.chore__title { flex-shrink: 1; flex-grow: 1; color: var(--neutral-700); white-space: normal; }
+/* SH-068: what a chore pays, and the start arrow a pointer brings out */
+.chore__coins {
+    flex-shrink: 0;
+    margin-left: 10px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background-color: #fff1cc;
+    color: #9a6a10;
+}
+.chore--hover .chore__coins { background-color: #ffe39a; }
+.chores__foot { margin-top: 6px; height: 20px; color: #9a6a10; }
 
 .clock {
     flex-direction: row;

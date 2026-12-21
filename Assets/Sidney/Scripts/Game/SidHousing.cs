@@ -247,6 +247,9 @@ namespace SidneyHarbor.Game
             {
                 if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
                 if (p.interiors != null) foreach (var i in p.interiors) { if (i != null && i.exitDoor) i.exitDoor.target = null; if (i != null && i.backExit) i.backExit.target = null; }
+                // SH-068: the TV built into Houses 1-3 is furniture now (every home has a movable one)
+                if (p.interiors != null) foreach (var i in p.interiors) if (i != null && i.frame) SidHomeEssentials.RetireFixtures(i.frame);
+                if (p.frame) SidHomeEssentials.RetireFixtures(p.frame);
             }
         }
         void OnEnable()
@@ -1175,6 +1178,7 @@ namespace SidneyHarbor.Game
             string kind = plot.InteriorKind;
             if (!save.seeded) Seed(save, plot);
             else if (SidPlotInterior.Kind(save.layout) != kind) Refit(save, plot, kind);
+            if (!resident) EnsureEssentials(save, plot, kind);
             save.layout = kind == SidPlotInterior.Cottage ? "" : kind;
             foreach (var it in save.items) if (it != null && it.local) SyncWorld(it, plot.frame);
             h.furniture = new GameObject("Furniture").transform;
@@ -1246,7 +1250,9 @@ namespace SidneyHarbor.Game
             string kind = plot.InteriorKind;
             foreach (var p in starter)
             {
+                // SH-068: a new house is unfurnished but for its bed and wardrobe (EnsureEssentials adds the TV)
                 if (p == null || p.spotOnly || SidCatalog.Get(p.item) == null || SidPlotInterior.Kind(p.interior) != kind) continue;
+                if (string.IsNullOrEmpty(SidHomeEssentials.Role(p.item))) continue;
                 var pl = new SidPlaced
                 {
                     uid = Guid.NewGuid().ToString("N"), item = p.item, local = true, lx = p.x, ly = p.y, lz = p.z, lyaw = p.yaw,
@@ -1257,6 +1263,54 @@ namespace SidneyHarbor.Game
             }
             save.seeded = true; save.interior = SidHouseInterior.Version;
         }
+        /// <summary>SH-068: a home always has a bed, a wardrobe and a TV.  One that has none of a kind (a new house has no TV
+        /// yet; Houses 1-3 had theirs built into the wall; an old save may have put its dresser away) gets one: from the bag
+        /// when one waits there, else the plain one, at the place this kind of house keeps for it (the starter list, the
+        /// spot of the retired built-in TV) or else against a free stretch of wall.  With no room anywhere it waits in the
+        /// bag.  Returns what was brought in.</summary>
+        internal List<string> EnsureEssentials(SidHouse save, SidHousePlot plot, string kind)
+        {
+            var added = new List<string>();
+            if (save == null || save.items == null || plot == null || !plot.frame) return added;
+            var s = SidSave.State; var layout = plot.frame.GetComponent<SidInteriorLayout>();
+            var arrive3 = plot.arrive ? plot.frame.InverseTransformPoint(plot.arrive.position) : Vector3.zero;
+            foreach (var role in SidHomeEssentials.Roles)
+            {
+                if (save.items.Any(p => p != null && SidHomeEssentials.Role(p.item) == role)) continue;
+                string id = s?.inventory?.FirstOrDefault(st => st != null && st.count > 0 && SidHomeEssentials.Role(st.id) == role)?.id;
+                bool fromBag = id != null;
+                if (id == null) id = SidHomeEssentials.DefaultItem(role);
+                var it = SidCatalog.Get(id); if (it == null) continue;
+                SidHomeEssentials.Spot? at = null;
+                if (role == SidHomeEssentials.Tv) at = SidHomeEssentials.RetireFixtures(plot.frame);
+                else
+                {
+                    var st = starter.FirstOrDefault(p => p != null && SidPlotInterior.Kind(p.interior) == kind && p.item == id)
+                        ?? starter.FirstOrDefault(p => p != null && SidPlotInterior.Kind(p.interior) == kind && SidHomeEssentials.Role(p.item) == role);
+                    if (st != null) at = new SidHomeEssentials.Spot { pos = new Vector3(st.x, st.y, st.z), yaw = st.yaw };
+                }
+                if (at.HasValue && !SidHomeEssentials.Clear(id, at.Value, save.items)) at = null;
+                if (!at.HasValue) at = SidHomeEssentials.WallSpot(layout, new Vector2(arrive3.x, arrive3.z), SidHome.ModelBounds(id), save.items);
+                if (!at.HasValue)
+                {
+                    if (!fromBag) s?.Add(id, 1);
+                    Debug.LogWarning("housing: no room for a " + SidHomeEssentials.Noun(role) + " in the house on " + plot.id + "; it waits in the bag");
+                    continue;
+                }
+                if (fromBag) s.Add(id, -1);
+                var pl = new SidPlaced
+                {
+                    uid = Guid.NewGuid().ToString("N"), item = id, local = true, lx = at.Value.pos.x, ly = 0, lz = at.Value.pos.z, lyaw = at.Value.yaw,
+                    mount = it.mount == "wall" ? "wall" : "floor",
+                };
+                SyncWorld(pl, plot.frame);
+                save.items.Add(pl);
+                added.Add(SidHomeEssentials.Noun(role));
+                Debug.Log("housing: the house on " + plot.id + " gets its " + SidHomeEssentials.Noun(role) + " (" + id + ")");
+            }
+            return added;
+        }
+
         /// <summary>Furniture arranged in another kind of house's rooms (moving between a kit cottage and House 1, whose
         /// walls and doors are elsewhere): a piece that would now stand in a wall, a doorway or outside the rooms goes
         /// back to the bag, except the home's essentials (bed, stove, sink, fridge, sewing table), which move to where

@@ -34,11 +34,16 @@ namespace SidneyHarbor.Game
         RectTransform grid, area, roomRow, catRow, detail, emptyRoot;
         bool closing;
         string room = "", category = "";       // "" = all
+        /// <summary>"Show free" (SH-068): only the items given away.  Remembered from one section to the next.</summary>
+        static bool freeOnly;
+        Button freeButton;
+        RectTransform freeEmpty;
         SidDeptItem selected;
         readonly List<(SidDeptItem item, Button card, Image ring, Text price)> cards = new List<(SidDeptItem, Button, Image, Text)>();
 
         // the page's own palette on top of SidUI's (cream paper, warm ink)
-        static readonly Color Bar = SidUI.Hex("#FFFDF8"), Line = SidUI.Hex("#EADCC6"), Field = SidUI.Hex("#F6ECDC"), PriceInk = SidUI.Hex("#C98A1E"), Muted = SidUI.Hex("#A09083");
+        static readonly Color Bar = SidUI.Hex("#FFFDF8"), Line = SidUI.Hex("#EADCC6"), Field = SidUI.Hex("#F6ECDC"), PriceInk = SidUI.Hex("#C98A1E"), Muted = SidUI.Hex("#A09083"),
+            FreeInk = SidUI.Hex("#3E9A6A");
         const float DetailW = 500;
 
         /// <summary>Open the shop of one section (null if the section is unknown or a shop is already open).</summary>
@@ -132,7 +137,12 @@ namespace SidneyHarbor.Game
             // ---- filters: the rooms, then the categories; the item count
             roomRow = SidUI.New("Room filters", page); roomRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -258), new Vector2(-64 - DetailW - 24 - 220, -208));
             var rl = roomRow.gameObject.AddComponent<HorizontalLayoutGroup>(); rl.spacing = 12; rl.childAlignment = TextAnchor.MiddleLeft; rl.childControlWidth = rl.childControlHeight = true; rl.childForceExpandWidth = rl.childForceExpandHeight = false;
-            catRow = SidUI.New("Category filters", page); catRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -306), new Vector2(-64 - DetailW - 24, -266));
+            catRow = SidUI.New("Category filters", page); catRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -306), new Vector2(-64 - DetailW - 24 - 250, -266));
+            // SH-068: the free shelf, on its own switch at the end of the filters
+            freeButton = SidUI.Button(page, "Show free", () => { freeOnly = !freeOnly; SidAudio.Play("paper", 0.4f, true); Refill(); }, SidUI.Style.Secondary, 20, 236, 46);
+            freeButton.name = "Filter Show free";
+            // (At pins the top-right corner: level with the category chips, clear of the grid below them)
+            ((RectTransform)freeButton.transform).At(new Vector2(1, 1), new Vector2(-64 - DetailW - 24, -264), new Vector2(236, 44));
             var cl = catRow.gameObject.AddComponent<HorizontalLayoutGroup>(); cl.spacing = 10; cl.childAlignment = TextAnchor.MiddleLeft; cl.childControlWidth = cl.childControlHeight = true; cl.childForceExpandWidth = cl.childForceExpandHeight = false;
             countText = SidUI.Label(page, "", 24, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleRight, "Item count");
             countText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-64 - DetailW - 24 - 220, -258), new Vector2(-64 - DetailW - 24, -208));
@@ -192,7 +202,14 @@ namespace SidneyHarbor.Game
         void Refill()
         {
             var s = Section;
-            var all = s.items;
+            var stock = s.items;
+            int freeHere = stock.Count(i => i.free);
+            var all = freeOnly ? stock.Where(i => i.free).ToList() : stock;
+            if (freeButton)
+            {
+                SidUI.SetLabel(freeButton, (freeOnly ? "✓ " : "") + "Show free (" + freeHere + ")");
+                SidUI.SetChoice(freeButton, freeOnly);
+            }
             var rooms = all.Select(i => i.room ?? "").Where(r => r.Length > 0).Distinct().ToList();
             if (room.Length > 0 && !rooms.Contains(room)) room = "";
             var inRoom = all.Where(i => room.Length == 0 || i.room == room).ToList();
@@ -226,7 +243,9 @@ namespace SidneyHarbor.Game
             SidUI.Clear(grid); cards.Clear();
             foreach (var item in shown) Card(item);
             if (emptyRoot) { emptyRoot.gameObject.SetActive(false); Destroy(emptyRoot.gameObject); emptyRoot = null; emptyText = null; }
-            if (all.Count == 0) BuildEmpty();
+            if (freeEmpty) { freeEmpty.gameObject.SetActive(false); Destroy(freeEmpty.gameObject); freeEmpty = null; }
+            if (stock.Count == 0) BuildEmpty();
+            else if (all.Count == 0) BuildFreeEmpty();
             detail.gameObject.SetActive(all.Count > 0);
 
             if (selected != null) selected = shown.FirstOrDefault(i => i.id == selected.id);
@@ -250,6 +269,17 @@ namespace SidneyHarbor.Game
             emptyText.rectTransform.At(new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(1100, 70));
             var sub = SidUI.Label(emptyRoot, "New " + s.name + " products are on their way. Check back soon!", 26, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Empty note");
             sub.rectTransform.At(new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(1100, 50));
+        }
+
+        /// <summary>"Show free" in a section that gives nothing away: where the free pieces are.</summary>
+        void BuildFreeEmpty()
+        {
+            freeEmpty = SidUI.New("No free items", area); freeEmpty.Fill(24);
+            var t = SidUI.Label(freeEmpty, "Nothing free in " + Section.name + " right now", 40, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Free empty message");
+            t.rectTransform.At(new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1100, 60));
+            var where = SidDeptCatalog.Sections.Where(x => x != Section && x.items.Any(i => i.free)).Select(x => x.name + " (" + x.items.Count(i => i.free) + ")").ToList();
+            var sub = SidUI.Label(freeEmpty, where.Count > 0 ? "Free pieces wait in " + string.Join(", ", where) + "." : "Check back soon!", 26, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Free empty note");
+            sub.rectTransform.At(new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(1100, 50));
         }
 
         static Button Chip(RectTransform row, string label, bool on, Action click, int size, float h)
@@ -280,8 +310,16 @@ namespace SidneyHarbor.Game
             var nm = SidUI.Label(face, item.name ?? item.id, 21, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Name");
             nm.rectTransform.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 46), new Vector2(-12, 104));
             nm.horizontalOverflow = HorizontalWrapMode.Wrap; nm.verticalOverflow = VerticalWrapMode.Truncate; nm.lineSpacing = 0.9f;
-            var price = SidUI.Label(face, item.PriceText, item.HasPrice ? 22 : 19, item.HasPrice ? SidUI.Heavy : SidUI.Bold, item.HasPrice ? PriceInk : Muted, TextAnchor.MiddleLeft, "Price");
+            bool shown = item.free || item.HasPrice;
+            var price = SidUI.Label(face, item.PriceText, shown ? 22 : 19, shown ? SidUI.Heavy : SidUI.Bold, item.free ? FreeInk : item.HasPrice ? PriceInk : Muted, TextAnchor.MiddleLeft, "Price");
             price.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(16, 10), new Vector2(-12, 44));
+            if (item.free)
+            {
+                // a green FREE tag on the picture's corner
+                var tag = SidUI.Panel(pic.transform, FreeInk, SidUI.Pill, "Free tag"); tag.raycastTarget = false;
+                ((RectTransform)tag.transform).At(new Vector2(0, 1), new Vector2(8, -8), new Vector2(84, 32));
+                var tt = SidUI.Label(tag.transform, "FREE", 17, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter, "Free tag text"); tt.rectTransform.Fill();
+            }
             cards.Add((item, b, ring, price));
         }
 
@@ -302,12 +340,13 @@ namespace SidneyHarbor.Game
             int owned = SidSave.State != null ? SidSave.State.Count(it.id) : 0;
             dDesc.text = (it.description ?? "") + (owned > 0 ? "\n\nYou own " + owned + "." : "");
             dPrice.text = it.PriceText;
-            dPrice.color = it.HasPrice ? PriceInk : Muted; dPrice.fontSize = it.HasPrice ? 34 : 28;
-            bool afford = it.HasPrice && SidSave.State != null && SidSave.State.coins >= it.price.Value;
-            dNote.text = !it.HasPrice ? "This item can't be bought until its price is set." : !it.InThisGame ? "Not available in this version of the game."
+            dPrice.color = it.free ? FreeInk : it.HasPrice ? PriceInk : Muted; dPrice.fontSize = it.free || it.HasPrice ? 34 : 28;
+            bool afford = (it.free || it.HasPrice) && SidSave.State != null && SidSave.State.coins >= it.Cost;
+            dNote.text = !it.free && !it.HasPrice ? "This item can't be bought until its price is set." : !it.InThisGame ? "Not available in this version of the game."
+                : it.free ? "A free piece for your home: delivered there, press H to decorate."
                 : afford ? "Delivered to your home: press H there to decorate." : "You need " + (it.price.Value - (SidSave.State?.coins ?? 0)) + " more coins.";
             buyButton.interactable = it.Purchasable && afford;
-            SidUI.SetLabel(buyButton, it.Purchasable ? "Buy  ·  " + it.price.Value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins" : "Not for sale yet");
+            SidUI.SetLabel(buyButton, !it.Purchasable ? "Not for sale yet" : it.free ? "Get it free" : "Buy  ·  " + it.price.Value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins");
         }
 
         /// <summary>Buy the selected item: only an active item with a valid price, paid in coins, into the bag (delivered home).</summary>
@@ -315,7 +354,19 @@ namespace SidneyHarbor.Game
         {
             var it = selected;
             if (it == null || !it.Purchasable) { SidAudio.Play("ui_error", 0.45f, true); return; }
-            var s = SidSave.State; int price = it.price.Value;
+            var s = SidSave.State; int price = it.Cost;
+            if (it.free)
+            {
+                // nothing to pay, so nothing waits at a player's checkout either
+                s.Add(it.id, 1);
+                SidSave.Save();
+                SidAudio.Play("gift", 0.6f, true);
+                SidHUD.I?.Toast(it.name + " is yours, free! It will be delivered to your home. Press H at home to decorate.", SidUI.Sage, 5);
+                coinsText.text = "You have " + s.coins + " coins";
+                ShowDetail();
+                ItemBought?.Invoke(Section, it);
+                return;
+            }
             if (!s.Spend(price, it.name, "Department Store"))
             {
                 SidHUD.I?.Toast("The " + SidDecorPlacement.Lower(it.name) + " is " + price + " coins - you have " + s.coins + ".", SidUI.Coral, 3.5f);
@@ -362,5 +413,8 @@ namespace SidneyHarbor.Game
         internal void Select(string id) { var it = cards.Select(c => c.item).FirstOrDefault(i => i.id == id); if (it != null) { selected = it; ShowDetail(); } }
         internal void FilterRoom(string r) { room = r ?? ""; category = ""; Refill(); }
         internal void PressBuy() { if (buyButton && buyButton.interactable) buyButton.onClick.Invoke(); }
+        internal static bool FreeOnly => freeOnly;
+        internal void PressShowFree() { if (freeButton) freeButton.onClick.Invoke(); }
+        internal string FreeButtonLabel => freeButton ? freeButton.GetComponentInChildren<Text>()?.text : null;
     }
 }

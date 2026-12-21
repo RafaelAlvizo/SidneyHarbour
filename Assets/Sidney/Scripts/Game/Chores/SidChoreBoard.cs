@@ -12,11 +12,15 @@ namespace SidneyHarbor.Game
     /// with Start / Not now; Start plays it right there in 2D (the web chore, rebuilt natively) with the chore board's
     /// frame around it — back to the board, the hint line and its progress meter, Exit.  Finishing shows "Chore done!"
     /// and ticks the note off; leaving part-way asks first and loses that try (a running washer can be left running).
-    /// "All chores" shows the whole collection for practice.  Esc closes whatever is on top; on the board it closes it.</summary>
+    /// SH-068: only today's chores are on the board (no "All chores" practice list), and a finished chore is not played
+    /// again the same day.  Esc closes whatever is on top; on the board it closes it.</summary>
     public class SidChoreBoard : SidMini
     {
         public const float SW = 1920, SH = 1080;
         SidInteractable spot;
+        /// <summary>Opened straight into one chore from somewhere else in the home (the kitchen sink, SH-068): there is no
+        /// board behind it, so "back" leaves and the done card offers Done instead of the board.</summary>
+        string direct;
         RectTransform screen, boardView, gameView, gameStage;
         Text hintT, stepT, badgeT;
         Image meterFill, stepDot;
@@ -25,7 +29,8 @@ namespace SidneyHarbor.Game
         ChoreGame game;
         ChoreEntry gameEntry;
         GameObject modal; string introId;
-        bool showAll, leaveAsked;
+        bool leaveAsked;
+        int homePaid;
         readonly List<(float at, Action a)> timers = new List<(float, Action)>();
         readonly List<(RectTransform rt, ChoreEntry e)> notes = new List<(RectTransform, ChoreEntry)>();
 
@@ -39,6 +44,19 @@ namespace SidneyHarbor.Game
             if (Active) return null;
             var b = new GameObject("Chore board").AddComponent<SidChoreBoard>();
             b.Show(at);
+            return b;
+        }
+
+        /// <summary>Opens one chore by itself (the kitchen's "Wash the dishes"): same game and same coins as from the board
+        /// when it is on today's list; leaving it closes everything.  <paramref name="from"/> names the place for the back button.</summary>
+        public static SidChoreBoard OpenChore(string id, string from)
+        {
+            var e = SidChoreCatalog.Get(id);
+            if (Active || e == null) return null;
+            var b = new GameObject("Chore " + id).AddComponent<SidChoreBoard>();
+            b.direct = string.IsNullOrEmpty(from) ? "Back" : from;
+            b.Show(null);
+            b.Launch(e);
             return b;
         }
 
@@ -70,7 +88,7 @@ namespace SidneyHarbor.Game
         {
             SidUI.Clear(boardView);
             notes.Clear();
-            chipLive = null;
+            liveChips.Clear();
             var today = SidChores.Today();
             int done = SidChores.DoneCount, total = today.Count;
             var s = SidSave.State;
@@ -91,12 +109,12 @@ namespace SidneyHarbor.Game
             ArcUI.Emoji(head, "round_pushpin", 470, 4, 58).name = "Pin";
             bool all = SidChores.AllDone;
             ArcUI.Txt(head, all ? "All done for today!" : "Today's chores", 58, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 20, 22, 900, 70, "Title");
-            ArcUI.Txt(head, s.TownDate + "  ·  a new list each day", 24, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleCenter, 20, 88, 900, 34, "Day");
+            int earned = SidChores.EarnedToday;
+            ArcUI.Txt(head, s.TownDate + "  ·  " + (earned > 0 ? "<color=#B57A14>earned today: " + earned + " coins</color>" : "each chore pays coins"), 24, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleCenter, 20, 88, 900, 34, "Day");
             var bar = ArcUI.Bar(head, 250, 130, 300, 18, ArcUI.Good, total == 0 ? 0 : done / (float)total, SidUI.Hex("#EEE2D2"));
             ArcUI.Txt(head, done + " / " + total + " done", 24, ArcUI.Heavy, ArcUI.SageDark, TextAnchor.MiddleLeft, 570, 120, 200, 38, "Count");
             if (all) { ArcUI.Emoji(head, "party", 80, 70, 84); ArcUI.Emoji(head, "sparkles", 860, 70, 74); }
 
-            if (!showAll)
             {
                 float w = 296, h = 400, gap = 34, x0 = SW / 2 - (today.Count * w + (today.Count - 1) * gap) / 2;
                 float[] tilt = { -2.5f, 1.8f, -1f, 2.6f, -1.8f };
@@ -104,24 +122,11 @@ namespace SidneyHarbor.Game
                     Note(today[i], x0 + i * (w + gap), 330 + (i % 2) * 18, w, h, tilt[i % tilt.Length], true);
                 if (today.Count == 0) ArcUI.Txt(boardView, "No chores today. Enjoy the day!", 36, ArcUI.Heading, Color.white, TextAnchor.MiddleCenter, 0, 480, SW, 60);
             }
-            else
-            {
-                var list = SidChoreCatalog.All;
-                float w = 206, h = 268, gx = 18, gy = 22, cols = 7, x0 = SW / 2 - (cols * w + (cols - 1) * gx) / 2;
-                for (int i = 0; i < list.Count; i++)
-                {
-                    int c = i % (int)cols, r = i / (int)cols;
-                    Note(list[i], x0 + c * (w + gx), 290 + r * (h + gy), w, h, ((i * 37) % 7 - 3) * 0.6f, false);
-                }
-            }
 
             // footer
             var close = ArcUI.Btn(boardView, "Close board", Quit, ArcUI.Look.Coral, 70, 960, 300, 80, 30, "cross");
             close.name = "Button Close";
-            var toggle = ArcUI.Btn(boardView, showAll ? "Today's list" : "All chores", () => { showAll = !showAll; SidAudio.Play("paper", 0.5f, true); BuildBoard(); },
-                ArcUI.Look.Cream, SW - 370, 960, 300, 80, 28, showAll ? "left" : "menu");
-            toggle.name = "Button All chores";
-            ArcUI.Txt(boardView, showAll ? "Practice any chore. Only today's notes tick off." : "Click a note to start a chore.",
+            ArcUI.Txt(boardView, "Press Start on a note, or click the note to see how it's played. New chores every day.",
                 26, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleCenter, 400, 960, SW - 800, 80, "Footer hint");
         }
 
@@ -135,28 +140,27 @@ namespace SidneyHarbor.Game
             var paper = ArcUI.Panel(rt, done ? SidUI.Hex("#F4F1E6") : SidUI.Hex("#FFFDF5"), 0, 0, w, h, SidUI.Round, "Paper");
             ArcUI.Panel(rt, e.color, 0, 0, w, big ? 16 : 12, SidUI.Round, "Band");
             float u = big ? 1 : 0.7f;
-            ArcUI.Emoji(rt, today && !showAll || big ? "pushpin" : "round_pushpin", w / 2, 6, 52 * u).name = "Pin";
+            ArcUI.Emoji(rt, today || big ? "pushpin" : "round_pushpin", w / 2, 6, 52 * u).name = "Pin";
             var icon = Emo(rt, e.emoji, w / 2, 112 * u + 6, 120 * u);
             ArcUI.Fit(ArcUI.Txt(rt, e.title, (int)(34 * u), ArcUI.Heading, ArcUI.Ink, TextAnchor.MiddleCenter, 12, 186 * u + 4, w - 24, 48 * u, "Title"), 14);
             if (big) ArcUI.Txt(rt, e.blurb, 22, ArcUI.Body, ArcUI.InkSoft, TextAnchor.UpperCenter, 22, 246, w - 44, 70, "Blurb");
 
             // the status chip at the bottom
             string chip; Color chipC; string chipIcon = null;
-            var wash = SidChores.Laundry;
-            if (e.id == "laundry" && wash.Active)
+            // (a chore left running, the washer or the router, counts down on its note: SH-068)
+            double runLeft = today && !done ? SidChores.RunningSecondsLeft(e.id) : -1;
+            if (runLeft >= 0)
             {
-                double left = SidChores.LaundrySecondsLeft();
-                chip = left > 0 ? "Washing " + SidChores.Clock(left) : "Ready to unload"; chipC = left > 0 ? SidUI.Sea : ArcUI.Warn;
+                chip = SidChores.RunningChip(e.id, runLeft); chipC = runLeft > 0 ? SidUI.Sea : ArcUI.Warn;
             }
             else if (done) { chip = "Done"; chipC = ArcUI.Good; chipIcon = "check"; }
-            else if (today) { chip = "To do"; chipC = Color.Lerp(e.color, Color.black, 0.18f); }
+            else if (today) { chip = "To do  ·  +" + e.coins; chipC = Color.Lerp(e.color, Color.black, 0.18f); }
             else { chip = "Practice"; chipC = SidUI.Hex("#B8A894"); }
             float cw = big ? 170 : 150, ch = big ? 50 : 40;
             var c = ArcUI.Panel(rt, chipC, w / 2 - cw / 2, h - ch - (big ? 22 : 14), cw, ch, SidUI.Pill, "Chip");
             if (chipIcon != null) ArcUI.Icon(c.transform, chipIcon, Color.white, 30, ch / 2, ch * 0.55f);
             ArcUI.Fit(ArcUI.Txt(c.transform, chip, (int)(ch * 0.46f), ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, chipIcon != null ? 34 : 8, 0, cw - (chipIcon != null ? 42 : 16), ch), 12);
-            if (e.id == "laundry" && wash.Active) chipLive = c.GetComponentInChildren<Text>();
-            if (today && showAll) { var tag = ArcUI.Panel(rt, ArcUI.Gold, w - 82, 20, 72, 30, SidUI.Pill, "Today"); ArcUI.Txt(tag.transform, "Today", 17, ArcUI.Heavy, SidUI.Hex("#5A3A0A"), TextAnchor.MiddleCenter, 0, 0, 72, 30); }
+            if (runLeft >= 0) liveChips.Add((c.GetComponentInChildren<Text>(), e.id));
             if (done)
             {
                 var stamp = ArcUI.Box(rt, "Done stamp", w / 2 - 70, 70 * u, 140, 140);
@@ -169,9 +173,23 @@ namespace SidneyHarbor.Game
             var p = ArcPointer.On(hit);
             p.enter = () => { if (rt) { rt.localScale = Vector3.one * 1.04f; rt.SetAsLastSibling(); SidAudio.Hover(); } };
             p.exit = () => { if (rt) rt.localScale = Vector3.one; };
+            // SH-068: today's notes start their chore straight away (the note itself still opens how it is played)
+            if (big && today && !done && runLeft == 0)
+            {
+                // ready: one click finishes it (unload the washer, collect the router's coins)
+                c.gameObject.SetActive(false);
+                var go = ArcUI.Btn(rt, SidChores.RunningReady(e.id) + "  ·  +" + e.coins, () => { SidAudio.Play("paper", 0.4f, true); Launch(e); }, ArcUI.Look.Gold, w / 2 - 125, h - 74, 250, 60, 24, "check");
+                go.name = "Button Start " + e.id;
+            }
+            else if (big && today && !done && runLeft < 0)
+            {
+                c.gameObject.SetActive(false);
+                var go = ArcUI.Btn(rt, "Start  ·  +" + e.coins, () => { SidAudio.Play("paper", 0.4f, true); Launch(e); }, ArcUI.Look.Sage, w / 2 - 125, h - 74, 250, 60, 24, "play");
+                go.name = "Button Start " + e.id;
+            }
             notes.Add((rt, e));
         }
-        Text chipLive;
+        readonly List<(Text t, string id)> liveChips = new List<(Text, string)>();
 
         /// <summary>A chore emoji centred on (cx, cy).</summary>
         static Image Emo(Transform parent, string name, float cx, float cy, float size)
@@ -194,7 +212,7 @@ namespace SidneyHarbor.Game
             ArcUI.Panel(card, e.color, 0, 0, w, 18, SidUI.Round, "Band");
             var em = Emo(card, e.emoji, 120, 120, 150); ArcFx.Bob(em, 5, 0.5f);
             ArcUI.Fit(ArcUI.Txt(card, e.title, 52, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleLeft, 230, 52, w - 270, 70, "Title"), 26);
-            string tag = !today ? "Practice: not on today's list" : done ? "Done today. Play it again for fun!" : "On today's list";
+            string tag = !today ? "Not on today's list" : done ? "Done today. New chores tomorrow!" : "On today's list  ·  pays " + e.coins + " coins";
             var tc = !today ? SidUI.Hex("#B8A894") : done ? ArcUI.Good : Color.Lerp(e.color, Color.black, 0.18f);
             var chip = ArcUI.Panel(card, tc, 230, 130, 22 + tag.Length * 13.5f, 44, SidUI.Pill, "Tag");
             ArcUI.Txt(chip.transform, tag, 21, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 0, 22 + tag.Length * 13.5f, 44);
@@ -208,10 +226,15 @@ namespace SidneyHarbor.Game
                 ArcFx.Pop(row, 0.28f, 0.05f + i * 0.06f);
                 y += 98;
             }
-            var no = ArcUI.Btn(card, "Not now", CloseModal, ArcUI.Look.Cream, w / 2 - 330, h - 112, 300, 80, 28);
+            // (a chore done today is not played again: SH-068)
+            bool canStart = today && !done || AuditAnyChore;
+            var no = ArcUI.Btn(card, canStart ? "Not now" : "Close", CloseModal, ArcUI.Look.Cream, canStart ? w / 2 - 330 : w / 2 - 150, h - 112, 300, 80, 28);
             no.name = "Button Not now";
-            var go = ArcUI.Btn(card, "Start", () => Launch(e), ArcUI.Look.Sage, w / 2 + 30, h - 112, 300, 80, 30, "play");
-            go.name = "Button Start";
+            if (canStart)
+            {
+                var go = ArcUI.Btn(card, "Start", () => Launch(e), ArcUI.Look.Sage, w / 2 + 30, h - 112, 300, 80, 30, "play");
+                go.name = "Button Start";
+            }
         }
 
         void CloseModal()
@@ -223,9 +246,14 @@ namespace SidneyHarbor.Game
 
         // ================================================================== playing a chore
         /// <summary>Starts a chore on this screen.</summary>
+        /// <summary>Audits only: lets the board start any chore (players only get today's undone ones).</summary>
+        internal static bool AuditAnyChore;
+
         public bool Launch(ChoreEntry e)
         {
             if (e == null || !running) return false;
+            // on the board only today's chores that are still to do (the sink's own washing-up is always open: SH-068)
+            if (direct == null && !AuditAnyChore && (!SidChores.IsToday(e.id) || SidChores.IsDone(e.id))) { Intro(e); return false; }
             CloseModal();
             StopGame();
             SidAudio.Play("ui_open", 0.6f, true);
@@ -236,7 +264,7 @@ namespace SidneyHarbor.Game
             // top bar: back to the board, the chore's name, Exit
             var bar = ArcUI.Panel(gameView, ArcUI.A(SidUI.Hex("#FFF9EE"), 0.96f), 0, 0, SW, 104, null, "Top bar"); bar.sprite = null;
             ArcUI.Panel(gameView, e.color, 0, 100, SW, 6, null, "Trim").sprite = null;
-            backBtn = ArcUI.Btn(gameView, "Chore board", () => AskLeave(false), ArcUI.Look.Cream, 30, 16, 300, 72, 27, "left");
+            backBtn = ArcUI.Btn(gameView, direct ?? "Chore board", () => AskLeave(direct != null), ArcUI.Look.Cream, 30, 16, 300, 72, 27, "left");
             backBtn.name = "Button Chore board";
             Emo(gameView, e.emoji, SW / 2 - 18 - e.title.Length * 13, 52, 64);
             ArcUI.Txt(gameView, e.title, 48, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 420, 12, SW - 840, 80, "Title").rectTransform.anchoredPosition += new Vector2(26, 0);
@@ -308,7 +336,14 @@ namespace SidneyHarbor.Game
         {
             if (e == null) return;
             bool ticked = SidChores.MarkDone(e.id);
+            if (e.id == "washingDishes") SidSave.State.dishesWashed++;
+            // from the sink, washing up pays: as today's chore when it is on the list (ticked above), otherwise the sink's
+            // own reward, once a day (SH-068)
+            homePaid = 0;
+            if (direct != null && !ticked && e.id == "washingDishes" && !SidChores.IsToday(e.id)) homePaid = SidHomeTasks.Claim(SidHomeTasks.Dishes);
+            if (homePaid > 0) Later(0.45f, () => SidAudio.Play("coin", 0.7f, true));
             SidAudio.Play("success", 0.75f, true);
+            if (ticked && SidChores.LastPaid > 0) Later(0.45f, () => SidAudio.Play("coin", 0.7f, true));
             Later(0.75f, () => ShowDone(e, ticked));
         }
 
@@ -318,12 +353,15 @@ namespace SidneyHarbor.Game
             SetMeter(1);
             int done = SidChores.DoneCount, total = SidChores.TodayCount;
             bool all = ticked && SidChores.AllDone;
-            string body = all ? "That's every chore on today's list. Lovely work!"
+            string paid = ticked && SidChores.LastPaid > 0 ? "<color=#B57A14><b>+" + SidChores.LastPaid + " coins</b></color>" + (SidChores.LastBonus ? " (with a " + SidChores.AllDoneBonus + "-coin bonus)" : "") + "\n" : "";
+            if (homePaid > 0) paid = "<color=#B57A14><b>+" + homePaid + " coins</b></color> for washing up (once a day)\n";
+            string body = paid + (all ? "That's every chore on today's list. Lovely work!"
                 : ticked ? done + " of " + total + " chores done today."
-                : SidChores.IsToday(e.id) ? "Already ticked off today. Nice practice!" : "A practice round: this one isn't on today's list.";
+                : homePaid > 0 ? "Sparkling dishes!"
+                : SidChores.IsToday(e.id) ? "Sparkling dishes! It's already ticked off today's chore board."
+                : "Sparkling dishes! The washing-up coins come once a day: come back tomorrow.");
             ArcUI.Result(gameStage, e.title, "Chore done!", -1, "sparkles", body, null, out var r,
-                ("Play again", () => Launch(e), ArcUI.Look.Cream, "restart"),
-                ("Chore board", ShowBoard, ArcUI.Look.Sage, "left"));
+                direct != null ? ("Done", (Action)Quit, ArcUI.Look.Sage, "check") : ("Chore board", (Action)ShowBoard, ArcUI.Look.Sage, "left"));
             modal = r;
             if (all) ArcUI.Confetti(gameStage, 60);
         }
@@ -332,13 +370,14 @@ namespace SidneyHarbor.Game
         void AskLeave(bool exit)
         {
             if (!running) return;
+            if (direct != null) exit = true;
             if (game == null || game.IsCompleted) { if (exit) Quit(); else ShowBoard(); return; }
             if (leaveAsked) return;
             CloseModal();
             leaveAsked = true;
             bool keeps = game.KeepsRunning;
             var card = ArcUI.Dialog(gameStage, null, "Leave this chore?",
-                keeps ? "The washer keeps going while you're away. Come back to the board to unload it." : "Your progress on this chore won't be saved.",
+                keeps ? game.LeaveNote : "Your progress on this chore won't be saved.",
                 out modal,
                 (keeps ? "Keep watching" : "Keep going", CloseModal, ArcUI.Look.Sage, null),
                 (keeps ? "Leave it running" : "Leave", () =>
@@ -354,6 +393,7 @@ namespace SidneyHarbor.Game
         public void ShowBoard()
         {
             if (!running) return;
+            if (direct != null) { Quit(); return; }
             CloseModal();
             StopGame();
             gameEntry = null;
@@ -371,7 +411,7 @@ namespace SidneyHarbor.Game
         {
             if (!running) return;
             // the board belongs to a home: if it went away (house moved, session ended), close
-            if (!spot) { Shutdown(); return; }
+            if (!spot && direct == null) { Shutdown(); return; }
             var es = EventSystem.current;
             if (es && es.currentSelectedGameObject && !es.currentSelectedGameObject.GetComponent<InputField>()) es.SetSelectedGameObject(null);
 
@@ -389,12 +429,21 @@ namespace SidneyHarbor.Game
                 catch (Exception ex) { Debug.LogException(ex); Crashed(); }
                 return;
             }
-            // the laundry note's clock
-            if (chipLive && (chipClock -= dt) <= 0)
+            // the clocks of chores left running (washer, router); when one is ready the board redraws with "Collect"
+            if (liveChips.Count > 0 && (chipClock -= dt) <= 0)
             {
                 chipClock = 0.5f;
-                double left = SidChores.LaundrySecondsLeft();
-                if (left >= 0) chipLive.text = left > 0 ? "Washing " + SidChores.Clock(left) : "Ready to unload";
+                bool redraw = false;
+                foreach (var (t, id) in liveChips)
+                {
+                    if (!t) continue;
+                    double left = SidChores.RunningSecondsLeft(id);
+                    if (left < 0) continue;
+                    string was = t.text;
+                    t.text = SidChores.RunningChip(id, left);
+                    if (left == 0 && was != t.text) redraw = true;
+                }
+                if (redraw && !modal && boardView && boardView.gameObject.activeSelf) BuildBoard();
             }
         }
 
@@ -405,7 +454,7 @@ namespace SidneyHarbor.Game
             if (!running) return false;
             if (modal)
             {
-                if (game != null && game.IsCompleted) { ShowBoard(); return true; }
+                if (game != null && game.IsCompleted) { if (direct != null) Quit(); else ShowBoard(); return true; }
                 CloseModal(); return true;
             }
             if (game != null)
@@ -415,7 +464,6 @@ namespace SidneyHarbor.Game
                 if (!used) AskLeave(false);
                 return true;
             }
-            if (showAll) { showAll = false; BuildBoard(); return true; }
             return false;
         }
 
@@ -447,10 +495,14 @@ namespace SidneyHarbor.Game
         /// <summary>Checks: the chore whose start card is open (null: none).</summary>
         internal string IntroOf => modal ? introId : null;
         internal bool TestStart() { var b = modal ? modal.GetComponentsInChildren<Button>().FirstOrDefault(x => x.name == "Button Start") : null; if (!b) return false; b.onClick.Invoke(); return true; }
+        internal void TestCloseCard() => CloseModal();
         internal void TestBack() { if (backBtn) backBtn.onClick.Invoke(); }
         internal void TestExit() { if (exitBtn) exitBtn.onClick.Invoke(); }
         internal bool TestConfirmLeave() { var b = modal ? modal.GetComponentsInChildren<Button>().FirstOrDefault(x => x.name.StartsWith("Button Leave")) : null; if (!b) return false; b.onClick.Invoke(); return true; }
         internal bool TestToBoard() { var b = modal ? modal.GetComponentsInChildren<Button>().FirstOrDefault(x => x.name == "Button Chore board") : null; if (!b) return false; b.onClick.Invoke(); return true; }
-        internal void TestToggleAll() { showAll = !showAll; BuildBoard(); }
+        /// <summary>Checks: press a note's own Start button (SH-068).</summary>
+        internal bool TestNoteStart(string id) { var b = boardView ? boardView.GetComponentsInChildren<Button>().FirstOrDefault(x => x.name == "Button Start " + id) : null; if (!b) return false; b.onClick.Invoke(); return true; }
+        /// <summary>Checks: finish the chore on the screen as if it were played to the end.</summary>
+        internal void TestComplete() { if (gameEntry != null) OnComplete(gameEntry); }
     }
 }
