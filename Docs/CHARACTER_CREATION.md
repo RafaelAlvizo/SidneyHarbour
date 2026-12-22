@@ -187,8 +187,17 @@ skirts and coats, and their hair lies on the arms).
 them as Humanoid, runs the rig acceptance in the game's own clips, builds the prefabs under
 `Resources/Avatars/Characters` and writes the catalog; its report is `Reports/Sidney/Characters/install.txt`.
 
+`Tools/complete_hair_masks.py` runs after it, on the game's own files (numpy and Pillow, no Blender): the first pass
+measures ONE hair colour, so hair painted in several shades lost some of them from the mask and kept its painted
+colour whatever the player picked (the pale front locks and grey brows of Grandma Daisy and Cozy Grandpa, the dark
+ends of Autumn Charm's hair). It adds to the hair channel what has the hair's colours and is joined to the hair,
+leaving eyes, skin, jewellery and clothes alone. `"hairEnds": true` in `characters.json` also follows long hair's ends
+down the back to `hairFloor` (off by default: a necklace behind the neck would join blonde hair). `--preview out.png`
+draws the heads before and after in a strong blue.
+
 ```
 Toolchain/bpy-venv/Scripts/python.exe Tools/prepare_character.py                   # every character in characters.json
+python Tools/complete_hair_masks.py                                                 # then: the hair the masks missed
 Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyAvatars.Install -LogDir Reports/Sidney/Characters -LogName install-unity.log
 Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory
 Tools/test_customizer_on_d.ps1                                                     # acceptance run (solo + three players)

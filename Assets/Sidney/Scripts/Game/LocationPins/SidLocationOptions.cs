@@ -160,6 +160,10 @@ namespace SidneyHarbor.Game
             it.kind == SidKind.Stitchery && it.id == SidStitchery.DesignsPoint ||
             it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId || it.Available;
 
+        /// <summary>Used through its pin alone (SH-070): the fishing spots, whose "Go Fishing" pin replaced the old
+        /// "Click · Fish" card and hover bubble.  (The automated runs' classic keyboard camera has no pins: E there.)</summary>
+        internal static bool PinOnly(SidInteractable it) => it.kind == SidKind.Fishing && SidPov.Click;
+
         internal static bool Outdoor(SidInteractable it) => it.kind == SidKind.Fishing || it.kind == SidKind.Landmark ||
             it.kind == SidKind.Shop || it.kind == SidKind.Taxi && it.id != "ride" ||
             it.kind == SidKind.Door && it.verb == "Go down"; // roof garden lift

@@ -516,7 +516,7 @@ namespace SidneyHarbor.Game
             Progress("Waterfront 6/7");
 
             // ---- a first catch: the coach's four lamps, one instruction at a time
-            int fishBefore = s.fishCaught;
+            int fishBefore = s.fishCaught, coinsBefore = s.coins; string caughtId = null;
             Press(tour.Choice(0), "Try fishing");
             yield return Until(() => SidFishing.Current, 20);
             Check(SidFishing.Current && Step == SidTutorial.Step.Fish && SidGame.I.Mode == SidGame.GameMode.Minigame, "Fishing starts at the wharf with Summer’s rod");
@@ -536,32 +536,32 @@ namespace SidneyHarbor.Game
                 Check(tour.TaskLine.StartsWith("Step 3") && tour.CoachLamp == 2, "Fishing: lamp 3, “" + tour.TaskLine + "”");
                 yield return Shot("fishing-bite", .1f);
                 // (the bite waits: there is time to read the sign and click)
-                yield return new WaitForSecondsRealtime(6.5f);
-                Check(SidFishing.Current && SidFishing.Current.Stage == 2, "The bite lasts: still there after six and a half seconds");
+                yield return new WaitForSecondsRealtime(SidFishing.BiteWindow - 1.5f);
+                Check(SidFishing.Current && SidFishing.Current.Stage == 2, "The bite lasts: still there after " + (SidFishing.BiteWindow - 1.5f).ToString("0.#") + " seconds");
                 if (!SidFishing.Current || SidFishing.Current.Stage != 2) { Finish(); yield break; }
                 SidFishing.Current.TestStep();
                 yield return null; yield return null;
                 Check(tour.TaskLine.StartsWith("Step 4") && tour.CoachLamp == 3, "Fishing: lamp 4, “" + tour.TaskLine + "”");
                 yield return Shot("fishing-reel", .2f);
-                // the cursor over the bar steers the green zone: no button held, no timing
-                int onFish = 0, frames = 0; float steerEnd = Time.realtimeSinceStartup + 1.4f;
-                while (Time.realtimeSinceStartup < steerEnd && SidFishing.Current && SidFishing.Current.Stage == 3)
-                {
-                    SidFishing.TestPointer = SidFishing.Current.FishOnScreen;
-                    yield return null;
-                    if (++frames > 20 && SidFishing.Current && SidFishing.Current.FishInZone) onFish++;
-                }
-                SidFishing.TestPointer = null;
-                Check(onFish > 10 && onFish >= (frames - 20) * .8f, "Reeling: the green zone follows the cursor over the bar (on the fish " + onFish + " of " + (frames - 20) + " frames)");
-                if (!SidFishing.Current || SidFishing.Current.Stage != 3) { Check(false, "Still reeling after steering"); Finish(); yield break; }
+                // holding the button reels it in; letting go only pauses (nothing is lost)
+                float before = SidFishing.Current.ReelProgress;
+                SidFishing.TestHold = true; yield return new WaitForSecondsRealtime(1.1f); SidFishing.TestHold = false;
+                float held = SidFishing.Current ? SidFishing.Current.ReelProgress : 0;
+                yield return new WaitForSecondsRealtime(.6f);
+                float paused = SidFishing.Current ? SidFishing.Current.ReelProgress : 0;
+                Check(held > before + .2f && paused >= held - .001f, "Reeling: holding the button brings it in (" + before.ToString("0.00") + " to " + held.ToString("0.00") + ") and letting go only pauses (" + paused.ToString("0.00") + ")");
+                if (!SidFishing.Current || SidFishing.Current.Stage != 3) { Check(false, "Still reeling after holding"); Finish(); yield break; }
                 SidFishing.Current.TestStep();
                 yield return null; yield return null;
-                Check(s.fishCaught == fishBefore + 1 && tour.CoachLamp == 4, "The fish goes in the bag and all four lamps are green · " + tour.TaskLine);
+                caughtId = SidFishing.Current ? SidFishing.Current.LastCatch : null;
+                Check(caughtId != null && tour.CoachLamp == 4, "The fish is landed and all four lamps are green · " + tour.TaskLine);
                 yield return Shot("fishing-caught", .2f);
             }
             yield return At(SidTutorial.Step.Fished, 8);
             if (finished) yield break;
             Check(!SidFishing.Current && SidGame.I.Mode == SidGame.GameMode.Play, "The game ends by itself after the first catch");
+            Check(caughtId != null && s.fishCaught == fishBefore + 1 && s.coins == coinsBefore + SidFishArt.Coins(caughtId) && s.Count(caughtId) == 0,
+                "The catch is paid in coins once (" + (s.coins - coinsBefore) + " for a " + caughtId + "), not put in the bag");
             yield return Says("You caught a", "After the catch: how to fish on your own");
             yield return Shot("fished");
             Check(tour.Choice(0) && tour.Choice(1), "Continue the tour and Fish again");

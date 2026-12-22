@@ -30,7 +30,8 @@ namespace SidneyHarbor.Game
             public bool Has(uint f) => (flags & f) != 0;
         }
         public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512, Paused = 1024,
-            DanceStyleBits = 2048 | 4096, Offering = 8192;   // which dance (style - 1, two bits) while Dancing; a hand held out for a handshake
+            DanceStyleBits = 2048 | 4096, Offering = 8192,   // which dance (style - 1, two bits) while Dancing; a hand held out for a handshake
+            Fishing = 16384, FishingDip = 32768;               // the rod in both hands (SidFishing), its tip dipped at a bite or while reeling
         const int DanceStyleShift = 11;
         static uint StyleFlags(int style) => (uint)((Mathf.Clamp(style, 1, SidCharacter.DanceStyles) - 1) << DanceStyleShift) & DanceStyleBits;
         static int StyleOf(uint flags) => 1 + (int)((flags & DanceStyleBits) >> DanceStyleShift);
@@ -195,6 +196,7 @@ namespace SidneyHarbor.Game
             if (SidDialogue.IsOpen) f |= Talking;
             if (b && b.Dancing) f |= Dancing | StyleFlags(b.DanceStyle);
             if (b && b.Offering && !pl.IsSeated && !pl.ShakingHands) f |= Offering;
+            if (SidFishing.Current && b && b.HoldingRod) { f |= Fishing; if (b.RodDip > .5f) f |= FishingDip; }
             if (pl.Swimming) f |= Swimming;
             if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId) && !pl.Tumbling) f |= Airborne;     // (a tumble's hop is no jump)
             // taxis are not shared yet: hide rather than float down the road (a car seat the host gave us is shown in the car)
@@ -275,6 +277,7 @@ namespace SidneyHarbor.Game
             if ((changed & Talking) != 0) body.Talk(ps.Has(Talking));
             if ((changed & (Dancing | DanceStyleBits)) != 0) body.Dance(ps.Has(Dancing), StyleOf(ps.flags));
             if ((changed & Offering) != 0) body.Offer(ps.Has(Offering));
+            if ((changed & (Fishing | FishingDip)) != 0) { body.HoldRod(ps.Has(Fishing)); body.RodDip = ps.Has(FishingDip) ? 1 : 0; }
             if ((changed & Swimming) != 0) body.Swim(ps.Has(Swimming));
             if ((changed & Airborne) != 0) { if (ps.Has(Airborne)) body.Jump(); else body.SetGrounded(true); }
             if ((changed & Tumbled) != 0) body.Down(ps.Has(Tumbled));

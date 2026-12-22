@@ -219,7 +219,7 @@ namespace SidneyHarbor.Game
             if (areas != null) { var exact = areas.Pick(ray); if (Usable(exact)) return exact; }
             var view = SidLocationView.Active;
             // The fixed rooms use exit planks and station markers or proxies. Leave the surrounding floor walkable.
-            bool UsesExplicitTarget(SidInteractable it) =>
+            bool UsesExplicitTarget(SidInteractable it) => SidLocationOptions.PinOnly(it) ||
                 (view && (it.kind == SidKind.Door || view.HasMarker(it))) || (areas != null && areas.Owns(it));
 
             float limit = Mathf.Min(MaxRay, groundDistance + .08f);
