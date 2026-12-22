@@ -34,6 +34,9 @@ Per-character settings in characters.json (all optional but id, name, source):
   triangles   size of the game mesh (default 30000)
   pose        "T" or "A", when the width of the export does not tell (default: wider than 0.62 of its height = T)
   longHair    true / false, when the measure is wrong (default: T pose and 3 % of the hair below the shoulder joints)
+  hairEnds    read by Tools/complete_hair_masks.py (run it after this script): follow long hair's ends down the back
+
+Then run Tools/complete_hair_masks.py: this script's mask misses hair painted in shades other than the one it measures.
 """
 import os, sys, json, math, time
 from pathlib import Path

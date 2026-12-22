@@ -225,7 +225,7 @@ namespace SidneyHarbor.Game
         /// <summary>Knocked over (lying on the ground) or getting back up.</summary>
         public void Down(bool on) { if (animator) animator.SetBool(DownId, on); }
 
-        float Scale => animator && animator.isHuman ? Mathf.Max(0.3f, animator.humanScale) : 1f;
+        public float Scale => animator && animator.isHuman ? Mathf.Max(0.3f, animator.humanScale) : 1f;
 
         void Update()
         {
@@ -251,7 +251,11 @@ namespace SidneyHarbor.Game
             if (eating) eatClock += Time.deltaTime;
             if (notes && notesOn && !Dancing) Notes(false);
             // the umbrella folds away while dancing or snacking, and opens again afterwards
-            float want = umbrellaWanted && !eating && !Dancing && MainVisible ? 1 : 0;
+            float want = umbrellaWanted && !eating && !Dancing && !rodWanted && MainVisible ? 1 : 0;
+            // the fishing rod comes up into both hands (and goes away) over a moment
+            rodBlend = Mathf.MoveTowards(rodBlend, rodWanted && MainVisible && !Sitting ? 1 : 0, Time.deltaTime * 3f);
+            if (rodBlend > 0.001f && !rod) BuildRod();
+            if (rod && rod.activeSelf != rodBlend > 0.001f) rod.SetActive(rodBlend > 0.001f);
             umbrellaBlend = Mathf.MoveTowards(umbrellaBlend, want, Time.deltaTime * 2.5f);
             if (umbrellaBlend > 0.001f && !umbrella) BuildUmbrella();
             if (umbrella && umbrella.activeSelf != umbrellaBlend > 0.001f) umbrella.SetActive(umbrellaBlend > 0.001f);
@@ -415,6 +419,7 @@ namespace SidneyHarbor.Game
                 umbrella.transform.rotation = Quaternion.LookRotation(transform.forward) * Quaternion.Euler(-9, 0, 4);
                 umbrella.transform.localScale = new Vector3(ease, Mathf.Lerp(0.3f, 1, ease), ease);
             }
+            if (rod && rod.activeSelf) { RodPose(out var rp, out var rr); rod.transform.SetPositionAndRotation(rp, rr); }
             ShakeReach();
         }
 
@@ -463,6 +468,18 @@ namespace SidneyHarbor.Game
                 animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, Mathf.SmoothStep(0, 1, umbrellaBlend));
                 animator.SetIKPosition(AvatarIKGoal.LeftHand, grip);
             }
+            // holding the fishing rod: both hands on the handle, the right one at the butt behind the reel, the left one
+            // ahead of it (the rod is placed from the body, so the hands go to it and never through it)
+            if (rodBlend > 0.001f && rod)
+            {
+                RodPose(out var rp, out var rr);
+                float w = Mathf.SmoothStep(0, 1, rodBlend);
+                animator.SetIKPositionWeight(AvatarIKGoal.RightHand, w); animator.SetIKPosition(AvatarIKGoal.RightHand, rp + rr * RodRightGrip);
+                animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, w); animator.SetIKPosition(AvatarIKGoal.LeftHand, rp + rr * RodLeftGrip());
+                animator.SetIKRotationWeight(AvatarIKGoal.RightHand, w * .6f); animator.SetIKRotation(AvatarIKGoal.RightHand, rr * Quaternion.Euler(0, 0, -90));
+                animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, w * .6f); animator.SetIKRotation(AvatarIKGoal.LeftHand, rr * Quaternion.Euler(0, 0, 90));
+            }
+            else { animator.SetIKRotationWeight(AvatarIKGoal.RightHand, 0); animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0); }
             // a bite now and then: bring the snack up to the mouth
             if (eating)
             {
@@ -604,6 +621,66 @@ namespace SidneyHarbor.Game
             }
         }
 
+        // ------------------------------------------------------------ a fishing rod in both hands (SH-070)
+        // SidFishing holds it up for the player; a friend's avatar holds it while their Fishing pose flag is set, so
+        // everyone at the pier sees who is fishing, which way, and the rod dip at a bite.
+        bool rodWanted; float rodBlend; GameObject rod;
+        /// <summary>The rod's tip toward the water: 0 held up, 1 dipped (a bite, reeling in).  Set by whoever fishes.</summary>
+        public float RodDip { get; set; }
+        public bool HoldingRod => rod && rod.activeSelf;
+        public void HoldRod(bool on) { rodWanted = on; if (!on) RodDip = 0; }
+        /// <summary>Where the line leaves the rod (its tip), in the world.</summary>
+        public Vector3 RodTip => rod ? rod.transform.TransformPoint(RodTipLocal) : transform.position + Vector3.up * Scale;
+        /// <summary>Where each hand holds the handle right now (checks).</summary>
+        public Vector3 RodGripRight { get { RodPose(out var p, out var r); return p + r * RodRightGrip; } }
+        public Vector3 RodGripLeft { get { RodPose(out var p, out var r); return p + r * RodLeftGrip(); } }
+        // the rod model (Resources/Harbour/rod): butt at its origin, the tip up and forward; the right hand just above the
+        // butt, the left one further up the handle, half an arm's length on (so short arms reach it too)
+        static readonly Vector3 RodTipLocal = new Vector3(0, 1.25f, .96f), RodRightGrip = new Vector3(0, .05f, .04f);
+        static readonly Vector3 RodAxis = new Vector3(0, 1.25f, .96f).normalized;
+        Vector3 RodLeftGrip() => RodRightGrip + RodAxis * (.5f * ArmLength());
+        float armLength;
+        /// <summary>Shoulder to wrist, measured on this body once (0.4 m for a body without arm bones).</summary>
+        float ArmLength()
+        {
+            if (armLength > 0) return armLength;
+            var up = animator ? animator.GetBoneTransform(HumanBodyBones.RightUpperArm) : null;
+            var low = animator ? animator.GetBoneTransform(HumanBodyBones.RightLowerArm) : null;
+            var hand = animator ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            armLength = up && low && hand ? Vector3.Distance(up.position, low.position) + Vector3.Distance(low.position, hand.position) : .4f * Scale;
+            return armLength;
+        }
+
+        void BuildRod()
+        {
+            rod = SidHarbourArt.Spawn("rod", transform);
+            rod.name = "Fishing rod";
+            foreach (var c in rod.GetComponentsInChildren<Collider>()) Destroy(c);
+            rod.SetActive(false);
+        }
+
+        /// <summary>The rod held in front of the body, the tip out over the water, dipped toward it at a bite.  Placed from
+        /// this body's own shoulders and arm length: the right hand's grip a little below and ahead of the chest, so both
+        /// hands reach the handle on every character, tall or small.</summary>
+        void RodPose(out Vector3 pos, out Quaternion rot)
+        {
+            float s = Scale;
+            var fwd = transform.forward; var right = transform.right;
+            float pitch = Mathf.Lerp(6, 30, Mathf.Clamp01(RodDip)) + (1 - Mathf.SmoothStep(0, 1, rodBlend)) * 35;
+            rot = Quaternion.LookRotation(fwd) * Quaternion.Euler(pitch, 0, 0);
+            var ra = animator ? animator.GetBoneTransform(HumanBodyBones.RightUpperArm) : null;
+            var la = animator ? animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null;
+            Vector3 grip;
+            if (ra && la)
+            {
+                float L = ArmLength();
+                // (from the body's root and the shoulders' height, not their swing, so the rod stays steady)
+                var chest = transform.position + Vector3.up * (((ra.position + la.position) / 2).y - transform.position.y);
+                grip = chest + fwd * (.42f * L) - Vector3.up * (.48f * L) + right * (.14f * L);
+            }
+            else grip = transform.position + Vector3.up * (.66f * s) + fwd * (.13f * s) + right * (.03f * s) + rot * RodRightGrip;
+            pos = grip - rot * RodRightGrip;
+        }
         // ------------------------------------------------------------ umbrellas in the rain
         bool umbrellaWanted; float umbrellaBlend; GameObject umbrella; Renderer mainRenderer;
         static Mesh[] umbrellaMeshes; static Material umbrellaMat;

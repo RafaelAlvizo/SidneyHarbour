@@ -227,7 +227,7 @@ namespace SidneyHarbor.Game
         VisualElement hudBannerSlot, hudBanner;
         // SH-053: the card steps away inside a shop; at home a click on it opens the list of today's chores still to do
         VisualElement questHit, questMore, choreList, choreRows;
-        Label choreHead;
+        Label choreHead, choreFoot;
         bool questAway, choresCan, choresOpen; string shownChores = "\u0001";
         /// <summary>The chores list under the quest card (the checks): it can be opened here, it is open, its rows.</summary>
         public static bool ChoresCanOpen => I && I.choresCan;
@@ -262,6 +262,7 @@ namespace SidneyHarbor.Game
             var choreSurface = E("chores__surface", choreList);
             choreHead = T("To do today", "t-p-md-bold chores__head", choreSurface, "Chore list title");
             choreRows = E("chores__rows", choreSurface, "Chore rows");
+            choreFoot = T("", "t-p-md-bold chores__foot", choreSurface, "Chore list earnings");
             choreList.style.display = DisplayStyle.None;
             questMore.style.display = DisplayStyle.None;
             clock = E("clock", top, "Clock");
@@ -358,19 +359,25 @@ namespace SidneyHarbor.Game
                 questMore.style.display = can ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!can) { quest.RemoveFromClassList("quest--hover"); SetChores(false); }
             }
-            string signature = n == 0 ? "" : string.Join("|", left.Select(c => c.id));
+            int earned = 0; try { earned = SidChores.EarnedToday; } catch (Exception) { }
+            string signature = n == 0 ? "" : string.Join("|", left.Select(c => c.id)) + "#" + earned;
             if (signature == shownChores) return;
             shownChores = signature;
             choreRows.Clear();
+            choreHead.text = "To do today  ·  click one to start";
+            choreFoot.text = earned > 0 ? "Earned today: " + earned + " coins" : "Each chore pays coins once a day";
             for (int i = 0; i < n; i++)
             {
-                var row = E(i == 0 ? "chore chore--first" : "chore", choreRows);
+                var row = E(i == 0 ? "chore chore--first" : "chore", choreRows, "Chore " + left[i].id);
+                // (SH-068: E() makes elements the pointer passes through; a row is a button, so it takes the pointer)
+                row.pickingMode = PickingMode.Position;
                 var box = E("chore__box", row);
                 // (each chore's own colour, the one its card on the board has)
                 var tint = new StyleColor(left[i].color);
                 box.style.borderTopColor = tint; box.style.borderRightColor = tint; box.style.borderBottomColor = tint; box.style.borderLeftColor = tint;
                 T(left[i].title, "t-p-lg-bold chore__title", row);
-                // a click on a chore takes the player home to do it (SidChoreBoardSpot.GoToBoard)
+                T("+" + left[i].coins, "t-p-md-bold chore__coins", row, "Chore coins");
+                // a click on a chore takes the player home and starts it (SidChoreBoardSpot.GoToBoard)
                 string id = left[i].id;
                 row.AddManipulator(new Clickable(() => DoChore(id)));
                 row.RegisterCallback<PointerEnterEvent>(_ => { row.AddToClassList("chore--hover"); SidAudio.Hover(); });
@@ -434,6 +441,25 @@ namespace SidneyHarbor.Game
         }
         /// <summary>Checks: a real press and release on the middle of the quest card, sent through the panel as the mouse's would be
         /// (so the pointer has to find the card, and the click has to reach its handler).</summary>
+        internal static bool ChoreRowTakesPointer(string id)
+        {
+            var row = I && I.choreRows != null ? I.choreRows.Q<VisualElement>("Chore " + id) : null;
+            if (row == null || I.doc.rootVisualElement?.panel == null) return false;
+            var picked = I.doc.rootVisualElement.panel.Pick(row.worldBound.center);
+            return picked != null && (picked == row || row.Contains(picked));
+        }
+        /// <summary>Checks: a real press and release on a row of the open chores list, through the panel (SH-068).</summary>
+        internal static bool TestPressChoreRow(string id)
+        {
+            var row = I && I.choreRows != null ? I.choreRows.Q<VisualElement>("Chore " + id) : null;
+            if (row == null || I.doc.rootVisualElement?.panel == null) return false;
+            var root = I.doc.rootVisualElement; Vector2 at = row.worldBound.center;
+            var down = new Event { type = EventType.MouseDown, mousePosition = at, button = 0, clickCount = 1 };
+            using (var e = PointerDownEvent.GetPooled(down)) root.SendEvent(e);
+            var up = new Event { type = EventType.MouseUp, mousePosition = at, button = 0, clickCount = 1 };
+            using (var e = PointerUpEvent.GetPooled(up)) root.SendEvent(e);
+            return true;
+        }
         internal static void TestClickQuest()
         {
             if (!I || I.doc == null || I.quest == null || I.doc.rootVisualElement?.panel == null) return;

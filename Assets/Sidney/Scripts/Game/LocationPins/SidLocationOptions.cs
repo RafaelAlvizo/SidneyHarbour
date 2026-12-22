@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
         static void Use(SidInteractable it)
         {
             var pl = SidPlayer.I;
-            if (!pl || !it || !it.isActiveAndEnabled || it.occupied || !it.Available || SidRoomView.Hidden(it.transform.position))
+            if (!pl || !it || !it.isActiveAndEnabled || it.occupied || !it.Available || SidRoomView.Hidden(HomeAnchor(it)))
             { Note("That spot is no longer available."); return; }
             if (pl.IsSeated) pl.Stand();
             pl.Click.GoUse(it);
@@ -160,22 +160,100 @@ namespace SidneyHarbor.Game
             it.kind == SidKind.Stitchery && it.id == SidStitchery.DesignsPoint ||
             it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId || it.Available;
 
+        /// <summary>Used through its pin alone (SH-070): the fishing spots, whose "Go Fishing" pin replaced the old
+        /// "Click · Fish" card and hover bubble.  (The automated runs' classic keyboard camera has no pins: E there.)</summary>
+        internal static bool PinOnly(SidInteractable it) => it.kind == SidKind.Fishing && SidPov.Click;
+
         internal static bool Outdoor(SidInteractable it) => it.kind == SidKind.Fishing || it.kind == SidKind.Landmark ||
             it.kind == SidKind.Shop || it.kind == SidKind.Taxi && it.id != "ride" ||
             it.kind == SidKind.Door && it.verb == "Go down"; // roof garden lift
 
-        internal static List<SidLocationOptions> FromTargets(List<SidInteractable> items, SidLocationView view, SidJobCashier.Venue venue)
+        /// <summary>Where a thing in a home is: the middle of its piece of furniture (the TV, not the spot in front of
+        /// it where you stand to watch), or the thing itself.  Decides which room's pins it joins.</summary>
+        internal static Vector3 HomeAnchor(SidInteractable it)
+        {
+            var f = it ? it.GetComponentInParent<SidFurniture>() : null;
+            return f ? f.transform.TransformPoint(f.bounds.center) : it ? it.transform.position : Vector3.zero;
+        }
+
+        static Bounds WorldBounds(SidFurniture f)
+        {
+            var b = f.bounds; var w = new Bounds(f.transform.TransformPoint(b.center), Vector3.zero);
+            for (int c = 0; c < 8; c++)
+                w.Encapsulate(f.transform.TransformPoint(new Vector3((c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y, (c & 4) == 0 ? b.min.z : b.max.z)));
+            return w;
+        }
+
+        static string Title(string verb) =>
+            string.Join(" ", verb.Split(' ').Select(w => w.Length > 0 && (w.Length > 2 || w == "TV") ? char.ToUpperInvariant(w[0]) + w.Substring(1) : w));
+
+        /// <summary>Inside a home: one pin per thing you can do something with, sitting right over it.  A piece with
+        /// several uses (the stove: Cook and Make tea; the bed: Sleep and Sit) gets one pin with a choice; plain seats
+        /// (sofas, chairs) get none, since a click on the seat itself sits down, so a decorated room doesn't fill up
+        /// with pins.  A pin with one use does it on the first click (SidLocationPins.Select).</summary>
+        static void UseAtHome(SidInteractable it)
+        {
+            // a piece standing against an inner wall can have its use spot in the room behind (a TV backed onto the
+            // bedroom): use it from this room rather than walking round into the other one
+            if (it && it.isActiveAndEnabled && !it.occupied && it.Available && !it.seat &&
+                SidRoomView.Hidden(it.transform.position) && !SidRoomView.Hidden(HomeAnchor(it)))
+            {
+                var pl = SidPlayer.I;
+                if (pl && pl.IsSeated) pl.Stand();
+                SidGame.I.Interact(it);
+                return;
+            }
+            Use(it);
+        }
+
+        static List<SidLocationOptions> Home(List<SidInteractable> items, SidLocationView view)
         {
             var pins = new List<SidLocationOptions>();
-            if (view && view.home != null && !view.home.guest)
+            var groups = new List<(SidFurniture piece, List<SidInteractable> things)>();
+            foreach (var it in items)
             {
-                var h = view.home;
-                var center = SidHomeRooms.CurrentBounds(h).center;
-                var actions = view.actions.Select(SidLocationView.Find).Where(a => a != null)
-                    .Select(a => (a.label, (Action)(() => SidLocationView.Run(a)))).ToArray();
-                if (actions.Length > 0)
-                    pins.Add(new SidLocationOptions(h.ToWorld(new Vector3(center.x, 1.2f, center.y)), "Home Options", h.label, actions));
+                if (!it || it.kind == SidKind.Npc || it.kind == SidKind.Handshake || it.kind == SidKind.Job || it.kind == SidKind.Tutorial ||
+                    it.kind == SidKind.Mystery || !Available(it)) continue;
+                if (it.kind == SidKind.Door && (!it.target || it == view.exit || it == SidHouseSecurity.CurrentExit)) continue;
+                var f = it.GetComponentInParent<SidFurniture>();
+                int at = f ? groups.FindIndex(g => g.piece == f) : -1;
+                if (at >= 0) groups[at].things.Add(it); else groups.Add((f, new List<SidInteractable> { it }));
             }
+            foreach (var (piece, things) in groups)
+            {
+                var uses = things.Where(i => i.kind != SidKind.Seat && i.id != "home_seat").ToList();
+                if (uses.Count == 0) continue;                       // a sofa or a chair: click it to sit
+                var seats = things.Where(i => i.seat && (i.kind == SidKind.Seat || i.id == "home_seat")).ToList();
+                var first = uses[0];
+                string title = piece ? SidCatalog.Name(piece.item) : string.IsNullOrEmpty(first.label) ? first.verb : first.label;
+                if (string.IsNullOrEmpty(title)) title = "Use";
+                var choices = uses.Select(i => { var u = i; return (string.IsNullOrEmpty(u.verb) ? "Use" : u.verb, (Action)(() => UseAtHome(u))); }).ToList();
+                if (seats.Count > 0 && choices.Count > 0)
+                    choices.Add(("Sit down", () =>
+                    {
+                        var seat = seats.FirstOrDefault(i => i && i.isActiveAndEnabled && !i.occupied && i.Available);
+                        if (seat) Use(seat); else Note("Someone is already sitting there.");
+                    }));
+                string label;
+                if (choices.Count > 1) { label = string.IsNullOrEmpty(first.label) ? title : first.label; choices = choices.Select(c => (Title(c.Item1), c.Item2)).ToList(); }
+                else
+                {
+                    string verb = choices[0].Item1, thing = string.IsNullOrEmpty(first.label) ? "" : SidDecorPlacement.Lower(first.label);
+                    label = verb.Contains(' ') || thing == "" ? verb : first.kind == SidKind.Sewing ? "Sew at the " + thing : verb + " the " + thing;
+                }
+                Vector3 point;
+                if (piece) { var b = WorldBounds(piece); point = new Vector3(b.center.x, b.max.y + .15f, b.center.z); }
+                else point = view.HasMarker(first) ? view.MarkerWorld(Array.IndexOf(view.markers, first)) : SidClickProxy.BubblePoint(first);
+                pins.Add(new SidLocationOptions(point, label, title, choices.ToArray()) { target = first });
+            }
+            return pins;
+        }
+
+        internal static List<SidLocationOptions> FromTargets(List<SidInteractable> items, SidLocationView view, SidJobCashier.Venue venue)
+        {
+            // (a home's Decorate / Avatar / Rooms are the corner buttons, not a pin in the middle of the room)
+            if (view && view.home != null) return Home(items, view);
+            var pins = new List<SidLocationOptions>();
             if (venue != null)
             {
                 string role = venue.id == "bank" ? "Teller" : venue.id == "restaurant" ? "Bartender" : "Cashier";

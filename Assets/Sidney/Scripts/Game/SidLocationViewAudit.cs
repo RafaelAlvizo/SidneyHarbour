@@ -214,7 +214,7 @@ namespace SidneyHarbor.Game
             {
                 yield return WaitFor(() => SidLocationView.Active && SidLocationView.Active.home != null && game.Mode == SidGame.GameMode.Play, 10);
                 yield return new WaitForSecondsRealtime(.5f);
-                Check(hud.pins.Any(p => p.Shown && p.data.label == "Home Options"), "rooms in an owned house have home actions");
+                Check(!hud.pins.Any(p => p.data.label == "Home Options") && SidLocationHud.I.Actions.Count == 3, "rooms in an owned house have home actions (the corner buttons, no pin)");
                 Check(!SidHUD.I.viewButton.gameObject.activeInHierarchy, "no Town view in the house");
                 var mine = housing.Mine;
                 var candidate = housing.types.FirstOrDefault(t => t != null && t.prefab && !housing.OwnsDesign(t) &&

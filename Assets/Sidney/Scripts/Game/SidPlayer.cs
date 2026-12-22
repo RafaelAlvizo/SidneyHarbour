@@ -809,7 +809,7 @@ namespace SidneyHarbor.Game
             var p = transform.position;
             foreach (var it in SidInteractable.All)
             {
-                if (!it || !it.isActiveAndEnabled || it.occupied || !it.Available) continue;
+                if (!it || !it.isActiveAndEnabled || it.occupied || !it.Available || SidLocationOptions.PinOnly(it)) continue;
                 var d = it.transform.position - p; d.y *= 0.5f;
                 float dist = d.magnitude;
                 if (dist > it.radius) continue;

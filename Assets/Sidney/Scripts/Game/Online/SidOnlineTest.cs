@@ -18,7 +18,7 @@ namespace SidneyHarbor.Game
     /// The car routines (carhost / carguest / carthird) are in SidOnlineTestCars.cs, the sleeping-together routines
     /// (sleephost / sleepguest / sleepstay / sleepthird / nighthost / nightguest) in SidOnlineTestSleep.cs, the public / private town routines
     /// (srvhold / srvprobe / srvopen / srvpublic) in SidOnlineTestServers.cs, the homes routines (homehost / homeguest) in
-    /// SidOnlineTestHomes.cs, the Restaurant & Bar routines (restohost / restoguest) in SidOnlineTestRestaurant.cs, the coffee shop routines (cafehost / cafeguest) in SidOnlineTestCafe.cs, the car-bump routines (bumphost / bumpguest / bumpthird) in SidOnlineTestBump.cs, the photo mode routines (photohost / photoguest) in SidOnlineTestPhoto.cs.</summary>
+    /// SidOnlineTestHomes.cs, the Restaurant & Bar routines (restohost / restoguest) in SidOnlineTestRestaurant.cs, the coffee shop routines (cafehost / cafeguest) in SidOnlineTestCafe.cs, the car-bump routines (bumphost / bumpguest / bumpthird) in SidOnlineTestBump.cs, the photo mode routines (photohost / photoguest) in SidOnlineTestPhoto.cs, the fishing routines (fishhost / fishguest) in SidOnlineTestFishing.cs.</summary>
     [DefaultExecutionOrder(-50)]          // drives the walk before SidNetPlayer (order 0) reads it in LateUpdate
     public partial class SidOnlineTest : MonoBehaviour
     {
@@ -91,6 +91,7 @@ namespace SidneyHarbor.Game
             yield return script == "host" ? HostRoutine() : script == "boats" ? BoatRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : script == "callhost" ? CallHostRoutine() : script == "callguest" ? CallGuestRoutine()
                 : script == "lighthost" ? LightHostRoutine() : script == "lightguest" ? LightGuestRoutine()
                 : script == "photohost" ? PhotoHostRoutine() : script == "photoguest" ? PhotoGuestRoutine()
+                : script == "fishhost" ? FishHostRoutine() : script == "fishguest" ? FishGuestRoutine()
                 : script == "overviewhost" ? OverviewHostRoutine() : script == "overviewguest" ? OverviewGuestRoutine()
                 : script == "gardenhost" ? GardenHostRoutine() : script == "gardenguest" ? GardenGuestRoutine() : script == "gardenrepro" ? GardenReproRoutine() : script == "gardenmine" ? GardenMineRoutine() : script == "gardenmouse" ? GardenMouseRoutine() : script == "gardenlate" ? GardenLateRoutine()
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()

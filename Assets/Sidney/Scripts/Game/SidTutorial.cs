@@ -44,6 +44,11 @@ namespace SidneyHarbor.Game
         /// <summary>Play tutorial was pressed and its town is on the way (the welcome screen has been shown).</summary>
         internal static bool Pending => pending;
         bool waiting, opened, placed, framing, going, routeMine, gift, gifted, bonusWaiting, markerWalk, picked;
+        /// <summary>SH-068: the home's stops can be done again before moving on (sit down again, decorate some more, open
+        /// the board again).  Each has been done once; the player sat down this time (so standing up and sitting again counts).</summary>
+        bool satOnce, decoratedOnce, boardOnce, seatedSeen;
+        /// <summary>"Sit again" was pressed: the player stands, and sits back down at this time (so it shows).</summary>
+        float sitAgainAt;
         float walkIdle; int walkTries, rideTries; Vector3 walkFrom;
         // a first catch at the wharf: the fish landed (and when), how often the walk to the water's edge was tried
         string caught; float caughtAt; int edgeTries;
@@ -151,6 +156,7 @@ namespace SidneyHarbor.Game
         {
             if (!Active) return;
             I.going = false; I.gifted = false;
+            I.satOnce = I.decoratedOnce = I.boardOnce = I.seatedSeen = false; I.sitAgainAt = 0;
             SidCarCall.Cancel();
             if (SidVehicle.Driving) SidVehicle.Driving.Exit();
             SidGame.I.PlaceAt(I.house.ctx.outside);
@@ -191,11 +197,25 @@ namespace SidneyHarbor.Game
                     task = "Click your front door";
                     break;
                 case Step.Sit:
-                    seat = FindSeat();
+                    if (!satOnce || !seat || !seat.isActiveAndEnabled) seat = FindSeat();
                     if (!seat) { Show(Step.Decorate, cheer); return; }
-                    target = seat; label = "Sit here"; pose = SidSummer.Pose.Point;
-                    line = "Make yourself at home! Click the highlighted " + SeatName(seat) + " to sit down.";
-                    task = "Click the highlighted " + SeatName(seat);
+                    target = seat; pose = SidSummer.Pose.Point;
+                    if (!satOnce)
+                    {
+                        // (a home starts with just a bed, a wardrobe and a TV: the seat may be in another room)
+                        string room = ShowRoomOf(seat);
+                        label = "Sit here";
+                        line = (room != null ? "Here’s your " + room + ". " : "") + "Make yourself at home! Click the highlighted " + SeatName(seat) + " to sit down.";
+                        task = "Click the highlighted " + SeatName(seat);
+                    }
+                    else
+                    {
+                        label = "Sit again";
+                        line = "Comfy? Sit down again as often as you like. When you’re ready, we’ll find a spot for your first decoration.";
+                        task = "Sit again, or continue the tour";
+                        Offer("Sit again", SitAgain);
+                        Offer("Continue the tour", () => Show(Step.Decorate), false);
+                    }
                     break;
                 case Step.Decorate:
                     // her housewarming fern, on every tour (a replay too), unless one is still waiting in the bag
@@ -206,6 +226,14 @@ namespace SidneyHarbor.Game
                     }
                     gift = s.Count(GiftItem) > 0;
                     itemsBefore = house.ctx.items.Count;
+                    if (decoratedOnce)
+                    {
+                        line = "Your home is yours to make. Decorate some more, or shall we carry on? You can come back to it any time.";
+                        task = "Decorate again, or continue the tour";
+                        Offer("Decorate again", () => SidHome.Enter());
+                        Offer("Continue the tour", () => Show(Step.Chores), false);
+                        break;
+                    }
                     line = gift ? "Now let’s find a spot for your first decoration. I’ve tucked a housewarming gift in your bag: a little fern! Click Decorate."
                         : "Now let’s find a spot for your first decoration. Click Decorate, pick a piece and set it down where you like.";
                     task = "Click Decorate";
@@ -216,7 +244,16 @@ namespace SidneyHarbor.Game
                     if (!board) { Show(Step.LeaveHome, cheer); return; }
                     s.SetFlag("summer_tip_chores");          // (her tip about the board, after the tour, has been given here)
                     target = board; label = "Chore board"; pose = SidSummer.Pose.Notepad;
-                    line = "Before we go: that cork board on the wall is your chore board. A few small jobs show up on it every day, and each one is a quick little game. Want to take a look?";
+                    ShowRoomOf(board);
+                    if (boardOnce)
+                    {
+                        line = "Every chore you finish pays coins, and the board has new ones each day. Open it again, or shall we head out?";
+                        task = "Open the chore board again, or continue the tour";
+                        Offer("Open the board again", Select);
+                        Offer("Continue the tour", () => Show(Step.LeaveHome), false);
+                        break;
+                    }
+                    line = "Before we go: that cork board on the wall is your chore board. A few small jobs show up on it every day; each one is a quick little game that pays coins. Want to take a look?";
                     task = "Explore the chore board, or continue the tour";
                     Offer("Explore the chore board", Select);
                     Offer("Continue the tour", () => Show(Step.LeaveHome), false);
@@ -332,7 +369,7 @@ namespace SidneyHarbor.Game
                     break;
                 case Step.Fished:
                     chapter = "The waterfront"; pose = caught != null ? SidSummer.Pose.Clap : SidSummer.Pose.Present; sticky = true;
-                    line = (caught != null ? "You caught a " + SidCatalog.Name(caught) + "! It’s in your bag. " : "No catch this time? The fish will still be here. ") +
+                    line = (caught != null ? "You caught a " + SidCatalog.Name(caught) + "! That’s " + SidFishArt.Coins(caught) + " coins for you. " : "No catch this time? The fish will still be here. ") +
                         "To fish on your own, press I outdoors, pick Fishing rod, then press E by the water.";
                     task = "Fish again, or continue the tour";
                     Offer("Continue the tour", () => Show(Step.Town));
@@ -422,39 +459,63 @@ namespace SidneyHarbor.Game
             routeMine = false;
         }
 
-        /// <summary>A seat in the room the player came into: the armchair or the sofa before a dining chair.</summary>
+        /// <summary>A seat in the home, the room the player came into first: the armchair or the sofa before a dining chair,
+        /// and the edge of the bed when that is all there is (SH-068: a new home has no other furniture).</summary>
         SidInteractable FindSeat()
         {
             var ctx = house.ctx; int room = ctx.layout.rooms.Count > 0 ? SidHomeRooms.Current(ctx) : -1;
-            bool InRoom(SidInteractable it)
-            {
-                if (room < 0) return true;
-                var l = ctx.ToLocal(it.transform.position);
-                return ctx.layout.rooms[room].Contains(new Vector2(l.x, l.z));
-            }
             return SidInteractable.All.Where(it => it && it.kind == SidKind.Seat && it.id == "home_seat" && it.isActiveAndEnabled && !it.occupied && it.Available &&
-                    it.GetComponentInParent<SidFurniture>() is SidFurniture f && f.home == ctx && InRoom(it))
-                .OrderBy(it => SeatName(it) == "chair" ? 1 : 0)
+                    it.GetComponentInParent<SidFurniture>() is SidFurniture f && f.home == ctx)
+                .OrderBy(it => room < 0 || RoomOf(it.transform.position) == room ? 0 : 1)
+                .ThenBy(it => SeatName(it) == "chair" ? 2 : SeatName(it) == "bed" ? 1 : 0)
                 .ThenBy(it => (it.transform.position - SidPlayer.I.transform.position).sqrMagnitude).FirstOrDefault();
         }
 
-        /// <summary>The chore board, when it hangs in the room on screen.</summary>
+        /// <summary>The chore board, the one in the room on screen first (it may hang in another room).</summary>
         SidInteractable FindBoard()
         {
             var ctx = house.ctx; int room = ctx.layout.rooms.Count > 0 ? SidHomeRooms.Current(ctx) : -1;
-            return SidInteractable.All.FirstOrDefault(it =>
+            return SidInteractable.All.Where(it => it && it.kind == SidKind.Chores && it.isActiveAndEnabled && ctx.Contains(it.transform.position, -.6f))
+                .OrderBy(it => room < 0 || RoomOf(it.transform.position, .5f) == room ? 0 : 1).FirstOrDefault();
+        }
+
+        /// <summary>The room of the home a point is in (walls count with <paramref name="grow"/>), or -1.</summary>
+        int RoomOf(Vector3 world, float grow = 0)
+        {
+            var ctx = house.ctx; var l = ctx.ToLocal(world);
+            for (int i = 0; i < ctx.layout.rooms.Count; i++)
             {
-                if (!it || it.kind != SidKind.Chores || !it.isActiveAndEnabled || !ctx.Contains(it.transform.position, -.6f)) return false;
-                if (room < 0) return true;
-                var l = ctx.ToLocal(it.transform.position);
-                var r = ctx.layout.rooms[room];
-                return new Rect(r.xMin - .5f, r.yMin - .5f, r.width + 1, r.height + 1).Contains(new Vector2(l.x, l.z));
-            });
+                var r = ctx.layout.rooms[i];
+                if (new Rect(r.xMin - grow, r.yMin - grow, r.width + grow * 2, r.height + grow * 2).Contains(new Vector2(l.x, l.z))) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>Takes the player to the room <paramref name="it"/> is in when that is not the one on screen (the home
+        /// view shows one room at a time).  Returns the room's name (lower case) when it moved, else null.</summary>
+        string ShowRoomOf(SidInteractable it)
+        {
+            var ctx = house.ctx;
+            if (!it || ctx.layout.rooms.Count < 2 || SidPlayer.I.IsSeated) return null;
+            int room = RoomOf(it.transform.position, .5f), here = SidHomeRooms.Current(ctx);
+            if (room < 0 || room == here) return null;
+            SidHomeRooms.Visit(ctx, room);
+            return SidHomeRooms.Current(ctx) == room ? SidHomeRooms.Name(ctx, room).ToLowerInvariant() : null;
+        }
+
+        /// <summary>"Sit again": up, and back down on the same seat.</summary>
+        void SitAgain()
+        {
+            var player = SidPlayer.I;
+            if (player.IsSeated) player.Stand();
+            seatedSeen = false; going = false;
+            sitAgainAt = Time.unscaledTime + .7f;          // (next to the seat it would sit again in the same frame)
         }
 
         static string SeatName(SidInteractable it)
         {
             var f = it ? it.GetComponentInParent<SidFurniture>() : null; string item = f ? f.item ?? "" : "";
+            if (it && it.GetComponentInParent<SidFurniture>() is SidFurniture bf && bf.transform.GetComponentsInChildren<SidInteractable>().Any(x => x.kind == SidKind.Bed)) return "bed";
             return item.Contains("sofa") || item.Contains("couch") ? "sofa" : item.Contains("armchair") ? "armchair" : item.Contains("bench") ? "bench" : "chair";
         }
 
@@ -598,6 +659,8 @@ namespace SidneyHarbor.Game
             switch (I.Current)
             {
                 case Step.LeaveHome: return it == I.house.plot.exitDoor;
+                // (any seat at home: sitting down again is part of this stop)
+                case Step.Sit: return it.kind == SidKind.Seat && it.id == "home_seat";
                 // (the whole store: its sections, anything else on the sales floor, and the way out for a player who has seen enough)
                 case Step.StoreMore: return it.kind == SidKind.DepartmentStore || SidRoom.Of(it.transform) == I.store.room;
                 case Step.Teller: return it.kind == SidKind.Bank && (it.id == "atm" || it.id == "teller");
@@ -767,18 +830,27 @@ namespace SidneyHarbor.Game
                     if (SidHousing.I.InsideHouse) Show(Step.Sit, "Come on in!");
                     break;
                 case Step.Sit:
-                    if (player.IsSeated) { Celebrate(); Show(Step.Decorate, "There you go!"); }
-                    else if (!seat || !seat.isActiveAndEnabled) Show(Step.Decorate);
+                    // sitting down (each time) stays on this stop: sit again, or carry on when ready
+                    if (player.IsSeated && !seatedSeen)
+                    {
+                        seatedSeen = true; Celebrate();
+                        bool first = !satOnce; satOnce = true;
+                        Show(Step.Sit, first ? "There you go!" : "Back in your seat!");
+                    }
+                    else if (!player.IsSeated) seatedSeen = false;
+                    if (sitAgainAt > 0 && Time.unscaledTime >= sitAgainAt) { sitAgainAt = 0; if (!player.IsSeated) Select(); }
+                    if (Current == Step.Sit && !satOnce && (!seat || !seat.isActiveAndEnabled)) Show(Step.Decorate);
                     break;
                 case Step.Decorate:
                     if (opened && !SidDecor.Active)
                     {
                         if (placed) Celebrate();
-                        Show(Step.Chores, placed ? "That looks good there!" : null);
+                        decoratedOnce = true;
+                        Show(Step.Decorate, placed ? "That looks good there!" : null);
                     }
                     break;
                 case Step.Chores:
-                    if (opened && !SidChoreBoard.IsOpen) Show(Step.LeaveHome, "Now you know where your chores live!");
+                    if (opened && !SidChoreBoard.IsOpen) { boardOnce = true; Show(Step.Chores, "Now you know where your chores live!"); }
                     break;
                 case Step.LeaveHome:
                     if (!player.InInterior) Show(Step.Car);
@@ -940,9 +1012,9 @@ namespace SidneyHarbor.Game
             switch (fishing.Stage)
             {
                 case 0: return (0, "Hold", SidDesign.Tertiary, "Hold the mouse button to fill the bar, then let go to cast.", null);
-                case 1: return (1, "Wait", SidDesign.Error, "Wait for the bobber to dip. Don’t click yet!", null);
+                case 1: return (1, "Wait", SidDesign.Error, "A fish is swimming up to your bait. Wait for the bobber to go under!", null);
                 case 2: return (2, "Click!", SidDesign.Success, "A bite! Click now!", null);
-                default: return (3, "Reel", SidDesign.Primary, "Move your cursor over the bar: the green zone follows it. Keep the fish inside!", null);
+                default: return (3, "Reel", SidDesign.Primary, "Hold the mouse button to reel it in. Letting go only pauses!", null);
             }
         }
 

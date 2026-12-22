@@ -361,6 +361,8 @@ namespace SidneyHarbor.Game
             var tex = Resources.Load<Texture2D>("Icons/" + id);
             if (!tex) tex = SidDeptItems.Preview(id);          // department store items: their shop picture
             if (!tex) tex = SidHomeGarden.Icon(id);            // a garden's planters: a picture rendered from the model
+            if (!tex) tex = SidFishArt.Icon(id);               // the pier's fish and crab: each species' own model (SH-070)
+            if (!tex) tex = SidHomeEssentials.Icon(id);        // the classic TV every home has (SH-068)
             if (tex) s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
             else s = DrawIcon(SidCatalog.Get(id));
             iconCache[id] = s;

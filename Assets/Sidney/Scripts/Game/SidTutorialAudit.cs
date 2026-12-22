@@ -57,6 +57,9 @@ namespace SidneyHarbor.Game
             yield return null;
         }
 
+        /// <summary>A button Summer shows now (her stop's buttons wait for her word of praise to finish).</summary>
+        static bool Shown(Button b) => b && b.isActiveAndEnabled && b.interactable;
+
         void Press(Button b, string label)
         {
             bool ok = b && b.isActiveAndEnabled && b.interactable;
@@ -216,9 +219,20 @@ namespace SidneyHarbor.Game
             Check(!SidLocationHud.I.ExitButton.interactable && SidLocationHud.I.Actions.All(a => !a.button.interactable), "No Decorate or Exit before their turn");
             yield return Continue("Sitting down");
             Press(tour.TargetButton, "Click the highlighted seat");
-            yield return At(SidTutorial.Step.Decorate, 30);
+            // SH-068: sitting down stays on this stop, so it can be done again before moving on
+            yield return Until(() => SidPlayer.I.IsSeated && Shown(tour.Choice(0)) && Shown(tour.Choice(1)), 30);
+            Check(Step == SidTutorial.Step.Sit && SidPlayer.I.IsSeated && tour.Choice(0) && tour.Choice(1) && tour.TaskLine.StartsWith("Sit again"),
+                "Seated, and the stop waits: Sit again or Continue the tour · " + tour.TaskLine);
+            yield return Shot("sat");
+            Press(tour.Choice(0), "Sit again");
+            yield return Until(() => !SidPlayer.I.IsSeated, 3);
+            bool roseUp = !SidPlayer.I.IsSeated;
+            yield return Until(() => SidPlayer.I.IsSeated && Step == SidTutorial.Step.Sit && Shown(tour.Choice(1)), 20);
+            Check(roseUp && SidPlayer.I.IsSeated && Step == SidTutorial.Step.Sit, "Stood up and sat down again, still on this stop");
+            Press(tour.Choice(1), "Continue the tour");
+            yield return At(SidTutorial.Step.Decorate, 10);
             if (finished) yield break;
-            Check(SidPlayer.I.IsSeated && !SidChoreBoard.IsOpen, "Sitting down, and straight on to the first decoration");
+            Check(!SidChoreBoard.IsOpen, "On to the first decoration");
 
             // ---- the housewarming gift
             Check(s.Flag(SidTutorial.GiftFlag) && s.Count(SidTutorial.GiftItem) == 1, "A free " + SidCatalog.Name(SidTutorial.GiftItem) + " is in the bag");
@@ -278,6 +292,17 @@ namespace SidneyHarbor.Game
                 "Gift placed for free · " + tour.TaskLine);
             yield return Shot("decor-placed", .2f);
             Press(tray.DoneButton ? tray.DoneButton.GetComponent<Button>() : null, "Done decorating");
+            // SH-068: decorating again before moving on
+            yield return Until(() => !SidDecor.Active && Shown(tour.Choice(0)) && Shown(tour.Choice(1)), 8);
+            Check(Step == SidTutorial.Step.Decorate && tour.TaskLine.StartsWith("Decorate again"), "Done decorating waits: Decorate again or Continue the tour · " + tour.TaskLine);
+            yield return Shot("decorate-again");
+            Press(tour.Choice(0), "Decorate again");
+            yield return Until(() => SidDecor.Active && SidDecor.Ui != null, 3);
+            yield return new WaitForSecondsRealtime(.4f);
+            Check(SidDecor.Active && Step == SidTutorial.Step.Decorate, "Decorating a second time");
+            if (SidDecor.Ui != null) Press(SidDecor.Ui.DoneButton ? SidDecor.Ui.DoneButton.GetComponent<Button>() : null, "Done again");
+            yield return Until(() => !SidDecor.Active && Shown(tour.Choice(1)), 8);
+            Press(tour.Choice(1), "Continue the tour");
 
             // ---- the chore board, before leaving: explore it now, or carry on
             yield return At(SidTutorial.Step.Chores);
@@ -292,6 +317,10 @@ namespace SidneyHarbor.Game
             Check(SidChoreBoard.IsOpen && tour.TaskLine == "", "The chore board opens, with nothing of the tour over it");
             yield return Shot("chore-board", .8f);
             if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
+            // SH-068: the board can be opened again before moving on
+            yield return Until(() => tour.TaskLine.StartsWith("Open the chore board again") && Shown(tour.Choice(1)), 8);
+            Check(Step == SidTutorial.Step.Chores && tour.Choice(0) && tour.Choice(1), "Closing the board waits: Open it again or Continue the tour · " + tour.TaskLine);
+            Press(tour.Choice(1), "Continue the tour");
             yield return At(SidTutorial.Step.LeaveHome);
             if (finished) yield break;
             yield return Says("Exit house", "Leaving home: Exit house");
@@ -487,7 +516,7 @@ namespace SidneyHarbor.Game
             Progress("Waterfront 6/7");
 
             // ---- a first catch: the coach's four lamps, one instruction at a time
-            int fishBefore = s.fishCaught;
+            int fishBefore = s.fishCaught, coinsBefore = s.coins; string caughtId = null;
             Press(tour.Choice(0), "Try fishing");
             yield return Until(() => SidFishing.Current, 20);
             Check(SidFishing.Current && Step == SidTutorial.Step.Fish && SidGame.I.Mode == SidGame.GameMode.Minigame, "Fishing starts at the wharf with Summer’s rod");
@@ -507,32 +536,32 @@ namespace SidneyHarbor.Game
                 Check(tour.TaskLine.StartsWith("Step 3") && tour.CoachLamp == 2, "Fishing: lamp 3, “" + tour.TaskLine + "”");
                 yield return Shot("fishing-bite", .1f);
                 // (the bite waits: there is time to read the sign and click)
-                yield return new WaitForSecondsRealtime(6.5f);
-                Check(SidFishing.Current && SidFishing.Current.Stage == 2, "The bite lasts: still there after six and a half seconds");
+                yield return new WaitForSecondsRealtime(SidFishing.BiteWindow - 1.5f);
+                Check(SidFishing.Current && SidFishing.Current.Stage == 2, "The bite lasts: still there after " + (SidFishing.BiteWindow - 1.5f).ToString("0.#") + " seconds");
                 if (!SidFishing.Current || SidFishing.Current.Stage != 2) { Finish(); yield break; }
                 SidFishing.Current.TestStep();
                 yield return null; yield return null;
                 Check(tour.TaskLine.StartsWith("Step 4") && tour.CoachLamp == 3, "Fishing: lamp 4, “" + tour.TaskLine + "”");
                 yield return Shot("fishing-reel", .2f);
-                // the cursor over the bar steers the green zone: no button held, no timing
-                int onFish = 0, frames = 0; float steerEnd = Time.realtimeSinceStartup + 1.4f;
-                while (Time.realtimeSinceStartup < steerEnd && SidFishing.Current && SidFishing.Current.Stage == 3)
-                {
-                    SidFishing.TestPointer = SidFishing.Current.FishOnScreen;
-                    yield return null;
-                    if (++frames > 20 && SidFishing.Current && SidFishing.Current.FishInZone) onFish++;
-                }
-                SidFishing.TestPointer = null;
-                Check(onFish > 10 && onFish >= (frames - 20) * .8f, "Reeling: the green zone follows the cursor over the bar (on the fish " + onFish + " of " + (frames - 20) + " frames)");
-                if (!SidFishing.Current || SidFishing.Current.Stage != 3) { Check(false, "Still reeling after steering"); Finish(); yield break; }
+                // holding the button reels it in; letting go only pauses (nothing is lost)
+                float before = SidFishing.Current.ReelProgress;
+                SidFishing.TestHold = true; yield return new WaitForSecondsRealtime(1.1f); SidFishing.TestHold = false;
+                float held = SidFishing.Current ? SidFishing.Current.ReelProgress : 0;
+                yield return new WaitForSecondsRealtime(.6f);
+                float paused = SidFishing.Current ? SidFishing.Current.ReelProgress : 0;
+                Check(held > before + .2f && paused >= held - .001f, "Reeling: holding the button brings it in (" + before.ToString("0.00") + " to " + held.ToString("0.00") + ") and letting go only pauses (" + paused.ToString("0.00") + ")");
+                if (!SidFishing.Current || SidFishing.Current.Stage != 3) { Check(false, "Still reeling after holding"); Finish(); yield break; }
                 SidFishing.Current.TestStep();
                 yield return null; yield return null;
-                Check(s.fishCaught == fishBefore + 1 && tour.CoachLamp == 4, "The fish goes in the bag and all four lamps are green · " + tour.TaskLine);
+                caughtId = SidFishing.Current ? SidFishing.Current.LastCatch : null;
+                Check(caughtId != null && tour.CoachLamp == 4, "The fish is landed and all four lamps are green · " + tour.TaskLine);
                 yield return Shot("fishing-caught", .2f);
             }
             yield return At(SidTutorial.Step.Fished, 8);
             if (finished) yield break;
             Check(!SidFishing.Current && SidGame.I.Mode == SidGame.GameMode.Play, "The game ends by itself after the first catch");
+            Check(caughtId != null && s.fishCaught == fishBefore + 1 && s.coins == coinsBefore + SidFishArt.Coins(caughtId) && s.Count(caughtId) == 0,
+                "The catch is paid in coins once (" + (s.coins - coinsBefore) + " for a " + caughtId + "), not put in the bag");
             yield return Says("You caught a", "After the catch: how to fish on your own");
             yield return Shot("fished");
             Check(tour.Choice(0) && tour.Choice(1), "Continue the tour and Fish again");
@@ -829,8 +858,9 @@ namespace SidneyHarbor.Game
             Check(chore != null && SidPhoneScreen.TestClickChore(chore.id), "A click on a chore starts the trip home" + (chore != null ? " (" + chore.title + ")" : ""));
             yield return Until(() => SidChoreBoard.IsOpen && !SidChoreBoardSpot.Fetching, 30);
             yield return new WaitForSecondsRealtime(.6f);
-            Check(SidHousing.I.InsideHouse && SidChoreBoard.IsOpen && chore != null && SidChoreBoard.Current.IntroOf == chore.id && !SidTownOverview.Active,
-                "At home, at the chore board, with the chosen chore ready to start" + (SidChoreBoard.IsOpen ? " (" + SidChoreBoard.Current.IntroOf + ")" : ""));
+            // (SH-068: a chore picked from the list starts straight away)
+            Check(SidHousing.I.InsideHouse && SidChoreBoard.IsOpen && chore != null && SidChoreBoard.Current.InGame && SidChoreBoard.Current.Game?.Entry?.id == chore.id && !SidTownOverview.Active,
+                "At home, at the chore board, with the chosen chore started" + (SidChoreBoard.IsOpen ? " (" + SidChoreBoard.Current.Game?.Entry?.id + ")" : ""));
             yield return Shot("chore-chosen", .4f);
             if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
             yield return null;
