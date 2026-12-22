@@ -32,6 +32,8 @@ namespace SidneyHarbor.Game
             public string[] shows;
             /// <summary>The blue location pins stay in view (Summer points them out).</summary>
             public bool pins;
+            /// <summary>Town view's red "Your house" pin stays in view (the other Town view pins are put away).</summary>
+            public bool home;
         }
 
         /// <summary>The published tutorial (sidney-harbour-tutorial, 18 slides): titles and Summer's words, word for word.
@@ -60,7 +62,7 @@ namespace SidneyHarbor.Game
             new Slide { title = "Work a barista shift", pose = SidSummer.Pose.Present, pop = Pop.Wall, speech = new[] {
                 "Choose **Work as a Barista** at the café counter to earn coins. You’ll read the customer’s order, follow the **Recipes** steps, and serve it at **Pick-up**.",
                 "For this coffee, you’d start with a clean mug, brew a shot, and top it up with hot water. One cup for Mateo, coming right up!" } },
-            new Slide { title = "Find your way home", pose = SidSummer.Pose.Point, speech = new[] {
+            new Slide { title = "Find your way home", pose = SidSummer.Pose.Point, home = true, speech = new[] {
                 "Time to see your new place! Open **Town view** and look for the red house pin labelled **Your house**. In the game, selecting it takes you straight to your front steps." } },
             new Slide { title = "Welcome to your doorstep", pose = SidSummer.Pose.Clap, speech = new[] {
                 "And here we are, right outside your place! When you’re playing, move up to the front door and click it to go inside. I’ll show you the living room next." } },

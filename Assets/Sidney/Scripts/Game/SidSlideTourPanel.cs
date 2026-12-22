@@ -330,6 +330,7 @@ namespace SidneyHarbor.Game
                 if (SidHUD.I)
                     foreach (Transform c in SidHUD.I.transform)
                         if (!HudKeeps.Contains(c.name)) Sort(c.gameObject, shows);
+                if (index >= 0 && index < Count && Slides[index].home) KeepHomePin();
                 if (SidLocationHud.I && SidLocationHud.I.Root) Sort(SidLocationHud.I.Root.gameObject, shows);
                 foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 {
@@ -362,6 +363,30 @@ namespace SidneyHarbor.Game
             }
             foreach (var e in putAwayElements.Keys)
                 if (e != null && e.style.visibility != Visibility.Hidden) e.style.visibility = Visibility.Hidden;
+        }
+
+        /// <summary>Town view's "Your house" pin stays (with what holds it); the other pins beside it are put away.</summary>
+        void KeepHomePin()
+        {
+            var home = SidTownOverview.HomeBadge; var hud = SidHUD.I ? SidHUD.I.transform : null;
+            if (!home || !hud || !home.IsChildOf(hud)) return;
+            for (Transform at = home; at && at != hud; at = at.parent)
+            {
+                showing.Add(at.gameObject);
+                var up = at.parent; if (!up || up == hud) break;
+                foreach (Transform other in up) if (other != at && !HudKeeps.Contains(other.name)) PutAway(other.gameObject);
+            }
+            foreach (var s in home.GetComponentsInChildren<Selectable>(true)) showing.Add(s.gameObject);
+        }
+
+        /// <summary>For the audit: Town view's "Your house" pin can be seen.</summary>
+        internal static bool HomePinSeen()
+        {
+            var home = SidTownOverview.HomeBadge;
+            if (!home || !home.gameObject.activeInHierarchy) return false;
+            float alpha = 1;
+            foreach (var g in home.GetComponentsInParent<CanvasGroup>()) { alpha *= g.alpha; if (g.ignoreParentGroups) break; }
+            return alpha > .5f;
         }
 
         void PutAway(GameObject go)

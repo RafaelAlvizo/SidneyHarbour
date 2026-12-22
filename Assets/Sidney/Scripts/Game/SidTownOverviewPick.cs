@@ -467,6 +467,16 @@ namespace SidneyHarbor.Game
         /// <summary>How much bigger the player's own house pin is drawn (1: as usual).  The tutorial's "Find your way home"
         /// slide makes it big, with a pulsing gold ring and its name under it, so it is the first thing seen.</summary>
         internal static float HomeBoost = 1f;
+        /// <summary>The Town view's "Your house" pin, while it is drawn (null otherwise).</summary>
+        internal static RectTransform HomeBadge
+        {
+            get
+            {
+                if (!I) return null;
+                foreach (var entry in I.locations) if (entry.place.kind == PickKind.YourHome && entry.badge) return entry.badge;
+                return null;
+            }
+        }
         static readonly Color SpotlightGold = SidUI.Hex("#F2B33D");
 
         static void Spotlight(RectTransform badge)

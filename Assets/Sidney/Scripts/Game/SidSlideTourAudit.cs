@@ -84,6 +84,7 @@ namespace SidneyHarbor.Game
                 var missing = SidSlideTour.MissingNamed();
                 Check(missing.Count == 0, n + ": the buttons Summer names show (" + string.Join(", ", SidSlideTour.Slides[i].shows) + ")" + (missing.Count > 0 ? ": missing " + string.Join(", ", missing) : ""));
             }
+            if (SidSlideTour.Slides[i].home) Check(SidSlideTour.HomePinSeen(), n + ": the red Your house pin shows");
             Check(SidSlideTour.Slides[i].pins ? !SidSlideTour.HidesPins && SidSlideTour.PinsSeen() : SidSlideTour.HidesPins && !SidSlideTour.PinsSeen(),
                 n + (SidSlideTour.Slides[i].pins ? ": the blue markers show" : ": no blue markers"));
             if (SidSlideTour.Slides[i].pop == SidSlideTour.Pop.Wall)
