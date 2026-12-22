@@ -1254,7 +1254,8 @@ namespace SidneyHarbor.Game
             {
                 // SH-068: a new house is unfurnished but for its bed and wardrobe (EnsureEssentials adds the TV)
                 if (p == null || p.spotOnly || SidCatalog.Get(p.item) == null || SidPlotInterior.Kind(p.interior) != kind) continue;
-                if (string.IsNullOrEmpty(SidHomeEssentials.Role(p.item))) continue;
+                // (but the tutorial's visit, never saved, shows the starter home furnished: Summer tours its kitchen and bedroom)
+                if (string.IsNullOrEmpty(SidHomeEssentials.Role(p.item)) && !SidSlideTour.Busy) continue;
                 var pl = new SidPlaced
                 {
                     uid = Guid.NewGuid().ToString("N"), item = p.item, local = true, lx = p.x, ly = p.y, lz = p.z, lyaw = p.yaw,
