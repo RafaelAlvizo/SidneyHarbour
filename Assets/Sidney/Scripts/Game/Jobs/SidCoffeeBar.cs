@@ -264,6 +264,20 @@ namespace SidneyHarbor.Game
             return b;
         }
 
+        /// <summary>The tutorial's look behind the counter (SidSlideTour): the bar as a shift sees it (the coffee machine,
+        /// the pastries, Recipes and Pick-up), but no shift, no customers and no coins (nothing on it answers: the tutorial holds the clicks).</summary>
+        internal static SidCoffeeBar Preview()
+        {
+            if (Current || Active || !SidGame.I) return null;
+            var b = new GameObject("Coffee bar (tutorial)").AddComponent<SidCoffeeBar>();
+            b.preview = true;
+            b.Show();
+            return b;
+        }
+        /// <summary>Put the tutorial's preview away (a real shift's bar is left alone).</summary>
+        internal static void EndPreview() { var b = Current; if (b && b.preview) b.Shutdown(); }
+        bool preview;
+
         void Show()
         {
             SidGame.I.SetMode(SidGame.GameMode.Minigame);
@@ -281,7 +295,7 @@ namespace SidneyHarbor.Game
             running = true;
             Waiting();
             var s = SidSave.State;
-            if (s != null && !s.Flag("coffeebar_intro")) ShowMenuCard(true);
+            if (!preview && s != null && !s.Flag("coffeebar_intro")) ShowMenuCard(true);
         }
 
         // ================================================================== the frame: top bar and hint line
@@ -1454,7 +1468,7 @@ namespace SidneyHarbor.Game
         // ================================================================== every frame
         void Update()
         {
-            if (!running) return;
+            if (!running || preview) return;
             var cash = SidJobCashier.I;
             // the shift ended (walked off, ended from the phone, another player took the till): the bar closes
             if (!cash || SidJobs.Current != SidJob.Cashier || cash.CurrentVenue == null || cash.CurrentVenue.id != SidCoffeeShop.StoreId) { Shutdown(); return; }

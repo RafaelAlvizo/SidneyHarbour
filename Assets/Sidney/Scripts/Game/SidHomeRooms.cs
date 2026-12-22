@@ -67,7 +67,8 @@ namespace SidneyHarbor.Game
             SidWindows.Track(root);
         }
 
-        static void Visit(SidHomeContext h, int index)
+        /// <summary>Into room <paramref name="index"/> of the house (the Rooms list; the tutorial's slides).</summary>
+        internal static void Visit(SidHomeContext h, int index)
         {
             if (SidRoom.Current != h.room || SidGame.I.Mode != SidGame.GameMode.Play) return;
             if (Current(h) == index) return;

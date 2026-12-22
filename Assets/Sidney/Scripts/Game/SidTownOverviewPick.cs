@@ -107,6 +107,7 @@ namespace SidneyHarbor.Game
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(markers, screen, null, out var at);
                 badge.anchoredPosition = at;
                 badge.localScale = Vector3.one * Mathf.Lerp(1f, 0.64f, Mathf.InverseLerp(65f, 280f, screen.z));
+                if (entry.place.kind == PickKind.YourHome) Spotlight(badge);
             }
         }
 
@@ -460,6 +461,59 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(0.15f);
             yield return Uncover();
             busy = false;
+        }
+
+        // ---------------------------------------------------------------- the tutorial (SidSlideTour)
+        /// <summary>How much bigger the player's own house pin is drawn (1: as usual).  The tutorial's "Find your way home"
+        /// slide makes it big, with a pulsing gold ring and its name under it, so it is the first thing seen.</summary>
+        internal static float HomeBoost = 1f;
+        static readonly Color SpotlightGold = SidUI.Hex("#F2B33D");
+
+        static void Spotlight(RectTransform badge)
+        {
+            var tag = badge.Find("Your house tag"); var ring = badge.Find("Your house ring");
+            bool on = HomeBoost > 1.01f;
+            if (tag) tag.gameObject.SetActive(on);
+            if (ring) ring.gameObject.SetActive(on);
+            if (!on) return;
+            float pulse = Mathf.Sin(Time.unscaledTime * 3.2f) * .5f + .5f;
+            badge.localScale *= HomeBoost * (1 + .05f * pulse);
+            badge.SetAsLastSibling();
+            float size = badge.sizeDelta.x;
+            if (!ring)
+            {
+                var r = SidUI.Icon(badge, SidUI.Ring, SpotlightGold, size);
+                r.name = "Your house ring"; ring = r.transform;
+            }
+            float grow = 1.25f + .55f * (Time.unscaledTime * .9f % 1f);
+            ((RectTransform)ring).At(new Vector2(.5f, .5f), Vector2.zero, Vector2.one * size * grow);
+            ring.GetComponent<Image>().color = new Color(SpotlightGold.r, SpotlightGold.g, SpotlightGold.b, Mathf.Clamp01(1.9f - grow));
+            if (!tag)
+            {
+                // (drawn at the size it is seen and scaled back down with the pin, so its letters stay sharp)
+                const float k = 3f;
+                var edge = SidUI.Panel(badge, SidDesign.Strokes, SidUI.Pill, "Your house tag");
+                var rt = edge.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(.5f, 0); rt.pivot = new Vector2(.5f, 1);
+                rt.anchoredPosition = new Vector2(0, -3); rt.sizeDelta = new Vector2(80, 22) * k; rt.localScale = Vector3.one / k;
+                edge.raycastTarget = false;
+                var face = SidUI.Panel(edge.transform, Color.white, SidUI.Pill, "Face");
+                face.rectTransform.Fill(1.5f * k); face.raycastTarget = false;
+                var label = SidDesign.Label(face.transform, "Your house", SidDesign.Type.SmallBodyBold, SidDesign.FontColor, TextAnchor.MiddleCenter, "Name");
+                label.fontSize = Mathf.RoundToInt(12 * k); label.lineSpacing = 1; label.rectTransform.Fill();
+            }
+        }
+
+        /// <summary>The tutorial: straight to the opening view (no rise), <paramref name="widen"/> times as far out.</summary>
+        internal static void Settle(float widen = 1f)
+        {
+            if (!Active) return;
+            TestLook(I.wantFocus, I.wantYaw, I.wantPitch, I.wantDist * widen);
+        }
+        /// <summary>The tutorial: look down at a spot from this far and this steep, facing as the opening view does.</summary>
+        internal static void LookAt(Vector3 at, float distance, float pitch)
+        {
+            if (Active) TestLook(at, I.wantYaw, pitch, distance);
         }
 
         // ---------------------------------------------------------------- tests (SidClickMoveAudit)

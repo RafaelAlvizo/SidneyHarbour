@@ -138,7 +138,7 @@ namespace SidneyHarbor.Game
             SidTitleScreen.Create(r, new SidTitleScreen.Actions
             {
                 singlePlayer = PlaySinglePlayer, multiplayer = PlayMultiplayer, settings = () => ShowSettings(null),
-                quit = QuitGame, tutorial = SidTutorial.StartFromTitle, account = AccountButton
+                quit = QuitGame, tutorial = SidSlideTour.StartFromTitle, account = AccountButton
             }, intro);
             // nobody plays without an account: until the gate is closed the login screen (UI Toolkit, full screen, with Back to the
             // title) is shown; the other account forms (Create account, Forgot password, nametag...) are the uGUI card over a shade

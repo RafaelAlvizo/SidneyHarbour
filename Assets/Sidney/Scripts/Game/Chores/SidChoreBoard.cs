@@ -373,7 +373,7 @@ namespace SidneyHarbor.Game
             // the board belongs to a home: if it went away (house moved, session ended), close
             if (!spot) { Shutdown(); return; }
             var es = EventSystem.current;
-            if (es && es.currentSelectedGameObject && !es.currentSelectedGameObject.GetComponent<InputField>()) es.SetSelectedGameObject(null);
+            if (es && es.currentSelectedGameObject && !es.currentSelectedGameObject.GetComponent<InputField>() && !SidSlideTour.Locked) es.SetSelectedGameObject(null);
 
             for (int i = 0; i < timers.Count; i++)
                 if (Time.unscaledTime >= timers[i].at)

@@ -733,7 +733,9 @@ namespace SidneyHarbor.Game
             string preferredPlot = personalVisit ? soloPlot : "";
             var preferred = personalVisit ? null : Type(SidSave.State.visitingHouseDesign);
             string design = preferred != null && OwnsDesign(preferred) ? preferred.id : soloType ?? Starter?.id;
-            if (personalVisit && SidSave.State.Flag(WelcomeChoice))
+            // (the tutorial only looks at the town: a new life gets the starter home for the visit, unsaved, and chooses its
+            // home when it really plays)
+            if (personalVisit && SidSave.State.Flag(WelcomeChoice) && !SidSlideTour.Busy)
             {
                 while (session && SidOnline.InSession && (SidTownLoading.Visible || SidTutorial.Active || SidWindows.HasOpen))
                     yield return null;
@@ -783,7 +785,7 @@ namespace SidneyHarbor.Game
                 ShowResident(plot, false);
                 var home = Spawn(own, false);
                 RestoreTown();
-                if (home != null && home.outside && !SidTutorial.Active)
+                if (home != null && home.outside && !SidTutorial.Active && !SidSlideTour.Locked)
                     SidGame.I.PlaceAt(new SidSpawn { pos = home.outside.position, yaw = plot.yaw + 180 });
                 SidVehicle.Player?.ParkAtHome();
                 SidGame.I.SaveNow(false);

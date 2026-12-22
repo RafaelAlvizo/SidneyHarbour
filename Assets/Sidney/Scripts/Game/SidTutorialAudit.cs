@@ -172,10 +172,10 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(2);
             Check(SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), "Play tutorial on title screen");
             var title = SidTitleScreen.Current;
-            Check(title != null && title.TextOf("tutorial") == "Play Walkthrough Tutorial" && title.Element("tutorial").ClassListContains("sh-button--wide") &&
+            Check(title != null && title.TextOf("tutorial") == "Play Tutorial" && title.Element("tutorial").ClassListContains("sh-button--wide") &&
                 Mathf.Abs(title.Element("tutorial").worldBound.width - title.Element("single-player").worldBound.width) < 1 &&
                 title.Element("tutorial").worldBound.y > title.Element("settings").worldBound.yMax,
-                "Play Walkthrough Tutorial is a button like Single Player, under Settings and Exit");
+                "Play Tutorial is a button like Single Player, under Settings and Exit");
             yield return Shot("title", .2f);
             foreach (SidSummer.Pose p in System.Enum.GetValues(typeof(SidSummer.Pose))) Check(SidSummer.Picture(p), "Summer’s picture: " + p);
             Check(SidSummer.Face && !Resources.Load<Texture2D>("Harbour/mayor1") && !Resources.Load<Texture2D>("Harbour/mayor2"), "Summer’s face is in; the mayor’s pictures are gone");

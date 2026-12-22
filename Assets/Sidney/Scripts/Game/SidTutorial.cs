@@ -37,7 +37,7 @@ namespace SidneyHarbor.Game
         internal const string Avenue = "Beacon Avenue", Wharf = "Beacon Wharf", StoreName = "Department Store";
         internal static bool TownAllowed => Active && I.Current >= Step.Town;
         /// <summary>Summer stands where the minimap is.  It comes back, with the way drawn on it, while the player walks a leg.</summary>
-        internal static bool HidesMinimap => Active && !(I.walkTo.HasValue && !I.expanded);
+        internal static bool HidesMinimap => SidSlideTour.Locked || Active && !(I.walkTo.HasValue && !I.expanded);
         static bool pending, skippedEarly;
         /// <summary>Skip was chosen on the character screen, before the town: the tour does not start.</summary>
         internal static bool SkippedEarly => skippedEarly;
@@ -118,7 +118,7 @@ namespace SidneyHarbor.Game
             bankDoor = SidTownOverview.DoorInto(SidStore.Get(SidBank.StoreId));
             if (house?.ctx == null || !house.door || !SidVehicle.Player || !bankDoor || !SidBank.I)
             {
-                SidHUD.I?.Toast("The tour needs a home, a car and an open bank. Try Play Walkthrough Tutorial on the title screen.", SidUI.Sea, 5);
+                SidHUD.I?.Toast("The tour needs a home, a car and an open bank. Play Tutorial on the title screen shows you around in the meantime.", SidUI.Sea, 5);
                 yield break;
             }
             FindPlaces();
@@ -1053,7 +1053,7 @@ namespace SidneyHarbor.Game
             if (Active)
             {
                 Leave();
-                SidHUD.I?.Toast("Tour skipped. Play Walkthrough Tutorial on the title screen starts it again.", SidUI.Sea, 4);
+                SidHUD.I?.Toast("Tour skipped. Play Tutorial on the title screen shows you around any time.", SidUI.Sea, 4);
                 return;
             }
             skippedEarly = true; pending = false; FromTitle = false;
