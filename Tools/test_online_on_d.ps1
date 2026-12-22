@@ -19,6 +19,8 @@ param(
     #        when the host gets out; then the visitor drives its own car with its lights on and the host sees them.
     # photo: the host takes photos in photo mode (and dances for one) while the visitor walks round it, then the visitor
     #        takes photos while the host walks: each side keeps seeing the other move, the session and clock carry on.
+    # fishing: host and visitor fish side by side at the pier (SH-070), each in their own session: each sees the other's rod,
+    #        catches and coins stay with whoever caught them, and the host finishing early leaves the visitor fishing.
     # overview: the camera view update (point and click, as players play): the host opens Town Overview and pans, turns and
     #        zooms over the town while the visitor walks round it, then the other way round: each side's character stands
     #        perfectly still (here and as the others see it), the session and clock carry on, Follow brings the camera back.
@@ -55,7 +57,7 @@ param(
     # mystery3: three players; the third leaves once the case is open, the host takes over its lead and the two finish it.
     # mysteryrejoin: the visitor's game is killed mid-case; the host keeps its place; it comes back with the same save and
     #        settings (the same player id) and the team finishes the case.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','overview','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','grace','boats','mystery','mystery3','mysteryrejoin')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','fishing','overview','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','grace','boats','mystery','mystery3','mysteryrejoin')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     # boats: how many copies play (3 or 4; four copies need a strong machine)
     [int]$BoatPlayers = 3,
@@ -116,7 +118,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'overview') { 'overviewhost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } elseif ($Scenario -like 'mystery*') { 'mysteryhost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'fishing') { 'fishhost' } elseif ($Scenario -eq 'overview') { 'overviewhost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } elseif ($Scenario -like 'mystery*') { 'mysteryhost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes' -or $Scenario -eq 'mystery3') { '2' } elseif ($Scenario -eq 'boats') { [string]($BoatPlayers - 1) } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -143,6 +145,8 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'lightguest'))
 } elseif ($Scenario -eq 'photo') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'photoguest'))
+} elseif ($Scenario -eq 'fishing') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'fishguest'))
 } elseif ($Scenario -eq 'overview') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'overviewguest'))
 } elseif ($Scenario -eq 'garden') {

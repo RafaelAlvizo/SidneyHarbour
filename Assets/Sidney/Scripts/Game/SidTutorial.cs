@@ -332,7 +332,7 @@ namespace SidneyHarbor.Game
                     break;
                 case Step.Fished:
                     chapter = "The waterfront"; pose = caught != null ? SidSummer.Pose.Clap : SidSummer.Pose.Present; sticky = true;
-                    line = (caught != null ? "You caught a " + SidCatalog.Name(caught) + "! It’s in your bag. " : "No catch this time? The fish will still be here. ") +
+                    line = (caught != null ? "You caught a " + SidCatalog.Name(caught) + "! That’s " + SidFishArt.Coins(caught) + " coins for you. " : "No catch this time? The fish will still be here. ") +
                         "To fish on your own, press I outdoors, pick Fishing rod, then press E by the water.";
                     task = "Fish again, or continue the tour";
                     Offer("Continue the tour", () => Show(Step.Town));
@@ -940,9 +940,9 @@ namespace SidneyHarbor.Game
             switch (fishing.Stage)
             {
                 case 0: return (0, "Hold", SidDesign.Tertiary, "Hold the mouse button to fill the bar, then let go to cast.", null);
-                case 1: return (1, "Wait", SidDesign.Error, "Wait for the bobber to dip. Don’t click yet!", null);
+                case 1: return (1, "Wait", SidDesign.Error, "A fish is swimming up to your bait. Wait for the bobber to go under!", null);
                 case 2: return (2, "Click!", SidDesign.Success, "A bite! Click now!", null);
-                default: return (3, "Reel", SidDesign.Primary, "Move your cursor over the bar: the green zone follows it. Keep the fish inside!", null);
+                default: return (3, "Reel", SidDesign.Primary, "Hold the mouse button to reel it in. Letting go only pauses!", null);
             }
         }
 
