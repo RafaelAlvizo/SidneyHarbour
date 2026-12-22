@@ -175,8 +175,8 @@ namespace SidneyHarbor.Game
     /// chore off and pays the chore's coins instead).</summary>
     public static class SidHomeTasks
     {
-        public const string Tea = "tea", Dishes = "dishes";
-        public static int Reward(string id) => id == Tea ? 10 : id == Dishes ? 15 : 0;
+        public const string Tea = "tea", Dishes = "dishes", Picnic = "picnic";
+        public static int Reward(string id) => id == Tea ? 10 : id == Dishes ? 15 : id == Picnic ? 12 : 0;
         static SidState S => SidSave.State;
 
         static void Ensure()

@@ -418,57 +418,13 @@ namespace SidneyHarbor.Game
             SidUI.Button(row, yes, () => { watch.onClose = null; CloseTop(); onYes(); }, SidUI.Style.Primary, 24, 220, 62);
         }
 
-        /// <summary>The stove's Cook (SH-068): packing a picnic, with what it needs and where to get it.  Tea has its own
-        /// "Make tea" prompt on the stove's kettle (<see cref="SidTea"/>) and the washing-up is done at the sink
-        /// (<see cref="SidDishes"/>), so neither is offered here.</summary>
+        /// <summary>The stove's Cook (SH-068): the picnic game (<see cref="SidPicnic"/>), which also says what is missing
+        /// and where to get it.  Tea has its own "Make tea" prompt on the stove's kettle (<see cref="SidTea"/>) and the
+        /// washing-up is done at the sink (<see cref="SidDishes"/>).</summary>
         public static void Kitchen()
         {
             if (SidHouseSecurity.Gate(SidHouseAction.Other, Kitchen)) return;
-            var s = SidSave.State;
-            var body = Open("Your stove", 900, 600, "Pack a picnic to take outside");
-            var row = SidUI.HStack(body, 24, 0, TextAnchor.MiddleCenter); row.Fill();
-            int bread = s.Count("bread"), veg = s.Count("lettuce") + s.Count("tomato");
-            bool canPicnic = bread > 0 && veg > 0;
-            KitchenCard(row, "Pack a picnic", canPicnic ? "Bread and a lettuce or tomato: ready to go." : "Needs a loaf of bread and a lettuce or a tomato.",
-                ChoreArt.Emoji("basket"), "Pack it", canPicnic, () => SidHouseSecurity.Run(SidHouseAction.Other, () =>
-                {
-                    s.Add("bread", -1); if (s.Count("lettuce") > 0) s.Add("lettuce", -1); else s.Add("tomato", -1);
-                    s.Add("picnic", 1); SidAudio.Play("gift", 0.6f); SidHUD.I.Toast("Picnic basket packed! It's in your bag.", SidUI.Sage); CloseTop();
-                }));
-            // what it takes, and where to find it
-            var card = SidUI.Panel(row, SidUI.Cream, SidUI.RoundLg, "Card Picnic needs");
-            ((RectTransform)card.transform).Size(440, 440);
-            var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(28, 28, 26, 24); v.spacing = 14; v.childAlignment = TextAnchor.UpperLeft;
-            v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
-            SidUI.Label(card.transform, "What you need", 30, SidUI.Title, SidUI.Ink, TextAnchor.MiddleLeft);
-            PicnicNeed(card.transform, "A loaf of bread", bread, "Morning Tide Coffee House or the Fresh Market, on Beacon Ave.");
-            PicnicNeed(card.transform, "A lettuce or a tomato", veg, "The Fresh Market, or grow them from seeds in your garden.");
-        }
-
-        static void PicnicNeed(Transform card, string what, int have, string where)
-        {
-            var l = SidUI.Label(card, (have > 0 ? "<color=#4FB38E>✓</color> " : "<color=#E2655A>•</color> ") + what + "  <color=#8C7B6B>(you have " + have + ")</color>", 24, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft);
-            l.supportRichText = true; l.name = "Need " + what;
-            var w = SidUI.Label(card, where, 21, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
-            ((RectTransform)w.transform).Size(0, 60);
-        }
-
-        static void KitchenCard(RectTransform row, string title, string line, Sprite pic, string button, bool can, Action go)
-        {
-            var card = SidUI.Panel(row, SidUI.Cream, SidUI.RoundLg, "Card " + title);
-            ((RectTransform)card.transform).Size(340, 440);
-            var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(24, 24, 22, 24); v.spacing = 12; v.childAlignment = TextAnchor.UpperCenter;
-            v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
-            var holder = SidUI.New("Picture", card.transform); holder.Size(0, 170);
-            var img = SidUI.Icon(holder, pic, can ? Color.white : new Color(1, 1, 1, 0.45f), 170); img.preserveAspect = true;
-            ((RectTransform)img.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170));
-            SidUI.Label(card.transform, title, 30, SidUI.Title, SidUI.Ink, TextAnchor.MiddleCenter);
-            var l = SidUI.Label(card.transform, line, 21, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperCenter);
-            ((RectTransform)l.transform).Size(0, 84);
-            var b = SidUI.Button(card.transform, button, go, can ? SidUI.Style.Primary : SidUI.Style.Secondary, 25, 0, 64);
-            b.interactable = can; b.name = "Button " + title;
+            SidPicnic.Open();
         }
 
         /// <summary>The closet: the character screen creation uses, opened on the worn character's colours (SidCustomizer).

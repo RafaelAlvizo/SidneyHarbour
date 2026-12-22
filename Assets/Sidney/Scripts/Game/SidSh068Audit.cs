@@ -234,16 +234,64 @@ namespace SidneyHarbor.Game
                 "the stove offers Cook and, on its kettle, Make tea (" + string.Join(", ", spots.Select(i => i.verb)) + ")");
             Check(SidCatalog.Shop("market").Any(i => i.id == "lettuce") && SidCatalog.Shop("market").Any(i => i.id == "tomato"), "the Fresh Market sells lettuce and tomatoes (for the picnic)");
 
-            // Cook: only the picnic (no tea, no washing-up)
-            SidWindows.Kitchen();
-            yield return null;
-            var kitchenButtons = SidUI.RootRT.GetComponentsInChildren<Button>().Select(b => b.name).ToList();
-            Check(kitchenButtons.Contains("Button Pack a picnic") && !kitchenButtons.Any(n => n.Contains("tea") || n.Contains("dishes")),
-                "Cook offers the picnic only: no tea, no washing-up");
-            Check(SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text.Contains("Fresh Market")), "and says where to get its bread and vegetables");
-            yield return Shot("07-stove-cook");
-            SidWindows.CloseTop();
+            // Cook: the picnic game (no tea, no washing-up). Without the ingredients it says what is missing and where to get it
+            foreach (var id in new[] { "bread", "lettuce", "tomato" }) s.Add(id, -s.Count(id));
+            var cookSpot = spots.FirstOrDefault(i => i.kind == SidKind.Kitchen);
+            if (cookSpot) Game.Interact(cookSpot); else SidWindows.Kitchen();
+            yield return null; yield return null;
+            var picnic = SidPicnic.Instance;
+            Check(picnic && picnic.MissingShown && SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text.Contains("Fresh Market")),
+                "Cook opens the picnic; with no bread or vegetables it says what's missing and where to get it");
+            Check(!SidUI.RootRT.GetComponentsInChildren<Button>().Any(b => b.name.Contains("tea") || b.name.Contains("dishes")), "no tea or washing-up under Cook");
+            yield return Shot("07-picnic-missing");
+            if (SidPicnic.Instance) SidPicnic.Instance.Quit();
             yield return Until(() => Playing, 5);
+
+            s.Add("bread", 1); s.Add("lettuce", 1);
+            int picnics = s.Count("picnic"), coinsBeforePicnic = s.coins;
+            if (cookSpot) Game.Interact(cookSpot); else SidWindows.Kitchen();
+            yield return null; yield return null;
+            picnic = SidPicnic.Instance;
+            Check(picnic && !picnic.MissingShown, "with a loaf and a lettuce the picnic starts");
+            if (picnic)
+            {
+                yield return Shot("07b-picnic-slice", 1.0f);
+                var seen = new List<SidPicnic.Step>();
+                for (int i = 0; i < 20 && picnic && picnic.Current != SidPicnic.Step.Done; i++)
+                {
+                    yield return Until(() => !picnic.Busy, 3);
+                    if (picnic.Current == SidPicnic.Step.Done) break;
+                    if (!seen.Contains(picnic.Current))
+                    {
+                        seen.Add(picnic.Current);
+                        if (picnic.Current == SidPicnic.Step.Fill) yield return Shot("07c-picnic-fill", 0.3f);
+                        if (picnic.Current == SidPicnic.Step.Wrap)
+                        {
+                            picnic.TestHold(true);
+                            yield return new WaitForSecondsRealtime(1.2f);
+                            Check(picnic.TestWrap > 0.15f, "holding the sandwich wraps it (" + picnic.TestWrap.ToString("F2") + ")");
+                            yield return Shot("07d-picnic-wrap", 0f);
+                            picnic.TestHold(false);
+                            yield return null;
+                            continue;
+                        }
+                        if (picnic.Current == SidPicnic.Step.Pack) yield return Shot("07e-picnic-pack", 0.3f);
+                        if (picnic.Current == SidPicnic.Step.Cover) yield return Shot("07f-picnic-cover", 0.3f);
+                    }
+                    picnic.TestStep();
+                    yield return null;
+                }
+                yield return Until(() => picnic && picnic.ResultShown, 4);
+                Check(seen.Count >= 5, "the steps: " + string.Join(" → ", seen));
+                Check(picnic && picnic.ResultShown && s.Count("picnic") == picnics + 1 && s.Count("bread") == 0 && s.Count("lettuce") == 0,
+                    "a picnic basket goes in the bag (the loaf and the lettuce are used)");
+                Check(picnic && picnic.Paid == SidHomeTasks.Reward(SidHomeTasks.Picnic) && s.coins == coinsBeforePicnic + picnic.Paid, "the first picnic of the day pays " + (picnic ? picnic.Paid : 0) + " coins");
+                yield return Shot("07g-picnic-done", 1.2f);
+                var lovely = SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.GetComponentInChildren<Text>()?.text == "Lovely!");
+                lovely?.onClick.Invoke();
+                yield return Until(() => Playing, 5);
+                Check(Playing, "Lovely! goes back to the kitchen");
+            }
 
             // tea: the coffee-bar style screen, every step as a careful player would
             int teas = s.Count("tea"), coinsBeforeTea = s.coins;
