@@ -582,7 +582,7 @@ namespace SidneyHarbor.Game
             // a window opened over this one covers it (SidWindows hides uGUI windows with a CanvasGroup, which a document does not have)
             bool covered = SidWindows.IsTracked(gameObject) && !SidWindows.IsTop(gameObject);
             root.style.display = covered ? DisplayStyle.None : DisplayStyle.Flex;
-            if (covered || Time.frameCount == openedFrame) return;          // (the E that opened a closet is not a tab key)
+            if (covered || Time.frameCount == openedFrame || SidSlideTour.Locked) return;          // (the tutorial only shows this screen)          // (the E that opened a closet is not a tab key)
             if (Input.GetKeyDown(KeyCode.Q)) { SidAudio.Click(); StepTab(-1); }
             else if (Input.GetKeyDown(KeyCode.E)) { SidAudio.Click(); StepTab(1); }
             float dt = Time.unscaledDeltaTime;

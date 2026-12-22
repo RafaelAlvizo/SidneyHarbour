@@ -69,7 +69,7 @@ namespace SidneyHarbor.Game
         internal static PanelSettings PanelSettingsForAudit => Settings();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { panelSettings = null; Current = null; }
+        static void ResetStatics() { panelSettings = null; Current = null; focusOnReturn = null; }
 
         // ------------------------------------------------------------ binding
         void OnEnable() { Current = this; bound = false; arcPlaced = false; wasLoading = false; TryBind(); }
@@ -112,7 +112,26 @@ namespace SidneyHarbor.Game
             BuildArc();
             Refresh();
             if (introPending) { introPending = false; Intro(); }
+            if (focusOnReturn != null)
+            {
+                // back from the tutorial: the button that opened it has the keyboard again (as the login screen focuses its
+                // first field), once the panel has laid out
+                // (a town that is still closing keeps the play buttons disabled for a moment: try until it can take focus)
+                string name = focusOnReturn; focusOnReturn = null;
+                float until = Time.unscaledTime + 4f; bool focused = false;
+                root.schedule.Execute(() =>
+                {
+                    var e = Element(name);
+                    if (e != null && e.enabledInHierarchy && e.resolvedStyle.display != DisplayStyle.None) { e.Focus(); focused = true; }
+                }).StartingIn(60).Every(100).Until(() => focused || !bound || Time.unscaledTime > until);
+            }
         }
+
+        static string focusOnReturn;
+        /// <summary>The next title screen to bind focuses this button (Skip or Finish Tutorial: Play Tutorial).</summary>
+        internal static void FocusOnReturn(string name) => focusOnReturn = name;
+        /// <summary>The name of the focused element on the title screen (the tutorial's audit).</summary>
+        internal string FocusedName => doc ? (doc.rootVisualElement?.panel?.focusController?.focusedElement as VisualElement)?.name : null;
 
         void Hook(Button b, Action act)
         {

@@ -155,7 +155,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I; var game = SidGame.I;
             var cam = SidCamera.I ? SidCamera.I.cam : null;
             if (!game || !game.Started || !pl || !cam || game.Mode != SidGame.GameMode.Play || !SidPov.Click ||
-                SidTutorial.Active || pl.InVehicle || pl.RidingIn || pl.Aboard || SidCamera.CinematicActive)
+                SidTutorial.Active || SidSlideTour.HidesPins || pl.InVehicle || pl.RidingIn || pl.Aboard || SidCamera.CinematicActive)
             {
                 Close();
                 if (home != null) refreshHome = true;

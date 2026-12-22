@@ -9,6 +9,8 @@ namespace SidneyHarbor.Game
     {
         internal static SidLocationHud I;
         RectTransform root, dock, bubble;
+        /// <summary>Everything this HUD draws (Summer's tutorial puts it away while her slides show).</summary>
+        internal RectTransform Root => root;
         CanvasGroup bubbleGroup;
         Image bubbleIcon; Text bubbleText; RectTransform bubbleBody;
         SidLocationView built;

@@ -228,7 +228,7 @@ namespace SidneyHarbor.Game
             FitMatch(panelSettings);
             if (!bound) TryBind();
             if (!bound) return;
-            if (Input.GetKeyDown(KeyCode.M) && !modalOpen && Time.frameCount != openedFrame && (!SidWindows.IsTracked(gameObject) || SidWindows.IsTop(gameObject)))
+            if (Input.GetKeyDown(KeyCode.M) && !SidSlideTour.Locked && !modalOpen && Time.frameCount != openedFrame && (!SidWindows.IsTracked(gameObject) || SidWindows.IsTop(gameObject)))
             {
                 if (phase == Phase.Closing) BeginOpen(); else RequestClose();
             }
