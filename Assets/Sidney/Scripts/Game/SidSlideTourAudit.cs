@@ -98,6 +98,8 @@ namespace SidneyHarbor.Game
                 var middle = new Vector2(Screen.width * .5f, Screen.height * .5f);
                 Check(!new Rect(c[0].x, c[0].y, c[2].x - c[0].x, c[2].y - c[0].y).Contains(middle) && (SidSlideTour.Slides[i].pop == SidSlideTour.Pop.Column || c[2].y < Screen.height * .62f),
                     n + ": the pop-up keeps clear of the middle of the screen");
+                if (i == 14)        // the Map: the pop-up stays low, under its locations and the red you-are-here pin
+                    Check(c[2].y < Screen.height * .45f, n + ": the pop-up sits at the bottom, clear of the Map's locations");
             }
             var pl = SidPlayer.I; var room = SidRoom.Current;
             switch (i)

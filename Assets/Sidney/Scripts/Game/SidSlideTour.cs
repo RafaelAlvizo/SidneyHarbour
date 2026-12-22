@@ -77,7 +77,7 @@ namespace SidneyHarbor.Game
                 "The kitchen has a stove, fridge, and dining table. Hover over the blue markers to see what you can use, like **Wash dishes** at the sink." } },
             new Slide { title = "Unwind in the bedroom", pose = SidSummer.Pose.Thumbs, shows = new[] { "Avatar" }, speech = new[] {
                 "That bed looks inviting! Click it and choose **Sleep** when you’re ready to rest. Use **Avatar** to change your outfit." } },
-            new Slide { title = "Find a destination on the map", pose = SidSummer.Pose.Point, pop = Pop.Column, speech = new[] {
+            new Slide { title = "Find a destination on the map", pose = SidSummer.Pose.Point, speech = new[] {
                 "The red pin on the **Sidney Harbour Map** shows where you are. Use **+** or **−** to zoom, or the location button to centre the map on yourself.",
                 "When you’re playing, choose a map icon or a name from either list to visit places like the Library or the Department Store." } },
             new Slide { title = "Meet your in-game phone", pose = SidSummer.Pose.Present, pop = Pop.BottomRight, speech = new[] {
