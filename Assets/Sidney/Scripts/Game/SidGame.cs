@@ -319,6 +319,7 @@ namespace SidneyHarbor.Game
                 else if (Input.GetKeyDown(KeyCode.K)) SidPhotoMode.Enter();      // (K again, Esc or Leave closes it: SidPhotoMode)
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M) && !SidPhone.Typing) SidPhone.Close();
+            else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.P) && SidPhoneScreen.PCloses) SidPhone.Close();      // (P puts it away too, as its card says)
             else if (inBed && Mode == GameMode.Cutscene && Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();     // chatting while you wait in bed
         }
 

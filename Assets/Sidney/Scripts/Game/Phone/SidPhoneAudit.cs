@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -78,13 +79,61 @@ namespace SidneyHarbor.Game
         static string State => SidPhoneScreen.State;
         static string Txt(string name) => SidPhoneScreen.TextOf(name) ?? "(none)";
 
-        IEnumerator Shot(string name)
+        /// <summary>A 1920 x 1080 picture of this document and, with <paramref name="town"/>, the game and its uGUI HUD behind it.  Batch
+        /// mode draws no screen (ScreenCapture never returns), so the camera and the panel each draw into a texture and the two are
+        /// laid over each other here, in linear light as the game does.</summary>
+        IEnumerator Shot(string name, bool town = false)
         {
             yield return Wait(0.2f);
-            yield return new WaitForEndOfFrame();
-            var tex = ScreenCapture.CaptureScreenshotAsTexture();
+            var stage = SidPhoneScreen.Stage;
+            var settings = stage != null && stage.panel is IRuntimePanel runtime ? runtime.panelSettings : null;
+            if (!settings || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { Info(name + ": no picture (the panel cannot be drawn here)"); yield break; }
+            const int W = 1920, H = 1080;
+            Color32[] back = null;
+            var cam = SidCamera.I ? SidCamera.I.cam : null;
+            if (town && cam)
+            {
+                var world = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+                var canvas = SidHUD.I ? SidHUD.I.GetComponentInParent<Canvas>() : null; if (canvas) canvas = canvas.rootCanvas;
+                var mode = canvas ? canvas.renderMode : RenderMode.ScreenSpaceOverlay; float far = cam.farClipPlane;
+                cam.targetTexture = world; cam.farClipPlane = 200;
+                if (canvas) { canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1; yield return null; Canvas.ForceUpdateCanvases(); yield return null; }
+                try { cam.Render(); back = Pixels(world); }
+                finally { cam.targetTexture = null; cam.farClipPlane = far; if (canvas) { canvas.renderMode = mode; canvas.worldCamera = null; } }
+                world.Release(); Destroy(world);
+            }
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+            bool clear = settings.clearColor; var ground = settings.colorClearValue;
+            settings.targetTexture = rt; settings.clearColor = true; settings.colorClearValue = back != null ? Color.clear : new Color(0.78f, 0.72f, 0.60f, 1);
+            yield return null; yield return null; yield return Wait(0.3f);
+            var px = Pixels(rt);
+            settings.targetTexture = null; settings.clearColor = clear; settings.colorClearValue = ground;
+            if (back != null)
+            {
+                var lin = new float[256]; for (int i = 0; i < 256; i++) lin[i] = Mathf.GammaToLinearSpace(i / 255f);
+                byte Over(byte top, byte under, float a) => (byte)Mathf.Clamp(Mathf.RoundToInt(255 * Mathf.LinearToGammaSpace(lin[top] + lin[under] * (1 - a))), 0, 255);
+                for (int i = 0; i < px.Length; i++)
+                {
+                    var p = px[i]; if (p.a == 255) continue;
+                    float a = p.a / 255f; var b = back[i];
+                    px[i] = a <= 0 ? b : new Color32(Over(p.r, b.r, a), Over(p.g, b.g, a), Over(p.b, b.b, a), 255);
+                }
+            }
+            for (int i = 0; i < px.Length; i++) px[i].a = 255;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false); tex.SetPixels32(px); tex.Apply();
             try { File.WriteAllBytes(Path.Combine(folder, name + ".png"), tex.EncodeToPNG()); } catch (Exception e) { Info("could not save " + name + ": " + e.Message); }
             Destroy(tex);
+            yield return null; yield return null;
+            rt.Release(); Destroy(rt);
+        }
+        static Color32[] Pixels(RenderTexture rt)
+        {
+            var keep = RenderTexture.active; RenderTexture.active = rt;
+            var t = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+            t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply();
+            RenderTexture.active = keep;
+            var px = t.GetPixels32(); Destroy(t);
+            return px;
         }
 
         float frameMs;
@@ -114,18 +163,27 @@ namespace SidneyHarbor.Game
             // ---- the new HUD
             var s = SidSave.State;
             Check(SidPhoneScreen.HudShowing && Shown("Clock"), "the HUD and the clock show in town");
-            Check(SidPhoneScreen.ButtonShowing && Shown("Phone toggle"), "the Phone button shows in town");
+            Check(SidPhoneScreen.ButtonShowing && Shown("Phone button") && Shown("Menu button"), "the Menu and Phone buttons show in town");
             Check(Txt("Clock text") == s.Clock.ToUpperInvariant(), "the clock says the time (" + Txt("Clock text") + ")");
-            Check(Txt("Quest text").Length > 0 ? Shown("Quest") : !Shown("Quest"), "the quest card says what to do, or steps away when there is nothing (" + Txt("Quest text") + ")");
-            var quest = R("Quest"); var clock = R("Clock"); var toggle = R("Phone toggle");
-            Info("quest card " + F(quest) + ", clock " + F(clock) + ", Phone button " + F(toggle));
-            Check(Inside(quest) && quest.xMin < Panel.center.x && quest.yMin < Panel.center.y, "the quest card sits top left");
+            Check(Shown("Quest") && Txt("Quest text").Length > 3 && Txt("Quest kind").EndsWith(":"), "the Quest button names what to do next (" + Txt("Quest kind") + " " + Txt("Quest text") + ")");
+            var quest = R("Quest"); var clock = R("Clock"); var toggle = R("Phone button"); var menu = R("Menu button");
+            // the design's places and sizes (1920 x 1080: 80 from the sides, 40 from the top and bottom, 82 square, 24 apart)
+            var full = Panel;
+            Check(Near(menu, 80, 40, 82, 82) && Near(quest, 186, 40, 82, 82), "Menu and Quest stand where the design has them (" + F(menu) + "; " + F(quest) + ")");
+            Check(Near(toggle, full.width - 162, full.height - 122, 82, 82), "and so does Phone (" + F(toggle) + ")");
+            Check(Mathf.Abs(clock.xMax - (full.width - 80)) < 1.5f && Mathf.Abs(clock.yMin - 40) < 1.5f && Mathf.Abs(clock.height - 60) < 1.5f, "and the clock (" + F(clock) + ")");
+            Check(SidPhoneScreen.TakesPointer("Quest") && SidPhoneScreen.TakesPointer("Menu button") && SidPhoneScreen.TakesPointer("Phone button"), "the pointer finds the three buttons");
+            Info("quest button " + F(quest) + ", clock " + F(clock) + ", Phone button " + F(toggle));
+            Check(Inside(quest) && quest.xMin < Panel.center.x && quest.yMin < Panel.center.y, "the Quest button sits top left");
             Check(Inside(clock) && clock.xMin > Panel.center.x && clock.yMin < Panel.center.y, "the clock sits top right");
             Check(Inside(toggle) && toggle.xMin > Panel.center.x && toggle.yMin > Panel.center.y, "the Phone button sits bottom right");
             var hud = SidHUD.I;
             Check(hud && hud.MinimapRect && hud.MinimapRect.gameObject.activeInHierarchy, "the minimap shows bottom left");
             Check(hud && hud.transform.Find("Clock") == null && hud.transform.Find("Coins") == null && hud.transform.Find("Goal") == null,
-                "the old clock, coins and goal card are gone");
+                "the old clock and goal card are gone, and no coin count is on the HUD");
+            var viewRect = hud && hud.viewButton ? (RectTransform)hud.viewButton.transform : null;
+            Check(!SidPov.Click || viewRect && viewRect.gameObject.activeInHierarchy && Mathf.Abs(viewRect.anchoredPosition.x + 186) < 1 && Mathf.Abs(viewRect.anchoredPosition.y - 40) < 1 && viewRect.sizeDelta == new Vector2(82, 82),
+                "Town View is the tile left of Phone" + (viewRect ? " (" + viewRect.anchoredPosition + " " + viewRect.sizeDelta + ")" : ""));
             // what the new HUD costs: the same frames with the whole surface switched off and on, three times over (the town is noisy)
             yield return Until(() => SidPhoneScreen.Animating == 0, 8);       // (a busy machine runs the springs in short steps)
             Check(SidPhoneScreen.Animating == 0, "at rest nothing on the HUD animates (" + SidPhoneScreen.Animating + ")");
@@ -142,30 +200,51 @@ namespace SidneyHarbor.Game
             Info("frame time with the HUD " + F(on) + " ms, without it " + F(off) + " ms (three rounds of 100 frames); managed heap " + ((GC.GetTotalMemory(false) - heap) / 1024) + " KB later");
             Check(on <= off * 1.08f + 1.5f, "the HUD costs next to nothing per frame");
             float hudMs = on;
-            yield return Shot("00-hud");
+            yield return Shot("00-hud", true);
+            SidPhoneScreen.TestHoverQuest(true); yield return Wait(0.8f);
+            float words = R("Quest pill").width;
+            Check(words > 200 && Inside(R("Quest pill")), "pointing at Quest unrolls what to do next (" + F(R("Quest pill")) + ")");
+            yield return Shot("00-hud-quest-hover", true);
+            SidPhoneScreen.TestHoverQuest(false); yield return Wait(0.6f);
+            Check(R("Quest pill").width < 47, "and it rolls up again (" + F(R("Quest pill").width) + ")");
+
+            // ---- Menu
+            SidPhoneScreen.TestClick("Menu button"); yield return Wait(0.8f);
+            Check(g.Mode == SidGame.GameMode.Paused && !SidPhoneScreen.HudShowing, "Menu opens the pause menu (" + g.Mode + ")");
+            SidWindows.Escape(); yield return Until(() => g.Mode == SidGame.GameMode.Play, 6); yield return Wait(0.8f);
+            Check(g.Mode == SidGame.GameMode.Play && SidPhoneScreen.HudShowing, "Esc returns from it and the HUD comes back");
+
+            yield return Quests(g);
 
             // ---- P opens the phone (SidGame calls SidPhone.Open())
             SidPhone.Open();
             yield return Rest();
             Check(State == "home" && g.Mode == SidGame.GameMode.Phone, "P opens the phone on its home screen (" + State + ", " + g.Mode + ")");
-            Check(!SidPhoneScreen.HudShowing && SidPhoneScreen.ButtonShowing, "the quest card and clock step aside; the button stays");
+            Check(!SidPhoneScreen.HudShowing && !SidPhoneScreen.ButtonShowing, "the whole HUD steps aside");
+            Check(SidPhoneScreen.PCloses, "P would close the phone again");
+            Check(Shown("Phone welcome") && Shown("Phone key tip") && Inside(R("Phone welcome")) && Inside(R("Phone key tip")), "the welcome and P-key cards stand beside it (" + F(R("Phone welcome")) + "; " + F(R("Phone key tip")) + ")");
             Check(Shown("Phone") && Inside(R("Phone")), "the phone is on screen (" + F(R("Phone")) + ")");
             Check(!g.CanUseGameplayInput, "gameplay input is blocked while the phone is up");
             yield return Wait(1f); yield return Measure(150); float phoneMs = frameMs;
             yield return Measure(150);
             Info("frame time with the phone up and still: " + F(phoneMs) + " / " + F(frameMs) + " ms (HUD " + F(hudMs) + ", none " + F(off) + ")");
             Check(SidPhoneScreen.Animating == 0, "the phone comes to rest (" + SidPhoneScreen.Animating + " animating)");
-            yield return Shot("01-phone-home");
+            yield return Shot("01-phone-home", true);
 
-            // ---- Quests and Store are hidden for now: My House starts the third row
-            Check(SidPhoneScreen.Element("App quests") == null && SidPhoneScreen.Element("App store") == null && !Press("app:store") && !Press("app:quests"),
-                "Quests and Store are not on the phone (hidden for now)");
-            Check(SidPhoneScreen.Element("App inventory") != null && SidPhoneScreen.Element("App my-profile") != null &&
-                  SidPhoneScreen.Element("App my-house") != null && SidPhoneKit.Tex("img-house"), "the phone includes My House and its artwork");
+            // ---- the design's eight apps, in its order; Quests is on the HUD and Add Friends on the Friends page now
+            var order = new[] { "store", "inventory", "call-my-car", "friends", "wallet", "my-house", "my-profile", "help" };
+            var grid = SidPhoneScreen.Element("Apps");
+            Check(grid != null && grid.Children().Select(c => c.name).SequenceEqual(order.Select(o => "App " + o)), "the phone has the design's eight apps in order");
+            Check(!Press("app:quests") && !Press("app:add-friends"), "Quests and Add Friends are not apps any more");
+            Press("app:store"); yield return Wait(0.6f);
+            Check(State == "home" && Txt("Banner title") == "Shops are in town", "Store says where the shops are (" + Txt("Banner title") + ")");
+            Press("tips:gotit"); yield return Wait(0.6f);
+            Check(!Shown("Phone welcome") && Shown("Phone key tip"), "Got it! puts the welcome card away");
 
             // ---- Call My Car (the real game)
             Press("app:call-my-car"); yield return Rest(); yield return Wait(0.6f);
             Check(State == "app:car", "Call My Car opens (" + State + ")");
+            Check(SidPhoneScreen.CornerShowing && Shown("Button Corner Close") && !Shown("Phone key tip"), "inside an app Close ESC stands in the corner and the cards are away");
             Info("car place line: " + Txt("Car place") + "; problem: " + (SidCarCall.Problem() ?? "none"));
             yield return Shot("03-car");
             Press("car:notnow"); yield return Rest();
@@ -174,10 +253,11 @@ namespace SidneyHarbor.Game
             // ---- Wallet (the real game)
             Press("app:wallet"); yield return Rest(); yield return Wait(1.6f);
             Check(State == "app:wallet", "Wallet opens");
-            Check(Txt("Wallet amount") == s.coins.ToString("N0"), "the balance is the player's coins (" + Txt("Wallet amount") + " vs " + s.coins.ToString("N0") + ")");
+            Check(Txt("Wallet amount") == "$" + s.coins.ToString("N0"), "the balance is the player's coins (" + Txt("Wallet amount") + " vs " + s.coins.ToString("N0") + ")");
             yield return Shot("04-wallet");
             Press("home"); yield return Rest();
-            Check(State == "home", "Home closes the app");
+            Check(State == "home", "Back closes the app");
+            Check(!SidPhoneScreen.CornerShowing, "and the corner button goes with it");
 
             // ---- Inventory (the real game: the starting bag)
             Press("app:inventory"); yield return Wait(0.3f);
@@ -191,7 +271,7 @@ namespace SidneyHarbor.Game
             // ---- Friends (the real game: no account offline, so a note)
             Press("app:friends"); yield return Rest(); yield return Wait(0.5f);
             Check(State == "page:friends", "Friends opens its page");
-            Info("friends note: " + Txt("Friends empty"));
+            Info("friends note: " + Txt("Friends empty text"));
             yield return Shot("06-friends-real");
             Press("friends:close"); yield return Rest(); yield return Wait(0.3f);
             Check(State == "closed" && g.Mode == SidGame.GameMode.Play, "Close goes back to the game (" + State + ", " + g.Mode + ")");
@@ -205,8 +285,18 @@ namespace SidneyHarbor.Game
             Check(SidWindows.Escape() && State == "closed", "Esc closes the phone");
             yield return Rest(); yield return Wait(0.6f);
             Check(g.Mode == SidGame.GameMode.Play, "and the game carries on");
-            Press("toggle"); yield return Rest(); Press("toggle"); yield return Rest(); yield return Wait(0.4f);
-            Check(State == "closed" && g.Mode == SidGame.GameMode.Play, "the Close button closes it");
+            SidPhoneScreen.TestClick("Phone button"); yield return Rest(); yield return Wait(0.6f);
+            Check(State == "home" && Shown("Phone welcome"), "a real click on the Phone button opens it, with the welcome card again");
+            Press("tips:never"); yield return Wait(0.6f);
+            Check(!Shown("Phone welcome") && SidSave.Settings.hidePhoneWelcome, "Don’t show this again puts the card away for good");
+            Press("home"); yield return Rest(); yield return Wait(0.4f);
+            Check(State == "closed" && g.Mode == SidGame.GameMode.Play, "Close Phone closes it");
+            SidPhone.Open(); yield return Rest(); yield return Wait(0.6f);
+            Check(!Shown("Phone welcome") && Shown("Phone key tip"), "the welcome card stays away the next time");
+            Press("app:help"); yield return Wait(0.6f);
+            Check(State == "closed" && SidWindows.HasOpen, "Help opens the controls window");
+            SidWindows.CloseTop(); yield return Wait(0.8f);
+            Check(g.Mode == SidGame.GameMode.Play && SidPhoneScreen.HudShowing, "and closing it gives the town back (" + g.Mode + ")");
             SidPhone.Open("inventory"); yield return Rest();
             Check(State == "page:inventory", "I opens the inventory page straight away");
             yield return Frames(2); SidWindows.Escape(); yield return Rest(); yield return Wait(0.4f);
@@ -219,20 +309,20 @@ namespace SidneyHarbor.Game
             SidPhone.Open(); yield return Rest();
             Press("app:call-my-car"); yield return Rest(); yield return Wait(0.6f);
             Check(Txt("Car place").Contains("Harbour Market"), "Call My Car says where you are (" + Txt("Car place") + ")");
-            yield return Shot("10-car-demo");
+            yield return Shot("10-car-demo", true);
             Press("car:summon"); yield return Wait(0.5f);
             yield return Shot("11-car-driving");
             yield return Until(() => State == "closed", 4);
             Check(State == "closed", "Summon drives the car off and closes the phone");
             yield return Wait(1.6f);
             Check(Txt("Banner title") == "Your car has arrived!", "the car-arrived banner shows on the HUD (" + Txt("Banner title") + ")");
-            yield return Shot("12-car-arrived");
+            yield return Shot("12-car-arrived", true);
             yield return Wait(6f);
 
             SidPhone.Open(); yield return Rest();
             Press("app:wallet"); yield return Rest(); yield return Wait(1.8f);
-            Check(Txt("Wallet amount") == 23280.ToString("N0"), "the wallet counts up to the design's balance (" + Txt("Wallet amount") + ")");
-            yield return Shot("13-wallet-demo");
+            Check(Txt("Wallet amount") == "$" + 23280.ToString("N0"), "the wallet counts up to the design's balance (" + Txt("Wallet amount") + ")");
+            yield return Shot("13-wallet-demo", true);
             Press("wallet:send"); yield return Wait(0.6f);
             Check(State == "closed" && SidAtm.IsOpen, "Send opens the bank (remote)");
             yield return Shot("14-wallet-send-atm");
@@ -272,9 +362,13 @@ namespace SidneyHarbor.Game
             Press("friends:add"); yield return Wait(1.0f);
             Check(State == "add-friends" && Shown("Add Friends"), "Add Friends opens over the page");
             Check(Shown("Add Friends empty"), "before a search it shows the empty state");
+            Check(SidPhoneScreen.CanBlur, "the blur behind it is in this build");
             Info("Add Friends card " + F(R("Add Friends")));
             yield return Shot("30-add-friends-empty");
-            SidPhoneScreen.TypeSearch("Gojo-sa"); yield return Wait(1.2f);
+            SidPhoneScreen.TypeSearch("zzqx"); yield return Wait(1.2f);
+            Check(Shown("Add Friends empty") && Txt("Add Friends note").StartsWith("We haven"), "a name nobody has says so (" + Txt("Add Friends note") + ")");
+            yield return Shot("30-add-friends-none");
+            SidPhoneScreen.TypeSearch("go"); yield return Wait(1.2f);
             Check(!Shown("Add Friends empty"), "a search lists similar names");
             yield return Shot("31-add-friends-results");
             Press("addf:send:0"); yield return Wait(1.0f);
@@ -309,8 +403,90 @@ namespace SidneyHarbor.Game
             SidPhoneScreen.Demo = false;
             yield return Wait(1f);
             Check(SidPhoneScreen.HudShowing && SidPhoneScreen.ButtonShowing, "the HUD is back at the end");
-            yield return Shot("50-hud-end");
+            yield return Shot("50-hud-end", true);
         }
+
+        /// <summary>A place in the design's pixels, to one pixel of the window (the panel snaps to those: 3 of the design's in a 640 px window).</summary>
+        static bool Near(Rect r, float x, float y, float w, float h)
+        {
+            float t = 0.5f + Mathf.Max(1, Panel.width / Mathf.Max(1, Screen.width));
+            return Mathf.Abs(r.xMin - x) < t && Mathf.Abs(r.yMin - y) < t && Mathf.Abs(r.width - w) < t && Mathf.Abs(r.height - h) < t;
+        }
+
+        /// <summary>The Quests window: opened by the HUD's button, its two lists, claiming (once), the day's reset, and where Go leads.</summary>
+        IEnumerator Quests(SidGame g)
+        {
+            var s = SidSave.State;
+            Check(SidPhoneScreen.TestClick("Quest"), "click Quest");
+            yield return Rest(); yield return Wait(0.6f);
+            Check(State == "quests" && g.Mode == SidGame.GameMode.Phone && !Shown("Phone"), "Quest opens the Quests window without the phone (" + State + ", " + g.Mode + ")");
+            Check(!SidPhoneScreen.HudShowing && SidPhoneScreen.CornerShowing && SidPauseBlur.Active && !SidPhoneScreen.PCloses, "the HUD is away, the town is blurred, Close ESC is in the corner, and P leaves it alone");
+            if (State != "quests") yield break;
+            Check(Near(R("Quests"), Panel.width / 2 - 600, Panel.height / 2 - 462, 1200, 924), "the card is the design's (" + F(R("Quests")) + ")");
+            Press("quests:tab:home"); yield return Wait(0.6f);
+            var chores = SidChores.Today();
+            Check(SidPhoneScreen.QuestList == "home" && SidPhoneScreen.QuestRows == chores.Count && Titles().SequenceEqual(chores.Select(c => c.title)), "Home Tasks are today's chores (" + string.Join(", ", Titles()) + ")");
+            Check(chores.All(c => SidPhoneScreen.TakesPointer("Quest button " + c.id)), "each one's button takes the pointer");
+            yield return Shot("02-quests-home", true);
+            var first = chores.FirstOrDefault(c => !SidChores.IsDone(c.id));
+            if (first != null)
+            {
+                int had = s.coins; SidChores.MarkDone(first.id); int paid = s.coins - had; yield return Wait(0.9f);
+                Check(paid == first.coins && Txt("Quests bonus count") == SidChores.DoneCount + "/" + chores.Count, "a chore done counts at once (" + Txt("Quests bonus count") + ") and has paid its " + first.coins + " coins");
+                int before = s.coins; Press("quests:act:" + first.id); yield return Wait(0.2f);
+                Check(s.coins == before && State == "quests", "a chore's row never pays again");
+            }
+            Check(SidPhoneScreen.TestClick("quest-tab-town"), "click Town Tasks"); yield return Wait(0.8f);
+            Check(SidPhoneScreen.QuestList == "town" && SidPhoneScreen.QuestRows == SidTasks.Town.Length && Titles().SequenceEqual(SidTasks.Town.Select(t => t.title)), "Town Tasks lists its five (" + string.Join("; ", Titles()) + ")");
+            Check(Txt("Quests reset").StartsWith("Daily Reset in "), Txt("Quests reset"));
+
+            // progress and claiming
+            SidTasks.Count(SidTasks.Bank); SidTasks.Count(SidTasks.Bank);
+            SidTasks.Count(SidTasks.Arcade, "a"); SidTasks.Count(SidTasks.Arcade, "a"); SidTasks.Count(SidTasks.Summon);
+            yield return Wait(0.8f);
+            var rows = SidTasks.TownRows();
+            Check(rows.First(r => r.id == SidTasks.Bank).stage == SidTasks.Stage.Ready && rows.First(r => r.id == SidTasks.Arcade).progress == 1 && rows.First(r => r.id == SidTasks.Summon).progress == 1, "progress counts, and the same minigame counts once");
+            yield return Shot("02-quests-town", true);
+            int coins = s.coins;
+            Check(SidPhoneScreen.TestClick("Quest button " + SidTasks.Bank), "click Claim"); yield return Wait(0.3f);
+            Check(s.coins == coins + 15, "Claim pays the task's coins (" + (s.coins - coins) + ")");
+            Press("quests:act:" + SidTasks.Bank); yield return Wait(0.2f);
+            Check(s.coins == coins + 15 && SidTasks.Claim(SidTasks.Bank) == 0, "and pays once");
+            SidTasks.Count(SidTasks.Arcade, "b"); yield return Wait(0.7f);
+            SidTasks.TestNewDay(); s.townTaskDay = s.day; yield return Wait(0.7f);
+            rows = SidTasks.TownRows();
+            Check(rows.Count == 6 && rows[0].id == "kept:arcade" && rows[0].stage == SidTasks.Stage.Ready && rows.Skip(1).All(r => r.progress == 0 && r.stage == SidTasks.Stage.Open), "after the reset the unclaimed reward waits and the list is new");
+            coins = s.coins; Press("quests:act:kept:arcade"); yield return Wait(0.7f);
+            Check(s.coins == coins + 30 && SidPhoneScreen.QuestRows == 5, "the waiting reward is paid and its row goes");
+            foreach (var t in SidTasks.Town) for (int i = 0; i < t.goal; i++) if (t.id == SidTasks.Drive) s.townTasks.Find(x => x.id == t.id).progress = t.goal; else SidTasks.Count(t.id, t.id == SidTasks.Arcade ? "g" + i : null);
+            yield return Wait(0.8f);
+            coins = s.coins;
+            Check(SidTasks.BonusReady && Txt("Quests bonus count") == "5/5" && Press("quests:bonus") && s.coins == coins + SidTasks.TownBonus && SidTasks.ClaimBonus() == 0, "all five done: the bonus is paid, once");
+            yield return Wait(0.8f);
+            yield return Shot("02-quests-town-done", true);
+            SidTasks.TestNewDay(); s.townTaskDay = s.day; s.townRewards.Clear(); yield return Wait(0.6f);
+
+            // ways out, and Go
+            yield return Frames(2); SidWindows.Escape(); yield return Rest(); yield return Wait(0.4f);
+            Check(State == "closed" && g.Mode == SidGame.GameMode.Play && !SidPauseBlur.Active && !Shown("Quests"), "Esc closes the window and the town is sharp again");
+            foreach (var way in new[] { "quests:close", "corner" })
+            {
+                Press("quest"); yield return Rest(); yield return Wait(0.4f);
+                Press(way); yield return Rest(); yield return Wait(0.4f);
+                Check(State == "closed" && g.Mode == SidGame.GameMode.Play, "\"" + way + "\" closes it");
+            }
+            Press("quest"); yield return Rest(); Press("quests:tab:town"); yield return Wait(0.5f);
+            Press("quests:act:" + SidTasks.Bank); yield return Wait(0.8f);
+            Check(State == "closed" && SidRoute.Destination.HasValue && SidRoute.Label == "Harbour Bank", "Go to the bank marks the way (" + SidRoute.Label + ")");
+            Check(Txt("Quest kind") == "Story Quest:" || Txt("Quest text") == SidTasks.Town[0].title, "and the HUD names that task (" + Txt("Quest text") + ")");
+            SidRoute.End();
+            Press("quest"); yield return Rest(); Press("quests:tab:town"); yield return Wait(0.5f);
+            Press("quests:act:" + SidTasks.Summon); yield return Rest(); yield return Wait(0.4f);
+            Check(State == "app:car" && Shown("Phone") && !SidPhoneScreen.QuestsOpen, "Go on the car's task opens Call My Car (" + State + ")");
+            SidPhone.Close(); yield return Rest(); yield return Wait(0.6f);
+            Check(State == "closed" && g.Mode == SidGame.GameMode.Play, "and closes to the town");
+        }
+        static List<string> Titles() => SidPhoneScreen.Element("Quests rows").Query<Label>(className: "qrow__title").ToList().Select(l => l.text).ToList();
 
         void Finish()
         {

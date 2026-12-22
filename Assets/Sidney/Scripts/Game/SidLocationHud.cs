@@ -49,7 +49,7 @@ namespace SidneyHarbor.Game
             builtHouseExit = houseExit;
             if (!v && !houseExit) return;
             dock = SidUI.New("Location buttons", root);
-            dock.anchorMin = dock.anchorMax = dock.pivot = new Vector2(1, 0); dock.anchoredPosition = new Vector2(-216, 32);      // beside the HUD's Phone button, on its row (SH-051: Phone at right 60, 140 wide)
+            dock.anchorMin = dock.anchorMax = dock.pivot = new Vector2(1, 0); dock.anchoredPosition = SidHUD.CornerButton;      // beside the HUD's Phone tile, on its row
             dockGroup = dock.gameObject.AddComponent<CanvasGroup>(); dockGroup.alpha = QuietAlpha;
             var row = dock.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 10; row.childAlignment = TextAnchor.LowerRight;

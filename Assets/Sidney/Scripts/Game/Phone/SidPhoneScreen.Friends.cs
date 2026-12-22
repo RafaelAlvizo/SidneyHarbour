@@ -8,7 +8,7 @@ using static SidneyHarbor.Game.SidPhoneKit;
 namespace SidneyHarbor.Game
 {
     /// <summary>The Friends page (src/screens/Friends.tsx) with the account's real friends and requests (SidFriends), and the Add Friends
-    /// window from the three attached frames (empty, search results, request sent).</summary>
+    /// window (nothing typed yet, results, nobody found, request sent).</summary>
     public sealed partial class SidPhoneScreen
     {
         // portraits and flags of players, read once from their public profile (users/$uid/stats: look, nationality)
@@ -31,7 +31,8 @@ namespace SidneyHarbor.Game
         Tabs friendTabs;
         VisualElement friendsPanel, listPane, reqPane, friendGrid, reqGrid, friendsBar;
         ScrollView friendScroll, reqScroll;
-        Label onlineCount, totalCount, sortText, friendsEmpty, reqEmpty;
+        Label onlineCount, totalCount, sortText, friendsEmptyText, reqEmpty;
+        VisualElement friendsEmpty;
         VisualElement sortButton;
         string friendsTab = "friends";
         bool sortZa, friendsDirty = true, pendingAddFriends;
@@ -109,7 +110,7 @@ namespace SidneyHarbor.Game
             T("Online Friends", "t-h6-alt", title);
             E("section-title__dot", title);
             onlineCount = T("0", "t-h6-alt", title, "Online count");
-            totalCount = T(" / 0", "t-h6-alt section-title__total", title, "Friend total");
+            totalCount = T("\u00A0/ 0", "t-h6-alt section-title__total", title, "Friend total");
             sortButton = E("sort", friendsBar, "Sort");
             sortText = T("A-Z", "t-p-lg-bold", sortButton);
             Icon("caret-down", sortButton);
@@ -117,7 +118,9 @@ namespace SidneyHarbor.Game
             Reg("friends:sort", ToggleSort);
             friendScroll = Scroll(listPane, "friends-scroll");
             friendGrid = E("friend-grid", friendScroll.contentContainer);
-            friendsEmpty = T("", "t-p-lg friends-empty friends-empty--pane t-wrap", listPane, "Friends empty");
+            friendsEmpty = E("friends-none", listPane, "Friends empty");
+            Pic("friend-add", friendsEmpty, "ph-pic ph-pic--fill friends-none__pic");
+            friendsEmptyText = T("", "t-h6-alt friends-none__text t-wrap", friendsEmpty, "Friends empty text");
             friendsEmpty.style.display = DisplayStyle.None;
             // Friend requests
             reqPane = E("friends-pane", friendsPanel, "Friend requests");
@@ -262,9 +265,9 @@ namespace SidneyHarbor.Game
             string rs = string.Join("|", requests.Select(r => r.uid + ":" + r.name));
             SetBadge(friendTabs, "requests", requests.Count, motion);
             onlineCount.text = friends.Count(f => f.online).ToString();
-            totalCount.text = " / " + friends.Count;
-            friendsEmpty.text = problem ?? (friends.Count == 0 ? "No friends yet. Add Friends finds players by their username." : "");
-            friendsEmpty.style.display = friendsEmpty.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            totalCount.text = "\u00A0/ " + friends.Count;
+            friendsEmptyText.text = problem ?? "You don’t have any friends added yet.";
+            friendsEmpty.style.display = friends.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             reqEmpty.text = problem ?? "No pending requests";
             reqEmpty.style.display = requests.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (fs != friendsSignature) { friendsSignature = fs; SyncFriendCells(friends, animate); }
@@ -434,7 +437,7 @@ namespace SidneyHarbor.Game
             T(r.name, "t-p-lg-bold request__name", text);
             var actions = E("request__actions", row);
             string uid = r.uid;
-            var decline = IconButton(actions, "secondary", "md", "close", () => Answer(uid, false), 0, "mr-16");
+            var decline = IconButton(actions, "secondary", "md", "close", () => Answer(uid, false), 0, "mr-8");
             decline.root.name = "Button Decline";
             var accept = IconButton(actions, "primary", "md", "check", () => Answer(uid, true));
             accept.root.name = "Button Accept";
@@ -551,7 +554,7 @@ namespace SidneyHarbor.Game
             var words = E("", head);
             T("Add Friends", "t-h3 addf__title", words);
             T("Enter your friend’s username", "t-p-md addf__sub", words);
-            var close = IconButton(head, "secondary", "md", "close", () => CloseAddFriends(true), 0, "addf__close");
+            var close = IconButton(head, "secondary", "sm", "close", () => CloseAddFriends(true), 0, "addf__close");
             close.root.name = "Button Close Add Friends";
             Reg("addf:close", close.Press);
 
@@ -574,8 +577,8 @@ namespace SidneyHarbor.Game
             }, TrickleDown.TrickleDown);
 
             addfEmpty = E("addf__empty", addfCard, "Add Friends empty");
-            E("addf__empty-pic", addfEmpty);
-            addfNote = T("", "t-p-md addf__note", addfEmpty, "Add Friends note");
+            Pic("friend-add", addfEmpty, "ph-pic ph-pic--fill addf__empty-pic");
+            addfNote = T("", "t-h6-alt addf__note", addfEmpty, "Add Friends note");
             addfList = E("addf__list", addfCard, "Search results");
             addfScroll = Scroll(addfList, "addf__scroll");
             addfBar = E("addf__bar", addfList);
@@ -585,12 +588,17 @@ namespace SidneyHarbor.Game
             addfLayer.style.display = DisplayStyle.None;
         }
 
+        /// <summary>UI Toolkit's blur needs its shader in the build (GraphicsSettings, Always Included Shaders): without it every
+        /// styled frame would throw, so the page behind is then only dimmed.</summary>
+        public static bool CanBlur => Shader.Find("Hidden/UIR/GaussianBlur");
+
         void OpenAddFriends()
         {
             if (page != "friends") return;
             if (!friendsPage.revealed) { pendingAddFriends = true; return; }
             if (addfOpen) { addfInput.Focus(); return; }
             addfOpen = true;
+            if (CanBlur) friendsPage.root.AddToClassList("page--blurred");
             addfLayer.style.display = DisplayStyle.Flex;
             addfInput.SetValueWithoutNotify("");
             addfPlaceholder.style.display = DisplayStyle.Flex;
@@ -609,6 +617,7 @@ namespace SidneyHarbor.Game
         {
             if (!addfOpen) return;
             addfOpen = false;
+            friendsPage.root.RemoveFromClassList("page--blurred");
             searchAt = -1; searchToken++;
             addfInput.Blur();
             foreach (var k in controls.Keys.Where(k => k.StartsWith("addf:send:")).ToList()) controls.Remove(k);
@@ -620,6 +629,7 @@ namespace SidneyHarbor.Game
 
         void SearchSoon(float seconds) { if (addfOpen) searchAt = Time.unscaledTime + seconds; }
 
+        const string NobodyFound = "We haven’t found any neighbor with this username.";
         void RunSearch()
         {
             searchAt = -1;
@@ -630,10 +640,10 @@ namespace SidneyHarbor.Game
             searched = text;
             if (Demo)
             {
-                var names = new[] { "Gojo-Satoru223", "Gojo-salsa-2131", "Gorillaz-w2032", "Gorillaz-w2032" };
+                var names = new[] { "Gojo-Satoru223", "Gojo-salsa-2131", "Gorillaz-w2032", "Gorillaz-w2033" };
                 var hits = names.Select((n, i) => new Person { uid = "demo-s" + i, name = n })
                     .Where(p => text.StartsWith("go", StringComparison.OrdinalIgnoreCase) || p.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
-                ShowResults(hits, hits.Count == 0 ? "No players found with that username." : null);
+                ShowResults(hits, hits.Count == 0 ? NobodyFound : null);
                 return;
             }
             addfNote.text = "Searching...";
@@ -642,7 +652,7 @@ namespace SidneyHarbor.Game
                 if (token != searchToken || !addfOpen) return;
                 var hits = (list ?? new List<SidFriends.Person>()).Where(p => p != null && p.uid != SidSave.AccountId)
                     .Select(p => new Person { uid = p.uid, name = p.name, real = p }).ToList();
-                ShowResults(hits, err ?? (hits.Count == 0 ? "No players found with that username." : null));
+                ShowResults(hits, err ?? (hits.Count == 0 ? NobodyFound : null));
             });
         }
 
@@ -656,6 +666,8 @@ namespace SidneyHarbor.Game
             addfList.style.display = any ? DisplayStyle.Flex : DisplayStyle.None;
             addfEmpty.style.display = any ? DisplayStyle.None : DisplayStyle.Flex;
             addfNote.text = note ?? "";
+            // (with something to say the picture is smaller and the words stand under it)
+            addfEmpty.EnableInClassList("addf__empty--note", !string.IsNullOrEmpty(note));
             addfNote.style.display = string.IsNullOrEmpty(note) ? DisplayStyle.None : DisplayStyle.Flex;
             if (!any) return;
             for (int i = 0; i < hits.Count; i++)
@@ -699,7 +711,7 @@ namespace SidneyHarbor.Game
                 if (err != null)
                 {
                     if (button.root.panel != null) button.Enabled = true;
-                    ShowBanner(friendsPage.bannerSlot, "blue", "add-friends", "Couldn't send the request", err, 4f);
+                    ShowBanner(friendsPage.bannerSlot, "blue", "friend-add", "Couldn't send the request", err, 4f);
                     return;
                 }
                 if (accept) ShowBanner(friendsPage.bannerSlot, "green", "friends", "You're friends with " + p.name + "!", "They had asked you first.", 3.5f);
@@ -709,7 +721,7 @@ namespace SidneyHarbor.Game
             if (accept) SidFriends.Accept(p.uid, done); else SidFriends.SendRequest(p.uid, p.name, done);
         }
 
-        void SentBanner(string name) => ShowBanner(friendsPage.bannerSlot, "green", "add-friends", "Friend request sent successfully!", "To <b>" + name + "</b>", 3.5f);
+        void SentBanner(string name) => ShowBanner(friendsPage.bannerSlot, "green", "friend-add", "Friend request sent successfully!", "To <b>" + name + "</b>", 3.5f);
 
         // ------------------------------------------------------------ every frame (the page is up)
         float friendsCheckAt;

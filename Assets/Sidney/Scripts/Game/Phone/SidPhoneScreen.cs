@@ -9,12 +9,12 @@ namespace SidneyHarbor.Game
 {
     /// <summary>The in-game Phone and the HUD around it (SH-051), built in UI Toolkit from the approved phone prototype (a 1920 x 1080
     /// stage: src/App.tsx, screens/Hud.tsx, Phone.tsx, PhoneApps.tsx, Inventory.tsx, Friends.tsx) and, for Add Friends, the three
-    /// attached design frames.  This document holds the HUD's quest card, clock, the Phone / Close button and its banners; the phone
+    /// attached design frames.  This document holds the HUD's Menu, Quest and Phone tiles, clock and banners; the phone
     /// with its eight apps (Call My Car and Wallet open inside it); and the full-screen Inventory and Friends pages with the Add Friends
-    /// window.  The minimap stays on the uGUI HUD (SidHUD: its route line and pins), restyled to the design.
-    /// The older tabbed phone (Map, Journal, Jobs, Mystery, Actions: <see cref="SidPhoneTabs"/>) still serves the Quests app and the
+    /// window; and (SH-073, Day's updated design) the Quests window with its Home Tasks and Town Tasks.  The minimap stays on the uGUI HUD (SidHUD: its route line and pins), restyled to the design.
+    /// The older tabbed phone (Map, Journal, Jobs, Mystery, Actions: <see cref="SidPhoneTabs"/>) still serves the
     /// keys that open those tabs; <see cref="SidPhone"/> sends each request to the right one.
-    /// Partial: core and HUD here; the phone in .Home.cs; pages in .Pages.cs (Inventory) and .Friends.cs (Friends, Add Friends).</summary>
+    /// Partial: core here; the HUD in .Hud.cs; the phone in .Home.cs; Quests in .Quests.cs; pages in .Pages.cs (Inventory) and .Friends.cs (Friends, Add Friends).</summary>
     public sealed partial class SidPhoneScreen : MonoBehaviour
     {
         public static SidPhoneScreen I;
@@ -93,7 +93,8 @@ namespace SidneyHarbor.Game
             stage = E("ph-root", root, "Phone stage");
             BuildHud();
             BuildPhone();
-            BuildToggle();
+            BuildQuests();
+            BuildCorner();
             BuildInventory();
             BuildFriends();
             stage.RegisterCallback<GeometryChangedEvent>(_ => FitPages());
@@ -102,7 +103,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ the facade's calls (SidPhone)
         public static bool IsOpen => I && I.open;
         /// <summary>Open the phone (Play mode only, never on the practice meadow) on <paramref name="which"/>: null or "home" for the
-        /// apps; "inventory" / "bag", "friends", "add-friends", "requests", "wallet", "car".</summary>
+        /// apps; "inventory" / "bag", "friends", "add-friends", "requests", "wallet", "car"; "quests" for the Quests window.</summary>
         public static void Open(string which)
         {
             if (!I) return;
@@ -138,6 +139,10 @@ namespace SidneyHarbor.Game
             }
         }
 
+        /// <summary>P puts the phone away as well as bringing it up: on its home screen and in its apps, not on a page, in the Quests
+        /// window or while typing.</summary>
+        public static bool PCloses => I && I.open && !I.suspended && I.phoneUp && I.page == null && !I.questsUp && !Typing;
+
         void OpenPhone(string which)
         {
             var g = SidGame.I;
@@ -148,12 +153,12 @@ namespace SidneyHarbor.Game
             {
                 open = true; suspended = false;
                 if (g.Mode != SidGame.GameMode.Phone) g.SetMode(SidGame.GameMode.Phone);
-                SidAudio.Play("phone", 0.5f, true);
-                SetChores(false);
                 HideBanner(hudBanner);
-                ShowPhone(true);
-                SetToggle(true);
             }
+            // the Quests window is part of this session, with the phone itself put away
+            if (which == "quests") { ClosePage(); CloseApp(); ShowPhone(false); ShowQuests(true); return; }
+            ShowQuests(false);
+            if (!phoneUp) { SidAudio.Play("phone", 0.5f, true); welcomeSeen = false; ShowPhone(true); }
             switch (which)
             {
                 case "inventory": case "bag": OpenPage("inventory"); break;
@@ -174,8 +179,8 @@ namespace SidneyHarbor.Game
             CloseAddFriends(false);
             ClosePage();
             CloseApp();
+            ShowQuests(false);
             ShowPhone(false);
-            SetToggle(false);
             Blur();
             var g = SidGame.I;
             if (setMode && g && g.Mode == SidGame.GameMode.Phone) g.SetMode(SidGame.GameMode.Play);
@@ -185,8 +190,8 @@ namespace SidneyHarbor.Game
         void Sync(SidGame.GameMode mode)
         {
             if (!open) return;
-            if (mode == SidGame.GameMode.Phone) { if (suspended) { suspended = false; stage.style.display = DisplayStyle.Flex; } return; }
-            if (mode == SidGame.GameMode.Window) { suspended = true; Blur(); stage.style.display = DisplayStyle.None; return; }
+            if (mode == SidGame.GameMode.Phone) { if (suspended) { suspended = false; stage.style.display = DisplayStyle.Flex; if (questsUp) SidPauseBlur.Begin(); } return; }
+            if (mode == SidGame.GameMode.Window) { suspended = true; Blur(); stage.style.display = DisplayStyle.None; if (questsUp) SidPauseBlur.End(); return; }
             stage.style.display = DisplayStyle.Flex;
             CloseAll(false);
         }
@@ -211,320 +216,12 @@ namespace SidneyHarbor.Game
             if (!built) { Build(); if (!built) return; }
             motion.Tick();
             var g = SidGame.I;
+            SidTasks.Tick();
             UpdateHud(g);
+            UpdateQuests(g);
             UpdatePhone();
             UpdatePages();
             UpdateBanners();
-        }
-
-        // ------------------------------------------------------------ the HUD: quest, clock, the Phone button
-        VisualElement hud, quest, clock, questBadge;
-        Label questText, questBadgeText, clockText;
-        Alt toggle;
-        VisualElement toggleBox;
-        bool hudShown, toggleShown, toggleClosing;
-        float hudReadAt; string shownQuest = "\u0001", shownClock; int shownQuestCount = -1;   // a mark no quest has, so the first frame applies
-        VisualElement hudBannerSlot, hudBanner;
-        // SH-053: the card steps away inside a shop; at home a click on it opens the list of today's chores still to do
-        VisualElement questHit, questMore, choreList, choreRows;
-        Label choreHead, choreFoot;
-        bool questAway, choresCan, choresOpen; string shownChores = "\u0001";
-        /// <summary>The chores list under the quest card (the checks): it can be opened here, it is open, its rows.</summary>
-        public static bool ChoresCanOpen => I && I.choresCan;
-        public static bool ChoresOpen => I && I.choresOpen;
-        public static int ChoreRows => I && I.choreRows != null ? I.choreRows.childCount : 0;
-        /// <summary>The quest card is put away (inside a shop).</summary>
-        public static bool QuestAway => I && I.questAway;
-
-        void BuildHud()
-        {
-            hud = E("hud", stage, "HUD");
-            var top = E("hud__top", hud);
-            quest = E("quest", top, "Quest");
-            var description = E("quest__description", quest);
-            var surface = E("quest__surface", description);
-            questText = T("", "t-p-lg-bold quest__text", surface, "Quest text");
-            var icon = E("quest__icon", quest);
-            var fill = E("quest__icon-fill", icon);
-            Icon("deno", fill);
-            questBadge = E("quest__badge", quest);
-            questBadgeText = T("", "t-p-lg-bold", questBadge);
-            // at home and in the street: the card is a button (a caret says so), and the chores still to do hang under it, in the card's own dress
-            questMore = E("quest__more", quest, "Quest more");
-            Icon("caret-down", questMore, "ph-icon--16");
-            questHit = E("quest__hit", quest, "Quest button");
-            questHit.AddManipulator(new Clickable(() => { if (choresCan) { SidAudio.Click(); SetChores(!choresOpen); } }));
-            questHit.RegisterCallback<PointerEnterEvent>(_ => { if (choresCan) { quest.AddToClassList("quest--hover"); SidAudio.Hover(); } });
-            questHit.RegisterCallback<PointerLeaveEvent>(_ => quest.RemoveFromClassList("quest--hover"));
-            Reg("quest", () => { if (choresCan) SetChores(!choresOpen); });
-            choreList = E("chores", quest, "Chore list");
-            choreList.pickingMode = PickingMode.Position;           // (a click on the list is not a click on the room behind it)
-            var choreSurface = E("chores__surface", choreList);
-            choreHead = T("To do today", "t-p-md-bold chores__head", choreSurface, "Chore list title");
-            choreRows = E("chores__rows", choreSurface, "Chore rows");
-            choreFoot = T("", "t-p-md-bold chores__foot", choreSurface, "Chore list earnings");
-            choreList.style.display = DisplayStyle.None;
-            questMore.style.display = DisplayStyle.None;
-            clock = E("clock", top, "Clock");
-            var sun = E("clock__sun", clock);
-            E("clock__sun-img", sun);
-            clockText = T("", "t-h4 clock__time", clock, "Clock text");
-            // the HUD's banners speak from the bottom centre
-            hudBannerSlot = E("banner-slot", stage, "HUD banners");
-            // resting: away (the HUD comes in once the town is up)
-            motion.Set(quest, x: -48, y: -12, scale: 0.94f, opacity: 0);
-            motion.Set(clock, x: 48, y: -12, scale: 0.94f, opacity: 0);
-        }
-
-        void BuildToggle()
-        {
-            toggleBox = E("phone-toggle", stage, "Phone toggle");
-            toggle = AltButton(toggleBox, "Phone", "P", () => { if (open) CloseAll(true); else OpenPhone(null); });
-            toggle.root.name = "Phone button";
-            Reg("toggle", () => toggle.onClick());
-            motion.Set(toggleBox, opacity: 0);
-            toggleBox.style.display = DisplayStyle.None;
-        }
-
-        /// <summary>Phone ⇄ Close: the label and its key change on themselves, and the button steps from the HUD inset (60, 32) to the
-        /// pages' (80, 40).</summary>
-        void SetToggle(bool phoneUp)
-        {
-            SetMorph(toggle.label, phoneUp ? "Close" : "Phone", motion);
-            SetMorph(toggle.key, phoneUp ? "ESC" : "P", motion);
-            motion.To(toggleBox, SidPhoneMotion.Soft, x: phoneUp ? -20 : 0, y: phoneUp ? -8 : 0);
-        }
-
-        void UpdateHud(SidGame g)
-        {
-            bool started = g && g.Started;
-            bool cinematic = SidCamera.CinematicActive;
-            var mode = g ? g.Mode : SidGame.GameMode.Menu;
-            bool pieces = started && !open && (mode == SidGame.GameMode.Play || mode == SidGame.GameMode.Overview) && !SidTutorial.Active && !cinematic;
-            bool button = started && (open || (mode == SidGame.GameMode.Play && !SidTutorial.Active && !cinematic));
-            // the phone opening (and the Town Overview) sends the pieces off with the design's motion; anything else taking the
-            // screen (photo mode, a window, the pause menu, a scene) takes them at once, so nothing of the HUD lingers over it
-            bool snap = started && mode != SidGame.GameMode.Play && mode != SidGame.GameMode.Phone && mode != SidGame.GameMode.Overview;
-            if (pieces != hudShown) ShowHudPieces(pieces, snap);
-            if (button != toggleShown) ShowToggle(button, snap);
-            // inside a shop the card is never on the screen, whatever it would say (the clock stays).  Working a shop's
-            // till, what to do next is said by the notices at the top and the prompt at the bottom.
-            bool away = started && SidHUD.InLocal;
-            if (away != questAway) { questAway = away; quest.EnableInClassList("quest--away", away); if (away) SetChores(false); }
-            if (!started) return;
-
-            var s = SidSave.State;
-            if (s == null) return;
-            // the words change a few times a minute: read them four times a second, not every frame (no garbage per frame)
-            if (Time.unscaledTime < hudReadAt) return;
-            hudReadAt = Time.unscaledTime + 0.25f;
-            string time = s.Clock.ToUpperInvariant();
-            if (time != shownClock) { shownClock = time; clockText.text = time; }
-            var goal = SidQuests.Current();
-            string text = goal.Has ? (string.IsNullOrEmpty(goal.text) ? goal.title : goal.text) : ChoresLine();
-            if (text != shownQuest)
-            {
-                shownQuest = text;
-                quest.EnableInClassList("quest--none", text == null);
-                questText.text = text ?? "";
-            }
-            int n = QuestCount(goal);
-            if (n != shownQuestCount)
-            {
-                bool was = shownQuestCount > 0;
-                shownQuestCount = n;
-                questBadge.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-                questBadgeText.text = n.ToString();
-                if (n > 0 && !was && hudShown) { motion.Set(questBadge, scale: 0); motion.To(questBadge, SidPhoneMotion.Pop, scale: 1); }
-                SetAppBadge("quests", n);
-            }
-            UpdateChores(mode);
-        }
-
-        /// <summary>The chores still to do today, under the quest card: one row each, so the list is as long as what is
-        /// left and gets shorter as chores are done.  It opens at home, in the street and in Town view (the card is a button
-        /// wherever it shows; inside a shop it is put away), and shuts by itself in a shop, when the phone comes up and when
-        /// nothing is left.  Each row is a button too: it takes the player home to that chore.</summary>
-        void UpdateChores(SidGame.GameMode mode)
-        {
-            List<ChoreEntry> left = null;
-            try { left = SidChores.Today().Where(c => !SidChores.IsDone(c.id)).ToList(); } catch (Exception) { }
-            int n = left != null ? left.Count : 0;
-            // (in Town view too: the card is on the screen there, so it is a button there)
-            bool can = hudShown && !questAway && n > 0 && (mode == SidGame.GameMode.Play || mode == SidGame.GameMode.Overview);
-            if (can != choresCan)
-            {
-                choresCan = can;
-                questHit.pickingMode = can ? PickingMode.Position : PickingMode.Ignore;
-                questMore.style.display = can ? DisplayStyle.Flex : DisplayStyle.None;
-                if (!can) { quest.RemoveFromClassList("quest--hover"); SetChores(false); }
-            }
-            int earned = 0; try { earned = SidChores.EarnedToday; } catch (Exception) { }
-            string signature = n == 0 ? "" : string.Join("|", left.Select(c => c.id)) + "#" + earned;
-            if (signature == shownChores) return;
-            shownChores = signature;
-            choreRows.Clear();
-            choreHead.text = "To do today  ·  click one to start";
-            choreFoot.text = earned > 0 ? "Earned today: " + earned + " coins" : "Each chore pays coins once a day";
-            for (int i = 0; i < n; i++)
-            {
-                var row = E(i == 0 ? "chore chore--first" : "chore", choreRows, "Chore " + left[i].id);
-                // (SH-068: E() makes elements the pointer passes through; a row is a button, so it takes the pointer)
-                row.pickingMode = PickingMode.Position;
-                var box = E("chore__box", row);
-                // (each chore's own colour, the one its card on the board has)
-                var tint = new StyleColor(left[i].color);
-                box.style.borderTopColor = tint; box.style.borderRightColor = tint; box.style.borderBottomColor = tint; box.style.borderLeftColor = tint;
-                T(left[i].title, "t-p-lg-bold chore__title", row);
-                T("+" + left[i].coins, "t-p-md-bold chore__coins", row, "Chore coins");
-                // a click on a chore takes the player home and starts it (SidChoreBoardSpot.GoToBoard)
-                string id = left[i].id;
-                row.AddManipulator(new Clickable(() => DoChore(id)));
-                row.RegisterCallback<PointerEnterEvent>(_ => { row.AddToClassList("chore--hover"); SidAudio.Hover(); });
-                row.RegisterCallback<PointerLeaveEvent>(_ => row.RemoveFromClassList("chore--hover"));
-            }
-        }
-
-        /// <summary>A chore on the list was clicked: home, up to the chore board, with that chore's card open and ready to start.</summary>
-        void DoChore(string id)
-        {
-            if (!choresCan) return;
-            SidAudio.Click();
-            if (SidChoreBoardSpot.GoToBoard(id)) SetChores(false);
-        }
-        /// <summary>Checks: click a row of the open chores list (false: no such row, or the trip home did not start).</summary>
-        internal static bool TestClickChore(string id)
-        {
-            if (!I || !I.choresCan || !I.choresOpen) return false;
-            return SidChoreBoardSpot.GoToBoard(id);
-        }
-
-        void SetChores(bool on)
-        {
-            if (on == choresOpen || choreList == null) return;
-            choresOpen = on;
-            quest.EnableInClassList("quest--open", on);
-            if (on)
-            {
-                choreList.style.display = DisplayStyle.Flex;
-                motion.Set(choreList, y: -14, scale: 0.96f, opacity: 0);
-                motion.To(choreList, SidPhoneMotion.Reveal, y: 0, scale: 1, opacity: 1);
-                motion.To(questMore, SidPhoneMotion.Soft, rotate: 180);
-            }
-            else
-            {
-                motion.Tween(choreList, 0.14f, SidPhoneMotion.EaseIn, y: -14, scale: 0.96f, opacity: 0);
-                choreList.schedule.Execute(() => { if (!choresOpen) choreList.style.display = DisplayStyle.None; }).StartingIn(160);
-                motion.To(questMore, SidPhoneMotion.Soft, rotate: 0);
-            }
-        }
-
-        /// <summary>No goal in hand: the card points at today's chores while some are left; null (the card steps away) when none are.</summary>
-        static string ChoresLine()
-        {
-            int left = 0;
-            try { left = Mathf.Max(0, SidChores.TodayCount - SidChores.DoneCount); } catch (Exception) { }
-            return left <= 0 ? null : left == 1 ? "One chore left today: click to see it" : left + " chores left today: click to see them";
-        }
-
-        /// <summary>Checks: the quest card is the button to today's chores list right now.</summary>
-        internal static bool QuestLinksToChores => I && I.choresCan;
-        /// <summary>Checks: what a pointer over the middle of the quest card lands on is the card.</summary>
-        internal static bool QuestTakesPointer
-        {
-            get
-            {
-                if (!I || I.doc == null || I.quest == null || I.doc.rootVisualElement?.panel == null) return false;
-                var picked = I.doc.rootVisualElement.panel.Pick(I.quest.worldBound.center);
-                return picked != null && (picked == I.quest || I.quest.Contains(picked));
-            }
-        }
-        /// <summary>Checks: a real press and release on the middle of the quest card, sent through the panel as the mouse's would be
-        /// (so the pointer has to find the card, and the click has to reach its handler).</summary>
-        internal static bool ChoreRowTakesPointer(string id)
-        {
-            var row = I && I.choreRows != null ? I.choreRows.Q<VisualElement>("Chore " + id) : null;
-            if (row == null || I.doc.rootVisualElement?.panel == null) return false;
-            var picked = I.doc.rootVisualElement.panel.Pick(row.worldBound.center);
-            return picked != null && (picked == row || row.Contains(picked));
-        }
-        /// <summary>Checks: a real press and release on a row of the open chores list, through the panel (SH-068).</summary>
-        internal static bool TestPressChoreRow(string id)
-        {
-            var row = I && I.choreRows != null ? I.choreRows.Q<VisualElement>("Chore " + id) : null;
-            if (row == null || I.doc.rootVisualElement?.panel == null) return false;
-            var root = I.doc.rootVisualElement; Vector2 at = row.worldBound.center;
-            var down = new Event { type = EventType.MouseDown, mousePosition = at, button = 0, clickCount = 1 };
-            using (var e = PointerDownEvent.GetPooled(down)) root.SendEvent(e);
-            var up = new Event { type = EventType.MouseUp, mousePosition = at, button = 0, clickCount = 1 };
-            using (var e = PointerUpEvent.GetPooled(up)) root.SendEvent(e);
-            return true;
-        }
-        internal static void TestClickQuest()
-        {
-            if (!I || I.doc == null || I.quest == null || I.doc.rootVisualElement?.panel == null) return;
-            var root = I.doc.rootVisualElement; Vector2 at = I.quest.worldBound.center;
-            var down = new Event { type = EventType.MouseDown, mousePosition = at, button = 0, clickCount = 1 };
-            using (var e = PointerDownEvent.GetPooled(down)) root.SendEvent(e);
-            var up = new Event { type = EventType.MouseUp, mousePosition = at, button = 0, clickCount = 1 };
-            using (var e = PointerUpEvent.GetPooled(up)) root.SendEvent(e);
-        }
-
-        /// <summary>The red count on the quest card and the Quests app: the goal in hand and today's chores still to do.</summary>
-        static int QuestCount(SidQuests.Goal goal)
-        {
-            int n = goal.Has ? 1 : 0;
-            try { n += Mathf.Max(0, SidChores.TodayCount - SidChores.DoneCount); } catch (Exception) { }
-            return n;
-        }
-
-        /// <summary>Each piece leaves toward its own edge and comes back from it (staggered; reveal spring).</summary>
-        void ShowHudPieces(bool on, bool snap = false)
-        {
-            hudShown = on;
-            if (!on) SetChores(false);
-            if (!on && snap)
-            {
-                motion.Set(quest, x: -48, y: -12, scale: 0.94f, opacity: 0);
-                motion.Set(clock, x: 48, y: -12, scale: 0.94f, opacity: 0);
-                HideBanner(hudBanner);
-                return;
-            }
-            if (on)
-            {
-                motion.To(quest, SidPhoneMotion.Reveal, x: 0, y: 0, scale: 1, opacity: 1, delay: 0.12f);
-                motion.To(clock, SidPhoneMotion.Reveal, x: 0, y: 0, scale: 1, opacity: 1, delay: 0.17f);
-            }
-            else
-            {
-                motion.Tween(quest, 0.18f, SidPhoneMotion.EaseIn, x: -48, y: -12, scale: 0.94f, opacity: 0);
-                motion.Tween(clock, 0.18f, SidPhoneMotion.EaseIn, x: 48, y: -12, scale: 0.94f, opacity: 0, delay: 0.03f);
-                HideBanner(hudBanner);
-            }
-        }
-
-        void ShowToggle(bool on, bool snap = false)
-        {
-            toggleShown = on;
-            if (!on && snap)
-            {
-                toggleClosing = true;
-                motion.Set(toggleBox, opacity: 0);
-                toggleBox.style.display = DisplayStyle.None;
-                return;
-            }
-            if (on)
-            {
-                toggleClosing = false;
-                toggleBox.style.display = DisplayStyle.Flex;
-                motion.Tween(toggleBox, 0.2f, SidPhoneMotion.EaseOut, opacity: 1);
-            }
-            else
-            {
-                toggleClosing = true;
-                motion.Tween(toggleBox, 0.14f, SidPhoneMotion.EaseIn, opacity: 0);
-                toggleBox.schedule.Execute(() => { if (toggleClosing) toggleBox.style.display = DisplayStyle.None; }).StartingIn(160);
-            }
         }
 
         // ------------------------------------------------------------ banners (car arrived, waves, requests sent, notes)
@@ -541,7 +238,7 @@ namespace SidneyHarbor.Game
             if (tone == "green") Dots("ink", tile);
             VisualElement art;
             if (picture == "wave") { art = Pic("wave", tile, "banner__wave"); }
-            else art = Pic(picture, tile, "ph-pic banner__art");
+            else art = Pic(picture, tile, "ph-pic banner__art" + (picture == "friend-add" ? " banner__art--tall" : ""));
             var copy = E("banner__copy", banner);
             T(title, "t-h6-alt banner__title", copy, "Banner title");
             T(sub, "t-p-md banner__sub", copy, "Banner text");
@@ -590,7 +287,8 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ the automated checks
         void Reg(string id, Action a) { controls[id] = a; }
 
-        /// <summary>Press a named control as a click would ("toggle", "app:wallet", "home", "car:summon", "wallet:send", "page:back",
+        /// <summary>Press a named control as a click would ("menu", "quest", "toggle", "corner", "quests:tab:town", "quests:act:bank", "quests:bonus",
+        /// "quests:close", "app:wallet", "home", "tips:gotit", "tips:never", "car:summon", "wallet:send", "page:back",
         /// "page:close", "inv:tab:food", "inv:slot:2", "friends:tab:requests", "friends:sort", "friends:add", "friends:wave:0",
         /// "req:accept:0", "req:decline:0", "addf:close", "addf:send:0"...).  False when there is no such control right now.</summary>
         public static bool Press(string id)
@@ -602,20 +300,22 @@ namespace SidneyHarbor.Game
         /// <summary>Type into Add Friends' search, as the keyboard would.</summary>
         public static void TypeSearch(string text) { if (I && I.addfInput != null) { I.addfInput.value = text; I.SearchSoon(0.05f); } }
 
-        /// <summary>Where the phone is: "closed", "home", "app:car", "app:wallet", "page:inventory", "page:friends", "add-friends".</summary>
-        public static string State => !I || !I.open ? "closed" : I.addfOpen ? "add-friends" : I.page != null ? "page:" + I.page : I.phoneApp != null ? "app:" + I.phoneApp : "home";
+        /// <summary>Where the phone is: "closed", "home", "app:car", "app:wallet", "page:inventory", "page:friends", "add-friends", "quests".</summary>
+        public static string State => !I || !I.open ? "closed" : I.questsUp ? "quests" : I.addfOpen ? "add-friends" : I.page != null ? "page:" + I.page : I.phoneApp != null ? "app:" + I.phoneApp : "home";
         /// <summary>Every animation has come to rest (the checks wait for it before a picture).</summary>
-        public static bool Settled => I && !I.motion.IsMoving(I.phone) && !I.PageMoving;
+        public static bool Settled => I && !I.motion.IsMoving(I.phone) && !I.motion.IsMoving(I.questsCard) && !I.PageMoving;
         /// <summary>The text of a named label, for the checks ("Quest text", "Clock text", "Wallet amount"...).</summary>
         public static string TextOf(string name) => I && I.stage != null ? I.stage.Q<Label>(name)?.text : null;
         /// <summary>A named element (panel pixels are the design's 1920 x 1080), for the checks.</summary>
         public static VisualElement Element(string name) => I && I.stage != null ? I.stage.Q(name) : null;
         /// <summary>The panel's root, for the checks' pictures of where things sit.</summary>
         public static VisualElement Stage => I ? I.stage : null;
-        /// <summary>Whether the HUD pieces are showing, and the Phone button.</summary>
+        /// <summary>Whether the HUD pieces are showing (Menu, Quest, the clock and Phone come and go together).</summary>
         public static bool HudShowing => I && I.hudShown;
         /// <summary>How many pieces are animating (0 when everything is at rest).</summary>
         public static int Animating => I ? I.motion.Moving : 0;
-        public static bool ButtonShowing => I && I.toggleShown;
+        public static bool ButtonShowing => I && I.hudShown;
+        /// <summary>The bottom-right "Close ESC" is up.</summary>
+        public static bool CornerShowing => I && I.cornerShown;
     }
 }

@@ -8,16 +8,16 @@ using static SidneyHarbor.Game.SidPhoneKit;
 namespace SidneyHarbor.Game
 {
     /// <summary>The phone itself (src/screens/Phone.tsx and PhoneApps.tsx): the body that rises from below the screen, its status bar,
-    /// the home screen apps, the Home button, and the two apps that open inside it (Call My Car, Wallet).</summary>
+    /// the home screen apps, its one button (Close Phone / Back), the two cards beside it, and the two apps that open inside it
+    /// (Call My Car, Wallet).</summary>
     public sealed partial class SidPhoneScreen
     {
-        // the apps, in Figma order.  Quests and Store are hidden for now (no screen of their own yet): put them back first in
-        // the list, ("quests", "Quests", "blue"), ("store", "Store", "yellow"), when they have one; TapApp still knows them.
+        // the apps, in Figma order (SH-073: Quests has its own HUD button, Add Friends is on the Friends page)
         static readonly (string id, string label, string color)[] Apps =
         {
-            ("inventory", "Inventory", "green"), ("wallet", "Wallet", "yellow"), ("friends", "Friends", "mint"),
-            ("add-friends", "Add Friends", "mint"), ("call-my-car", "Call My Car", "blue"), ("my-profile", "My Profile", "blue"),
-            ("my-house", "My House", "yellow"),
+            ("store", "Store", "yellow"), ("inventory", "Inventory", "green"), ("call-my-car", "Call My Car", "blue"),
+            ("friends", "Friends", "mint"), ("wallet", "Wallet", "green"), ("my-house", "My House", "yellow"),
+            ("my-profile", "My Profile", "blue"), ("help", "Help", "mint"),
         };
 
         VisualElement phoneDim, phoneAnchor, phone, phoneStatus, phoneView, apps, homeWrap, phoneBannerSlot, appScreen;
@@ -25,6 +25,9 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, (VisualElement badge, Label count)> appBadges = new Dictionary<string, (VisualElement, Label)>();
         readonly Dictionary<string, int> appBadgeShown = new Dictionary<string, int>();
         float phoneHideAt = -1;
+        bool phoneUp;                    // (the session can be open for the Quests window with the phone away)
+        VisualElement navHome, navBack; bool navInApp;
+        VisualElement tipWelcome, tipKey; bool tipsShown, welcomeShown, welcomeSeen;
 
         void BuildPhone()
         {
@@ -44,11 +47,18 @@ namespace SidneyHarbor.Game
             apps = E("phone__apps", phoneView, "Apps");
             for (int i = 0; i < Apps.Length; i++) BuildApp(i);
             homeWrap = E("phone__home", screen);
-            var home = IconButton(homeWrap, "secondary", "lg", "home", TapHome, 85);
-            home.root.name = "Home button";
-            Reg("home", home.Press);
+            // one button under the screen: "Close Phone" on the apps, "Back" inside one; the words change on the button
+            var nav = Button(homeWrap, "secondary", "large", "Close Phone", null, null, TapNav);
+            nav.root.name = "Phone nav button";
+            navHome = nav.label; navHome.AddToClassList("phone__nav-text");
+            navBack = E("phone__nav-back", nav.face, "Phone nav back");
+            Icon("arrow-left", navBack, "ph-icon--20");
+            T("Back", "btn__label", navBack);
+            motion.Set(navBack, y: 14, opacity: 0);
+            Reg("home", nav.Press);
             var side = E("phone__side-buttons", screen);
             E("phone__side-button", side); E("phone__side-button", side);
+            BuildTips();
             phoneBannerSlot = E("banner-slot banner-slot--top", stage, "Phone banners");
 
             // resting: below the screen, put away
@@ -71,14 +81,13 @@ namespace SidneyHarbor.Game
             var art = E("app__art", icon);
             switch (id)
             {
-                case "quests": Pic("quests", art, "ph-pic app__art-pic"); break;
-                case "store": Pic("wallet", art, "ph-pic app__art-pic"); Pic("store", art, "ph-pic app__art-pic"); break;
+                case "store": Pic("store", art, "ph-pic app__art-pic"); break;
                 case "inventory": Pic("backpack", art, "ph-pic ph-pic--contain app__art-pic"); break;
                 case "wallet": Pic("wallet", art, "ph-pic app__art-pic"); break;
                 case "friends": Crop(Pic("friends", art, "ph-pic ph-pic--fill app__art-pic"), -6.7f, -11.16f, 113.46f, 113.46f); break;
-                case "add-friends": Pic("add-friends", art, "ph-pic ph-pic--contain app__art-pic"); break;
                 case "call-my-car": Pic("car", art, "ph-pic app__art-pic"); break;
-                case "my-house": Pic("house", art, "ph-pic ph-pic--contain app__art-pic"); break;
+                case "my-house": Pic("my-house", art, "ph-pic ph-pic--fill app__art-pic app__art-pic--house"); break;
+                case "help": Pic("help", art, "ph-pic ph-pic--fill app__art-pic app__art-pic--help"); break;
                 case "my-profile": Crop(Pic("profile", art, "ph-pic ph-pic--fill app__art-pic"), -11.85f, 6.36f, 124.05f, 82.7f); break;
             }
             var badge = E("app__badge", wobble);
@@ -122,6 +131,8 @@ namespace SidneyHarbor.Game
         /// stagger.  Away: the body drops with an ease-in.</summary>
         void ShowPhone(bool on)
         {
+            if (on == phoneUp) return;
+            phoneUp = on;
             if (on)
             {
                 phoneHideAt = -1;
@@ -161,13 +172,14 @@ namespace SidneyHarbor.Game
 
         void UpdatePhone()
         {
-            if (phoneHideAt > 0 && !open && Time.unscaledTime > phoneHideAt)
+            if (phoneHideAt > 0 && !phoneUp && Time.unscaledTime > phoneHideAt)
             {
                 phoneHideAt = -1;
                 phoneAnchor.style.display = DisplayStyle.None;
                 phoneDim.style.display = DisplayStyle.None;
             }
             SetAppBadge("friends", RequestCount);
+            UpdateTips();
             if (!open) return;
             if (phoneApp == "car") UpdateCar();
             else if (phoneApp == "wallet") UpdateWallet();
@@ -179,11 +191,6 @@ namespace SidneyHarbor.Game
             if (!open || suspended || phoneApp != null || page != null) return;
             switch (id)
             {
-                case "quests":
-                    // the journal, jobs and Mystery Club pages live in the phone's tabbed window
-                    CloseAll(true);
-                    SidPhoneTabs.Open("journal");
-                    break;
                 case "store":
                     // no shop inside the phone: a little "not here" shake, and where the shops are
                     Wobble(id);
@@ -192,7 +199,6 @@ namespace SidneyHarbor.Game
                 case "inventory": OpenPage("inventory"); break;
                 case "wallet": OpenApp("wallet"); break;
                 case "friends": OpenPage("friends"); break;
-                case "add-friends": OpenPage("friends", addFriends: true); break;
                 case "call-my-car": OpenApp("car"); break;
                 case "my-house":
                     CloseAll(true);
@@ -201,6 +207,11 @@ namespace SidneyHarbor.Game
                 case "my-profile":
                     CloseAll(true);
                     SidAccountUI.OpenProfile();
+                    break;
+                case "help":
+                    // everything you can press, in one window
+                    CloseAll(true);
+                    SidWindows.Controls();
                     break;
             }
         }
@@ -214,17 +225,73 @@ namespace SidneyHarbor.Game
             StartCoroutine(motion.Keys(w, SidPhoneMotion.P.X, new[] { 0f, -3, 3, -1, 0 }, 0.42f));
         }
 
-        /// <summary>Home: back to the apps from an app; on the apps, every icon gives a little squeeze.</summary>
-        void TapHome()
+        /// <summary>The button under the screen: out of an app back to the apps; on the apps, the phone goes away.</summary>
+        void TapNav()
         {
-            if (!open) return;
-            if (phoneApp != null) { CloseApp(); return; }
-            for (int i = 0; i < appWobbles.Count; i++) StartCoroutine(Squeeze(appWobbles[i], i * 0.03f));
+            if (!open || !phoneUp || driving) return;
+            if (phoneApp != null) CloseApp(); else CloseAll(true);
         }
-        IEnumerator Squeeze(VisualElement e, float delay)
+        void SetNav(bool inApp)
         {
-            if (delay > 0) yield return new WaitForSecondsRealtime(delay);
-            yield return motion.Keys(e, SidPhoneMotion.P.Scale, new[] { 1f, 0.9f, 1.04f, 1 }, 0.45f);
+            if (navInApp == inApp) return;
+            navInApp = inApp;
+            VisualElement next = inApp ? navBack : navHome, old = inApp ? navHome : navBack;
+            float way = inApp ? 14 : -14;
+            motion.Set(next, y: way, opacity: 0);
+            motion.To(next, SidPhoneMotion.Soft, y: 0);
+            motion.Tween(next, 0.14f, SidPhoneMotion.EaseOut, opacity: 1);
+            motion.To(old, SidPhoneMotion.Soft, y: -way);
+            motion.Tween(old, 0.14f, SidPhoneMotion.EaseOut, opacity: 0);
+        }
+
+        // ------------------------------------------------------------ the two cards beside the phone (src/screens/PhoneTips.tsx)
+        /// <summary>"Welcome to your phone!" (Got it: until the phone next comes up; Don't show this again: for good, a setting) and the
+        /// card about the P key.  They stand beside the phone's home screen only.</summary>
+        void BuildTips()
+        {
+            tipWelcome = E("tipcard tipcard--welcome", stage, "Phone welcome");
+            T("Welcome to\nyour phone!", "t-h5 tipcard__title", tipWelcome);
+            T("Check your inventory, add friends or view your friends list, see how many coins you have, call your car, etc.", "t-p-lg t-wrap tipcard__text", tipWelcome);
+            var ok = Button(tipWelcome, "primary", "large", "Got it!", null, null, () => { welcomeSeen = true; });
+            ok.root.name = "Button Got it";
+            var never = Button(tipWelcome, "secondary", "large", "Don’t show this again", null, null, () =>
+            {
+                welcomeSeen = true;
+                if (SidSave.Settings == null) return;
+                SidSave.Settings.hidePhoneWelcome = true;
+                SidSave.SaveSettings();
+            });
+            never.root.name = "Button Never again";
+            Reg("tips:gotit", () => { if (welcomeShown) ok.Press(); });
+            Reg("tips:never", () => { if (welcomeShown) never.Press(); });
+            tipKey = E("tipcard tipcard--key", stage, "Phone key tip");
+            T("P", "t-p-lg-bold", E("tipcard__cap", tipKey));
+            T("You can close/open your phone\nby pressing <b>P</b> on your keyboard", "t-p-lg tipcard__keytext", tipKey);
+            foreach (var card in new[] { tipWelcome, tipKey })
+            {
+                card.pickingMode = PickingMode.Position;
+                motion.Set(card, x: 64, scale: 0.9f, opacity: 0);
+                card.style.display = DisplayStyle.None;
+            }
+        }
+        void UpdateTips()
+        {
+            bool home = open && phoneUp && !suspended && phoneApp == null && page == null;
+            bool welcome = home && !welcomeSeen && !(SidSave.Settings != null && SidSave.Settings.hidePhoneWelcome);
+            if (welcome != welcomeShown) { welcomeShown = welcome; ShowTip(tipWelcome, welcome, 0.34f, () => welcomeShown); }
+            if (home != tipsShown) { tipsShown = home; ShowTip(tipKey, home, 0.42f, () => tipsShown); }
+        }
+        void ShowTip(VisualElement card, bool on, float delay, System.Func<bool> shown)
+        {
+            if (on)
+            {
+                card.style.display = DisplayStyle.Flex;
+                motion.Set(card, x: 64, scale: 0.9f, opacity: 0);
+                motion.To(card, SidPhoneMotion.Pop, x: 0, scale: 1, opacity: 1, delay: delay);
+                return;
+            }
+            motion.Tween(card, 0.16f, SidPhoneMotion.EaseIn, x: 36, scale: 0.96f, opacity: 0);
+            card.schedule.Execute(() => { if (!shown()) card.style.display = DisplayStyle.None; }).StartingIn(200);
         }
 
         /// <summary>An app opens inside the phone: the grid zooms past and clears, the app grows out of its icon and its blocks follow.</summary>
@@ -239,6 +306,7 @@ namespace SidneyHarbor.Game
             appScreen.pickingMode = PickingMode.Position;
             appScreen.style.transformOrigin = new TransformOrigin((index % 3) * 155.5f + 60, (index / 3) * 184 + 60);
             var parts = id == "car" ? BuildCarApp(appScreen) : BuildWalletApp(appScreen);
+            SetNav(true);
             motion.Set(appScreen, scale: 0.45f, opacity: 0);
             motion.To(appScreen, SidPhoneMotion.Pop, scale: 1, opacity: 1);
             for (int i = 0; i < parts.Count; i++)
@@ -252,6 +320,7 @@ namespace SidneyHarbor.Game
         {
             if (phoneApp == null) return;
             apps.RemoveFromClassList("phone__apps--away");
+            SetNav(false);
             RemoveAppScreen(false);
         }
 
@@ -325,7 +394,7 @@ namespace SidneyHarbor.Game
             StartCoroutine(DriveOff());
         }
 
-        /// <summary>Summon: the car rocks back, then drives out of the frame; then the phone goes away and the real car sets off.</summary>
+        /// <summary>Summon: the car rocks back, then drives out of the frame to the left, the way it faces; then the phone goes away and the real car sets off.</summary>
         IEnumerator DriveOff()
         {
             float start = Time.unscaledTime;
@@ -333,8 +402,8 @@ namespace SidneyHarbor.Game
             while (driving && phoneApp == "car" && box == carBox)
             {
                 float k = Mathf.Clamp01((Time.unscaledTime - start) / 0.8f);
-                float x = k < 0.32f ? Mathf.Lerp(0, -16, SidPhoneMotion.EaseOut.At(k / 0.32f))
-                    : Mathf.Lerp(-16, 440, SidPhoneMotion.DriveOff.At((k - 0.32f) / 0.68f));
+                float x = k < 0.32f ? Mathf.Lerp(0, 16, SidPhoneMotion.EaseOut.At(k / 0.32f))
+                    : Mathf.Lerp(16, -440, SidPhoneMotion.DriveOff.At((k - 0.32f) / 0.68f));
                 motion.Set(box, x: x);
                 if (k >= 1 || SidPhoneMotion.Reduce) break;
                 yield return null;
@@ -351,7 +420,7 @@ namespace SidneyHarbor.Game
             // engine idle: a two-frame bob (faster while driving); lane marks run while it drives
             float period = driving ? 0.16f : 0.62f;
             if (carPic != null) carPic.style.translate = new Translate(0, (now % period) < period / 2 ? 0 : -3);
-            if (carDashes != null) carDashes.style.translate = new Translate(driving ? -((now / 0.26f) % 1f) * 64 : 0, 0);
+            if (carDashes != null) carDashes.style.translate = new Translate(driving ? ((now / 0.26f) % 1f) * 64 : 0, 0);
             if (!driving && now > carCheckAt) { carCheckAt = now + 0.5f; RefreshCar(); }
         }
 
@@ -414,7 +483,7 @@ namespace SidneyHarbor.Game
             float t = Time.unscaledTime - walletOpened;
             float k = SidPhoneMotion.Reduce ? 1 : Mathf.Clamp01((t - 0.12f) / 0.8f);
             int shown = k >= 1 ? coins : Mathf.RoundToInt(coins * (0.82f + 0.18f * CountUp.At(k)));
-            if (shown != walletShown) { walletShown = shown; walletAmount.text = shown.ToString("N0"); }
+            if (shown != walletShown) { walletShown = shown; walletAmount.text = "$" + shown.ToString("N0"); }
             if (!walletFilled)
             {
                 for (int i = 0; i < walletSkeleton.Count; i++)
@@ -422,8 +491,22 @@ namespace SidneyHarbor.Game
                     int row = i / 3;
                     walletSkeleton[i].style.opacity = 0.7f + 0.3f * Mathf.Cos((t - row * 0.14f) * Mathf.PI * 2 / 1.5f);
                 }
-                if (t > 0.65f && !Demo) FillWallet();
+                if (t > 0.65f) FillWallet();
             }
+        }
+
+        /// <summary>The design's own four rows, for the pictures the checks take (a negative amount is coins coming in).</summary>
+        static readonly List<SidExpense> DemoActivity = new List<SidExpense>
+        {
+            new SidExpense { what = "Furniture 3", where = "Type", amount = 3000 }, new SidExpense { what = "Buy Coins", amount = -10000 },
+            new SidExpense { what = "Coffee", amount = 50 }, new SidExpense { what = "Furniture 1", amount = 1000 },
+        };
+        static readonly string[] FoodWords = { "coffee", "café", "cafe", "tea", "latte", "bakery", "restaurant", "market", "food", "meal" };
+        static string ActivityPicture(SidExpense e)
+        {
+            string all = ((e.what ?? "") + " " + (e.where ?? "")).ToLowerInvariant();
+            if (e.amount < 0 || all.StartsWith("sent")) return "act-coins";
+            return FoodWords.Any(all.Contains) ? "act-coffee" : "act-furniture";
         }
 
         void FillWallet()
@@ -431,7 +514,7 @@ namespace SidneyHarbor.Game
             walletFilled = true;
             walletSkeleton.Clear();
             walletList.Clear();
-            var list = (SidSave.State?.expenses ?? new List<SidExpense>()).Where(e => e != null && e.amount > 0).Take(4).ToList();
+            var list = (Demo ? DemoActivity : SidSave.State?.expenses ?? new List<SidExpense>()).Where(e => e != null && e.amount != 0).Take(4).ToList();
             if (list.Count == 0)
             {
                 var row = E("activity", walletList);
@@ -443,12 +526,11 @@ namespace SidneyHarbor.Game
             {
                 var e = list[i];
                 var row = E("activity", walletList, "Activity " + i);
-                var dot = E("activity__dot", row);
-                Icon(e.what.StartsWith("Sent", System.StringComparison.OrdinalIgnoreCase) ? "send" : "box", dot, "ph-icon--20");
+                Pic(ActivityPicture(e), row, "activity__pic");
                 var what = E("activity__what", row);
+                if (!string.IsNullOrEmpty(e.where)) T(e.where, "t-p-md activity__what-where", what);
                 T(e.what, "t-p-md-bold activity__what-name", what);
-                T(string.IsNullOrEmpty(e.where) ? "Day " + e.day : e.where, "t-p-md activity__what-where", what);
-                T("-" + e.amount.ToString("N0"), "t-p-lg-bold activity__spent", row);
+                T((e.amount > 0 ? "- $" : "+ $") + Mathf.Abs(e.amount).ToString("N0"), "t-p-lg-bold activity__spent", row);
                 motion.Set(row, y: 8, opacity: 0);
                 motion.To(row, SidPhoneMotion.Reveal, y: 0, opacity: 1, delay: i * 0.05f);
             }

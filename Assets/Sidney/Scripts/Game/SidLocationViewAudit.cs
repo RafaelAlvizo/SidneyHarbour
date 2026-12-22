@@ -254,15 +254,15 @@ namespace SidneyHarbor.Game
             yield return CheckCrosswalks();
             var view = SidHUD.I.viewButton;
             var caption = view.GetComponentInChildren<Text>();
-            Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == "Town view",
-                "Town view uses the driving button style");
+            Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == SidHudView.TownWords,
+                "Town View is the HUD tile");
             view.onClick.Invoke();
-            yield return WaitFor(() => SidTownOverview.Active && caption.text == "Back to me", 4);
-            Check(SidTownOverview.Active && caption.text == "Back to me", "switch to Back to me");
+            yield return WaitFor(() => SidTownOverview.Active && caption.text == SidHudView.BackWords, 4);
+            Check(SidTownOverview.Active && caption.text == SidHudView.BackWords, "switch to Back to me");
             view.onClick.Invoke();
             yield return WaitFor(() => !SidTownOverview.Active, 5);
-            yield return WaitFor(() => caption.text == "Town view", 3);
-            Check(!SidTownOverview.Active && caption.text == "Town view", "return to player");
+            yield return WaitFor(() => caption.text == SidHudView.TownWords, 3);
+            Check(!SidTownOverview.Active && caption.text == SidHudView.TownWords, "return to player");
 
             var car = SidVehicle.Player;
             car.Enter();

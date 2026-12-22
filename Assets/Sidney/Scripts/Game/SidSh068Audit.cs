@@ -200,15 +200,19 @@ namespace SidneyHarbor.Game
                 var next = SidChores.Today().FirstOrDefault(e => !SidChores.IsDone(e.id) && e.id != "laundry");
                 if (next != null)
                 {
-                    SidPhoneScreen.TestClickQuest();
-                    yield return new WaitForSecondsRealtime(0.5f);
-                    if (!SidPhoneScreen.ChoresOpen) { Info("the list did not open on the first click (can open: " + SidPhoneScreen.ChoresCanOpen + ", mode " + Game.Mode + "); again"); SidPhoneScreen.TestClickQuest(); yield return new WaitForSecondsRealtime(0.8f); }
-                    Check(SidPhoneScreen.ChoresOpen, "the quest card opens the chores list");
+                    // (the HUD comes back a moment after the board has gone)
+                    yield return Until(() => SidPhoneScreen.HudShowing && SidPhoneScreen.Settled && SidPhoneScreen.TakesPointer("Quest"), 8);
+                    Check(SidPhoneScreen.TakesPointer("Quest"), "the HUD is back after the board and its Quest button takes the pointer");
+                    SidPhoneScreen.TestClick("Quest");
+                    yield return Until(() => SidPhoneScreen.QuestsOpen && SidPhoneScreen.Settled, 5);
+                    SidPhoneScreen.Press("quests:tab:home");
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    Check(SidPhoneScreen.QuestsOpen && SidPhoneScreen.QuestList == "home", "the Quest button opens Home Tasks");
                     yield return Shot("06-hud-chores");
-                    Check(SidPhoneScreen.ChoreRowTakesPointer(next.id), "the row for " + next.title + " takes the pointer");
-                    Check(SidPhoneScreen.TestPressChoreRow(next.id), "click it");
+                    Check(SidPhoneScreen.TakesPointer("Quest button " + next.id), "Go for " + next.title + " takes the pointer");
+                    Check(SidPhoneScreen.TestClick("Quest button " + next.id), "click it");
                     yield return Until(() => SidChoreBoard.IsOpen && SidChoreBoard.Current.InGame, 25);
-                    Check(SidChoreBoard.IsOpen && SidChoreBoard.Current.InGame && SidChoreBoard.Current.Game.Entry.id == next.id, "clicking the row starts " + next.title);
+                    Check(SidChoreBoard.IsOpen && SidChoreBoard.Current.InGame && SidChoreBoard.Current.Game.Entry.id == next.id, "clicking Go starts " + next.title);
                     if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
                     yield return Until(() => Playing, 5);
                 }
