@@ -575,36 +575,62 @@ namespace SidneyHarbor.Game
             if (toast && SidHUD.I) SidHUD.I.Toast("+" + coins + " coins for your catch", SidUI.Gold);
         }
 
+        /// <summary>The results card: one row a species (its picture, name and tier, how many at what price, the coins they
+        /// made) in the same four columns, the totals and Collect along the bottom.  Every row has its place inside the
+        /// card, whatever was caught: all six species fit without scrolling, and a long number steps its own size down
+        /// rather than wrap or reach out of its column.</summary>
         void ShowResults()
         {
+            ui.gameObject.SetActive(false);          // (the session's bar and the instruction would peep out behind the card)
             var body = SidUI.Modal("Your catch", out var root, 900, 880, TimeLeft <= 0 ? "Time's up! Here is what you caught." : "Here is what you caught.");
             results = (RectTransform)root.transform;
-            var col = SidUI.VStack(body, 14); col.Fill();
+            const float Foot = 92, Gap = 20, Space = 8;
+            var gold = SidUI.Hex("#9A6A12");
+            float width = body.rect.width, room = body.rect.height - Foot - Gap;
             if (catches.Count == 0)
             {
-                SidUI.Label(col, "No fish this time. The fish will be waiting for you next time!", 28, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Size(0, 180);
+                var none = SidUI.Label(body, "No fish this time. The fish will be waiting for you next time!", 28, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleCenter);
+                none.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(40, Foot + Gap), new Vector2(-40, 0));
             }
             else
             {
-                var scroll = SidUI.Scroll(col, out var content); scroll.Size(0, 540).Flex(1, 0);
-                SidUI.Fit(content);
-                var lv = content.gameObject.AddComponent<VerticalLayoutGroup>(); lv.childControlHeight = lv.childControlWidth = true; lv.childForceExpandHeight = false; lv.spacing = 8;
-                foreach (var g in catches.GroupBy(c => c).OrderByDescending(g => SidFishArt.Coins(g.Key)))
+                var kinds = catches.GroupBy(c => c).OrderByDescending(g => SidFishArt.Coins(g.Key)).ToList();
+                var view = SidUI.Scroll(body, out var content).Place(Vector2.zero, Vector2.one, new Vector2(0, Foot + Gap), Vector2.zero);
+                view.name = "Catch list";
+                float high = Mathf.Clamp((room - Space * (kinds.Count - 1)) / kinds.Count, 60, 104);
+                content.sizeDelta = new Vector2(0, kinds.Count * (high + Space) - Space);
+                for (int i = 0; i < kinds.Count; i++)
                 {
-                    var row = SidUI.Panel(content, SidUI.Cream, SidUI.RoundLg, "Row " + g.Key); ((RectTransform)row.transform).Size(0, 84);
-                    var h = SidUI.HStack(row.transform, 18, 10, TextAnchor.MiddleLeft); h.Fill();
-                    SidUI.Icon(h, SidUI.ItemIcon(g.Key), Color.white, 70);
-                    var n = SidUI.Label(h, SidCatalog.Name(g.Key) + "\n<size=21><color=#" + ColorUtility.ToHtmlStringRGB(SidFishArt.TierColour(SidFishArt.TierOf(g.Key))) + ">" + SidFishArt.TierName(SidFishArt.TierOf(g.Key)) + "</color></size>", 27, SidUI.Heavy, SidUI.Ink);
-                    n.rectTransform.Size(250, 60).Flex(1);
-                    SidUI.Label(h, g.Count() + " × " + SidFishArt.Coins(g.Key), 26, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleRight).rectTransform.Size(100, 60);
-                    SidUI.Label(h, (g.Count() * SidFishArt.Coins(g.Key)) + " coins", 27, SidUI.Heavy, SidUI.Hex("#9A6A12"), TextAnchor.MiddleRight).rectTransform.Size(140, 60);
+                    string id = kinds[i].Key; int n = kinds[i].Count(); var tier = SidFishArt.TierOf(id);
+                    var row = (RectTransform)SidUI.Panel(content, SidUI.Cream, SidUI.RoundLg, "Row " + id).transform;
+                    float top = -i * (high + Space);
+                    row.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, top - high), new Vector2(0, top));
+                    ((RectTransform)SidUI.Icon(row, SidUI.ItemIcon(id), Color.white, 80).transform).At(new Vector2(0, .5f), new Vector2(26, 0), new Vector2(80, Mathf.Min(80, high - 4)));
+                    // the columns: name over tier | how many at what price | coins
+                    float count = 150, coins = 170, right = 30, left = 126, name = width - left - count - coins - right - 24;
+                    Cell(row, SidCatalog.Name(id), 27, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft, left, name, 0, high / 2 - 2, "Name");
+                    Cell(row, SidFishArt.TierName(tier), 21, SidUI.Heavy, SidFishArt.TierColour(tier), TextAnchor.UpperLeft, left, name, -high / 2 + 2, 0, "Tier");
+                    Cell(row, n + " × " + SidFishArt.Coins(id), 26, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleRight, width - right - coins - count, count, -high / 2, high / 2, "Count");
+                    Cell(row, n * SidFishArt.Coins(id) + " coins", 27, SidUI.Heavy, gold, TextAnchor.MiddleRight, width - right - coins, coins, -high / 2, high / 2, "Coins");
                 }
             }
-            var total = SidUI.Label(col, "Fish caught: " + catches.Count + "        Total: <color=#9A6A12>" + SessionCoins + " coins</color>", 32, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Total");
-            total.rectTransform.Size(0, 70);
-            var buttons = SidUI.HStack(col, 20, 0, TextAnchor.MiddleCenter); buttons.Size(0, 76);
-            SidUI.Button(buttons, catches.Count > 0 ? "Collect " + SessionCoins + " coins" : "Done", () => { SidAudio.Play(catches.Count > 0 ? "coin" : "ui_click", .7f); CloseResults(); }, SidUI.Style.Primary, 28, 380, 72);
+            // the totals on the left, Collect on the right, on the card's bottom line
+            var foot = SidUI.New("Totals", body).Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, Foot));
+            float half = width - 400;
+            Cell(foot, "Fish caught: " + catches.Count, 32, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, 26, half - 26, 0, Foot / 2, "Fish");
+            Cell(foot, "Total: <color=#9A6A12>" + SessionCoins + " coins</color>", 32, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, 26, half - 26, -Foot / 2, 0, "Total");
+            var button = SidUI.Button(foot, catches.Count > 0 ? "Collect " + SessionCoins + " coins" : "Done", () => { SidAudio.Play(catches.Count > 0 ? "coin" : "ui_click", .7f); CloseResults(); }, SidUI.Style.Primary, 28, 380, 72);
+            ((RectTransform)button.transform).At(new Vector2(1, .5f), Vector2.zero, new Vector2(380, 72));
             SidWindows.Push(root, () => { results = null; End(); });
+        }
+
+        /// <summary>One line of text in a column of a row: from <paramref name="x"/>, <paramref name="wide"/> across, between
+        /// two heights measured from the row's middle.</summary>
+        static void Cell(RectTransform row, string text, int size, Font font, Color colour, TextAnchor align, float x, float wide, float low, float up, string name)
+        {
+            var t = SidUI.Label(row, text, size, font, colour, align, name);
+            t.rectTransform.Place(new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(x, low), new Vector2(x + wide, up));
+            SidUI.OneLine(t, wide, up - low);
         }
 
         void CloseResults() { if (results) SidWindows.CloseTop(); }

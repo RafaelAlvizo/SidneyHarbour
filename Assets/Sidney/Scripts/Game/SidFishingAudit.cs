@@ -97,6 +97,9 @@ namespace SidneyHarbor.Game
             SidPlayer.I.Teleport(spot.transform.position - spot.transform.forward * .4f, spot.transform.eulerAngles.y);
             yield return new WaitForSecondsRealtime(1.5f);
             int coins0 = s.coins, fish0 = s.fishCaught;
+            if (SidPov.Click) yield return PinsOnly();
+            SidPlayer.I.Teleport(spot.transform.position - spot.transform.forward * .4f, spot.transform.eulerAngles.y);
+            yield return new WaitForSecondsRealtime(.5f);
 
             // ---- the scene: facing the water, rod in both hands, fish swimming
             SidFishing.Open(spot);
@@ -195,6 +198,8 @@ namespace SidneyHarbor.Game
             Check(!F && SidGame.I.Mode == SidGame.GameMode.Play && !body.HoldingRod, "Collect closes the game and puts the rod away");
             Check(s.coins == coins0 + expected, "collecting pays nothing twice");
 
+            yield return FullResults(spot);
+
             // ---- a session with nothing caught pays nothing; the clock ends a session by itself
             int coins1 = s.coins;
             SidFishing.Open(spot); yield return new WaitForSecondsRealtime(.6f);
@@ -234,6 +239,87 @@ namespace SidneyHarbor.Game
             SaveIcons();
             Finish();
         }
+
+        /// <summary>At every fishing spot (players' point and click, -sidneyClickMove): no old "Click · Fish" card, target or
+        /// hover, one "Go Fishing" pin each; and that pin still starts the game.</summary>
+        IEnumerator PinsOnly()
+        {
+            var spots = SidInteractable.All.Where(i => i.kind == SidKind.Fishing).ToList();
+            foreach (var sp in spots)
+            {
+                SidPlayer.I.Teleport(sp.transform.position - sp.transform.forward * .4f, sp.transform.eulerAngles.y);
+                yield return Until(() => Pins().Any(p => p.data.target == sp && p.Shown), 8);
+                yield return new WaitForSecondsRealtime(.6f);
+                var card = SidUI.RootRT.GetComponentsInChildren<RectTransform>(true).FirstOrDefault(t => t.name == "Prompt");
+                var target = SidPlayer.I.Target;
+                Check(card && !(target && target.kind == SidKind.Fishing) && !(card.gameObject.activeInHierarchy && card.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t => t.text.Contains("Fish"))),
+                    sp.name + ": the old \"Click · Fish\" card is gone");
+                var at = sp.transform.position;
+                Check(SidPlayer.I.Click.PickUse(new Ray(at + Vector3.up * 3, Vector3.down), 4.5f) != sp, sp.name + ": pointing at the spot offers no old bubble either");
+                Check(Pins().Count(p => p.data.target == sp && p.data.label == "Go Fishing" && p.Shown) == 1, sp.name + ": its Go Fishing pin is on screen, once");
+            }
+            yield return Shot("0-pins");
+            var last = spots[spots.Count - 1];
+            var pin = Pins().FirstOrDefault(p => p.data.target == last);
+            if (pin == null) yield break;
+            pin.button.onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.6f);
+            var start = SidUI.RootRT.GetComponentsInChildren<UnityEngine.UI.Button>().FirstOrDefault(b => b.name == "Option 0" && b.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t => t.text == "Start Fishing"));
+            Check(start, "the pin opens its card with Start Fishing");
+            if (!start) yield break;
+            start.onClick.Invoke();
+            yield return Until(() => F, 15);
+            Check(F, "Start Fishing still starts the game");
+            if (F) F.Quit();
+            yield return new WaitForSecondsRealtime(.6f);
+        }
+
+        /// <summary>The results with every species and far more fish than five minutes give, at the normal text size and at
+        /// the largest: every row, word and button inside the card, no two of a row's columns touching.</summary>
+        IEnumerator FullResults(SidInteractable spot)
+        {
+            float scale = SidUI.Scale;
+            foreach (float size in new[] { 1f, 1.6f })
+            {
+                SidUI.Scale = size;
+                SidFishing.Open(spot); yield return new WaitForSecondsRealtime(.6f);
+                var list = (List<string>)typeof(SidFishing).GetField("catches", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(F);
+                foreach (var sp in SidFishArt.Species) for (int i = 0; i < 28; i++) list.Add(sp.id);
+                F.FinishButton.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.6f);
+                var card = F.ResultsCard.Find("Card") as RectTransform;
+                var inside = Box(card, card); string bad = "";
+                var view = card.GetComponentsInChildren<RectTransform>().First(t => t.name == "Catch list");
+                var rows = card.GetComponentsInChildren<RectTransform>().Where(t => t.name.StartsWith("Row ")).ToList();
+                foreach (var row in rows)
+                {
+                    if (!Within(Box(view, card), Box(row, card))) bad += row.name + " leaves the list; ";
+                    var cells = row.GetComponentsInChildren<UnityEngine.UI.Text>();
+                    foreach (var c in cells) foreach (var d in cells) if (c != d && Shrunk(Box(c.rectTransform, card)).Overlaps(Shrunk(Box(d.rectTransform, card)))) bad += c.name + " touches " + d.name + "; ";
+                }
+                foreach (var t in card.GetComponentsInChildren<UnityEngine.UI.Text>())
+                {
+                    if (!Within(inside, Box(t.rectTransform, card))) bad += t.name + " leaves the card; ";
+                    if (t.transform.IsChildOf(view) && (t.preferredWidth > t.rectTransform.rect.width + 1 || t.preferredHeight > t.rectTransform.rect.height + 1)) bad += t.name + " \"" + t.text + "\" is bigger than its column; ";
+                }
+                var collect = card.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.GetComponentInChildren<UnityEngine.UI.Text>().text.StartsWith("Collect"));
+                if (!Within(inside, Box((RectTransform)collect.transform, card)) || Box((RectTransform)collect.transform, card).Overlaps(Box(view, card))) bad += "Collect is out of place; ";
+                Check(rows.Count == 6 && bad == "", "results at text size " + size + ": all six species, the totals and Collect fit, nothing touches" + (bad == "" ? "" : " · " + bad));
+                yield return Shot("6-results-full-" + size.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+                SidWindows.CloseTop();
+                yield return new WaitForSecondsRealtime(.4f);
+            }
+            SidUI.Scale = scale;
+        }
+        static List<SidPinUI.Pin> Pins() => SidLocationHud.I && SidLocationHud.I.Pins ? SidLocationHud.I.Pins.pins : new List<SidPinUI.Pin>();
+        static Rect Box(RectTransform t, RectTransform space)
+        {
+            var c = new Vector3[4]; t.GetWorldCorners(c);
+            Vector2 a = space.InverseTransformPoint(c[0]), b = space.InverseTransformPoint(c[2]);
+            return new Rect(a, b - a);
+        }
+        static Rect Shrunk(Rect r) => new Rect(r.x + .5f, r.y + .5f, r.width - 1, r.height - 1);      // (two lines may share an edge)
+        static bool Within(Rect outer, Rect r) => r.xMin >= outer.xMin - 1 && r.xMax <= outer.xMax + 1 && r.yMin >= outer.yMin - 1 && r.yMax <= outer.yMax + 1;
 
         void SaveIcons()
         {
