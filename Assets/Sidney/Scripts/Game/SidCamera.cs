@@ -252,7 +252,7 @@ namespace SidneyHarbor.Game
             {
                 if (mode == CamMode.Follow && game && game.Mode == SidGame.GameMode.Play && SidCarCall.DrivingRoute(SidVehicle.Driving))
                 {
-                    if (Input.GetKeyDown(KeyCode.C)) { SidTownOverview.Enter(); return; }
+                    if (Input.GetKeyDown(KeyCode.C) && !SidSlideTour.Locked) { SidTownOverview.Enter(); return; }
                     HideBody(null); ApplyCutaway(false); cinema.Frame(); return;
                 }
                 StopCinematic();
@@ -311,7 +311,7 @@ namespace SidneyHarbor.Game
             sightOn = click && SidCameraSight.Enabled && mode == CamMode.Follow && !inside && !SidHomeGarden.InGarden
                 && !(SidPlayer.I && (SidPlayer.I.InInterior || SidPlayer.I.Aboard));
             pivotUp = sightOn && SidVehicle.Inside ? 1.9f : 1.4f;
-            if (look)
+            if (look && !SidSlideTour.Locked)
             {
                 float sens = 2.2f * st.mouse;
                 yaw += Input.GetAxis("Mouse X") * sens;
@@ -323,7 +323,7 @@ namespace SidneyHarbor.Game
                 else distance = Mathf.Clamp(distance - wheel * 6f, minD, SidVehicle.Inside ? 12f : 9f);
             }
             if (click) { if (mode == CamMode.Follow) ClickView(game, inside); }
-            else if (game && game.Mode == SidGame.GameMode.Play && Input.GetKeyDown(KeyCode.C)) SetFirstPerson(!firstPerson);
+            else if (game && game.Mode == SidGame.GameMode.Play && !SidSlideTour.Locked && Input.GetKeyDown(KeyCode.C)) SetFirstPerson(!firstPerson);
             if (defaultNear < 0) defaultNear = cam.nearClipPlane;
             if (FirstPersonActive)
             {
@@ -346,8 +346,9 @@ namespace SidneyHarbor.Game
             HideBody(closeBehind && mode == CamMode.Follow && !SidVehicle.Inside && SidPlayer.I ? SidPlayer.I.body : null);
             cam.nearClipPlane = closeBehind ? 0.1f : defaultNear;
             // (point and click keeps its compass direction unless asked: a q typed into the chat must not turn the town)
-            if (Input.GetKey(KeyCode.Q) && (!click || (game && game.Mode == SidGame.GameMode.Play))) yaw -= 90 * Time.deltaTime;
-            if (Input.GetKey(KeyCode.R) && game && game.Mode == SidGame.GameMode.Play) yaw += 90 * Time.deltaTime;
+            bool turnKeys = !SidSlideTour.Locked;          // (the tutorial's slides hold the view still)
+            if (turnKeys && Input.GetKey(KeyCode.Q) && (!click || (game && game.Mode == SidGame.GameMode.Play))) yaw -= 90 * Time.deltaTime;
+            if (turnKeys && Input.GetKey(KeyCode.R) && game && game.Mode == SidGame.GameMode.Play) yaw += 90 * Time.deltaTime;
             cutawayBlend = Mathf.MoveTowards(cutawayBlend, inside ? 1 : 0, Time.deltaTime * 2.5f);
             float minP = Mathf.Lerp(-30, 35, cutawayBlend), maxP = click ? 82 : Mathf.Lerp(70, 75, cutawayBlend);
             pitch = Mathf.Clamp(pitch, minP, maxP);
@@ -579,7 +580,7 @@ namespace SidneyHarbor.Game
         {
             var view = SidPov.Follow; var st = SidSave.Settings; float dt = Time.deltaTime;
             var pl = SidPlayer.I;
-            if (game && game.Mode == SidGame.GameMode.Play)
+            if (game && game.Mode == SidGame.GameMode.Play && !SidSlideTour.Locked)
             {
                 if (Input.GetKeyDown(KeyCode.C)) { SidPov.CycleView(); if (SidTownOverview.Active) return; }     // C: Town Overview
                 bool overUI = SidPov.PointerOverUI;

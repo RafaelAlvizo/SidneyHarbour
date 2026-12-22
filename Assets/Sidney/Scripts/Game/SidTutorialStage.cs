@@ -846,7 +846,7 @@ namespace SidneyHarbor.Game
             sheet.At(Vector2.one * .5f, Vector2.zero, new Vector2(660, 300));
             var heading = SidUI.Label(sheet, "Skip Tutorial?", 46, SidDesign.PrimaryBold, SidDesign.FontColor, TextAnchor.MiddleCenter, "Title");
             heading.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(30, -100), new Vector2(-30, -34));
-            var note = SidUI.Label(sheet, "You can take the tour again any time: choose Play Walkthrough Tutorial on the title screen.", 23,
+            var note = SidUI.Label(sheet, "Summer’s tutorial is there any time: choose Play Tutorial on the title screen.", 23,
                 SidDesign.SecondarySemiBold, SidDesign.FontColor, TextAnchor.MiddleCenter, "Note");
             note.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -170), new Vector2(-40, -104));
             back = SidDesign.Button(sheet, "Back to Tutorial", Close, SidDesign.ButtonKind.Secondary, 270, height: 64, type: SidDesign.Type.GeneralBold);

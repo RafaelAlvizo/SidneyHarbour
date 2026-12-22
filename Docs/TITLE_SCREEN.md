@@ -49,7 +49,7 @@ Text size (Settings > Graphics) scales the labels up to 1.2x.
 | Quicksand (button font) | **Not supplied.** Nunito Bold stands in (already in the project). |
 | Button art / icons | The frame has none beyond the cream pill; it is drawn in USS (no image assets needed). |
 | Single Player | The game has been online-only since 20 Nov, so there is no offline solo. Single Player starts a private online town (agreed with the project owner). |
-| Extras not in the frame | A small "Play tutorial" text link under the buttons (the old title button, kept so the tutorial stays reachable), the version line bottom right. Hide them by removing the elements in the UXML / `Show(...)` calls. |
+| Extras not in the frame | A full-width **Play Tutorial** button under Settings and Exit (Summer’s 18 slides: Docs/SH-072.md), the version line bottom right. Hide them by removing the elements in the UXML / `Show(...)` calls. |
 | Removed from the old title | The "Friends activity" card (top right; `SidTitleFriends.Card` is no longer called from the title), clay logo, tagline ribbon, events card, profile chip, drifting petals (`SidTitleFx` is now unused). |
 | Sign-in card | Now centred over a soft shade with a close cross instead of sitting on the right. |
 

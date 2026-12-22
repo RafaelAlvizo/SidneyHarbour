@@ -736,7 +736,9 @@ namespace SidneyHarbor.Game
             string preferredPlot = personalVisit ? soloPlot : "";
             var preferred = personalVisit ? null : Type(SidSave.State.visitingHouseDesign);
             string design = preferred != null && OwnsDesign(preferred) ? preferred.id : soloType ?? Starter?.id;
-            if (personalVisit && SidSave.State.Flag(WelcomeChoice))
+            // (the tutorial only looks at the town: a new life gets the starter home for the visit, unsaved, and chooses its
+            // home when it really plays)
+            if (personalVisit && SidSave.State.Flag(WelcomeChoice) && !SidSlideTour.Busy)
             {
                 while (session && SidOnline.InSession && (SidTownLoading.Visible || SidTutorial.Active || SidWindows.HasOpen))
                     yield return null;
@@ -786,7 +788,7 @@ namespace SidneyHarbor.Game
                 ShowResident(plot, false);
                 var home = Spawn(own, false);
                 RestoreTown();
-                if (home != null && home.outside && !SidTutorial.Active)
+                if (home != null && home.outside && !SidTutorial.Active && !SidSlideTour.Locked)
                     SidGame.I.PlaceAt(new SidSpawn { pos = home.outside.position, yaw = plot.yaw + 180 });
                 SidVehicle.Player?.ParkAtHome();
                 SidGame.I.SaveNow(false);
@@ -1252,7 +1254,8 @@ namespace SidneyHarbor.Game
             {
                 // SH-068: a new house is unfurnished but for its bed and wardrobe (EnsureEssentials adds the TV)
                 if (p == null || p.spotOnly || SidCatalog.Get(p.item) == null || SidPlotInterior.Kind(p.interior) != kind) continue;
-                if (string.IsNullOrEmpty(SidHomeEssentials.Role(p.item))) continue;
+                // (but the tutorial's visit, never saved, shows the starter home furnished: Summer tours its kitchen and bedroom)
+                if (string.IsNullOrEmpty(SidHomeEssentials.Role(p.item)) && !SidSlideTour.Busy) continue;
                 var pl = new SidPlaced
                 {
                     uid = Guid.NewGuid().ToString("N"), item = p.item, local = true, lx = p.x, ly = p.y, lz = p.z, lyaw = p.yaw,
