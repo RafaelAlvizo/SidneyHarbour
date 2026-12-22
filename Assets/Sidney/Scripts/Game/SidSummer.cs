@@ -268,7 +268,7 @@ namespace SidneyHarbor.Game
         internal static bool Tip(string id, string line)
         {
             var s = SidSave.State;
-            if (s == null || SidAccount.Automated || SidTutorial.Busy || !SidUI.RootRT || s.Flag("summer_tip_" + id)) return false;
+            if (s == null || SidAccount.Automated || SidTutorial.Busy || SidSlideTour.Busy || !SidUI.RootRT || s.Flag("summer_tip_" + id)) return false;
             s.SetFlag("summer_tip_" + id);
             var card = Chip(SidUI.RootRT, out var text, out _);
             text.text = line;

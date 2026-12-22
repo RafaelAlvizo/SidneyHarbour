@@ -17,7 +17,7 @@ namespace SidneyHarbor.Game
         // Solo time stands still while decorating and reading windows; it runs on while you take photos (the light changes
         // as it would in play).  Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only
         // used while it isn't there.  The clock waits during Summer’s tour.
-        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || Mode == GameMode.Overview || inBed) && !SidTutorial.Active;
+        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || Mode == GameMode.Overview || inBed) && !SidTutorial.Active && !SidSlideTour.Busy;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
         bool inBed, wakeUp, morningCame; int morningDay; float morningMinutes; GameObject bedCard;
@@ -230,7 +230,7 @@ namespace SidneyHarbor.Game
             w.SyncSidneyClock();
             // a first arrival: Summer's welcome fills the screen before the home and the character are chosen
             // (Play tutorial on the title screen has shown it already).  Exit goes back to the title.
-            if (!SidTutorial.Pending && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag) && (fresh || SidCustomizer.NeedsCreation(s)))
+            if (!SidTutorial.Pending && !SidSlideTour.Pending && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag) && (fresh || SidCustomizer.NeedsCreation(s)))
             {
                 bool leave = false;
                 SidSummer.Welcome(null, () => leave = true);
@@ -238,7 +238,17 @@ namespace SidneyHarbor.Game
                 if (leave) { QuitToMenu(); yield break; }
             }
             if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
-            // Play tutorial on the title screen: the whole tour again, whoever the player is
+            // Play Tutorial on the title screen: Summer's slides over the town as it is (no character screen, no welcome,
+            // no autosave), from slide 1; Skip or Finish Tutorial goes back to the title (SidSlideTour)
+            if (SidSlideTour.TakePending())
+            {
+                SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
+                SetMode(GameMode.Play);
+                SidSlideTour.BeginAfterArrival();
+                yield return SidHUD.I.Fade(0, 0.9f);
+                yield break;
+            }
+            // the walkthrough tour (SidTutorial), when something asked for it
             bool replay = SidTutorial.TakePending();
             // a new life (or a save with no finished character) starts in the customisation screen, before the town appears;
             // so does a replay of the tour, on the look the player already has (Done keeps it as it is)
@@ -277,6 +287,7 @@ namespace SidneyHarbor.Game
         }
         public void SaveNow(bool toast = true)
         {
+            if (SidSlideTour.Busy) return;                    // the tutorial's town is only looked at: nothing of it is kept
             var s = SidSave.State;
             if (player && !SidTutorial.Active) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.Aboard && !player.RidingIn && !player.InInterior && !SidHomeGarden.InGarden; }
             s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
@@ -297,6 +308,8 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (!Application.isEditor && !Application.isBatchMode) display.Update();
+            // the tutorial's slides have the keyboard: Esc is Skip Tutorial, and no game key does anything
+            if (SidSlideTour.Locked) { SidSlideTour.Keys(); return; }
             // one route for Esc on every surface, the title screen included (hooks, dialogue, the top window, then the mode)
             if (Input.GetKeyDown(KeyCode.Escape) && !beginning) { SidWindows.Escape(); return; }
             if (!started || Time.frameCount == modeChangedFrame) return;
@@ -338,7 +351,7 @@ namespace SidneyHarbor.Game
 
         public void Interact(SidInteractable t)
         {
-            if (Mode != GameMode.Play || !t) return;
+            if (Mode != GameMode.Play || !t || SidSlideTour.Locked) return;
             if (SidTutorial.Active && !SidTutorial.Allows(t)) { SidTutorial.Nudge(); return; }
             if (SidHouseSecurity.Intercept(t)) return;
             var s = SidSave.State; var w = SidWorld.I;
@@ -552,7 +565,7 @@ namespace SidneyHarbor.Game
             SidTaxi.Cancel(); SidRoute.End();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
             if (player.Aboard) player.Aboard.Abandon();
-            SaveNow(false); SidAccount.SyncStats(true); started = false; beginning = false; StopAllCoroutines(); EndBedWait();
+            SaveNow(false); if (!SidSlideTour.Busy) SidAccount.SyncStats(true); started = false; beginning = false; StopAllCoroutines(); EndBedWait();
             // leave any room (shop, house): rooms below the town would light the title screen as an interior
             if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));
             if (SidHUD.I) SidHUD.I.SetVisible(false);

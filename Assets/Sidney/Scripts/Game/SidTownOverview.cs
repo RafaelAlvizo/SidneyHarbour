@@ -283,7 +283,7 @@ namespace SidneyHarbor.Game
             if (!active) return;
             if (!SidGame.I || SidGame.I.Mode != SidGame.GameMode.Overview) { End(false); return; }
             if (returning || busy || Time.frameCount == enteredFrame || SidWindows.HasOpen) return;      // (the C that opened it)
-            if (Input.GetKeyDown(KeyCode.C)) { SidPov.SetView(SidPov.ViewMode.Follow); return; }
+            if (Input.GetKeyDown(KeyCode.C) && !SidSlideTour.Locked) { SidPov.SetView(SidPov.ViewMode.Follow); return; }
         }
 
         void DriveCamera(SidCamera c)

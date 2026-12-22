@@ -57,7 +57,7 @@ namespace SidneyHarbor.Game
                 if (forced < 0)
                 {
                     var args = Environment.GetCommandLineArgs();
-                    forced = args.Contains("-sidneyTutorialAudit") || args.Contains("-sidneyClickMove") || args.Contains("-sidneyClickMoveAudit") || args.Contains("-sidneyTownOverviewAudit") || args.Contains("-sidneyCameraSightAudit") ? 2 : SidAccount.Automated ? 1 : 0;
+                    forced = args.Contains("-sidneyTutorialAudit") || args.Contains("-sidneySlideTourAudit") || args.Contains("-sidneyClickMove") || args.Contains("-sidneyClickMoveAudit") || args.Contains("-sidneyTownOverviewAudit") || args.Contains("-sidneyCameraSightAudit") ? 2 : SidAccount.Automated ? 1 : 0;
                 }
                 return forced != 1;
             }
