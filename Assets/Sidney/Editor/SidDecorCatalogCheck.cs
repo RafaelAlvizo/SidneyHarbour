@@ -18,7 +18,7 @@ namespace SidneyHarbor.EditorTools
     {
         static readonly string[] Groups = { "beds", "seating", "tables", "storage", "lighting", "plants", "wall", "rugs", "kitchen_bath", "misc" };
         static readonly string[] Mounts = { "floor", "rug", "wall", "surface", "any" };
-        static readonly string[] Roles = { "", "bed", "sewing", "sink", "stove", "fridge" };
+        static readonly string[] Roles = { "", "bed", "wardrobe", "tv" };
 
         [MenuItem("Sidney Harbor/Update 2.0/Check furniture catalog")]
         public static void Run() => Check();

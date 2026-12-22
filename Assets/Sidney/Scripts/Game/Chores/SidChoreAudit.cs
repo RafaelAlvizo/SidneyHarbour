@@ -120,15 +120,14 @@ namespace SidneyHarbor.Game
             var today = SidChores.Today().Select(e => e.id).ToList();
             Check(SidChores.Pick(SidSave.Settings.PlayerId, SidSave.State.day).SequenceEqual(today), "the list is the seeded pick for this player and day");
             yield return Capture("10-board", 0.6f);
-            b.TestToggleAll();
-            yield return new WaitForSecondsRealtime(0.3f);
-            Check(b.NoteCount == 14, "All chores shows the whole collection (" + b.NoteCount + ")");
-            yield return Capture("11-board-all-chores", 0.4f);
-            b.TestToggleAll();
-            yield return new WaitForSecondsRealtime(0.3f);
+            Check(!b.BoardView.GetComponentsInChildren<Button>(true).Any(x => x.name.Contains("All") || x.name.Contains("Today's list")), "no All chores / Today's list toggle (SH-068)");
+            var notToday = SidChoreCatalog.All.First(e => !today.Contains(e.id));
+            Check(!b.Launch(notToday) && !b.InGame, "a chore that isn't on today's list can't be started (" + notToday.id + ")");
+            b.TestCloseCard(); yield return new WaitForSecondsRealtime(0.3f);
+            SidChoreBoard.AuditAnyChore = true;    // the audit plays every chore
 
             // ---- leaving part-way asks first
-            b.TestIntro("washingDishes");
+            b.TestIntro(today[0]);
             yield return Capture("12-start-card", 0.6f);
             Check(b.TestStart() && b.InGame, "Start launches the chore");
             yield return new WaitForSecondsRealtime(0.8f);
@@ -187,6 +186,26 @@ namespace SidneyHarbor.Game
             yield return WaitFor(() => b.Game == null || b.Game.IsCompleted && b.ModalOpen, 8);
             Check(b.Game != null && b.Game.IsCompleted && !SidChores.Laundry.Active, "laundry: opening the door finishes it and empties the washer");
             b.TestToBoard(); yield return new WaitForSecondsRealtime(0.4f);
+
+            // ---- a router left starting up (SH-068)
+            b.TestIntro("resetWifi"); yield return new WaitForSecondsRealtime(0.2f); b.TestStart();
+            yield return new WaitForSecondsRealtime(1f);
+            var wifi = b.Game as ChoreWifi;
+            Check(wifi != null && wifi.TestBoot(), "wifi: switched off, cable in, switched on: starting up");
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("64-wifi-booting", 0.4f);
+            b.TestBack(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(b.ModalOpen && b.TestConfirmLeave(), "wifi: Leave it running");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(SidChores.WifiSecondsLeft() > 0, "the router keeps its clock (" + SidChores.Clock(SidChores.WifiSecondsLeft()) + " left)");
+            yield return Capture("65-board-wifi-restarting", 0.4f);
+            SidSave.State.choreWifiUtc -= TimeSpan.FromMinutes(3).Ticks;    // three minutes later...
+            b.TestIntro("resetWifi"); yield return new WaitForSecondsRealtime(0.2f); b.TestStart();
+            yield return WaitFor(() => b.Game == null || b.Game.IsCompleted && b.ModalOpen, 6);
+            Check(b.Game is ChoreWifi && b.Game.IsCompleted && SidChores.WifiSecondsLeft() < 0, "wifi: back later, it's online and the chore finishes");
+            yield return Capture("66-wifi-collected", 0.4f);
+            b.TestToBoard(); yield return new WaitForSecondsRealtime(0.4f);
+            SidChoreBoard.AuditAnyChore = false;
 
             // ---- closing the board
             var close = b.BoardView.GetComponentsInChildren<Button>().FirstOrDefault(x => x.name == "Button Close");

@@ -45,6 +45,8 @@ namespace SidneyHarbor.Game
             SidSave.OnMigrate += Migrate;
             SidGame.BedSpawn = WakeSpot;
             SidGame.Handlers[SidKind.Decorate] = t => Enter();        // any "Decorate" interactable a home puts up
+            SidGame.Handlers[SidKind.Tv] = t => SidTv.Open(t);        // a home's TV (SH-068)
+            SidGame.Handlers[SidKind.Tea] = t => SidTea.Open();       // the kettle on a home's stove (SH-068)
             if (!GetComponent<SidDecor>()) gameObject.AddComponent<SidDecor>();
             if (!GetComponent<SidChoreBoardSpot>()) gameObject.AddComponent<SidChoreBoardSpot>();   // after the furniture listeners
         }
@@ -54,6 +56,8 @@ namespace SidneyHarbor.Game
             SidHomes.Registered -= OnRegistered; SidHomes.Changed -= OnHomesChanged; SidSave.OnMigrate -= Migrate;
             if (SidGame.BedSpawn == (System.Func<SidSpawn?>)WakeSpot) SidGame.BedSpawn = null;
             SidGame.Handlers.Remove(SidKind.Decorate);
+            SidGame.Handlers.Remove(SidKind.Tv);
+            SidGame.Handlers.Remove(SidKind.Tea);
             I = null;
         }
 
@@ -61,7 +65,9 @@ namespace SidneyHarbor.Game
         {
             if (id != null && byId.TryGetValue(id, out var p)) return p;
             var dept = SidDeptItems.Prefab(id);                     // department store items live in Resources
-            return dept ? dept : SidHomeGarden.PlanterPrefab(id);   // a garden's planters are built at run time
+            if (dept) return dept;
+            var essential = SidHomeEssentials.Prefab(id);           // the classic TV every home has is built at run time
+            return essential ? essential : SidHomeGarden.PlanterPrefab(id);   // a garden's planters are built at run time
         }
 
         // ------------------------------------------------------------ homes and their furniture
@@ -314,13 +320,15 @@ namespace SidneyHarbor.Game
         }
 
         static string Role(SidFurniture f) { var it = f ? f.Item : null; return it != null ? it.essential : ""; }
-        /// <summary>Could this piece go back in the bag?  Never the last bed / sewing table / sink / stove / fridge of a home.</summary>
+        /// <summary>Could this piece go back in the bag?  Never the last bed, wardrobe or TV of a home (SH-068: every home keeps
+        /// those three; to change one, place the new one first, then put the old one away).</summary>
         public static bool CanPutAway(SidFurniture f, out string why)
         {
             why = null; var role = Role(f);
             if (string.IsNullOrEmpty(role)) return true;
             foreach (var o in Pieces) if (o && o != f && o.home == f.home && Role(o) == role) return true;
-            why = role == "bed" ? "Your home needs a bed" : role == "sewing" ? "Your sewing table stays - it's where the quilts happen" : role == "sink" ? "The kitchen needs its sink" : role == "stove" ? "The kitchen needs its stove" : "The kitchen needs its fridge";
+            string noun = SidHomeEssentials.Noun(role);
+            why = "Every home keeps a " + noun + ": place another " + noun + " first, then put this one away";
             return false;
         }
         /// <summary>Back in the bag (always refunded), and out of the save.</summary>
@@ -351,12 +359,23 @@ namespace SidneyHarbor.Game
                 it.seat = sp; it.seatTop = SeatTop(item, h);
                 SidSeats.Fit(it);
             }
+            // a bed: sleep on one side of its foot, sit on the edge on the other (SH-068: an unfurnished home still has
+            // somewhere to sit down)
+            void BedWithSeat()
+            {
+                var b = ModelBounds(item);
+                float side = Mathf.Min(0.45f, b.extents.x * 0.45f), foot = b.max.z;
+                Add(SidKind.Bed, "Bed", "Sleep", new Vector3(side, 0.5f, Mathf.Min(0.6f, foot)), 1.8f);
+                Seat(new Vector3(b.center.x - side, 0, foot - 0.32f), 0.52f);
+            }
             switch (item)
             {
-                case "furn_bed_double": case "furn_bed_single": Add(SidKind.Bed, "Bed", "Sleep", new Vector3(0, 0.5f, 0.6f), 1.8f); break;
+                case "furn_bed_double": case "furn_bed_single": BedWithSeat(); break;
+                case SidHomeEssentials.TvItem: Add(SidKind.Tv, "TV", "Watch TV", new Vector3(0, 0.9f, 0.85f), 1.7f); break;
                 case "furn_sewing_table": Add(SidKind.Sewing, "Sewing table", "Sew", new Vector3(0, 0.8f, 0.5f), 1.6f); break;
                 case "furn_kitchen_counter": Add(SidKind.Sink, "Sink", "Wash dishes", new Vector3(-0.5f, 0.9f, 0.6f), 1.5f); break;
-                case "furn_stove": Add(SidKind.Kitchen, "Stove", "Cook", new Vector3(0, 0.9f, 0.7f), 1.5f); break;
+                // the stove: Cook (a picnic) on one side, the kettle (Make tea) on the other (SH-068)
+                case "furn_stove": Add(SidKind.Kitchen, "Stove", "Cook", new Vector3(-0.28f, 0.9f, 0.7f), 1.5f); Add(SidKind.Tea, "Kettle", "Make tea", new Vector3(0.3f, 0.9f, 0.7f), 1.5f); break;
                 case "furn_dresser": Add(SidKind.Wardrobe, "Dresser", "Change clothes", new Vector3(0, 0.8f, 0.6f), 1.5f); break;
                 case "furn_sofa": case "furn_sofa_navy": Seat(new Vector3(-0.45f, 0, 0.05f), 0.45f); Seat(new Vector3(0.45f, 0, 0.05f), 0.45f); break;
                 case "furn_armchair": case "furn_armchair_mustard": case "furn_rocking_chair": Seat(new Vector3(0, 0, 0.05f), 0.47f); break;
@@ -370,13 +389,17 @@ namespace SidneyHarbor.Game
                     float front = Mathf.Max(0.3f, dept.box.max.z);
                     switch (dept.use)
                     {
-                        case "bed": Add(SidKind.Bed, "Bed", "Sleep", new Vector3(0, 0.5f, Mathf.Min(0.6f, front)), 1.8f); break;
+                        case "bed": BedWithSeat(); break;
                         case "seat": foreach (var st in dept.seats) Seat(new Vector3(st.x, 0, st.z), st.y); break;
-                        case "stove": Add(SidKind.Kitchen, "Stove", "Cook", new Vector3(0, 0.9f, front + 0.4f), 1.5f); break;
+                        case "stove":
+                            Add(SidKind.Kitchen, "Stove", "Cook", new Vector3(-0.28f, 0.9f, front + 0.4f), 1.5f);
+                            Add(SidKind.Tea, "Kettle", "Make tea", new Vector3(0.3f, 0.9f, front + 0.4f), 1.5f);
+                            break;
                         case "sink": Add(SidKind.Sink, "Sink", "Wash dishes", new Vector3(0, 0.9f, front + 0.3f), 1.5f); break;
                         case "sewing": Add(SidKind.Sewing, "Sewing table", "Sew", new Vector3(0, 0.8f, front + 0.2f), 1.6f); break;
                         case "wardrobe": Add(SidKind.Wardrobe, dept.name, "Change clothes", new Vector3(0, 0.8f, front + 0.3f), 1.5f); break;
                     }
+                    if (SidHomeEssentials.IsTv(item)) Add(SidKind.Tv, "TV", "Watch TV", new Vector3(0, 0.9f, front + 0.6f), 1.7f);
                     break;
                 }
             }

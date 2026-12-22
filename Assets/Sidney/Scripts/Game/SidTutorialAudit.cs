@@ -57,6 +57,9 @@ namespace SidneyHarbor.Game
             yield return null;
         }
 
+        /// <summary>A button Summer shows now (her stop's buttons wait for her word of praise to finish).</summary>
+        static bool Shown(Button b) => b && b.isActiveAndEnabled && b.interactable;
+
         void Press(Button b, string label)
         {
             bool ok = b && b.isActiveAndEnabled && b.interactable;
@@ -216,9 +219,20 @@ namespace SidneyHarbor.Game
             Check(!SidLocationHud.I.ExitButton.interactable && SidLocationHud.I.Actions.All(a => !a.button.interactable), "No Decorate or Exit before their turn");
             yield return Continue("Sitting down");
             Press(tour.TargetButton, "Click the highlighted seat");
-            yield return At(SidTutorial.Step.Decorate, 30);
+            // SH-068: sitting down stays on this stop, so it can be done again before moving on
+            yield return Until(() => SidPlayer.I.IsSeated && Shown(tour.Choice(0)) && Shown(tour.Choice(1)), 30);
+            Check(Step == SidTutorial.Step.Sit && SidPlayer.I.IsSeated && tour.Choice(0) && tour.Choice(1) && tour.TaskLine.StartsWith("Sit again"),
+                "Seated, and the stop waits: Sit again or Continue the tour · " + tour.TaskLine);
+            yield return Shot("sat");
+            Press(tour.Choice(0), "Sit again");
+            yield return Until(() => !SidPlayer.I.IsSeated, 3);
+            bool roseUp = !SidPlayer.I.IsSeated;
+            yield return Until(() => SidPlayer.I.IsSeated && Step == SidTutorial.Step.Sit && Shown(tour.Choice(1)), 20);
+            Check(roseUp && SidPlayer.I.IsSeated && Step == SidTutorial.Step.Sit, "Stood up and sat down again, still on this stop");
+            Press(tour.Choice(1), "Continue the tour");
+            yield return At(SidTutorial.Step.Decorate, 10);
             if (finished) yield break;
-            Check(SidPlayer.I.IsSeated && !SidChoreBoard.IsOpen, "Sitting down, and straight on to the first decoration");
+            Check(!SidChoreBoard.IsOpen, "On to the first decoration");
 
             // ---- the housewarming gift
             Check(s.Flag(SidTutorial.GiftFlag) && s.Count(SidTutorial.GiftItem) == 1, "A free " + SidCatalog.Name(SidTutorial.GiftItem) + " is in the bag");
@@ -278,6 +292,17 @@ namespace SidneyHarbor.Game
                 "Gift placed for free · " + tour.TaskLine);
             yield return Shot("decor-placed", .2f);
             Press(tray.DoneButton ? tray.DoneButton.GetComponent<Button>() : null, "Done decorating");
+            // SH-068: decorating again before moving on
+            yield return Until(() => !SidDecor.Active && Shown(tour.Choice(0)) && Shown(tour.Choice(1)), 8);
+            Check(Step == SidTutorial.Step.Decorate && tour.TaskLine.StartsWith("Decorate again"), "Done decorating waits: Decorate again or Continue the tour · " + tour.TaskLine);
+            yield return Shot("decorate-again");
+            Press(tour.Choice(0), "Decorate again");
+            yield return Until(() => SidDecor.Active && SidDecor.Ui != null, 3);
+            yield return new WaitForSecondsRealtime(.4f);
+            Check(SidDecor.Active && Step == SidTutorial.Step.Decorate, "Decorating a second time");
+            if (SidDecor.Ui != null) Press(SidDecor.Ui.DoneButton ? SidDecor.Ui.DoneButton.GetComponent<Button>() : null, "Done again");
+            yield return Until(() => !SidDecor.Active && Shown(tour.Choice(1)), 8);
+            Press(tour.Choice(1), "Continue the tour");
 
             // ---- the chore board, before leaving: explore it now, or carry on
             yield return At(SidTutorial.Step.Chores);
@@ -292,6 +317,10 @@ namespace SidneyHarbor.Game
             Check(SidChoreBoard.IsOpen && tour.TaskLine == "", "The chore board opens, with nothing of the tour over it");
             yield return Shot("chore-board", .8f);
             if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
+            // SH-068: the board can be opened again before moving on
+            yield return Until(() => tour.TaskLine.StartsWith("Open the chore board again") && Shown(tour.Choice(1)), 8);
+            Check(Step == SidTutorial.Step.Chores && tour.Choice(0) && tour.Choice(1), "Closing the board waits: Open it again or Continue the tour · " + tour.TaskLine);
+            Press(tour.Choice(1), "Continue the tour");
             yield return At(SidTutorial.Step.LeaveHome);
             if (finished) yield break;
             yield return Says("Exit house", "Leaving home: Exit house");
@@ -829,8 +858,9 @@ namespace SidneyHarbor.Game
             Check(chore != null && SidPhoneScreen.TestClickChore(chore.id), "A click on a chore starts the trip home" + (chore != null ? " (" + chore.title + ")" : ""));
             yield return Until(() => SidChoreBoard.IsOpen && !SidChoreBoardSpot.Fetching, 30);
             yield return new WaitForSecondsRealtime(.6f);
-            Check(SidHousing.I.InsideHouse && SidChoreBoard.IsOpen && chore != null && SidChoreBoard.Current.IntroOf == chore.id && !SidTownOverview.Active,
-                "At home, at the chore board, with the chosen chore ready to start" + (SidChoreBoard.IsOpen ? " (" + SidChoreBoard.Current.IntroOf + ")" : ""));
+            // (SH-068: a chore picked from the list starts straight away)
+            Check(SidHousing.I.InsideHouse && SidChoreBoard.IsOpen && chore != null && SidChoreBoard.Current.InGame && SidChoreBoard.Current.Game?.Entry?.id == chore.id && !SidTownOverview.Active,
+                "At home, at the chore board, with the chosen chore started" + (SidChoreBoard.IsOpen ? " (" + SidChoreBoard.Current.Game?.Entry?.id + ")" : ""));
             yield return Shot("chore-chosen", .4f);
             if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
             yield return null;

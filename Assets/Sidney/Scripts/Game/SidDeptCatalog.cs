@@ -19,13 +19,19 @@ namespace SidneyHarbor.Game
         public int? price;
         public bool active = true;
         public int order;
+        /// <summary>Given away (SH-068): no coins, and it can be taken while no price is set.  From the record's "free" field,
+        /// or, without one, the store's own free shelf (<see cref="SidDeptCatalog.FreeShelf"/>), whatever price is set.</summary>
+        public bool free;
 
         public bool HasPrice => price.HasValue && price.Value > 0;
+        public bool IsFree => free;
         /// <summary>This game has the model, so a bought one can be delivered and placed.</summary>
         public bool InThisGame => SidDeptItems.Get(id) != null;
         /// <summary>Can be bought now: active, a valid price, and a model in this game.</summary>
-        public bool Purchasable => active && HasPrice && InThisGame;
-        public string PriceText => HasPrice ? price.Value.ToString("N0", CultureInfo.InvariantCulture) + " coins" : "Price coming soon";
+        public bool Purchasable => active && (free || HasPrice) && InThisGame;
+        /// <summary>What it costs now: 0 when free.</summary>
+        public int Cost => free ? 0 : HasPrice ? price.Value : 0;
+        public string PriceText => free ? "Free" : HasPrice ? price.Value.ToString("N0", CultureInfo.InvariantCulture) + " coins" : "Price coming soon";
     }
 
     /// <summary>A section of the department store: its id (the interaction point's id in the store), its name, colour and
@@ -52,6 +58,25 @@ namespace SidneyHarbor.Game
         /// <summary>The Firebase location of the item records (under SidFirebase.Root).</summary>
         public const string FirebasePath = "store/items";
         public const int MaxPrice = 1000000;
+
+        /// <summary>SH-068: homes start unfurnished, so the store keeps a shelf of free pieces for new neighbours: a stove and a
+        /// sink to make tea and wash up, a fridge, a chair, a little table, a lamp, a plant and a few garden things.  An
+        /// item here is free unless its Firebase record sets a price or says "free": false (a record's "free": true makes
+        /// any item free).</summary>
+        public static readonly HashSet<string> FreeShelf = new HashSet<string>
+        {
+            "dept_kit_retro_range", "dept_kit_sink_cabinet", "dept_kit_sage_fridge", "dept_kit_fruit_bowl",
+            "dept_sew_cream_tub_chair", "dept_liv_round_side_table", "dept_liv_lantern_table_lamp", "dept_liv_spiral_pot_plant",
+            "dept_bed_ivory_nightstand", "dept_gar_tulip_pot", "dept_gar_black_patio_chair",
+        };
+        /// <summary>A record's "free" field: true / false, or null when it has none.</summary>
+        public static bool? ParseFree(object v)
+        {
+            if (v is bool b) return b;
+            if (v is double d) return d != 0;
+            if (v is string s) { s = s.Trim(); if (s.Equals("true", StringComparison.OrdinalIgnoreCase) || s == "1") return true; if (s.Equals("false", StringComparison.OrdinalIgnoreCase) || s == "0") return false; }
+            return null;
+        }
 
         /// <summary>Where the catalog on show came from.</summary>
         public enum Source { Bundled, Saved, Live }
@@ -137,7 +162,7 @@ namespace SidneyHarbor.Game
             if (remote == null)
             {
                 foreach (var d in defs)
-                    outList.Add(new SidDeptItem { id = d.id, name = d.name, description = d.description, section = d.section, room = d.room, category = d.category, icon = d.preview, prefab = d.prefab, price = null, active = true, order = d.order });
+                    outList.Add(new SidDeptItem { id = d.id, name = d.name, description = d.description, section = d.section, room = d.room, category = d.category, icon = d.preview, prefab = d.prefab, price = null, active = true, order = d.order, free = FreeShelf.Contains(d.id) });
                 return outList;
             }
             var records = new List<KeyValuePair<string, object>>();
@@ -153,16 +178,19 @@ namespace SidneyHarbor.Game
                 if (!ParseActive(r.TryGetValue("active", out var av) ? av : null)) continue;
                 string section = Str(r, "section") ?? d.section;
                 if (!sections.Any(s => s.id == section)) { notes?.Add(id + ": unknown section \"" + section + "\", not shown"); continue; }
+                var price = ParsePrice(r.TryGetValue("price", out var pv) ? pv : null);
+                // (the free shelf stays free whatever price a record carries; a record says free: false to start charging)
+                var free = ParseFree(r.TryGetValue("free", out var fv) ? fv : null) ?? FreeShelf.Contains(id);
                 outList.Add(new SidDeptItem
                 {
-                    id = id, section = section,
+                    id = id, section = section, free = free,
                     name = Str(r, "name") ?? d.name,
                     description = Str(r, "description") ?? d.description,
                     room = Str(r, "room") ?? d.room,
                     category = Str(r, "category") ?? d.category,
                     icon = PreviewKey(Str(r, "previewKey")) ?? d.preview,
                     prefab = d.prefab,
-                    price = ParsePrice(r.TryGetValue("price", out var pv) ? pv : null),
+                    price = price,
                     active = true,
                     order = r.TryGetValue("sortOrder", out var ov) && ov is double o ? (int)o : d.order,
                 });

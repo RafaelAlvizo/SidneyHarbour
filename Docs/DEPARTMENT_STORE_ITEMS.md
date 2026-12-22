@@ -17,6 +17,8 @@ Cleaning and Grocery / Food have no items yet: the reference images had none for
 
 Every price is `null` (not set). An item without a price is shown with "Price coming soon" and cannot be bought.
 
+**Free items (SH-068).** Eleven basics are free so a new, empty home can be furnished at once: Retro Range, Sink Cabinet, Sage Fridge, Fruit Bowl (kitchen), Cream Tub Chair, Round Side Table, Lantern Table Lamp, Spiral Pot Plant, Ivory Nightstand, Tulip Pot and Black Patio Chair (`SidDeptCatalog.FreeShelf`). They show **Free** in green with a FREE tag, and **Get it free** puts one in the bag without spending coins. **Show free (N)**, at the right of each section's filter row, lists only the free pieces (it stays on from section to section until pressed again; a section with none says which sections have some).
+
 ## Firebase
 
 * **Where:** Realtime Database, `sidneyHarbor/store/items/<itemId>` (the game's branch, `SidFirebase.Root`). One record per item, keyed by its permanent id.
@@ -24,6 +26,7 @@ Every price is `null` (not set). An item without a price is shown with "Price co
 * **First load:** import `Docs/firebase/store_items.seed.json` at `sidneyHarbor/store/items` (Firebase console, Import JSON on that node; this replaces the node, so only do it while it is empty), or run `node Tools/firebase/seed_dept_store_items.mjs` (adds missing items and fills missing asset fields; never changes prices, availability or text an administrator set).
 * **What the game does with a record** (`SidDeptCatalog.Merge`):
   * `active: false` hides the item; a missing `active` counts as true.
+  * `free: true` makes the item free (no coins, whatever `price` says); `free: false` takes a game-default free item off the free shelf. Without a `free` field, a game-default free item stays free even when its record has a price (the live catalog prices every item), so to charge for one of them an administrator sets `free: false`.
   * `price` must be a number of coins of 1 or more (decimals are rounded; numeric text such as "120" is accepted). Missing, `null`, 0, negative or not a number means **no price**: shown as "Price coming soon", Buy disabled.
   * `name`, `description`, `room`, `category`, `section` and `sortOrder` override the game's own text and order. `section` must be one of `furniture`, `appliances`, `cleaning`, `gardening`, `grocery`.
   * Deleting a record removes that item from the shop; the others are untouched.
@@ -44,6 +47,7 @@ Every price is `null` (not set). An item without a price is shown with "Price co
 | `category` | `"Appliances"` | Category inside the room (shop filter) |
 | `description` | `"A cream sewing machine with painted flowers, a pink spool and a floral fabric remnant."` | Optional text shown in the shop |
 | `price` | `null` | Coins; `null` = not set (not purchasable) |
+| `free` | `true` | Optional (SH-068): free item, taken for 0 coins |
 | `currency` | `"coins"` | Always coins |
 | `active` | `true` | Shown in the store |
 | `sortOrder` | `0` | Order in the shop (ascending) |

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     // Keep the legacy Tutorial slot so older saves retain the same location IDs.
-    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, Job, HomeGarden, Tutorial, Visit, Mystery, Crab, Butterfly }
+    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, Job, HomeGarden, Tutorial, Visit, Mystery, Crab, Butterfly, Tv, Tea }
 
 
     /// <summary>Clock, day cycle, weather, layout data (points of interest), seats and the

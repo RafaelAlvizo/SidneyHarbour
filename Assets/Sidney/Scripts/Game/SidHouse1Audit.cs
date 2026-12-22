@@ -126,12 +126,14 @@ namespace SidneyHarbor.Game
             Check(lot.InteriorKind == TypeId && lot.frame == lot.InteriorFor(TypeId).frame && lot.frame.gameObject.activeSelf && !lot.InteriorFor("cottage").frame.gameObject.activeSelf,
                 "the lot uses House 1's rooms (the cottage plan is switched off)");
             var s = SidSave.State; var h = s.houses[0];
-            var starter = Housing.starter.Count(p => p.interior == TypeId && !p.spotOnly);
-            Check(h.items.Count == starter && starter > 0 && h.layout == TypeId, "House 1's starter furniture is in (" + h.items.Count + " of " + starter + ", layout '" + h.layout + "')");
-            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser" }),
-                "House 1 starts empty but for the bed and the dresser (" + string.Join(", ", h.items.Select(p => p.item)) + ")");
+            // (SH-068: every home starts with the bed, the wardrobe and the TV only)
+            var starter = Housing.starter.Count(p => p.interior == TypeId && !p.spotOnly && !string.IsNullOrEmpty(SidCatalog.Get(p.item)?.essential)) + 1;
+            Check(h.items.Count == starter && h.layout == TypeId, "House 1's essentials are in (" + h.items.Count + " of " + starter + ", layout '" + h.layout + "')");
+            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser", SidHomeEssentials.TvItem }.OrderBy(x => x)),
+                "House 1 starts empty but for the bed, the dresser and the TV (" + string.Join(", ", h.items.Select(p => p.item)) + ")");
             var layout = lot.frame.GetComponent<SidInteriorLayout>();
-            Check(lot.frame.Find("Fixtures") || lot.frame.Find("Fixtures · Living room"), "the TV stands in the living room (a fixture)");
+Check(lot.frame.Cast<Transform>().Where(t => t.name.StartsWith("Fixtures")).All(t => !t.gameObject.activeSelf)
+                && SidSave.State.houses[0].items.Any(p => p.item == SidHomeEssentials.TvItem), "the built-in TV is retired: the home's TV is a piece of furniture (SH-068)");
             // ---- no back door: none in the rooms' back wall, no deck or step behind the house
             float backZ = layout.size.y / 2;
             var backDoors = layout.walls.Where(w => Mathf.Abs(w.a.y - backZ) < 0.05f && Mathf.Abs(w.b.y - backZ) < 0.05f && w.openings.Any(o => o.door)).ToList();

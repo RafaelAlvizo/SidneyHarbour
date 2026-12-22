@@ -46,6 +46,8 @@ namespace SidneyHarbor.Game
         public virtual bool KeepsRunning => false;
         /// <summary>Called when the player leaves while <see cref="KeepsRunning"/> (save what has to carry on).</summary>
         public virtual void LeaveRunning() { }
+        /// <summary>The leave card's words while <see cref="KeepsRunning"/>.</summary>
+        public virtual string LeaveNote => "The washer keeps going while you're away. Come back to the board to unload it.";
 
         public bool IsCompleted => completed;
         protected bool Pressed => pressed;
@@ -186,5 +188,7 @@ namespace SidneyHarbor.Game
         public string[] how;              // the short how-to on the start card
         public Color color;
         public Func<ChoreGame> make;
+        /// <summary>Coins it pays when it is ticked off today's list (once a day; practice pays nothing).  SH-068.</summary>
+        public int coins = 20;
     }
 }

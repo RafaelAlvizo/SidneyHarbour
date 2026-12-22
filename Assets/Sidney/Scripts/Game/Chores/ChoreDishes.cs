@@ -5,26 +5,27 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Washing Dishes (web WashingDishesGame): two to four dirty dishes wait beside the sink.  Drag one into the
-    /// glowing wash area, scrub every grime spot with the sponge, tap the faucet handle to rinse the soap off, then put
-    /// it in the drying rack.  One dish at a time; done when the rack holds them all.  Logical space 900 x 520.</summary>
+    /// <summary>Washing Dishes (from the web WashingDishesGame, smoothed in SH-068): a plate, a cup and a glass wait beside
+    /// the sink.  Each one slides into the sink by itself; hold the mouse and rub to scrub every spot (the sponge comes to
+    /// the pointer), click the tap once to rinse, and the clean dish hops into the drying rack while the next one comes in.
+    /// It used to take dragging each dish in and out, grabbing the sponge and turning the water on and off.
+    /// Logical space 900 x 520.</summary>
     public sealed class ChoreDishes : ChoreGame
     {
-        const float RinseSeconds = 1.35f;
+        const float RinseSeconds = 1.1f;
         static readonly Vector2 Wash = new Vector2(470, 322), SpongeHome = new Vector2(335, 405);
         static readonly Vector2[] Slots = { new Vector2(782, 292), new Vector2(844, 292), new Vector2(782, 398), new Vector2(844, 398) };
-        static readonly Rect RackDrop = Rect.MinMaxRect(710, 165, 900, 485);
 
         enum St { Dirty, Scrubbing, ReadyToRinse, Rinsing, Clean, Racked }
         sealed class Grime { public Vector2 off; public float size; public string kind; public Image img; public bool cleaned; public float fade; }
         sealed class Dish
         {
-            public string type, asset; public St st = St.Dirty; public Vector2 home, pos, target; public float cleanedAmount;
+            public string type, asset; public float started; public St st = St.Dirty; public Vector2 home, pos, target; public float cleanedAmount;
             public RectTransform rt; public readonly List<Grime> grime = new List<Grime>(); public RectTransform suds; public float w, h;
         }
 
         readonly List<Dish> dishes = new List<Dish>();
-        Dish active, dragDish; Vector2 dragOffset, dragOrigin;
+        Dish active;
         bool spongeHeld, complete, faucetOn;
         Vector2 spongeTarget = SpongeHome, spongeVis = SpongeHome, lastScrub;
         RectTransform sponge, water, washZone, rackRt, faucetHint;
@@ -51,29 +52,28 @@ namespace SidneyHarbor.Game
             water.gameObject.SetActive(false);
             Pic(Scene, ChoreArt.Get("Dishes/faucet"), 369 + 59.4f, 46.8f + 114.4f, 118.8f, 228.8f, 0, null, false, "Faucet");
             faucetHint = ArcUI.Panel(Scene, new Color(0.15f, 0.42f, 0.45f, 0.85f), 340, 256, 110, 24, SidUI.Pill, "Faucet hint").rectTransform;
-            faucetHintT = ArcUI.Txt(faucetHint, "TAP HANDLE", 12, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 0, 110, 24);
+            faucetHintT = ArcUI.Txt(faucetHint, "TAP", 12, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 0, 110, 24);
 
             CreateRound();
             sponge = Pic(Scene, ChoreArt.Get("Dishes/sponge"), SpongeHome.x, SpongeHome.y, 85.5f, 85.5f, -8, null, true, "Sponge").rectTransform;
-            Hint("Drag a dirty dish into the glowing wash area.");
-            Badge("0/" + dishes.Count);
+            Hint("Here comes the first dish...");
+            Badge("0/" + dishes.Count + " in the rack");
             Step("1");
             Meter(0);
         }
 
         void CreateRound()
         {
-            int count = 2 + Random.Range(0, 3);
+            int count = 3;   // SH-068: always a plate, a cup and a glass (it was 2 to 4 random ones)
             var homes = new Dictionary<int, Vector2[]>
             {
                 { 2, new[] { new Vector2(55, 345), new Vector2(118, 425) } },
                 { 3, new[] { new Vector2(55, 325), new Vector2(118, 375), new Vector2(55, 440) } },
                 { 4, new[] { new Vector2(55, 330), new Vector2(118, 330), new Vector2(55, 430), new Vector2(118, 430) } },
             };
-            var types = new List<string> { "plate", "glass", "cup" }; Shuffle(types);
+            var types = new List<string> { "plate", "cup", "glass" };
             var sel = new List<string>();
             for (int i = 0; i < count; i++) sel.Add(i < types.Count ? types[i] : types[Random.Range(0, types.Count)]);
-            Shuffle(sel);
             int cupIndex = Random.value < 0.5f ? 0 : 1;
             var spots = new[] { new Vector2(-30, -19), new Vector2(0, -27), new Vector2(29, -17), new Vector2(-38, 7), new Vector2(-12, 4), new Vector2(18, 5), new Vector2(40, 10), new Vector2(-27, 28), new Vector2(4, 27), new Vector2(31, 29) };
             var residues = new Dictionary<string, string[]>
@@ -132,112 +132,106 @@ namespace SidneyHarbor.Game
         }
 
         bool OnFaucet(Vector2 p) => new Rect(360, 120, 110, 140).Contains(p);
+        bool OnActive(Vector2 p) => active != null && Vector2.Distance(p, active.pos) < Mathf.Max(active.w, active.h) * 0.75f;
+
+        /// <summary>The next dirty dish slides into the sink by itself (SH-068: no dragging between steps).</summary>
+        void NextDish()
+        {
+            if (complete || active != null) return;
+            var d = dishes.FirstOrDefault(x => x.st == St.Dirty);
+            if (d == null) return;
+            Bring(d);
+        }
+
+        void Bring(Dish d)
+        {
+            active = d; d.st = St.Scrubbing; d.target = Wash; d.started = Time.unscaledTime;
+            d.rt.SetAsLastSibling(); sponge.SetAsLastSibling();
+            Sfx("splash", 0.4f);
+            int n = dishes.Count(x => x.st == St.Racked) + 1;
+            Step(n.ToString());
+            Announce("Hold the mouse and scrub the " + d.type + ": rub over every spot.");
+        }
 
         protected override void OnDown(Vector2 p)
         {
             if (complete) return;
-            if (OnFaucet(p)) { ToggleFaucet(); return; }
-            // the sponge sits on top
-            if (Vector2.Distance(p, spongeVis) < 46)
+            // a dirty dish clicked while the sink is free comes in at once
+            if (active == null)
             {
-                if (active == null || active.st != St.Scrubbing) { Announce(active == null ? "Wash a dish first: drag it into the sink." : "This dish is past scrubbing.", "wash"); return; }
-                spongeHeld = true; lastScrub = p; spongeTarget = spongeVis = p; Sfx("scrub", 0.4f);
-                return;
+                foreach (var d in dishes)
+                    if (d.st == St.Dirty && Mathf.Abs(p.x - d.pos.x) <= d.w / 2 && Mathf.Abs(p.y - d.pos.y) <= d.h / 2) { Bring(d); return; }
+                NextDish(); return;
             }
-            for (int i = dishes.Count - 1; i >= 0; i--)
+            if (active.st == St.ReadyToRinse && (OnFaucet(p) || OnActive(p))) { Rinse(); return; }
+            if (OnFaucet(p)) { Sfx("ui_click", 0.4f); if (active.st == St.Scrubbing) Announce("Scrub off the spots first, then rinse.", "wash"); return; }
+            // scrubbing: the sponge comes to the pointer wherever you press
+            if (active.st == St.Scrubbing)
             {
-                var d = dishes[i];
-                if (d.st == St.Racked) continue;
-                if (Mathf.Abs(p.x - d.pos.x) > d.w / 2 || Mathf.Abs(p.y - d.pos.y) > d.h / 2) continue;
-                if (d.st == St.Dirty && active != null && active != d) { Announce("Finish washing, rinsing, and drying the current dish first.", "wash"); ArcFx.Shake(d.rt, 0.3f); return; }
-                if (d.st == St.ReadyToRinse || d.st == St.Rinsing) { Announce("Leave the soapy dish in the sink and tap the faucet.", "rinse"); return; }
-                dragDish = d; dragOffset = p - d.pos; dragOrigin = d.pos;
-                d.rt.SetAsLastSibling(); sponge.SetAsLastSibling();
-                d.rt.localScale = Vector3.one * 1.06f;
-                Sfx("pickup", 0.45f);
-                return;
+                spongeHeld = true; lastScrub = p; spongeTarget = new Vector2(Mathf.Clamp(p.x, 300, 600), Mathf.Clamp(p.y, 200, 440));
+                Sfx("scrub", 0.4f);
+                CleanAt(p);
             }
         }
 
         protected override void OnHold(Vector2 p, Vector2 delta, float dt)
         {
-            if (dragDish != null)
-            {
-                dragDish.pos = new Vector2(Mathf.Clamp(p.x - dragOffset.x, 50, 875), Mathf.Clamp(p.y - dragOffset.y, 145, 455));
-                dragDish.target = dragDish.pos;
-            }
-            else if (spongeHeld)
-            {
-                var next = new Vector2(Mathf.Clamp(p.x, 315, 555), Mathf.Clamp(p.y, 215, 425));
-                spongeTarget = next;
-                Scrub(lastScrub, next);
-                lastScrub = next;
-            }
+            if (!spongeHeld) return;
+            var next = new Vector2(Mathf.Clamp(p.x, 300, 600), Mathf.Clamp(p.y, 200, 440));
+            spongeTarget = next;
+            Scrub(lastScrub, next);
+            lastScrub = next;
         }
 
         protected override void OnUp(Vector2 p)
         {
             if (spongeHeld) { spongeHeld = false; spongeTarget = SpongeHome; }
-            if (dragDish != null) { var d = dragDish; dragDish = null; d.rt.localScale = Vector3.one; Drop(d); }
-        }
-
-        void Drop(Dish d)
-        {
-            var p = d.pos;
-            bool inRack = RackDrop.Contains(p), inWash = Vector2.Distance(p, Wash) <= 130;
-            if (inRack)
-            {
-                if (d.st == St.Clean) { RackDish(d); return; }
-                Announce(d.st == St.ReadyToRinse || d.st == St.Rinsing ? "Rinse the soap off first." : "This dish still needs washing.", d.st == St.Dirty || d.st == St.Scrubbing ? "wash" : "rinse");
-            }
-            else if (inWash && (d.st == St.Dirty || d.st == St.Scrubbing))
-            {
-                if (active != null && active != d) Announce("Finish the dish already in the sink first.", "wash");
-                else
-                {
-                    active = d; d.st = St.Scrubbing; d.target = Wash;
-                    spongeTarget = SpongeHome;
-                    Sfx("splash", 0.4f);
-                    Announce("Scrub back and forth across every grime spot.");
-                    return;
-                }
-            }
-            d.target = d.st == St.Dirty ? d.home : dragOrigin;
         }
 
         void Scrub(Vector2 from, Vector2 to)
         {
-            int n = Mathf.CeilToInt(Vector2.Distance(from, to) / 14);
+            int n = Mathf.CeilToInt(Vector2.Distance(from, to) / 12);
             for (int i = 1; i <= n; i++) CleanAt(Vector2.Lerp(from, to, i / (float)n));
         }
 
+        static readonly string[] Squeaks = { "Squeak!", "Scrub!", "Shiny!", "Swish!" };
         void CleanAt(Vector2 p)
         {
             var d = active;
-            if (d == null || d.st != St.Scrubbing || Vector2.Distance(p, d.pos) > 92) return;
-            bool changed = false;
+            if (d == null || d.st != St.Scrubbing || Vector2.Distance(p, d.pos) > 105) return;
+            int changed = 0;
             foreach (var g in d.grime)
             {
                 if (g.cleaned) continue;
-                if (Vector2.Distance(p, d.pos + g.off) < 44) { g.cleaned = true; g.fade = 0.3f; changed = true; }
+                if (Vector2.Distance(p, SpotAt(d, g)) < 46) { g.cleaned = true; g.fade = 0.3f; changed++; }
             }
-            if (!changed) return;
+            if (changed == 0) return;
             Bubbles(p);
-            if (Time.unscaledTime - lastScrubSfx > 0.18f) { lastScrubSfx = Time.unscaledTime; Sfx("scrub", 0.45f); }
+            if (Time.unscaledTime - lastScrubSfx > 0.16f) { lastScrubSfx = Time.unscaledTime; Sfx("scrub", 0.45f); }
+            if (Time.unscaledTime - lastSqueak > 0.7f && Random.value < 0.5f)
+            {
+                lastSqueak = Time.unscaledTime;
+                var t = Label(Scene, Squeaks[Random.Range(0, Squeaks.Length)], 20, Color.white, p.x + Random.Range(-30f, 30f), p.y - 40, 120, 30);
+                t.gameObject.AddComponent<Outline>().effectColor = new Color(0.15f, 0.42f, 0.45f, 0.9f);
+                var fx = ArcFx.Life(t, 0.8f, 0.35f); fx.drift = new Vector2(0, 60);
+            }
             float amount = d.grime.Count(g => g.cleaned) / (float)d.grime.Count;
             d.cleanedAmount = amount;
-            if (amount >= 0.9f)
+            if (amount >= 0.85f)
             {
                 foreach (var g in d.grime) if (!g.cleaned) { g.cleaned = true; g.fade = 0.3f; }
                 d.st = St.ReadyToRinse; d.target = Wash;
                 d.suds.gameObject.SetActive(true);
                 spongeHeld = false; spongeTarget = SpongeHome;
-                Announce("Nice and soapy! Tap the faucet to rinse it here in the sink.", "rinse");
+                Sfx("pop", 0.5f);
+                Announce("All soapy! Click the tap to rinse it.", "rinse");
             }
             else Hint("Keep scrubbing: " + Mathf.RoundToInt(amount * 100) + "% clean.");
             UpdateMeter();
         }
-        float lastScrubSfx;
+        float lastScrubSfx, lastSqueak;
+        /// <summary>Where a grime spot is drawn (its offset is scaled by the dish's size; the web game tested the raw offset).</summary>
+        static Vector2 SpotAt(Dish d, Grime g) => d.pos + new Vector2(d.w * g.off.x * 0.0072f, d.h * g.off.y * 0.0072f);
 
         void Bubbles(Vector2 p)
         {
@@ -245,41 +239,42 @@ namespace SidneyHarbor.Game
             lastBubble = Time.unscaledTime;
             for (int i = 0; i < 3; i++)
             {
-                float r = Random.Range(7f, 14f);
-                var b = Pic(Scene, ChoreArt.Ring(0.22f), p.x + (Random.value - 0.5f) * 20, p.y, r, r, 0, new Color(1, 1, 1, 0.9f), false, "Bubble");
+                float r = Random.Range(7f, 16f);
+                var b = Pic(Scene, ChoreArt.Ring(0.22f), p.x + (Random.value - 0.5f) * 24, p.y, r, r, 0, new Color(1, 1, 1, 0.9f), false, "Bubble");
                 var fx = ArcFx.Life(b, 0.8f, 0.4f); fx.drift = new Vector2((Random.value - 0.5f) * 50, 40 + Random.value * 30);
             }
         }
 
-        void ToggleFaucet()
+        /// <summary>One click on the tap: the water runs until the soap is gone (no on/off juggling).</summary>
+        void Rinse()
         {
             var d = active;
-            Sfx("ui_click", 0.5f);
-            if (d == null) { Announce("Wash a dish first.", "wash"); return; }
-            if (d.st == St.Rinsing) { faucetOn = false; d.st = St.ReadyToRinse; Announce("Water off. Tap the faucet again to finish rinsing.", "rinse"); return; }
-            if (d.st == St.ReadyToRinse && Vector2.Distance(d.pos, Wash) <= 24) { faucetOn = true; d.st = St.Rinsing; Sfx("water", 0.6f); Announce("Water on: the dish is rinsing."); return; }
-            if (d.st == St.Clean) Announce("This dish is clean. Move it to DRY.", "rack");
-            else Announce("Scrub away the grime before turning on the water.", "wash");
+            if (d == null || d.st != St.ReadyToRinse) return;
+            faucetOn = true; d.st = St.Rinsing; rinse = 0;
+            Sfx("water", 0.6f);
+            Announce("Rinsing...");
         }
 
         void RackDish(Dish d)
         {
             int slot = dishes.Count(x => x.st == St.Racked);
-            d.st = St.Racked; d.target = Slots[slot];
+            d.st = St.Racked; d.target = Slots[Mathf.Min(slot, Slots.Length - 1)];
             d.rt.localScale = Vector3.one * 0.62f;
             active = null; rinse = 0;
             Sfx("place", 0.8f);
             int racked = slot + 1;
-            Badge(racked + "/" + dishes.Count);
+            Badge(racked + "/" + dishes.Count + " in the rack");
             if (dishes.All(x => x.st == St.Racked))
             {
                 complete = true;
-                Announce("All clean: the rack is sparkling!");
+                float took = Time.unscaledTime - roundStart;
+                Announce(took < 45 ? "All clean in " + Mathf.RoundToInt(took) + " seconds: speedy!" : "All clean: the rack is sparkling!");
                 Step("OK");
                 Sparkles(810, 340, 90, 8);
+                Pop(took < 45 ? "Speedy and sparkling!" : "Sparkling!", ArcUI.Good);
                 Later(1.05f, Complete);
             }
-            else { Announce("Clink! Choose the next dirty dish."); Step((racked + 1).ToString()); }
+            else { Announce("Clink! Here comes the next one."); Later(0.55f, NextDish); }
             UpdateMeter();
         }
 
@@ -287,13 +282,14 @@ namespace SidneyHarbor.Game
         {
             float sum = 0;
             foreach (var d in dishes)
-                sum += d.st == St.Racked ? 1 : d.st == St.Clean ? 0.82f : d.st == St.Rinsing ? 0.65f + rinse * 0.17f : d.st == St.ReadyToRinse ? 0.65f : d.cleanedAmount * 0.65f;
+                sum += d.st == St.Racked ? 1 : d.st == St.Clean ? 0.9f : d.st == St.Rinsing ? 0.7f + rinse * 0.2f : d.st == St.ReadyToRinse ? 0.7f : d.cleanedAmount * 0.7f;
             Meter(sum / dishes.Count);
         }
 
         protected override void Tick(float dt)
         {
-            // rinsing runs while the water is on and the dish sits under the tap
+            if (roundStart <= 0) { roundStart = Time.unscaledTime; Later(0.4f, NextDish); }
+            // rinsing runs on its own once the tap is on; the clean dish then hops into the rack
             if (active != null && active.st == St.Rinsing && faucetOn)
             {
                 rinse = Mathf.Clamp01(rinse + dt / RinseSeconds);
@@ -302,17 +298,21 @@ namespace SidneyHarbor.Game
                     faucetOn = false; active.st = St.Clean; active.suds.gameObject.SetActive(false);
                     Sparkles(active.pos.x, active.pos.y, 50, 5);
                     Sfx("chime_soft", 0.6f);
-                    Announce("Sparkling clean! Place it in the drying rack.", "rack");
+                    Announce("Sparkling clean!", "rack");
+                    var d = active; Later(0.45f, () => { if (d.st == St.Clean) RackDish(d); });
                 }
                 UpdateMeter();
             }
             water.gameObject.SetActive(faucetOn);
             if (faucetOn) { water.sizeDelta = new Vector2(19 + Mathf.Sin(Time.unscaledTime * 40) * 1.2f, (active != null && active.type == "cup" ? 284 : 276) - 166); }
-            faucetHintT.text = faucetOn ? "WATER ON" : "TAP HANDLE";
+            faucetHintT.text = faucetOn ? "RINSING" : active != null && active.st == St.ReadyToRinse ? "CLICK TO RINSE" : "TAP";
+            faucetHint.gameObject.SetActive(faucetOn || (active != null && active.st == St.ReadyToRinse));
             foreach (var d in dishes)
             {
-                if (d != dragDish) d.pos = Vector2.Lerp(d.pos, d.target, 1 - Mathf.Exp(-16 * dt));
+                d.pos = Vector2.Lerp(d.pos, d.target, 1 - Mathf.Exp(-12 * dt));
                 d.rt.anchoredPosition = new Vector2(d.pos.x, -d.pos.y);
+                if (d == active && spongeHeld) d.rt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.unscaledTime * 22) * 1.5f);
+                else if (d.st != St.Racked) d.rt.localRotation = Quaternion.identity;
                 if (d.suds.gameObject.activeSelf)
                     foreach (var img in d.suds.GetComponentsInChildren<Image>()) img.color = new Color(1, 1, 1, 0.9f * (d.st == St.Rinsing ? 1 - rinse : 1));
                 foreach (var g in d.grime)
@@ -325,20 +325,23 @@ namespace SidneyHarbor.Game
             }
             spongeVis = Vector2.Lerp(spongeVis, spongeTarget, 1 - Mathf.Exp(-(spongeHeld ? 30 : 10) * dt));
             sponge.anchoredPosition = new Vector2(spongeVis.x, -spongeVis.y);
-            sponge.GetComponent<Image>().color = new Color(1, 1, 1, active != null && active.st == St.Scrubbing ? 1 : 0.6f);
-            sponge.localScale = Vector3.one * (active != null && active.st == St.Scrubbing && !spongeHeld ? 1 + Mathf.Sin(Time.unscaledTime * 5) * 0.04f : 1);
+            bool scrubbing = active != null && active.st == St.Scrubbing;
+            sponge.GetComponent<Image>().color = new Color(1, 1, 1, scrubbing ? 1 : 0.6f);
+            sponge.localScale = Vector3.one * (scrubbing && !spongeHeld ? 1 + Mathf.Sin(Time.unscaledTime * 5) * 0.04f : spongeHeld ? 1.12f : 1);
 
             alertWash -= dt; alertRinse -= dt; alertRack -= dt;
             float pulse = 0.5f + Mathf.Sin(Time.unscaledTime * 6) * 0.5f;
             washImg.color = alertWash > 0 ? Color.Lerp(new Color(0.91f, 0.98f, 0.95f, 0.75f), ArcUI.Warn, pulse) : new Color(0.91f, 0.98f, 0.95f, 0.75f);
-            faucetHint.localScale = Vector3.one * (alertRinse > 0 || (active != null && active.st == St.ReadyToRinse) ? 1 + pulse * 0.08f : 1);
+            faucetHint.localScale = Vector3.one * (alertRinse > 0 || (active != null && active.st == St.ReadyToRinse) ? 1 + pulse * 0.1f : 1);
             rackRt.localScale = Vector3.one * (alertRack > 0 ? 1 + pulse * 0.03f : 1);
         }
+        float roundStart;
 
         public override string AutoPlay()
         {
             foreach (var d in dishes)
             {
+                if (d.st == St.Racked) continue;
                 active = d; d.st = St.Scrubbing; d.pos = d.target = Wash;
                 foreach (var g in d.grime) g.cleaned = true;
                 d.cleanedAmount = 1; d.st = St.Clean;
@@ -346,5 +349,11 @@ namespace SidneyHarbor.Game
             }
             return "washed " + dishes.Count + " dishes";
         }
+        // ---- checks: play one dish the way a player would (scrub every spot, click the tap) ----
+        internal string State => active == null ? "waiting" : active.st.ToString();
+        internal void TestScrubAll() { if (active == null) NextDish(); var d = active; if (d == null) return; foreach (var g in d.grime) CleanAt(SpotAt(d, g)); }
+        internal void TestRinse() => Rinse();
+        internal int Racked => dishes.Count(x => x.st == St.Racked);
+        internal int Total => dishes.Count;
     }
 }
