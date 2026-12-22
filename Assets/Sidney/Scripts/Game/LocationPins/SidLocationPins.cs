@@ -47,7 +47,7 @@ namespace SidneyHarbor.Game
             return true;
         }
 
-        void Close()
+        internal void Close()
         {
             if (Selected == null) return;
             Selected = null;
@@ -60,6 +60,8 @@ namespace SidneyHarbor.Game
             if (Selected == pin) { Close(); return; }
             if (!SidGame.I.CanUseGameplayInput || Selected != null || !pin.visible || room != SidRoom.Current || SidTutorial.Active) return;
             SidPlayer.I.Click.Stop();
+            // at home a pin with one thing to do does it straight away: no options card to confirm
+            if (home != null && pin.data.choices.Length == 1) { changed = idle = Time.unscaledTime; pin.data.choices[0].run(); return; }
             Selected = pin;
             intro = false;
             changed = Time.unscaledTime;
@@ -109,7 +111,8 @@ namespace SidneyHarbor.Game
                 : SidInteractable.All.Where(i => i && home.Contains(i.transform.position)).ToList();
             if (!outside)
             {
-                targets.RemoveAll(i => !i || SidRoomView.Hidden(i.transform.position));
+                // (in a home a thing belongs to the room its furniture stands in, not the one its use spot reaches into)
+                targets.RemoveAll(i => !i || SidRoomView.Hidden(home != null ? SidLocationOptions.HomeAnchor(i) : i.transform.position));
                 exit = view ? view.exit : targets.FirstOrDefault(i => i.kind == SidKind.Door && !i.interior && i.target && (!store || i.target == store.outside));
             }
             if (SidHouseSecurity.CurrentExit) exit = SidHouseSecurity.CurrentExit;
