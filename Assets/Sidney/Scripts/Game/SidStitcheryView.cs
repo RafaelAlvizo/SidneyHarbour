@@ -109,7 +109,7 @@ namespace SidneyHarbor.Game
         }
 
         // ---------------------------------------------------------------- its prompt at the bottom, only while pointed at
-        RectTransform promptPill; Text promptText, promptKey;
+        RectTransform promptPill; Text promptText;
 
         /// <summary>The HUD's prompt at the bottom of the screen ("Click  Visit · Thea Dueck's designs") belongs to the
         /// pointer here, not to where the player stands: it is up while the pointer is on the display, wherever the
@@ -122,15 +122,14 @@ namespace SidneyHarbor.Game
                 promptPill = SidHUD.I.transform.Find("Prompt") as RectTransform;
                 if (!promptPill) return;
                 foreach (Transform c in promptPill) { var t = c.GetComponent<Text>(); if (t) promptText = t; }
-                var key = promptPill.Find("Key");
-                promptKey = key ? key.GetComponentInChildren<Text>(true) : null;
             }
             if (!promptText) return;
+            // (the display has its location pin: the pin and the hover bubble name it, no prompt card under them as well)
+            if (pointedAt && SidLocationPins.Covers(Display)) pointedAt = false;
             if (pointedAt)
             {
                 if (!promptPill.gameObject.activeSelf) promptPill.gameObject.SetActive(true);
                 if (promptText.text != Display.Prompt) promptText.text = Display.Prompt;
-                if (promptKey && promptKey.transform.parent.gameObject.activeSelf && promptKey.text != "Click") promptKey.text = "Click";
             }
             else if (promptPill.gameObject.activeSelf && promptText.text == Display.Prompt) promptPill.gameObject.SetActive(false);
         }
@@ -138,7 +137,7 @@ namespace SidneyHarbor.Game
         /// <summary>A pill like the HUD's own label (the same panel, the same lettering a size down), never a button.</summary>
         void BuildTip(RectTransform like)
         {
-            var panel = SidUI.Panel(like.parent, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.Pill, "Website tip", true);
+            var panel = SidDesign.Tip(like.parent, "Website tip");
             panel.raycastTarget = false;                     // never between the pointer and the display it points at
             websiteTip = (RectTransform)panel.transform;
             websiteTip.anchorMin = websiteTip.anchorMax = like.anchorMin; websiteTip.pivot = like.pivot; websiteTip.sizeDelta = new Vector2(260, 42);
