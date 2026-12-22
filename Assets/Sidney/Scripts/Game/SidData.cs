@@ -169,6 +169,12 @@ namespace SidneyHarbor.Game
         public int choreDay;
         public List<string> choreList = new List<string>(), choreDone = new List<string>();
         public SidChoreLaundry choreLaundry = new SidChoreLaundry();
+        public int choreCoins;              // coins today's chores have paid so far (SH-068; back to 0 with a new list)
+        public int choreCoinsTotal;         // every coin chores ever paid
+        public int homeTaskDay;             // SH-068: home activities paid today (tea, washing up at the sink: SidHomeTasks)
+        public List<string> homeTasksDone = new List<string>();
+        public long choreWifiUtc;           // SH-068: a router left starting up (ChoreWifi): when it was switched on, real time (0 = none)
+        public int choreWifiPort;
         // The bank (additive): the last purchases (newest first, at most SidBankAccount.ExpenseLimit), the daily bank bonus
         // run (days collected in the current five-day run; the calendar day it was last collected, days since 1970, 0 =
         // never) and transfers still being confirmed.
@@ -533,7 +539,7 @@ namespace SidneyHarbor.Game
         // ---- decorating data (furniture only; Update 2.0, from sidney_catalog.json) ----
         public string group = "misc";        // tray tab: beds, seating, tables, storage, lighting, plants, wall, rugs, kitchen_bath, misc
         public string mount = "floor";       // floor | rug | wall | surface (table tops only) | any (floor or a table top)
-        public string essential = "";        // home function it provides that must never be lost: bed, sewing, sink, stove, fridge
+        public string essential = "";        // what every home keeps one of (SH-068): bed, wardrobe, tv
         public Bounds box;                   // measured model bounds in the prefab (pivot on the floor, front +z)
         public float surfaceTop;             // height of a usable top (0 = nothing can stand on it)
         public Rect surfaceRect, clutter;    // usable top and the part of it the model already fills (local x/z)
@@ -671,6 +677,8 @@ namespace SidneyHarbor.Game
             SidDeptItems.AddToCatalog(items);
             // the planters you lay out a home garden with (decorate mode, in a garden)
             SidGardenRules.AddToCatalog(items);
+            // the classic TV every home has, and the roles a home keeps (bed, wardrobe, TV: SH-068)
+            SidHomeEssentials.AddToCatalog(items);
         }
 
         public static IEnumerable<SidItem> Shop(string fn)
@@ -680,7 +688,7 @@ namespace SidneyHarbor.Game
                 case "supplies": return new[] { "fabric_cream", "fabric_rose", "fabric_sea", "fabric_navy", "fabric_mustard", "fabric_sage", "fabric_berry", "fabric_sky", "thread", "batting" }.Select(Get);
                 case "cafe": return new[] { "coffee", "tea", "scone", "bread" }.Select(Get);
                 case "flowers": return new[] { "seeds_sweetpea", "seeds_lettuce", "seeds_tomato", "seeds_dahlia", "seeds_sunflower", "bulbs_tulip", "bush_rose", "furn_vase_flowers", "furn_plant_small", "furn_plant_tall" }.Select(Get).Where(x => x != null);
-                case "market": return new[] { "apples", "carrots", "strawberries", "eggs", "milk", "cheese", "bread", "seeds_lettuce", "seeds_tomato", "seeds_carrot", "seeds_strawberry", "sapling_apple", "sapling_pear" }.Select(Get);
+                case "market": return new[] { "apples", "carrots", "strawberries", "lettuce", "tomato", "eggs", "milk", "cheese", "bread", "seeds_lettuce", "seeds_tomato", "seeds_carrot", "seeds_strawberry", "sapling_apple", "sapling_pear" }.Select(Get);
                 case "restaurant": return new[] { "chowder", "fishchips", "linguine", "lavacake", "lemonade", "spritzer" }.Select(Get);
                 case "furniture": return Items.Values.Where(i => i.furniture && i.price > 0 && i.category != "Plants");
                 case "books": return Items.Values.Where(i => i.furniture && (i.category == "Decor" || i.id == "furn_bookshelf" || i.id == "furn_lantern"));

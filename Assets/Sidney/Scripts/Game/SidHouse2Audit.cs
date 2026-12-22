@@ -152,12 +152,13 @@ namespace SidneyHarbor.Game
             Check(lot.InteriorKind == TypeId && lot.frame == lot.InteriorFor(TypeId).frame && lot.frame.gameObject.activeSelf && !lot.InteriorFor("cottage").frame.gameObject.activeSelf,
                 "the lot uses House 2's rooms (the cottage plan is switched off)");
             var s = SidSave.State; var h = s.houses[0];
-            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser" }) && h.layout == TypeId,
+            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser", SidHomeEssentials.TvItem }.OrderBy(x => x)) && h.layout == TypeId,
                 "House 2 starts empty but for the bed and the dresser (" + string.Join(", ", h.items.Select(p => p.item)) + ")");
             var layout = lot.frame.GetComponent<SidInteriorLayout>();
             Check(layout && layout.houseType == TypeId && layout.roomNames.SequenceEqual(new[] { "Living room", "Kitchen", "Gallery", "Bedroom", "Stitching room", "Upstairs hall" }),
                 "House 2's plan: living room, kitchen and gallery downstairs; bedroom, stitching room and hall upstairs; no garage room (" + (layout ? string.Join(", ", layout.roomNames) : "none") + ")");
-            Check(lot.frame.Cast<Transform>().Any(t => t.name.StartsWith("Fixtures")), "the TV stands in the living room (a fixture)");
+            Check(lot.frame.Cast<Transform>().Where(t => t.name.StartsWith("Fixtures")).All(t => !t.gameObject.activeSelf)
+                && SidSave.State.houses[0].items.Any(p => p.item == SidHomeEssentials.TvItem), "the built-in TV is retired: the home's TV is a piece of furniture (SH-068)");
             var fits = typeof(SidHousing).GetMethod("FitsLayout", BindingFlags.NonPublic | BindingFlags.Static);
             var bad = h.items.Where(p => p.mount != "surface" && !(bool)fits.Invoke(null, new object[] { layout, p, SidCatalog.Get(p.item) })).Select(p => p.item).ToList();
             Check(bad.Count == 0, "the bed and the dresser stand in the bedroom, through no wall and clear of the doors" + (bad.Count > 0 ? ": " + string.Join(", ", bad) : ""));
@@ -317,7 +318,7 @@ namespace SidneyHarbor.Game
 
             Game.SaveNow(false); Game.QuitToMenu(); yield return new WaitForSecondsRealtime(1);
             Game.Continue(); yield return Until(() => Playing); yield return new WaitForSecondsRealtime(1);
-            Check(Playing && Housing.Mine != null && Housing.Mine.plot.id == LotId && Housing.Mine.type.id == TypeId && lot.InteriorKind == TypeId && SidSave.State.houses[0].items.Count == 2,
+            Check(Playing && Housing.Mine != null && Housing.Mine.plot.id == LotId && Housing.Mine.type.id == TypeId && lot.InteriorKind == TypeId && SidSave.State.houses[0].items.Count == 3,
                 "after reloading, House 2 and its furniture are still there");
 
             // ---- a save from before: a house on one of the two old lots moves to the corner's new id

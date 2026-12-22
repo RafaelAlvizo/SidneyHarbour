@@ -191,7 +191,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => hs.Mine != null && !hs.Building, 6);
             var ctx = hs.HouseContext;
             Check(ctx != null && SidHomes.Get(plot.id) != null && SidSave.State.activeHome == plot.id, "house registered as the active home");
-            Check(ctx != null && ctx.items.Count >= 20, "starter furniture seeded (" + (ctx != null ? ctx.items.Count : 0) + ")");
+            Check(ctx != null && ctx.items.Count == 3 && ctx.items.All(p => !string.IsNullOrEmpty(SidHomeEssentials.Role(p.item))), "a new home starts with its bed, wardrobe and TV only (" + (ctx != null ? ctx.items.Count : 0) + ")");
             Check(!hs.IsFree(plot.id), "claimed plot is no longer selectable");
             Check(!hs.Neighborhood || hs.ResidentCount == ids.Count - 1 && hs.StandingHouseCount == ids.Count, "confirmation populates every remaining lot exactly once");
             var view = views.FirstOrDefault(v => v && v.name.Contains(plot.id));

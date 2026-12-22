@@ -7,7 +7,8 @@ namespace SidneyHarbor.Game
     /// <summary>Hangs a chore board on a wall of every home that is yours (the starter cottage or your plot house; not a
     /// friend's house you are visiting).  The board is a cork board with paper notes that mirror today's list (ticked
     /// notes get a green check), and walking up to it shows "E · Check · Chore board (2/5)".  It goes on the free stretch
-    /// of wall nearest the front door: clear of doors, windows, pictures and tall furniture.  The spot is then kept free
+    /// of wall nearest the front door that the view from the door looks at (never the front wall, which the doll's-house
+    /// view takes away): clear of doors, windows, pictures and tall furniture.  The spot is then kept free
     /// (decorating can't hang a picture over it or park furniture in front of it).  Added by SidHome.</summary>
     public class SidChoreBoardSpot : MonoBehaviour
     {
@@ -61,6 +62,8 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>The board in a home (null if it has none).</summary>
+        /// <summary>Checks: the board's own renderers in a home (none: no board).</summary>
+        internal static List<Renderer> RenderersOf(SidHomeContext ctx) => I && ctx != null && I.boards.TryGetValue(ctx.id, out var p) && p.ctx == ctx ? p.renderers : new List<Renderer>();
         public static SidInteractable BoardOf(SidHomeContext ctx) => I && ctx != null && I.boards.TryGetValue(ctx.id, out var p) && p.ctx == ctx ? p.spot : null;
 
         // ------------------------------------------------------------------ the HUD card's shortcut
@@ -136,9 +139,14 @@ namespace SidneyHarbor.Game
             }
             // (another room of the house, or something in the way: the board opens all the same)
             if (g && g.Mode == SidGame.GameMode.Play && !SidChoreBoard.IsOpen && housing.InsideHouse) SidChoreBoard.Open(board);
-            // the chore that was asked for: its own card, with how it is played and Start
+            // the chore that was asked for (SH-068): one still to do today starts straight away (its hint line says what to
+            // do); one already done shows its card, with how it is played and Start
             var entry = string.IsNullOrEmpty(chore) ? null : SidChoreCatalog.Get(chore);
-            if (entry != null && SidChoreBoard.Current) SidChoreBoard.Current.Introduce(entry);
+            if (entry != null && SidChoreBoard.Current)
+            {
+                if (SidChores.IsToday(entry.id) && !SidChores.IsDone(entry.id)) SidChoreBoard.Current.Launch(entry);
+                else SidChoreBoard.Current.Introduce(entry);
+            }
             fetching = false;
         }
 
@@ -236,6 +244,11 @@ namespace SidneyHarbor.Game
                     if (blocked) continue;
                     float dist = Vector2.Distance(front, arrive);
                     float score = dist + (dist < 1.1f ? 2.5f : 0);          // near the door, but not right at it
+                    // SH-068: on a wall the home's view looks at.  The view (SidLocationView on the frame) looks along the
+                    // frame's -z, so the wall whose inside faces -z is the one it takes away, and a board there was hidden
+                    // with it; a wall of another room than the one you come into is out of sight too
+                    if (w.inward.y < -0.5f) score += 30;
+                    if (SidHomeEssentials.RoomAt(L, front) != SidHomeEssentials.RoomAt(L, arrive)) score += 6;
                     if (best == null || score < best.Value.score)
                         best = new Spot { wall = wi, along = s, point = onWall, inward = w.inward.normalized, dir = dir, score = score };
                 }

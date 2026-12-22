@@ -418,21 +418,13 @@ namespace SidneyHarbor.Game
             SidUI.Button(row, yes, () => { watch.onClose = null; CloseTop(); onYes(); }, SidUI.Style.Primary, 24, 220, 62);
         }
 
+        /// <summary>The stove's Cook (SH-068): the picnic game (<see cref="SidPicnic"/>), which also says what is missing
+        /// and where to get it.  Tea has its own "Make tea" prompt on the stove's kettle (<see cref="SidTea"/>) and the
+        /// washing-up is done at the sink (<see cref="SidDishes"/>).</summary>
         public static void Kitchen()
         {
             if (SidHouseSecurity.Gate(SidHouseAction.Other, Kitchen)) return;
-            var s = SidSave.State;
-            var body = Open("Your kitchen", 900, 560, "Cook something nice, or put the kettle on");
-            var col = SidUI.VStack(body, 16); col.Fill();
-            SidUI.Button(col, "Put the kettle on (a cup of tea)", () => SidHouseSecurity.Run(SidHouseAction.Other, () => { s.Add("tea", 1); SidAudio.Play("kettle", 0.6f); SidHUD.I.Toast("A fresh cup of tea. Lovely.", SidUI.Sage); CloseTop(); }), SidUI.Style.Secondary, 26, 0, 70);
-            bool canPicnic = s.Count("bread") > 0 && (s.Count("lettuce") > 0 || s.Count("tomato") > 0);
-            var b = SidUI.Button(col, canPicnic ? "Pack a picnic basket (bread + garden veg)" : "Pack a picnic basket — needs bread and lettuce or tomatoes", () => SidHouseSecurity.Run(SidHouseAction.Other, () =>
-            {
-                s.Add("bread", -1); if (s.Count("lettuce") > 0) s.Add("lettuce", -1); else s.Add("tomato", -1);
-                s.Add("picnic", 1); SidHUD.I.Toast("Picnic basket packed!", SidUI.Sage); CloseTop();
-            }), SidUI.Style.Primary, 24, 0, 70);
-            b.interactable = canPicnic;
-            SidUI.Button(col, "Wash the dishes", () => { CloseTop(); SidDishes.Open(); }, SidUI.Style.Secondary, 26, 0, 70);
+            SidPicnic.Open();
         }
 
         /// <summary>The closet: the character screen creation uses, opened on the worn character's colours (SidCustomizer).

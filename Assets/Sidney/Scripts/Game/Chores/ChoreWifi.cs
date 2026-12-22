@@ -8,10 +8,13 @@ namespace SidneyHarbor.Game
     /// has come loose.  Switch the router off, drag the loose cable into its empty port, switch it back on, then wait while
     /// it starts up: the Wi-Fi light comes on after 15 s, the internet light turns amber at 30 s, and like a real router it
     /// is back online after two minutes.  Switching on before the repair just brings the error lights back.  The router
-    /// art is the web chore's own; logical space 1100 x 825 (the web scene).</summary>
+    /// art is the web chore's own; logical space 1100 x 825 (the web scene).  SH-068: once it is starting up the player can
+    /// leave it running (like the washer); the start time is saved, and back at the board the note counts down and
+    /// "Collect" finishes the chore when the router is online.</summary>
     public sealed class ChoreWifi : ChoreGame
     {
-        const float SW = 1100, SH = 825, BootWifi = 15, BootAmber = 30, BootOnline = 120;
+        const float SW = 1100, SH = 825, BootWifi = 15, BootAmber = 30;
+        public const float BootOnline = 120;
         static readonly (string id, string kind, string label, float x, float y)[] Ports = { ("power", "power", "Power", 24, 60), ("wan", "internet", "Internet", 41, 60), ("lan1", "lan", "LAN 1", 55, 60), ("lan2", "lan", "LAN 2", 69, 60) };
         static readonly Dictionary<string, Color> PortColor = new Dictionary<string, Color> { { "power", SidUI.Hex("#4a4f57") }, { "internet", SidUI.Hex("#f2b441") }, { "lan", SidUI.Hex("#5b9bd5") } };
         static readonly Vector2 Anchor = new Vector2(92, 106), Rest = new Vector2(86, 84);
@@ -22,6 +25,7 @@ namespace SidneyHarbor.Game
         string phase = "fault";      // fault | poweredOff | cableConnected | booting | online
         int loose; bool triedEarly;
         float bootT, powerHint, wrongT; int wrongPort = -1;
+        long bootUtc;            // real time the router was switched back on (it keeps starting up while the player is away)
         Vector2 cable = Rest; bool dragging; Vector2 dragStart, dragStartPos; Vector2 tweenFrom, tweenTo; float tweenT = 1, tweenDur;
         Image swOn, swOff, wifiOff, wifiFault, wifiOnline;
         readonly Image[] leds = new Image[3];
@@ -36,6 +40,15 @@ namespace SidneyHarbor.Game
         {
             View(SW, SH, ChoreArt.Get("Wifi/scene"));
             loose = 1 + Random.Range(0, 3);
+            // a router left starting up carries on where it is now
+            bool resumed = SidChores.WifiStartedUtc > 0;
+            if (resumed)
+            {
+                loose = Mathf.Clamp(SidChores.WifiPort, 1, 3);
+                phase = "booting"; bootUtc = SidChores.WifiStartedUtc;
+                bootT = (float)((System.DateTime.UtcNow.Ticks - bootUtc) / (double)System.TimeSpan.TicksPerSecond);
+                cable = new Vector2(Ports[loose].x, Ports[loose].y);
+            }
             cableLayer = ArcUI.Box(Scene, "Cables", 0, 0, SW, SH);
             // the cables that stay plugged in, and their plugs
             for (int i = 0; i < Ports.Length; i++)
@@ -140,7 +153,8 @@ namespace SidneyHarbor.Game
                 case "booting":
                 {
                     step = "3"; int left = Mathf.Max(0, Mathf.CeilToInt(BootOnline - bootT));
-                    hint = (bootT >= BootAmber ? "Reconnecting to the internet" : "Starting up") + "... " + left / 60 + ":" + (left % 60).ToString("00");
+                    hint = (bootT >= BootAmber ? "Reconnecting to the internet" : "Starting up") + "... " + left / 60 + ":" + (left % 60).ToString("00")
+                        + "  ·  you can leave it running and collect later";
                     break;
                 }
                 default: step = "OK"; hint = "Back online!"; break;
@@ -201,7 +215,7 @@ namespace SidneyHarbor.Game
             {
                 case "fault": phase = "poweredOff"; powerHint = 0; Sfx("tick", 0.7f); break;
                 case "poweredOff": phase = "fault"; triedEarly = true; Sfx("tick", 0.7f); Sfx("ui_error", 0.5f); break;
-                case "cableConnected": phase = "booting"; bootT = 0; Sfx("tick", 0.7f); break;
+                case "cableConnected": phase = "booting"; bootT = 0; bootUtc = System.DateTime.UtcNow.Ticks; Sfx("tick", 0.7f); break;
                 default: return;
             }
             Refresh();
@@ -218,10 +232,10 @@ namespace SidneyHarbor.Game
             }
             if (phase == "booting")
             {
-                float before = bootT; bootT += dt;
+                float before = bootT; bootT = (float)((System.DateTime.UtcNow.Ticks - bootUtc) / (double)System.TimeSpan.TicksPerSecond);
                 if (before < BootWifi && bootT >= BootWifi) Sfx("ui_chime", 0.5f);
                 if (before < BootAmber && bootT >= BootAmber) Sfx("ui_chime", 0.5f);
-                if (bootT >= BootOnline) { phase = "online"; Sfx("success", 0.7f); Sparkles(0.5f * SW, 0.15f * SH, 80, 7); Later(0.9f, Complete); }
+                if (bootT >= BootOnline) { phase = "online"; SidChores.ClearWifi(); Sfx("success", 0.7f); Sparkles(0.5f * SW, 0.15f * SH, 80, 7); Later(0.9f, Complete); }
                 if (Mathf.FloorToInt(before) != Mathf.FloorToInt(bootT) || phase == "online") Refresh();
             }
             powerHint -= dt; wrongT -= dt;
@@ -234,8 +248,23 @@ namespace SidneyHarbor.Game
             var tc = target.GetComponent<Image>(); tc.color = wrongT > 0 && wrongPort >= 0 ? ArcUI.Bad : new Color(1, 0.85f, 0.4f, 0.9f);
         }
 
+        public override bool KeepsRunning => phase == "booting";
+        public override string LeaveNote => "The router keeps starting up while you're away. Come back to the board when it's online to collect your coins.";
+        public override void LeaveRunning() { if (phase == "booting") SidChores.StartWifi(loose, bootUtc); }
+        public override void Dispose() { if (!IsCompleted && phase == "booting") LeaveRunning(); }
+
+        /// <summary>Audits: switch off, plug the loose cable in, switch on (it is starting up).</summary>
+        internal bool TestBoot()
+        {
+            if (phase == "fault") TogglePower();
+            if (phase == "poweredOff") { phase = "cableConnected"; cable = new Vector2(Ports[loose].x, Ports[loose].y); }
+            if (phase == "cableConnected") TogglePower();
+            return phase == "booting";
+        }
+
         public override string AutoPlay()
         {
+            SidChores.ClearWifi();
             phase = "online"; bootT = BootOnline; cable = new Vector2(Ports[loose].x, Ports[loose].y);
             Refresh(); Later(0.3f, Complete);
             return "fixed the " + Ports[loose].label + " cable and rebooted";
