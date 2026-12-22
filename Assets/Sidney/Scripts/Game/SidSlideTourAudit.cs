@@ -77,6 +77,27 @@ namespace SidneyHarbor.Game
             }
             Check(Selected(SidSlideTour.NextButton) || Selected(SidSlideTour.PreviousButton) || Selected(SidSlideTour.SkipButton), n + ": the tutorial has the keyboard");
             Check(SidPlayer.I.frozen && SidSlideTour.Locked, n + ": the game's own input is held");
+            string pressable = SidSlideTour.VisiblePressable();
+            Check(pressable == null, n + ": none of the game's own buttons show but the ones Summer names" + (pressable != null ? " (" + pressable + " does)" : ""));
+            if (SidSlideTour.Slides[i].shows != null)
+            {
+                var missing = SidSlideTour.MissingNamed();
+                Check(missing.Count == 0, n + ": the buttons Summer names show (" + string.Join(", ", SidSlideTour.Slides[i].shows) + ")" + (missing.Count > 0 ? ": missing " + string.Join(", ", missing) : ""));
+            }
+            Check(SidSlideTour.Slides[i].pins ? !SidSlideTour.HidesPins && SidSlideTour.PinsSeen() : SidSlideTour.HidesPins && !SidSlideTour.PinsSeen(),
+                n + (SidSlideTour.Slides[i].pins ? ": the blue markers show" : ": no blue markers"));
+            if (SidSlideTour.Slides[i].pop == SidSlideTour.Pop.Wall)
+            {
+                var c = new Vector3[4]; SidSlideTour.CardRect.GetWorldCorners(c);
+                Check(c[0].y > Screen.height * .43f, n + ": the pop-up is up on the wall, over the counter's things");
+            }
+            else if (SidSlideTour.Slides[i].pop != SidSlideTour.Pop.Centre && SidSlideTour.Slides[i].pop != SidSlideTour.Pop.Welcome)   // (the welcome keeps the first design, across the middle)
+            {
+                var c = new Vector3[4]; SidSlideTour.CardRect.GetWorldCorners(c);
+                var middle = new Vector2(Screen.width * .5f, Screen.height * .5f);
+                Check(!new Rect(c[0].x, c[0].y, c[2].x - c[0].x, c[2].y - c[0].y).Contains(middle) && (SidSlideTour.Slides[i].pop == SidSlideTour.Pop.Column || c[2].y < Screen.height * .62f),
+                    n + ": the pop-up keeps clear of the middle of the screen");
+            }
             var pl = SidPlayer.I; var room = SidRoom.Current;
             switch (i)
             {
@@ -95,7 +116,11 @@ namespace SidneyHarbor.Game
                 case 7: Check(SidCoffeeBar.IsOpen && SidJobs.Current != SidJob.Cashier, n + ": the coffee bar screen, without a shift"); break;
                 case 8: Check(SidTownOverview.Active && SidTownOverview.HomeBoost > 2, n + ": Town view over the house, its pin made big"); break;
                 case 9: Check(!pl.InInterior && SidHousing.I && SidHousing.I.Mine?.outside && Vector3.Distance(pl.transform.position, SidHousing.I.Mine.outside.position) < 3, n + ": at the doorstep"); break;
-                case 10: case 12: case 13: Check(SidHousing.I && SidHousing.I.InsideHouse, n + ": inside the house"); break;
+                case 10: case 13: Check(SidHousing.I && SidHousing.I.InsideHouse, n + ": inside the house"); break;
+                case 12:
+                    Check(SidHousing.I && SidHousing.I.InsideHouse, n + ": inside the house");
+                    Check(SidSlideTour.KitchenFacing() > .7f, n + ": the kitchen from the front (facing " + SidSlideTour.KitchenFacing().ToString("0.00") + ")");
+                    break;
                 case 11: Check(SidChoreBoard.IsOpen, n + ": the Today’s chores board"); break;
                 case 14: Check(SidMapScreen.IsOpen, n + ": the Map"); break;
                 case 15: Check(SidPhone.IsOpen, n + ": the Phone"); break;
@@ -103,6 +128,7 @@ namespace SidneyHarbor.Game
                 case 17: Check(SidTownOverview.Active, n + ": Town view, the whole town"); break;
             }
             yield return Shot("slide-" + (i + 1).ToString("00"));
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sidneySlideTourDump") >= 0) Dump(i);
         }
 
         /// <summary>Every corner of the bank's ATMs is on screen, above the top of Summer's card.</summary>
@@ -127,6 +153,53 @@ namespace SidneyHarbor.Game
                             }
                         }
             return n >= 2;
+        }
+
+        /// <summary>(-sidneySlideTourDump) Everything drawn on the slide, uGUI and UI Toolkit, with its place on screen.</summary>
+        void Dump(int i)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (!canvas.isRootCanvas || !canvas.isActiveAndEnabled) continue;
+                sb.AppendLine("CANVAS " + canvas.name + " order " + canvas.sortingOrder);
+                Walk(canvas.transform, 1, sb);
+            }
+            foreach (var doc in Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+            {
+                if (!doc.isActiveAndEnabled || doc.rootVisualElement == null) continue;
+                sb.AppendLine("DOC " + doc.name + " order " + doc.sortingOrder);
+                Walk(doc.rootVisualElement, 1, sb);
+            }
+            File.WriteAllText(Path.Combine(folder, "dump-" + (i + 1).ToString("00") + ".txt"), sb.ToString());
+        }
+        static void Walk(Transform t, int depth, System.Text.StringBuilder sb)
+        {
+            foreach (Transform c in t)
+            {
+                if (!c.gameObject.activeInHierarchy) continue;
+                var rt = c as RectTransform; string where = "";
+                if (rt) { var w = new Vector3[4]; rt.GetWorldCorners(w); where = " [" + (int)w[0].x + "," + (int)w[0].y + " " + (int)(w[2].x - w[0].x) + "x" + (int)(w[2].y - w[0].y) + "]"; }
+                var cg = c.GetComponent<CanvasGroup>();
+                string kind = c.GetComponent<UnityEngine.UI.Selectable>() ? " BUTTON" : "";
+                var text = c.GetComponent<UnityEngine.UI.Text>();
+                sb.Append(' ', depth * 2).Append(c.name).Append(kind).Append(where).Append(cg && cg.alpha < .01f ? " (alpha0)" : "")
+                    .Append(text ? " \"" + text.text.Replace("\n", " ") + "\"" : "").AppendLine();
+                if (depth < 6) Walk(c, depth + 1, sb);
+            }
+        }
+        static void Walk(UnityEngine.UIElements.VisualElement e, int depth, System.Text.StringBuilder sb)
+        {
+            foreach (var c in e.Children())
+            {
+                if (c.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None || c.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden) continue;
+                var b = c.worldBound;
+                if (b.width < 1 && b.height < 1 && c.childCount == 0) continue;
+                string label = c is UnityEngine.UIElements.TextElement te ? " \"" + te.text + "\"" : "";
+                sb.Append(' ', depth * 2).Append(c.GetType().Name).Append(" #").Append(c.name).Append(" .").Append(string.Join(".", c.GetClasses()))
+                    .Append(" [" + (int)b.x + "," + (int)b.y + " " + (int)b.width + "x" + (int)b.height + "]").Append(label).AppendLine();
+                if (depth < 9) Walk(c, depth + 1, sb);
+            }
         }
 
         IEnumerator Run()

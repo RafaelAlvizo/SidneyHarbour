@@ -15,29 +15,36 @@ namespace SidneyHarbor.Game
     [DefaultExecutionOrder(10000)]
     public sealed partial class SidSlideTour : MonoBehaviour
     {
-        internal enum Pop { Bottom, Centre, Right }
+        /// <summary>Where Summer and her card stand, so the place or screen she talks about stays in view: the lower
+        /// left or right corner, the middle (in front of the ATMs), a column down the right edge (beside the Map), or up
+        /// on the coffee bar's wall (its machine, order card and Pick-up fill the bottom of that screen); or, for the
+        /// welcome, the first design's large Summer and card across the bottom middle of the screen.</summary>
+        internal enum Pop { BottomLeft, BottomRight, Centre, Column, Wall, Welcome }
 
         internal sealed class Slide
         {
             public string title;
             public string[] speech;
             public SidSummer.Pose pose = SidSummer.Pose.Present;
-            public Pop pop = Pop.Bottom;
-            /// <summary>How far the card sits above its usual place (the driving controls are under it on the drive).</summary>
-            public float lift;
+            public Pop pop = Pop.BottomLeft;
+            /// <summary>The game's own buttons Summer names on this slide: they stay in view here (and still can't be
+            /// pressed), and are hidden on every other slide.  By label, or by name for the arrows (which have none).</summary>
+            public string[] shows;
+            /// <summary>The blue location pins stay in view (Summer points them out).</summary>
+            public bool pins;
         }
 
         /// <summary>The published tutorial (sidney-harbour-tutorial, 18 slides): titles and Summer's words, word for word.
         /// **Bold** marks the game's own names for things.</summary>
         internal static readonly Slide[] Slides =
         {
-            new Slide { title = "Welcome to Sidney Harbour", pose = SidSummer.Pose.Wave, speech = new[] {
+            new Slide { title = "Welcome to Sidney Harbour", pose = SidSummer.Pose.Wave, pop = Pop.Welcome, speech = new[] {
                 "Hello, neighbour! I’m Summer from Sidney BC News. Let me show you how to create your avatar, get around town, and earn coins.",
                 "We’ll peek inside a few of my favourite spots, look around your new home, and finish with a drive. Select **Continue** whenever you’re ready. I’ll show you each stop along the way." } },
             new Slide { title = "Make your avatar your own", pose = SidSummer.Pose.Present, speech = new[] {
                 "Your Sidney look starts here! Pick a starter look in **Character**, then use **Hair**, **Eyes**, and **Skin** to make it yours.",
                 "**Undo changes** takes back your edits. **Done** saves your look." } },
-            new Slide { title = "Get to know Town view", pose = SidSummer.Pose.Point, speech = new[] {
+            new Slide { title = "Get to know Town view", pose = SidSummer.Pose.Point, shows = new[] { "Button Turn left", "Button Turn right" }, speech = new[] {
                 "Here’s Sidney from above! **Town view** is the fastest way to get around. In the game, click a destination pin to teleport straight there.",
                 "Click and drag with the left mouse button to pan, use the side arrows to turn, or scroll to zoom. See those pins downtown? Our first stop is the **Bank**." } },
             new Slide { title = "A little bonus at the Bank", pose = SidSummer.Pose.Present, speech = new[] {
@@ -50,31 +57,32 @@ namespace SidneyHarbor.Game
                 "You can also play **Mystery Club** games or earn coins as a **Library clerk**. I always leave here with something to read." } },
             new Slide { title = "A break at Morning Tide Coffee", pose = SidSummer.Pose.Thumbs, speech = new[] {
                 "Something smells good! At **Morning Tide Coffee**, order a coffee or pastry at the counter, then find a seat and enjoy. Next, I’ll show you what it looks like behind the counter." } },
-            new Slide { title = "Work a barista shift", pose = SidSummer.Pose.Present, speech = new[] {
+            new Slide { title = "Work a barista shift", pose = SidSummer.Pose.Present, pop = Pop.Wall, speech = new[] {
                 "Choose **Work as a Barista** at the café counter to earn coins. You’ll read the customer’s order, follow the **Recipes** steps, and serve it at **Pick-up**.",
                 "For this coffee, you’d start with a clean mug, brew a shot, and top it up with hot water. One cup for Mateo, coming right up!" } },
             new Slide { title = "Find your way home", pose = SidSummer.Pose.Point, speech = new[] {
                 "Time to see your new place! Open **Town view** and look for the red house pin labelled **Your house**. In the game, selecting it takes you straight to your front steps." } },
             new Slide { title = "Welcome to your doorstep", pose = SidSummer.Pose.Clap, speech = new[] {
                 "And here we are, right outside your place! When you’re playing, move up to the front door and click it to go inside. I’ll show you the living room next." } },
-            new Slide { title = "Make yourself at home", pose = SidSummer.Pose.Present, speech = new[] {
+            new Slide { title = "Make yourself at home", pose = SidSummer.Pose.Present, shows = new[] { "Decorate" }, speech = new[] {
                 "Open **Decorate** when you’re ready to arrange furniture or add a few personal touches to any room in your house.",
                 "See the **Chore board** by the door? It shows your daily chores. Let’s go take a look!" } },
             new Slide { title = "Today’s chores", pose = SidSummer.Pose.Notepad, speech = new[] {
                 "The **Chore board** has a fresh list every day. Click a note to start a chore, like watering plants or doing the laundry. Each chore you finish earns you coins.",
                 "Now let’s head to the kitchen. I’ll show you how to switch rooms along the way." } },
-            new Slide { title = "A look around the kitchen", pose = SidSummer.Pose.Point, speech = new[] {
+            new Slide { title = "A look around the kitchen", pose = SidSummer.Pose.Point, shows = new[] { "Rooms" }, pins = true, speech = new[] {
                 "Use the **Rooms** button to go straight to any room in the house.",
                 "The kitchen has a stove, fridge, and dining table. Hover over the blue markers to see what you can use, like **Wash dishes** at the sink." } },
-            new Slide { title = "Unwind in the bedroom", pose = SidSummer.Pose.Thumbs, speech = new[] {
+            new Slide { title = "Unwind in the bedroom", pose = SidSummer.Pose.Thumbs, shows = new[] { "Avatar" }, speech = new[] {
                 "That bed looks inviting! Click it and choose **Sleep** when you’re ready to rest. Use **Avatar** to change your outfit." } },
-            new Slide { title = "Find a destination on the map", pose = SidSummer.Pose.Point, speech = new[] {
+            new Slide { title = "Find a destination on the map", pose = SidSummer.Pose.Point, pop = Pop.Column, speech = new[] {
                 "The red pin on the **Sidney Harbour Map** shows where you are. Use **+** or **−** to zoom, or the location button to centre the map on yourself.",
                 "When you’re playing, choose a map icon or a name from either list to visit places like the Library or the Department Store." } },
-            new Slide { title = "Meet your in-game phone", pose = SidSummer.Pose.Present, pop = Pop.Right, speech = new[] {
+            new Slide { title = "Meet your in-game phone", pose = SidSummer.Pose.Present, pop = Pop.BottomRight, speech = new[] {
                 "Press **P** or click **Phone** to open it. **Inventory** shows your items, **Wallet** shows your coins, and **My Profile** shows your player info.",
                 "**Friends** shows your friends and **Add Friends** lets you add new ones. **My House** is a shortcut home, and **Call My Car** brings your ride. The home icon takes you back to the phone’s main screen, and **Esc** closes it." } },
-            new Slide { title = "Take the scenic route", pose = SidSummer.Pose.Mic, lift = 250, speech = new[] {
+            new Slide { title = "Take the scenic route", pose = SidSummer.Pose.Mic, pop = Pop.Column,
+                shows = new[] { "Destinations", "Cinematic", "Park", "Get out of the car" }, speech = new[] {
                 "Ready for a ride? On your **Phone**, choose **Call My Car**. Hop in and open **Destinations** to pick a stop. Your car can drive there automatically.",
                 "Try **Cinematic** for a different view. When you’re ready to stop, use **Park**, then **Get out of the car**." } },
             new Slide { title = "See you around town!", pose = SidSummer.Pose.Wave, speech = new[] {
@@ -96,10 +104,11 @@ namespace SidneyHarbor.Game
         internal static int Index => I && I.running ? I.index : -1;
         /// <summary>The slide's place and screen have been set up (the audit's pictures wait for it).</summary>
         internal static bool Staged => I && I.running && I.staged;
-        /// <summary>The ATMs' slide: the blue location pins are put away so only the machines and Summer show (SidLocationPins).</summary>
-        internal static bool HidesPins => I && I.running && I.hidePins;
+        /// <summary>The blue location pins are put away (they can't be clicked here), but for the slide that points them
+        /// out (SidLocationPins).</summary>
+        internal static bool HidesPins => I && I.running && !(I.index >= 0 && I.index < Count && Slides[I.index].pins);
 
-        bool running, closing, staged, hidePins;
+        bool running, closing, staged;
         // furniture put away for the ATMs' picture (it stood between the camera and the machines)
         readonly List<Renderer> tucked = new List<Renderer>();
         int index = -1;
@@ -168,6 +177,7 @@ namespace SidneyHarbor.Game
             if (staging != null) StopCoroutine(staging);
             staging = null;
             try { Unstage(); } catch (System.Exception e) { Debug.LogException(e); }
+            try { ShowChrome(); } catch (System.Exception e) { Debug.LogException(e); }
             running = false;
             var pl = SidPlayer.I;
             if (pl) pl.frozen = false;
@@ -223,7 +233,7 @@ namespace SidneyHarbor.Game
         }
 
         // ---------------------------------------------------------------- the places
-        SidHousing.House Home => SidHousing.I ? SidHousing.I.Mine : null;
+        static SidHousing.House Home => SidHousing.I ? SidHousing.I.Mine : null;
 
         void FindPlaces()
         {
@@ -330,7 +340,6 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I;
             SidTownOverview.HomeBoost = 1;
-            hidePins = false;
             foreach (var rend in tucked) if (rend) rend.enabled = true;
             tucked.Clear();
             if (SidWindows.HasOpen) SidWindows.CloseAll();           // the character screen (no save), the Map, the driving sheets
@@ -339,6 +348,8 @@ namespace SidneyHarbor.Game
             SidCoffeeBar.EndPreview();
             if (drove) UndoDrive();
             if (SidTownOverview.Active && g) g.SetMode(SidGame.GameMode.Play);       // (ModeChanged takes the overview down at once)
+            // (the house's view back the way it looks in at the door, if the kitchen slide turned it)
+            if (SidLocationView.CanTurn && Mathf.Abs(SidLocationView.Active.Turned) > .01f) SidLocationView.TurnHeld(-SidLocationView.Active.Turned);
             var c = SidCamera.I;
             if (c)
             {
@@ -381,7 +392,6 @@ namespace SidneyHarbor.Game
                 case 4:         // the bank's ATMs, close: Summer stands in front of them
                     if (Inside(SidBank.StoreId))
                     {
-                        hidePins = true;
                         yield return null; yield return null;
                         AtmShot();
                     }
@@ -415,8 +425,14 @@ namespace SidneyHarbor.Game
                     if (board) SidChoreBoard.Open(board);
                     break;
                 }
-                case 12:
-                    if (!InHouse("kitchen", "dining")) Street(HouseFront());
+                case 12:        // the kitchen from the front: the view turned to face the counter, sink, stove and fridge
+                    if (!InHouse("kitchen", "dining")) { Street(HouseFront()); break; }
+                    yield return null; yield return null;
+                    if (FaceKitchen())
+                    {
+                        float until = Time.unscaledTime + 3;
+                        while (SidLocationView.Active && !SidLocationView.Active.TurnSettled && Time.unscaledTime < until) yield return null;
+                    }
                     break;
                 case 13:
                     if (!InHouse("bedroom", "bed")) Street(HouseFront());
@@ -537,6 +553,52 @@ namespace SidneyHarbor.Game
                     }
         }
 
+        /// <summary>The kitchen's working pieces (counter and sink, stove, fridge) near the player, in the house.</summary>
+        static List<SidFurniture> KitchenPieces()
+        {
+            var ctx = Home?.ctx; var pl = SidPlayer.I;
+            var found = new List<SidFurniture>();
+            if (ctx == null || !pl) return found;
+            foreach (var fu in FindObjectsByType<SidFurniture>(FindObjectsSortMode.None))
+            {
+                if (!fu || fu.home != ctx || string.IsNullOrEmpty(fu.item)) continue;
+                string use = SidDeptItems.Get(fu.item)?.use ?? "";
+                bool kitchen = fu.item.Contains("stove") || fu.item.Contains("kitchen") || fu.item.Contains("fridge") || fu.item.Contains("sink")
+                    || use == "stove" || use == "sink";
+                if (kitchen && Vector3.Distance(fu.transform.position, pl.transform.position) < 9) found.Add(fu);
+            }
+            return found;
+        }
+
+        /// <summary>Which way the kitchen's pieces face (their fronts, +z), on the ground; zero when there are none.</summary>
+        static Vector3 KitchenFront()
+        {
+            var sum = Vector3.zero;
+            foreach (var fu in KitchenPieces()) sum += Vector3.ProjectOnPlane(fu.transform.forward, Vector3.up).normalized;
+            return sum.sqrMagnitude > .01f ? sum.normalized : Vector3.zero;
+        }
+
+        /// <summary>Turns the house's view (as its side arrows do, by eighths of a turn) until it looks at the fronts of
+        /// the kitchen's pieces.  False when there's nothing to face or the view can't turn.</summary>
+        static bool FaceKitchen()
+        {
+            var front = KitchenFront();
+            if (front == Vector3.zero || !SidLocationView.CanTurn) return false;
+            float want = Quaternion.LookRotation(-front).eulerAngles.y;         // (the camera looks the other way to the fronts)
+            float delta = Mathf.Round(Mathf.DeltaAngle(SidLocationView.Active.ViewYaw, want) / 45f) * 45f;
+            if (Mathf.Abs(delta) < 1) return false;
+            SidLocationView.Turn(delta);
+            return true;
+        }
+
+        /// <summary>For the audit: how squarely the camera looks at the kitchen's fronts (1 = straight on; 0 none).</summary>
+        internal static float KitchenFacing()
+        {
+            var front = KitchenFront(); var cam = SidCamera.I ? SidCamera.I.cam : null;
+            if (front == Vector3.zero || !cam) return 0;
+            return Vector3.Dot(Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized, -front);
+        }
+
         static IEnumerable<Vector3> Corners(Bounds b)
         {
             for (int k = 0; k < 8; k++)
@@ -586,6 +648,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I;
             if (pl && !pl.frozen) pl.frozen = true;
             Guard();
+            HideChrome();
         }
     }
 }

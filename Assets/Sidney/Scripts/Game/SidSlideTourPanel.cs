@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,20 +20,24 @@ namespace SidneyHarbor.Game
     {
         // the design's colours (Sidney Harbour variables): Surface/Page, Secondary/600, Primary/600, Text/Heading, Text/Caption, Primary/500
         static readonly Color CardFill = SidUI.Hex("#FEF7EE"), TabFill = SidUI.Hex("#3E967E"), TitleInk = SidUI.Hex("#1357AE"),
-            WordsInk = SidUI.Hex("#1B283A"), CaptionInk = SidUI.Hex("#576981"), Marker = SidUI.Hex("#186DD9");
+            WordsInk = SidUI.Hex("#1B283A"), CaptionInk = SidUI.Hex("#576981");
         const int SortOrder = 60;
-        const float CardWidth = 880, NarrowWidth = 660, Pad = 56, CardLeft = 560, CardBottom = 28, ButtonWidth = 236, ButtonHigh = 58;
+        // (compact, so the slide's place stays in view: a corner of the screen, never its middle)
+        const float CardWidth = 640, CentreWidth = 780, ColumnWidth = 480, Pad = 36, Edge = 24, ButtonWidth = 196, ButtonGap = 12, ButtonHigh = 52,
+            WordsTop = 78, SummerWide = 330, SummerHigh = 495, SummerOverlap = 58,
+            // the welcome keeps the first design's size: the card drawn at 704 and shown 1.25 times (880 wide), Summer 460 x 690
+            WelcomeWidth = 704, WelcomeScale = 1.25f;
 
         GameObject canvasGo;
-        RectTransform card, row, marker;
+        RectTransform card, row;
         CanvasGroup cardFade;
         RawImage summer;
         Text title, progress, words;
         UButton skip, previous, next;
         Text nextLabel;
         GameObject lastSelected;
-        float shownAt;
-        static Sprite backArrow, caret;
+        float shownAt, cardScale = 1;
+        static Sprite backArrow;
 
         // ---------------------------------------------------------------- building
         void Build()
@@ -66,44 +71,38 @@ namespace SidneyHarbor.Game
             var tab = SidUI.Panel(card, TabFill, SidUI.Round, "Name tab");
             var tabRt = tab.rectTransform;
             tabRt.anchorMin = tabRt.anchorMax = new Vector2(0, 1); tabRt.pivot = new Vector2(0, 0);
-            tabRt.anchoredPosition = new Vector2(Pad - 6, -16); tabRt.sizeDelta = new Vector2(150, 50);
+            tabRt.anchoredPosition = new Vector2(Pad - 6, -12); tabRt.sizeDelta = new Vector2(126, 42);
             var tabText = SidDesign.Label(tab.transform, SidSummer.Name, SidDesign.Type.GeneralBold, Color.white, TextAnchor.MiddleCenter, "Name");
-            tabText.rectTransform.Fill(); tabText.lineSpacing = 1;
+            tabText.rectTransform.Fill(); tabText.lineSpacing = 1; tabText.fontSize = 22; tabText.resizeTextMaxSize = 22;
 
-            title = SidUI.Label(card, "", 31, SidDesign.PrimarySemiBold, TitleInk, TextAnchor.MiddleLeft, "Title");
-            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title = SidUI.Label(card, "", 26, SidDesign.PrimarySemiBold, TitleInk, TextAnchor.MiddleLeft, "Title");
+            title.horizontalOverflow = HorizontalWrapMode.Wrap; title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextForBestFit = true; title.resizeTextMinSize = 18; title.resizeTextMaxSize = 26;    // (a long title in the narrow column)
             var tr = title.rectTransform; tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(0, 1);
-            tr.anchoredPosition = new Vector2(Pad, -50); tr.sizeDelta = new Vector2(CardWidth - Pad * 2 - 130, 40);
+            tr.anchoredPosition = new Vector2(Pad, -38); tr.sizeDelta = new Vector2(CardWidth - Pad * 2 - 100, 34);
 
-            progress = SidUI.Label(card, "", 19, SidDesign.SecondaryBold, CaptionInk, TextAnchor.MiddleRight, "Progress");
+            progress = SidUI.Label(card, "", 17, SidDesign.SecondaryBold, CaptionInk, TextAnchor.MiddleRight, "Progress");
             var pr = progress.rectTransform; pr.anchorMin = pr.anchorMax = pr.pivot = new Vector2(1, 1);
-            pr.anchoredPosition = new Vector2(-Pad + 8, -52); pr.sizeDelta = new Vector2(130, 36);
+            pr.anchoredPosition = new Vector2(-Pad + 6, -38); pr.sizeDelta = new Vector2(100, 34);
 
-            words = SidUI.Label(card, "", 27, SidDesign.PrimaryMedium, WordsInk, TextAnchor.UpperLeft, "Words");
-            words.lineSpacing = 1.12f;
+            words = SidUI.Label(card, "", 22, SidDesign.PrimaryMedium, WordsInk, TextAnchor.UpperLeft, "Words");
+            words.lineSpacing = 1.1f;
             var wr = words.rectTransform; wr.anchorMin = wr.anchorMax = wr.pivot = new Vector2(0, 1);
 
             // Previous slide and Continue, left to right under her words
             row = SidUI.New("Buttons", card);
             row.anchorMin = row.anchorMax = row.pivot = new Vector2(0, 0);
-            row.anchoredPosition = new Vector2(Pad, 32); row.sizeDelta = new Vector2(ButtonWidth * 2 + 18, ButtonHigh);
+            row.anchoredPosition = new Vector2(Pad, 24); row.sizeDelta = new Vector2(ButtonWidth * 2 + ButtonGap, ButtonHigh);
             previous = SidDesign.Button(row, "Previous slide", Previous, SidDesign.ButtonKind.Secondary, ButtonWidth, BackArrow, false, "Previous slide", ButtonHigh, SidDesign.Type.LargeBodyBold);
-            Size(previous, 21);
+            Size(previous, 19);
             next = SidDesign.Button(row, "Continue", Next, SidDesign.ButtonKind.Primary, ButtonWidth, null, false, "Continue", ButtonHigh, SidDesign.Type.LargeBodyBold);
-            nextLabel = Size(next, 21);
-
-            // the little "more" arrow in the corner
-            marker = SidUI.New("More", card);
-            marker.anchorMin = marker.anchorMax = marker.pivot = new Vector2(1, 0);
-            marker.anchoredPosition = new Vector2(-34, 34); marker.sizeDelta = new Vector2(30, 26);
-            var caretImage = marker.gameObject.AddComponent<UImage>();
-            caretImage.sprite = Caret; caretImage.color = Marker; caretImage.raycastTarget = false;
+            nextLabel = Size(next, 19);
 
             // Skip Tutorial, at the bottom left of the screen on every slide
-            skip = SidDesign.Button(rootRt, "Skip Tutorial", Skip, SidDesign.ButtonKind.Secondary, 214, null, false, "Skip Tutorial", ButtonHigh, SidDesign.Type.LargeBodyBold);
-            Size(skip, 21);
+            skip = SidDesign.Button(rootRt, "Skip Tutorial", Skip, SidDesign.ButtonKind.Secondary, 190, null, false, "Skip Tutorial", ButtonHigh, SidDesign.Type.LargeBodyBold);
+            Size(skip, 19);
             var sk = (RectTransform)skip.transform;
-            sk.anchorMin = sk.anchorMax = sk.pivot = Vector2.zero; sk.anchoredPosition = new Vector2(46, CardBottom); sk.sizeDelta = new Vector2(214, ButtonHigh);
+            sk.anchorMin = sk.anchorMax = sk.pivot = Vector2.zero; sk.anchoredPosition = new Vector2(Edge + 12, Edge); sk.sizeDelta = new Vector2(190, ButtonHigh);
             skip.transform.SetAsLastSibling();
         }
 
@@ -145,31 +144,48 @@ namespace SidneyHarbor.Game
             title.text = s.title;
             progress.text = (i + 1) + " of " + Count;
             words.text = Words(s);
-            bool right = s.pop == Pop.Right;
-            float width = right ? NarrowWidth : CardWidth, inner = width - Pad * 2;
-            title.rectTransform.sizeDelta = new Vector2(inner - 130, 40);
+            float width = centre ? CentreWidth : s.pop == Pop.Column ? ColumnWidth : s.pop == Pop.Welcome ? WelcomeWidth : CardWidth, inner = width - Pad * 2;
+            cardScale = s.pop == Pop.Welcome ? WelcomeScale : 1;
+            title.rectTransform.sizeDelta = new Vector2(inner - 100, 34);
             float textHigh = SidUI.TextHeight(words, inner);
             var wr = words.rectTransform;
-            wr.anchoredPosition = new Vector2(Pad, -100); wr.sizeDelta = new Vector2(inner, textHigh);
-            float high = 100 + textHigh + 30 + ButtonHigh + 32;
-
-            if (centre) { card.anchorMin = card.anchorMax = card.pivot = new Vector2(.5f, 0); card.anchoredPosition = new Vector2(0, CardBottom); }
-            else if (right) { card.anchorMin = card.anchorMax = card.pivot = new Vector2(1, 0); card.anchoredPosition = new Vector2(-48, CardBottom + 84 + s.lift); }
-            else { card.anchorMin = card.anchorMax = card.pivot = Vector2.zero; card.anchoredPosition = new Vector2(CardLeft, CardBottom + s.lift); }
+            wr.anchoredPosition = new Vector2(Pad, -WordsTop); wr.sizeDelta = new Vector2(inner, textHigh);
+            float high = WordsTop + textHigh + 20 + ButtonHigh + 24;
             card.sizeDelta = new Vector2(width, high);
 
-            // Summer: beside the card, or (the ATMs) in the middle, in front of them, the card over her feet
+            // Summer beside her card, in the slide's corner; in the middle (in front of the ATMs) with the card over her
+            // feet; or at the foot of the right-hand column with the card above her (the Map's own list is there)
             summer.texture = SidSummer.Picture(s.pose);
             var sr = summer.rectTransform;
-            if (centre)
+            sr.sizeDelta = new Vector2(SummerWide, SummerHigh);
+            switch (s.pop)
             {
-                sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(.5f, 0);
-                sr.sizeDelta = new Vector2(560, 840); sr.anchoredPosition = new Vector2(0, Mathf.Min(high - 330, 210));
-            }
-            else
-            {
-                sr.anchorMin = sr.anchorMax = sr.pivot = Vector2.zero;
-                sr.sizeDelta = new Vector2(460, 690); sr.anchoredPosition = new Vector2(196, -64);
+                case Pop.Centre:
+                    Place(card, new Vector2(.5f, 0), new Vector2(0, Edge));
+                    sr.sizeDelta = new Vector2(480, 720);
+                    Place(sr, new Vector2(.5f, 0), new Vector2(0, Mathf.Min(high - 280, 200)));
+                    break;
+                case Pop.Welcome:       // (as first designed: Summer at the lower left of the middle, the card beside her)
+                    sr.sizeDelta = new Vector2(460, 690);
+                    Place(sr, Vector2.zero, new Vector2(196, -64));
+                    Place(card, Vector2.zero, new Vector2(560, 28));
+                    break;
+                case Pop.BottomRight:
+                    Place(card, new Vector2(1, 0), new Vector2(-Edge - 12, Edge));
+                    Place(sr, new Vector2(1, 0), new Vector2(-(Edge + 12 + width - SummerOverlap), -36));
+                    break;
+                case Pop.Wall:          // (between the order card and the kettle, over the shelf of jars)
+                    Place(sr, Vector2.zero, new Vector2(Edge - 18, -36));
+                    Place(card, new Vector2(0, 1), new Vector2(396, -204));
+                    break;
+                case Pop.Column:
+                    Place(sr, new Vector2(1, 0), new Vector2(-(Edge + 60), -36));
+                    Place(card, new Vector2(1, 0), new Vector2(-Edge, SummerHigh - 36 + 14));
+                    break;
+                default:
+                    Place(sr, Vector2.zero, new Vector2(Edge - 18, -36));
+                    Place(card, Vector2.zero, new Vector2(Edge - 18 + SummerWide - SummerOverlap, Edge));
+                    break;
             }
 
             previous.gameObject.SetActive(!first);
@@ -177,7 +193,7 @@ namespace SidneyHarbor.Game
             ((RectTransform)previous.transform).anchoredPosition = Vector2.zero;
             var nr = (RectTransform)next.transform;
             nr.anchorMin = nr.anchorMax = nr.pivot = Vector2.zero;
-            nr.anchoredPosition = new Vector2(first ? 0 : ButtonWidth + 18, 0);
+            nr.anchoredPosition = new Vector2(first ? 0 : ButtonWidth + ButtonGap, 0);
             nextLabel.text = last ? "Finish Tutorial" : "Continue";
             next.name = last ? "Button Finish Tutorial" : "Button Continue";
 
@@ -189,6 +205,13 @@ namespace SidneyHarbor.Game
             shownAt = Time.unscaledTime;
             cardFade.alpha = 0;
             Refocus();
+        }
+
+        /// <summary>Anchors and pivots a box at one corner (or edge middle) of the screen, at an offset from it.</summary>
+        static void Place(RectTransform rt, Vector2 corner, Vector2 at)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = corner;
+            rt.anchoredPosition = at;
         }
 
         static void Link(UButton b, UButton left, UButton right)
@@ -213,8 +236,218 @@ namespace SidneyHarbor.Game
             float t = Mathf.Clamp01((Time.unscaledTime - shownAt) / .22f);
             float ease = 1 - (1 - t) * (1 - t);
             cardFade.alpha = ease;
-            card.localScale = Vector3.one * Mathf.Lerp(.96f, 1f, ease);
-            if (marker) marker.anchoredPosition = new Vector2(-34, 34 + Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) * 4f);
+            card.localScale = Vector3.one * cardScale * Mathf.Lerp(.96f, 1f, ease);
+        }
+
+        // ---------------------------------------------------------------- the game's own buttons, put away
+        // Nothing on screen but Summer's three buttons can be pressed, so nothing else that looks pressable shows: the HUD
+        // (the chores card, Town view, Phone, Exit, the driving controls, the side arrows, the hints and toasts), the house's
+        // and the shops' own Exit and action buttons, the Map's and the Phone's Close, and the chore board's Close board
+        // and All chores.  What a slide is about stays: the character screen, the coffee bar, the chore notes, the Map
+        // and its lists, the Phone's apps, the Town view pins; and so do the game buttons Summer names on that slide
+        // (Slide.shows: the side arrows, Decorate, Rooms, Avatar, the driving controls), on that slide only.  The click
+        // shield keeps those from being pressed.  All of it comes back when the tutorial closes.
+        static readonly HashSet<string> HudKeeps = new HashSet<string> { "Fade", "Player names", "Player name leaders", "Barks", "Your car tag layer" };
+        static readonly HashSet<string> Pressables = new HashSet<string> { "Exit", "Exit house", "Exit location", "Leave", "Town view", "Back to me",
+            "Cinematic", "Close", "Close board", "All chores", "Today's list", "Get out of the car", "Destinations", "Park", "Phone",
+            "Rooms", "Decorate", "Avatar" };
+        static readonly string[] PressableClasses = { "quest", "phone-toggle", "altbtn" };
+        readonly Dictionary<GameObject, (CanvasGroup group, bool added, float alpha, bool rays, bool interactable)> putAway =
+            new Dictionary<GameObject, (CanvasGroup, bool, float, bool, bool)>();
+        readonly Dictionary<VisualElement, StyleEnum<Visibility>> putAwayElements = new Dictionary<VisualElement, StyleEnum<Visibility>>();
+        // (the ones this slide shows: its named buttons and what holds them)
+        readonly HashSet<GameObject> showing = new HashSet<GameObject>();
+        float chromeAt;
+        int chromeFor = -2;
+
+        string[] Shows => index >= 0 && index < Count ? Slides[index].shows : null;
+        bool PinsShown => index >= 0 && index < Count && Slides[index].pins;
+        const string PinsLayer = "Location pins";
+
+        /// <summary>For the audit: the blue location pins can be seen (drawn, and none of what holds them hidden).</summary>
+        internal static bool PinsSeen()
+        {
+            var root = SidLocationHud.I ? SidLocationHud.I.Root : null;
+            var layer = root ? root.Find(PinsLayer) : null;
+            if (!layer || !layer.gameObject.activeInHierarchy || layer.childCount == 0) return false;
+            float alpha = 1;
+            foreach (var g in layer.GetComponentsInParent<CanvasGroup>()) { alpha *= g.alpha; if (g.ignoreParentGroups) break; }
+            return alpha > .5f && layer.GetComponentsInChildren<Selectable>().Any(s => Seen(s) > .5f);     // (the blue bubbles, not just their tails)
+        }
+
+        /// <summary>A button Summer names on this slide (by its label, or by its name).</summary>
+        static bool Named(Selectable s, string[] shows)
+        {
+            if (shows == null || !s) return false;
+            if (System.Array.IndexOf(shows, s.name) >= 0) return true;
+            var label = s.GetComponentInChildren<Text>();
+            return label && System.Array.IndexOf(shows, label.text.Trim()) >= 0;
+        }
+
+        static bool HoldsNamed(GameObject go, string[] shows)
+        {
+            if (shows == null || !go) return false;
+            foreach (var s in go.GetComponentsInChildren<Selectable>())
+                if (Named(s, shows)) return true;
+            return false;
+        }
+
+        /// <summary>A part of the game's HUD: it goes, or (when it holds a button this slide names) only the rest of it
+        /// goes: its other parts and its other buttons.</summary>
+        void Sort(GameObject holder, string[] shows)
+        {
+            PutAway(holder);
+            // (the blue location pins are drawn in the location HUD: on the slide that points them out they stay)
+            var pins = PinsShown ? holder.transform.Find(PinsLayer) : null;
+            if (!HoldsNamed(holder, shows) && !pins) return;
+            showing.Add(holder);
+            foreach (Transform part in holder.transform)
+            {
+                PutAway(part.gameObject);
+                if (HoldsNamed(part.gameObject, shows) || part == pins) showing.Add(part.gameObject);
+            }
+            // the pins themselves are buttons: they stay; their "Hover to see the action" card goes
+            if (pins)
+                foreach (Transform part in pins)
+                    if (part.GetComponentsInChildren<Text>().Any(x => x.text.StartsWith("Hover to see"))) PutAway(part.gameObject);
+            foreach (var s in holder.GetComponentsInChildren<Selectable>())
+            {
+                if (pins && s.transform.IsChildOf(pins)) continue;
+                PutAway(s.gameObject);
+                if (Named(s, shows)) showing.Add(s.gameObject);
+            }
+        }
+
+        /// <summary>Each frame (after the game's own HUD has drawn): the game's buttons stay hidden. Looks for new ones
+        /// ten times a second (screens open as the slides change).</summary>
+        void HideChrome()
+        {
+            if (Time.unscaledTime >= chromeAt || chromeFor != index)
+            {
+                chromeAt = Time.unscaledTime + .1f; chromeFor = index;
+                var shows = Shows;
+                showing.Clear();
+                if (SidHUD.I)
+                    foreach (Transform c in SidHUD.I.transform)
+                        if (!HudKeeps.Contains(c.name)) Sort(c.gameObject, shows);
+                if (SidLocationHud.I && SidLocationHud.I.Root) Sort(SidLocationHud.I.Root.gameObject, shows);
+                foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                {
+                    if (!canvas || !canvas.isRootCanvas || !canvas.isActiveAndEnabled || canvas.gameObject == canvasGo) continue;
+                    foreach (var s in canvas.GetComponentsInChildren<Selectable>())
+                    {
+                        var label = s.GetComponentInChildren<Text>();
+                        if (label && Pressables.Contains(label.text.Trim()))
+                        {
+                            PutAway(s.gameObject);
+                            if (Named(s, shows)) showing.Add(s.gameObject);
+                        }
+                    }
+                }
+                foreach (var doc in FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+                {
+                    var root = doc ? doc.rootVisualElement : null;
+                    if (root == null) continue;
+                    foreach (var cls in PressableClasses) root.Query(className: cls).ForEach(PutAway);
+                    root.Query<UnityEngine.UIElements.Button>("close-button").ForEach(e => PutAway(e));
+                }
+            }
+            foreach (var kv in putAway)
+            {
+                if (!kv.Key || !kv.Value.group) continue;
+                var g = kv.Value.group;
+                // (a named button shows as the game draws it; the click shield still takes the click)
+                if (showing.Contains(kv.Key)) { if (kv.Value.added) g.alpha = 1; else g.alpha = kv.Value.alpha; }
+                else { g.alpha = 0; g.blocksRaycasts = false; g.interactable = false; }
+            }
+            foreach (var e in putAwayElements.Keys)
+                if (e != null && e.style.visibility != Visibility.Hidden) e.style.visibility = Visibility.Hidden;
+        }
+
+        void PutAway(GameObject go)
+        {
+            if (!go || putAway.ContainsKey(go)) return;
+            var g = go.GetComponent<CanvasGroup>(); bool added = !g;
+            if (added) g = go.AddComponent<CanvasGroup>();
+            putAway[go] = (g, added, g.alpha, g.blocksRaycasts, g.interactable);
+        }
+
+        void PutAway(VisualElement e)
+        {
+            if (e == null || putAwayElements.ContainsKey(e)) return;
+            putAwayElements[e] = e.style.visibility;
+        }
+
+        /// <summary>Brings back everything HideChrome put away, as it was.</summary>
+        void ShowChrome()
+        {
+            foreach (var kv in putAway)
+            {
+                if (!kv.Key || !kv.Value.group) continue;
+                if (kv.Value.added) Destroy(kv.Value.group);
+                else { kv.Value.group.alpha = kv.Value.alpha; kv.Value.group.blocksRaycasts = kv.Value.rays; kv.Value.group.interactable = kv.Value.interactable; }
+            }
+            putAway.Clear();
+            foreach (var kv in putAwayElements) if (kv.Key != null) kv.Key.style.visibility = kv.Value;
+            putAwayElements.Clear();
+        }
+
+        /// <summary>For the audit: how much of a game button shows (its groups' alpha together; 0 when inactive).</summary>
+        internal static float Seen(Selectable s)
+        {
+            if (!s || !s.isActiveAndEnabled) return 0;
+            float alpha = 1;
+            foreach (var g in s.GetComponentsInParent<CanvasGroup>()) { alpha *= g.alpha; if (g.ignoreParentGroups) break; }
+            return alpha;
+        }
+
+        /// <summary>For the audit: the buttons this slide names that can't be seen (empty when all of them show).</summary>
+        internal static List<string> MissingNamed()
+        {
+            var missing = new List<string>();
+            var shows = I ? I.Shows : null;
+            if (shows == null) return missing;
+            foreach (var want in shows)
+            {
+                bool seen = false;
+                foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                {
+                    if (!canvas || !canvas.isRootCanvas || !canvas.isActiveAndEnabled || canvas.gameObject == I.canvasGo) continue;
+                    foreach (var s in canvas.GetComponentsInChildren<Selectable>())
+                        if (Named(s, new[] { want }) && Seen(s) > .5f) { seen = true; break; }
+                    if (seen) break;
+                }
+                if (!seen) missing.Add(want);
+            }
+            return missing;
+        }
+
+        /// <summary>For the audit: a game button that can be seen while the slides show (null when none).</summary>
+        internal static string VisiblePressable()
+        {
+            if (!I) return null;
+            foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (!canvas || !canvas.isRootCanvas || !canvas.isActiveAndEnabled || canvas.gameObject == I.canvasGo) continue;
+                foreach (var s in canvas.GetComponentsInChildren<Selectable>())
+                {
+                    var label = s.GetComponentInChildren<Text>();
+                    if (!label || !Pressables.Contains(label.text.Trim()) || Named(s, I.Shows)) continue;
+                    float alpha = 1;
+                    foreach (var g in s.GetComponentsInParent<CanvasGroup>()) { alpha *= g.alpha; if (g.ignoreParentGroups) break; }
+                    if (alpha > .01f) return label.text.Trim();
+                }
+            }
+            foreach (var doc in FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+            {
+                var root = doc ? doc.rootVisualElement : null;
+                if (root == null) continue;
+                foreach (var cls in PressableClasses)
+                    foreach (var e in root.Query(className: cls).ToList())
+                        if (e.resolvedStyle.display != DisplayStyle.None && e.resolvedStyle.visibility == Visibility.Visible && e.resolvedStyle.opacity > .01f && e.worldBound.width > 1)
+                            return "." + cls;
+            }
+            return null;
         }
 
         // ---------------------------------------------------------------- keeping the game's input away
@@ -275,14 +508,6 @@ namespace SidneyHarbor.Game
             float shaft = Box(x, y, 27, 24, 15, 3.2f);
             float head = Tri(x, y, new Vector2(6, 24), new Vector2(22, 38), new Vector2(22, 10));
             return Mathf.Max(shaft, head);
-        });
-
-        /// <summary>The corner marker: a short bar over a triangle pointing down.</summary>
-        static Sprite Caret => caret ? caret : caret = Draw(60, 52, (x, y) =>
-        {
-            float bar = Box(x, y, 30, 45, 24, 4.5f);
-            float tri = Tri(x, y, new Vector2(4, 36), new Vector2(56, 36), new Vector2(30, 4));
-            return Mathf.Max(bar, tri);
         });
 
         static Sprite Draw(int w, int h, System.Func<float, float, float> alpha)
