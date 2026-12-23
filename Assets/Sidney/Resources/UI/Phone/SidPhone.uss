@@ -243,8 +243,15 @@
 .hudbtn--navy .hudbtn__face { background-color: var(--neutral-500); }
 .hudbtn--blue .hudbtn__face { background-color: var(--primary-500); }
 .hudbtn--teal .hudbtn__face { background-color: var(--secondary-500); }
-.hudbtn__menu-pic { width: 42px; height: 43px; }
-.hudbtn__phone-pic { width: 35px; height: 49px; }
+.hudbtn__menu-pic { width: 42px; height: 43px; margin-bottom: 2px; }
+.hudbtn__phone-pic { width: 35px; height: 49px; margin-bottom: 4px; margin-right: 2px; }
+/* the picture grows under the pointer */
+.hudbtn__menu-pic, .hudbtn__phone-pic {
+    transition-property: scale;
+    transition-duration: 0.46s;
+    transition-timing-function: ease-out-back;
+}
+.hudbtn:hover .hudbtn__menu-pic, .hudbtn:hover .hudbtn__phone-pic { scale: 1.17 1.17; }
 .hudbtn__badge-pop { position: absolute; right: -12px; top: -12px; }
 .hudbtn__badge {
     min-width: 32px; height: 32px;
@@ -265,10 +272,10 @@
     position: absolute;
     left: 50%;
     height: 40px;
-    padding: 6px 12px;
+    padding: 6px 17px;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
+    border-radius: 8px;
     background-color: var(--primary-50);
     opacity: 0;
     transition-property: opacity, translate, scale;
@@ -277,9 +284,9 @@
 }
 .hudbtn__tip .ph-t { color: var(--neutral-500); height: 28px; }
 .hudbtn__tip-point { position: absolute; left: 50%; margin-left: -6px; width: 12px; height: 12px; rotate: 45deg; background-color: var(--primary-50); }
-.hudbtn__tip--above { bottom: 97px; translate: -50% 10px; scale: 0.8 0.8; transform-origin: 50% 100%; }
+.hudbtn__tip--above { bottom: 95px; translate: -50% 10px; scale: 0.8 0.8; transform-origin: 50% 100%; }
 .hudbtn__tip--above .hudbtn__tip-point { bottom: -6px; }
-.hudbtn__tip--below { top: 97px; translate: -50% -10px; scale: 0.8 0.8; transform-origin: 50% 0; }
+.hudbtn__tip--below { top: 93px; translate: -50% -10px; scale: 0.8 0.8; transform-origin: 50% 0; }
 .hudbtn__tip--below .hudbtn__tip-point { top: -6px; }
 .hudbtn:hover .hudbtn__tip {
     opacity: 1;
@@ -311,7 +318,6 @@
     transition-duration: 0.24s;
     transition-timing-function: ease-in-cubic;
 }
-.quest--over .quest__pill { transition-duration: 0.46s; transition-timing-function: ease-out-cubic; }
 .quest__surface {
     height: 73px;
     flex-direction: row;
@@ -327,16 +333,21 @@
     position: absolute;
     left: 0; top: 0; bottom: 0;
     justify-content: center;
-    padding: 0 44px 0 72px;
+    padding: 0 26px 0 68px;
     opacity: 0;
     transition-property: opacity;
     transition-duration: 0.08s;
     transition-timing-function: ease-in;
 }
-.quest--over .quest__copy { opacity: 1; transition-duration: 0.16s; transition-delay: 0.11s; transition-timing-function: ease-out; }
 .quest__copy .ph-t { color: var(--neutral-700); }
 .quest__label { font-size: 14px; height: 16px; margin-bottom: 4px; }
-.quest__text { height: 20px; max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
+.quest__text { width: 250px; max-height: 42px; overflow: hidden; white-space: normal; -unity-text-align: upper-left; }     /* (two lines: SidPhoneScreen.SizeQuest) */
+/* something new to do unrolls by itself for a moment: the words alone, the count on the pill's corner */
+.quest--open .quest__copy { opacity: 1; transition-duration: 0.16s; transition-delay: 0.11s; transition-timing-function: ease-out; }
+.quest--open .quest__pill { transition-duration: 0.46s; transition-timing-function: ease-out-cubic; }
+.quest--new .quest__label { display: none; }
+.hudbtn--quest .hudbtn__badge-pop { transition-property: right, top; transition-duration: 0.24s, 0.24s; transition-timing-function: ease-in-cubic, ease-in-cubic; }
+.quest--open .hudbtn__badge-pop { transition-duration: 0.46s, 0.46s; transition-timing-function: ease-out-cubic, ease-out-cubic; }
 /* SH-053: inside a shop the Quest tile is put away */
 .quest--away { visibility: hidden; }
 
@@ -346,12 +357,12 @@
     height: 60px;
     flex-direction: row;
     align-items: center;
-    padding: 0 24px 0 20px;
+    padding: 0 16px;
     border-radius: 20px;
     background-color: #ffffff;
 }
-.clock__sun { width: 40px; height: 40px; overflow: hidden; margin-right: 10px; }
-.clock__sun-img { position: absolute; left: -6.8px; top: -6.3px; width: 53.3px; height: 53.3px; background-image: url("/Assets/Sidney/Resources/UI/Phone/img-sun.png"); }
+.clock__sun { width: 44px; height: 44px; overflow: hidden; margin-right: 11px; }
+.clock__sun-img { position: absolute; left: -7.5px; top: -7px; width: 58.6px; height: 58.6px; background-image: url("/Assets/Sidney/Resources/UI/Phone/img-sun.png"); }
 .clock__time { height: 40px; color: var(--neutral-500); -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf"); }
 
 /* "Close ESC", while the Quests window or an app inside the phone is up */

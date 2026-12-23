@@ -12,7 +12,7 @@ namespace SidneyHarbor.Game
     public sealed class SidHudView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {
         public const string TownWords = "Town View", BackWords = "Back to Me";
-        const float Size = 82, Right = 80, Bottom = 40, Gap = 24;
+        const float Size = 82, Right = 80, Bottom = 40, Gap = 24, TipGap = 13;
 
         static readonly Color Lip = SidUI.Hex("#ABB4C0"), Cream = SidUI.Hex("#F9DEB9"), Navy = SidUI.Hex("#2D4361"), Bubble = SidUI.Hex("#E8F1FC");
 
@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
             return cap.rectTransform;
         }
 
-        RectTransform rt, tile, face, tip, pill, pillFace, pillKey; Text tipText, pillText; Image pillLip;
+        RectTransform rt, tile, face, picture, tip, pill, pillFace, pillKey; Text tipText, pillText; Image pillLip;
         CanvasGroup group, tipGroup; Button button;
         bool back, over, down, wanted; float shownK, faceY, faceV, tipK, tipV, pillY, pillV;
 
@@ -67,17 +67,17 @@ namespace SidneyHarbor.Game
             fill.rectTransform.Fill(4);
             var pic = SidUI.New("Town", fill.transform).gameObject.AddComponent<RawImage>();
             pic.texture = Resources.Load<Texture2D>("UI/Phone/img-town"); pic.raycastTarget = false;
-            pic.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54, 40));
+            v.picture = pic.rectTransform.At(new Vector2(0.5f, 0.5f), new Vector2(0, 1.5f), new Vector2(54, 40));
 
-            // the name bubble over the tile (15 px clear of it, its point 16 x 9)
+            // the name bubble over the tile (13 px clear of it, its point 16 x 9)
             v.tip = SidUI.New("Name", root); v.tipGroup = v.tip.gameObject.AddComponent<CanvasGroup>(); v.tipGroup.blocksRaycasts = false; v.tipGroup.alpha = 0;
             var point = SidUI.New("Point", v.tip).gameObject.AddComponent<Image>(); point.color = Bubble; point.raycastTarget = false;
             point.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(12, 12)); point.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             point.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
-            Box(v.tip, "Bubble", Bubble, 12).rectTransform.Fill();
+            Box(v.tip, "Bubble", Bubble, 8).rectTransform.Fill();
             v.tipText = SidUI.Label(v.tip, TownWords, 24, SidDesign.PrimaryMedium, Navy, TextAnchor.MiddleCenter);
             v.tipText.rectTransform.Fill(); v.tipText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            v.tip.At(new Vector2(0.5f, 0), new Vector2(0, Size + 15), new Vector2(Mathf.Ceil(v.tipText.preferredWidth) + 24, 40));
+            v.tip.At(new Vector2(0.5f, 0), new Vector2(0, Size + TipGap), new Vector2(Mathf.Ceil(v.tipText.preferredWidth) + 34, 40));
             v.tip.pivot = new Vector2(0.5f, 0);
 
             // Town view's way back: the design's white button with its key
@@ -165,11 +165,12 @@ namespace SidneyHarbor.Game
             rt.localScale = Vector3.one * (1 - 0.06f * away);
             group.alpha = 1 - away;
             face.anchoredPosition = new Vector2(0, faceY);
+            picture.localScale = Vector3.one * (1 + 0.16f * tipK);      // (the town grows under the pointer)
             pillFace.anchoredPosition = new Vector2(0, pillY);
             pillLip.color = new Color(Navy.r, Navy.g, Navy.b, over || down ? 1 : 0);
             float k = Mathf.Clamp01(tipK);
             tipGroup.alpha = Mathf.Clamp01(k * 1.6f);
-            tip.anchoredPosition = new Vector2(0, Size + 15 - 10 * (1 - tipK));
+            tip.anchoredPosition = new Vector2(0, Size + TipGap - 10 * (1 - tipK));
             tip.localScale = Vector3.one * (0.8f + 0.2f * tipK);
         }
     }

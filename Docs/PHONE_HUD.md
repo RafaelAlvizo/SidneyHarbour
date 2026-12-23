@@ -33,24 +33,26 @@ and come back when it closes.
 
 ## The HUD
 
+The final frame and its components: `pause-menu/reference/sh073-hud.webp` and `sh073-hud-components.png`.
+
 | Piece | Where | Shows |
 |---|---|---|
-| Menu | top left | opens the pause menu |
-| Quest | right of Menu | opens the Quests window. Pointing at it unrolls what to do next: the current goal (Mystery Club case, choosing a home, your job) as a "Story Quest", or the next open task. The red badge counts the goal, the rewards waiting to be claimed and today's open tasks. It is put away inside shops |
+| Menu | top left | opens the pause menu (`PAUSE_MENU.md`) |
+| Quest | right of Menu | opens the Quests window. Pointing at it unrolls what to do next: the current goal (Mystery Club case, choosing a home, your job) as a "Story Quest", or the next open task (one or two lines in a 380 px pill; a longer goal widens it). When there is something new to do it unrolls by itself for six seconds: the words alone, with the badge on the pill's corner. The red badge counts the goal, the rewards waiting to be claimed and today's open tasks. It is put away inside shops |
 | Clock | top right | the time with the sun picture |
-| Minimap | bottom left | a white rounded frame (240 px), a red pin for you, the camera cone, a small N disc; slides out with the HUD. The design has no minimap: it stays until its removal, which is planned separately. A click on it opens the Map screen, as M does |
+| Minimap | bottom left | a white rounded frame (240 px) round the design's painted town (`img-minimap.png`, the same bounds as the Map screen), a red heading arrow for you, your home, car, goal and destination, and the M key; slides out with the HUD. A click on it opens the Map screen, as M does |
 | Phone | bottom right | opens the phone, as P does |
 | Town View | left of Phone | opens Town view; there it becomes "Back to Me ESC" and the rest of the HUD is away |
 | Banners | bottom centre (top of the phone while it is up) | "Your car has arrived!", "You waved at …", "Friend request sent successfully!", notes |
 
-A button is an 82 px tile with a white rim: it rises 2 px under the pointer with its name in a bubble, and sinks 3 px when pressed. The HUD
+A button is an 82 px tile with a white rim: it rises 2 px under the pointer with its picture 16 % larger and its name in a bubble (under Menu, over Phone and Town View), and sinks 3 px when pressed. The HUD
 has no coin count (the Wallet app shows the coins). Chips such as the decorating and bed chips, the Mystery Club card,
-the voice chip and the key hints moved to clear the new pieces. The rooms with a fixed view (Morning Tide, Saanich Motors, The Stitchery,
+and the voice chip moved to clear the new pieces. The line of key hints that the first two days showed in the street is gone, as in the final frame; Town view keeps its own. The rooms with a fixed view (Morning Tide, Saanich Motors, The Stitchery,
 The Harbour Lights, the Library, the arcade and the department store) put their **Exit** beside the Phone button, on its row
 (`SidHUD.CornerButton`).
 
 The pieces slide away with the design's motion when the phone opens or the Town Overview starts. Anything else that takes the screen
-(photo mode, a window, the pause menu, a scene) removes them at once, so nothing of the HUD stays over it. The HUD only reads the clock
+(photo mode, a window, the pause menu, a scene) removes them at once, so nothing of the HUD stays over it (the pause menu first takes the picture it shows, blurred, behind itself). The HUD only reads the clock
 and the goal four times a second, and nothing on it animates at rest.
 
 ## Quests

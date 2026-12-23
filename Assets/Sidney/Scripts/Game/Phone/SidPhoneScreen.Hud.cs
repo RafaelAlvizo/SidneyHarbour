@@ -17,8 +17,9 @@ namespace SidneyHarbor.Game
         Label questKind, questText, clockText;
         VisualElement cornerBox; Alt corner;
         VisualElement hudBannerSlot, hudBanner;
-        bool hudShown, questAway, questOver, cornerShown;
-        float hudReadAt; string shownQuest = "\u0001", shownClock;
+        bool hudShown, questAway, questOver, questNew, cornerShown;
+        const float NewQuestSeconds = 6, QuestWords = 250;
+        float hudReadAt, questNewUntil; string shownQuest = "\u0001", shownClock;
         (VisualElement e, float x, float y, float delay)[] hudPieces;
 
         /// <summary>The Quest tile is put away (inside a shop, SH-053).</summary>
@@ -90,20 +91,39 @@ namespace SidneyHarbor.Game
         }
         void ClickQuest() { if (hudShown && !questAway) OpenPhone("quests"); }
 
-        /// <summary>The pill's width: the tile's own tail while rolled up, the words' while the pointer is on it.</summary>
+        /// <summary>The pill's width: the tile's own tail while rolled up, the words' while the pointer is on it, and for a moment when
+        /// there is something new to do (then without its kind, and with the count on the pill's far corner).</summary>
         void FitQuest()
         {
-            bool on = questOver && hudShown && !string.IsNullOrEmpty(shownQuest);
-            quest.EnableInClassList("quest--over", on);
-            float words = questCopy.layout.width;
-            questPill.style.width = on && words > 1 ? Mathf.Ceil(words) + 4 : 46;
+            bool words = hudShown && !questAway && !string.IsNullOrEmpty(shownQuest) && shownQuest != "\u0001";
+            bool over = questOver && words, fresh = questNew && words && !over, on = over || fresh;
+            quest.EnableInClassList("quest--over", over);
+            quest.EnableInClassList("quest--open", on);
+            quest.EnableInClassList("quest--new", fresh);
+            if (on) SizeQuest();
+            float width = questCopy.layout.width;
+            float pill = on && width > 1 ? Mathf.Ceil(width) + 4 : 46;
+            questPill.style.width = pill;
+            questTile.badge.style.right = fresh ? 41 - pill : -12;         // (9 px past the pill's end, which starts 32 px into the tile)
+            questTile.badge.style.top = fresh ? -8 : -12;
         }
+        /// <summary>The words take two lines in the design's 380 px pill; a longer goal widens it until it fits.</summary>
+        void SizeQuest()
+        {
+            if (questText.panel == null || sizedQuest == questText.text) return;
+            float w = QuestWords;
+            for (; w < 560; w += 20)
+                if (questText.MeasureTextSize(questText.text, w, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined).y <= 42) break;
+            questText.style.width = w;
+            sizedQuest = questText.text;
+        }
+        string sizedQuest;
 
         void UpdateHud(SidGame g)
         {
             bool started = g && g.Started;
             var mode = g ? g.Mode : SidGame.GameMode.Menu;
-            bool pieces = started && !open && mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidSlideTour.Busy && !SidCamera.CinematicActive;
+            bool pieces = started && !open && (mode == SidGame.GameMode.Play || SidPauseBlur.Holding) && !SidTutorial.Active && !SidSlideTour.Busy && !SidCamera.CinematicActive;
             // the phone opening (and Town view) sends the pieces off with the design's motion; anything else taking the
             // screen (photo mode, a window, the pause menu, a scene) takes them at once, so nothing of the HUD lingers over it
             bool snap = started && mode != SidGame.GameMode.Play && mode != SidGame.GameMode.Phone && mode != SidGame.GameMode.Overview;
@@ -124,8 +144,11 @@ namespace SidneyHarbor.Game
             if (time != shownClock) { shownClock = time; clockText.text = time; }
             var (kind, title) = NextQuest(out int left);
             string words = title == null ? "" : kind + "\n" + title;
+            if (questNew && Time.unscaledTime > questNewUntil) { questNew = false; FitQuest(); }
             if (words != shownQuest)
             {
+                // (not for the first words of a session, nor while the HUD is away)
+                if (hudShown && shownQuest != "\u0001" && words != "") { questNew = true; questNewUntil = Time.unscaledTime + NewQuestSeconds; }
                 shownQuest = words;
                 questKind.text = kind ?? "";
                 questText.text = title ?? "";
@@ -157,7 +180,7 @@ namespace SidneyHarbor.Game
         void ShowHudPieces(bool on, bool snap = false)
         {
             hudShown = on;
-            questOver = false; FitQuest();
+            questOver = questNew = false; FitQuest();
             if (!on) HideBanner(hudBanner);
             if (on)
             {
@@ -214,5 +237,7 @@ namespace SidneyHarbor.Game
         }
         /// <summary>Unroll the Quest tile, as the pointer on it does (for a picture).</summary>
         internal static void TestHoverQuest(bool on) { if (I) { I.questOver = on; I.FitQuest(); } }
+        /// <summary>Unroll the Quest tile as something new to do does (for a picture).</summary>
+        internal static void TestNewQuest(bool on) { if (I) { I.questNew = on; I.questNewUntil = Time.unscaledTime + 60; I.FitQuest(); } }
     }
 }

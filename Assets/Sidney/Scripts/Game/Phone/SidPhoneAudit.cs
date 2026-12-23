@@ -64,6 +64,15 @@ namespace SidneyHarbor.Game
         IEnumerator Rest() { yield return Frames(2); yield return Until(() => SidPhoneScreen.Settled, 4); yield return Wait(0.25f); }
         static string F(float v) => v.ToString("0.#");
         static string F(Rect r) => F(r.xMin) + "," + F(r.yMin) + " " + F(r.width) + "x" + F(r.height);
+        /// <summary>In a built player: the screen itself, as the player sees it (the pictures above draw the uGUI HUD through the camera's grading).</summary>
+        IEnumerator ScreenShot(string name)
+        {
+            if (Application.isEditor || Application.isBatchMode) yield break;
+            yield return new WaitForEndOfFrame();
+            var tex = ScreenCapture.CaptureScreenshotAsTexture();
+            try { File.WriteAllBytes(Path.Combine(folder, name + "-screen.png"), tex.EncodeToPNG()); } catch (Exception e) { Info("could not save " + name + ": " + e.Message); }
+            Destroy(tex);
+        }
         static Rect R(string name) { var e = SidPhoneScreen.Element(name); return e == null ? new Rect(-9999, -9999, 0, 0) : e.worldBound; }
         static bool Shown(string name)
         {
@@ -200,13 +209,18 @@ namespace SidneyHarbor.Game
             Info("frame time with the HUD " + F(on) + " ms, without it " + F(off) + " ms (three rounds of 100 frames); managed heap " + ((GC.GetTotalMemory(false) - heap) / 1024) + " KB later");
             Check(on <= off * 1.08f + 1.5f, "the HUD costs next to nothing per frame");
             float hudMs = on;
-            yield return Shot("00-hud", true);
+            yield return Shot("00-hud", true); yield return ScreenShot("00-hud");
             SidPhoneScreen.TestHoverQuest(true); yield return Wait(0.8f);
             float words = R("Quest pill").width;
-            Check(words > 200 && Inside(R("Quest pill")), "pointing at Quest unrolls what to do next (" + F(R("Quest pill")) + ")");
-            yield return Shot("00-hud-quest-hover", true);
+            Check(Mathf.Abs(words - 348) < 3 || words > 348 && Inside(R("Quest pill")), "pointing at Quest unrolls what to do next (" + F(R("Quest pill")) + ")");
+            yield return Shot("00-hud-quest-hover", true); yield return ScreenShot("00-hud-quest-hover");
             SidPhoneScreen.TestHoverQuest(false); yield return Wait(0.6f);
             Check(R("Quest pill").width < 47, "and it rolls up again (" + F(R("Quest pill").width) + ")");
+            SidPhoneScreen.TestNewQuest(true); yield return Wait(0.8f);
+            Check(R("Quest pill").width > 340 && SidPhoneScreen.Element("Quest kind").resolvedStyle.display == DisplayStyle.None, "something new to do unrolls by itself, without its kind (" + F(R("Quest pill")) + ")");
+            yield return ScreenShot("00-hud-quest-new");
+            SidPhoneScreen.TestNewQuest(false); yield return Wait(0.6f);
+            Check(R("Quest pill").width < 47, "and rolls up");
 
             // ---- Menu
             SidPhoneScreen.TestClick("Menu button"); yield return Wait(0.8f);

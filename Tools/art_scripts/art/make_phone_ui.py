@@ -43,6 +43,9 @@ for name in ["act-coffee", "act-coins", "act-furniture", "friend-add", "help", "
 Image.open(os.path.join(IMG, "pattern.png")).convert("RGBA").resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, "img-pattern.png"), optimize=True)
 Image.open(os.path.join(IMG, "wave.png")).convert("RGBA").resize((132, 132), Image.NEAREST).save(os.path.join(OUT, "img-wave.png"), optimize=True)
 
+# the minimap's painted town: the same picture, and the same bounds (SidMapMarkers.World), as the Map screen's
+Image.open(os.path.join(IMG, "minimap.png")).convert("RGB").save(os.path.join(OUT, "img-minimap.png"), optimize=True)
+
 # ---------------------------------------------------------------- pixel icons (components/Icons.tsx RECTS, [x, y, w, h] on 24 units)
 RECTS = {
     "home": "4 20 16 2,20 10 2 10,2 10 2 10,4 8 2 2,6 6 2 2,8 4 2 2,10 2 4 2,14 4 2 2,16 6 2 2,18 8 2 2,8 14 2 6,10 12 4 2,14 14 2 6",
@@ -64,6 +67,7 @@ RECTS = {
     "send": "4 4 2 16,6 4 3 2,9 6 3 2,12 8 3 2,15 10 3 2,18 11 2 2,15 12 3 2,12 14 3 2,9 16 3 2,6 18 3 2,6 11 8 2",
     "clock": "8 2 8 2,6 4 2 2,16 4 2 2,4 6 2 2,18 6 2 2,2 8 2 8,20 8 2 8,4 16 2 2,18 16 2 2,6 18 2 2,16 18 2 2,8 20 8 2,11 6 2 6,13 12 2 2,15 14 2 2",
     "gift": "7 2 4 2,13 2 4 2,5 4 2 2,17 4 2 2,2 6 20 2,2 8 2 4,20 8 2 4,2 12 20 2,4 14 2 6,18 14 2 6,4 20 16 2,11 4 2 16",
+    "save": "2 2 14 2,2 4 2 16,2 20 20 2,20 8 2 12,16 4 2 2,18 6 2 2,6 4 2 6,12 4 2 6,8 8 4 2,6 14 12 2,6 16 2 4,16 16 2 4",
     # not in the prototype: the Add Friends "send request" arrow to a bar (the attached design frames), on the same grid
     "arrow-bar": "2 11 13 2,13 13 2 2,11 15 2 2,9 17 2 2,13 9 2 2,11 7 2 2,9 5 2 2,18 5 2 14",
 }
@@ -121,7 +125,7 @@ im = Image.new("RGBA", (72, 4), (0xD5, 0xD9, 0xDF, 0))
 ImageDraw.Draw(im).rectangle([0, 0, 43, 3], fill=(0xD5, 0xD9, 0xDF, 255))
 im.save(os.path.join(OUT, "dash-row.png"), optimize=True)
 
-# ---------------------------------------------------------------- the minimap's heading arrow (hud.css: a 52 px box, white 6 px stroke), pointing up, in a 64 px box
+# ---------------------------------------------------------------- the minimap's heading arrow (hud.css: a 52 px box, white 6 px stroke; red in the final frames), pointing up, in a 64 px box
 K = 16
 im = Image.new("RGBA", (64 * K, 64 * K), (255, 255, 255, 0))
 d = ImageDraw.Draw(im)
@@ -130,7 +134,7 @@ P = [((x + 6) * K, (y + 6) * K) for x, y in pts]
 d.line(P + [P[0]], fill=(255, 255, 255, 255), width=6 * K)
 for x, y in P:
     d.ellipse([x - 3 * K, y - 3 * K, x + 3 * K, y + 3 * K], fill=(255, 255, 255, 255))
-d.polygon(P, fill=(0x18, 0x6D, 0xD9, 255))
+d.polygon(P, fill=(0xF1, 0x46, 0x41, 255))
 im.rotate(-45, Image.BICUBIC, expand=False).resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, "icon-heading.png"), optimize=True)
 
 # ---------------------------------------------------------------- a white 20 px-radius tile at 3x, for the HUD pieces that stay on uGUI (nine-sliced and tinted there)

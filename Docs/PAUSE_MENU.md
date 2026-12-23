@@ -1,133 +1,77 @@
-# Pause menu (UI Toolkit): implementation report (SH-043)
+# Pause menu (UI Toolkit)
 
-The pause menu and its two dialogs, rebuilt from the approved Figma frames with Unity UI Toolkit. **Esc** in town opens it. It replaces
-the uGUI list that `SidMenu.ShowPause` used to build.
+First built for SH-043 from the Figma frames of December 2026; **redrawn for SH-073 in Day's design**, which this page describes.
+**Esc** in town or the HUD's **Menu** tile opens it.
 
-The six Figma pictures are kept in `Docs/pause-menu/reference/`:
-
-| Picture | Shows |
-|---|---|
-| `paused.png` | Paused: the day and time, Resume (focused), Unstuck me, Settings, Exit Game, the key hints |
-| `go-home.png` | "Go back to your house?": Stay here / Go home (focused) |
-| `leave.png` | "Leave Sidney Harbour?": Back to Title (focused) / Exit Game (red), the cross |
-| `settings-focus-toast.png` | Paused with Settings focused and a "Settings are coming soon" note (see "Decisions") |
-| `button-states.png` | Primary and Secondary buttons: default, hover, pressed, focus |
-| `overview.png` | All five frames side by side |
+Reference, in `Docs/pause-menu/reference/`: `sh073-paused-game.webp`, `sh073-leave.webp` (and `sh073-hud.webp`, `sh073-hud-components.png`
+for the HUD, see `PHONE_HUD.md`). The pictures without `sh073` are the old SH-043 frames. The prototype's source is `src/screens/Menus.tsx` and
+`overlays.css`.
 
 ## How it is built
 
 | Piece | File |
 |---|---|
-| Layout (UXML): the three cards, the shades, the key hints | `Assets/Sidney/Resources/UI/Pause/SidPause.uxml` |
-| Styles and states (USS) + theme | `Resources/UI/Pause/SidPause.uss`, `SidPauseTheme.tss` |
-| The blurred backdrop | `Resources/UI/Pause/SidPauseBlur.shader` (a separable Gaussian), run by `SidPauseBlur` |
-| Controller: views, copy, keyboard focus, icons, blur | `Assets/Sidney/Scripts/Game/SidPauseScreen.cs` (`SidPauseScreen`, `SidPauseIcons`, `SidPauseBlur`) |
-| What every button does | `Assets/Sidney/Scripts/Game/SidMenu.cs` (`ShowPause`, `HidePause`, `Back`, `ExitFromPause`) |
-| Acceptance audit | `Assets/Sidney/Scripts/Game/SidPauseMenuAudit.cs` (`-sidneyPauseMenuAudit <folder> -sidneySaveDir <dir>`), run by `LocalToolData/pause-run.ps1 [-Build]` |
+| Controller: builds the three cards, the copy, the motion and the keyboard focus | `Assets/Sidney/Scripts/Game/SidPauseScreen.cs` |
+| Layout of the cards | `Resources/UI/Pause/SidPause.uss`; the buttons, text styles, colours and the corner pill are the phone's (`Resources/UI/Phone/SidPhone.uss`, `SidPhoneKit`) |
+| The blurred backdrop | `SidPauseBlur` (in `SidPauseScreen.cs`), `Resources/UI/Pause/SidPauseBlur.shader` |
+| What every button does | `SidMenu.cs` (`ShowPause`, `HidePause`, `Back`, `ExitFromPause`) |
+| Acceptance audit | `SidPauseMenuAudit.cs` (`-sidneyPauseMenuAudit <folder> -sidneySaveDir <dir>`, built player) |
 
-It follows the Settings, Map and Profile screens: a UI Toolkit document with its own panel settings (1920 x 1080 reference, match 0.5),
-a controller and an audit. The panel sorts at 15: above the uGUI canvas (10) and its toasts, below the Settings screen it opens (20) and
-the tutorial card (40), which explains the menu during the tutorial. The GameObject is still named **Modal Paused** under the UI root, and
-`SidMenu.PauseOpen`, `ShowPause`, `HidePause` and `Back` behave as before, so the code and audits that use them did not change.
+The panel sorts at 15: above the uGUI canvas (10) and the phone and HUD (11), below the Settings screen it opens (20) and the tutorial card
+(40). The GameObject is still named **Modal Paused**, and `SidMenu.PauseOpen`, `ShowPause`, `HidePause` and `Back` behave as before.
 
 ## Views and what every button does
 
 | View | Button | Does |
 |---|---|---|
-| **Paused** | Resume | closes the menu |
-| | Unstuck me · Back to my house | opens "Go back to your house?" |
-| | Settings | opens the Settings screen over the paused town; closing it comes back here with Settings focused |
-| | Exit Game | opens "Leave Sidney Harbour?" |
-| **Go back to your house?** | Stay here | back to Paused (Unstuck me focused) |
-| | Go home | closes the menu and puts you at your front door (`SidGame.ResetToHome`, unchanged) |
-| **Leave Sidney Harbour?** | Back to Title | saves and goes to the title (`SidGame.QuitToMenu`, unchanged; online it leaves the session) |
-| | Exit Game | saves, then closes the game (online, `SidOnline` leaves the session first) |
-| | ✕ | back to Paused (Exit Game focused) |
+| **Paused Game** | Back to Game | closes the menu |
+| | Unstuck Me - Back to Home | opens "Go back to your house?" |
+| | Settings | opens the Settings screen over the paused game; closing it comes back here |
+| | Exit Game | opens "Leave Sidney Harbour" |
+| | Close ESC (corner), a click beside the card | closes the menu |
+| **Go back to your house?** | Go home | closes the menu and puts you at your front door (`SidGame.ResetToHome`) |
+| | Stay here, Back to menu ESC, a click beside the card | back to Paused Game |
+| **Leave Sidney Harbour** | Back to Title | saves and goes to the title (`SidGame.QuitToMenu`; online it leaves the session) |
+| | Exit Game (red) | saves, then closes the game (online, `SidOnline` leaves the session first) |
+| | Back to menu ESC, a click beside the card | back to Paused Game |
 
-The copy changes with where "home" is:
-
-| Where you are | Button | Dialog title | Dialog button |
-|---|---|---|---|
-| your own house | Unstuck me · Back to my house | Go back to your house? | Go home |
-| the cottage | Unstuck me · Back to my cottage | Go back to your cottage? | Go home |
-| no home yet | Unstuck me · Back to Bevan Avenue | Go back to Bevan Avenue? | Go there |
-
-Summer, the tour guide, follows the player’s actions. **Skip tour** returns control to the player. Pressing **Esc** in play opens the pause menu, where **Restart tour** returns to the greeting and **Leave the tutorial** ends the guide.
+"Go back to your house?" is not in the design; it is drawn like the Leave card. Without a home yet the button reads "Unstuck Me - Back to
+Bevan Avenue". During the older tutorial the card grows by two buttons, **Restart tour** and **Leave the tutorial**.
 
 ## Keys and focus
 
 | Key | Does |
 |---|---|
-| ↓ / → / S / Tab | next button (in reading order, round the end) |
+| ↓ / → / S / Tab | next button (in reading order, round the end; the corner pill is last) |
 | ↑ / ← / W / Shift+Tab | previous button |
 | Enter / Space | picks the focused button |
-| Esc | on Paused: Resume. In a dialog: Cancel (back to Paused). In Settings: closes Settings. |
+| Esc | on Paused Game: back to the game. In a dialog: back to Paused Game. In Settings: closes Settings. |
 
-The menu opens with **Resume** focused. "Go back to your house?" opens with **Go home** focused, and "Leave Sidney Harbour?" with **Back
-to Title**, the safe choice. Leaving a dialog focuses the button that opened it. The focus ring is the design's Focus state and is shown
-while the keyboard is in use. Moving the mouse hides it, and the buttons then show their own Hover and Pressed looks. The hint bar reads
-"Esc Resume" on Paused and "Esc Cancel" in the dialogs, as drawn.
+The menu opens on **Back to Game** without a ring, as drawn: the first arrow key shows the ring, and moving the mouse hides it. "Leave Sidney
+Harbour" opens on **Back to Title**, the safe choice. Leaving a dialog focuses the button that opened it.
 
 ## Measured from the design (1920 x 1080)
 
 | Element | Value |
 |---|---|
-| Paused card | 742 x 625 at 589, 228; 3 px navy outline #2D4361, a 6 px navy lip below, corner radius 97, paper #F7F4E2 |
-| Dialog cards | 912 x 425 at 504, 327 (Go back) and 912 x 466 at 504, 307 (Leave; Figma had 536 at 272, see below) |
-| Buttons | 88 high: 3 px outline, 69 px face, 6 px lip, 10 px foot; radius 33. Primary #2A75D4 on #276BC3; Secondary #F8F6E7 on #DADAD0 |
-| Button states | hover: the face rises 3 px. Pressed: the face sinks 2 px. Focus: a 9 px navy ring (3 px at the foot) |
-| Paused buttons | 634 wide from x 643; Resume y 468, Unstuck me 572, Settings / Exit Game y 705 (305.5 each, 23 apart) |
-| Dialog buttons | 391.5 wide, 23 apart, from x 558; y 617 (Go back) and 636 (Leave); the cross is 69 x 77 at 1302, 370, on the title's line |
-| Type | titles Sour Gummy Bold 63; subtitle Quicksand SemiBold 29; buttons Quicksand Bold 29 ("· Back to my house" SemiBold); dialog copy Quicksand SemiBold 28 on 37 px lines, 690 px wide; hints Quicksand SemiBold 24; key caps Quicksand Bold 23 |
-| Danger | Exit Game in the Leave dialog: red #C23834 label and icon on a Secondary button |
-| Key hints | a 60 px pill, rgba(28, 51, 85, 0.92), 30 px above the bottom, centred; key caps 43 high (40 / 75 / 53 wide), cream on a navy rim with a 5 px foot, Quicksand Bold 23 |
-| Backdrop | the town blurred (Gaussian about 13 px at 1080p) under a shade that halves it; a dialog adds a second one (every backdrop pixel of a dialog frame is half of the Paused frame's). The game blends UI in linear colour, so the shade is 76 % black (50 % only darkens to about 0.65) |
-| Icons | play, house, cog, exit arrow, left arrow, cross, chevrons: drawn with Painter2D (`SidPauseIcons`) so they stay sharp at any size |
+| Paused Game | 548 x 535 at 686, 271 (6 px of it the navy foot); radius 48; the town picture 114 x 84 |
+| Leave Sidney Harbour, Go back to your house? | 548 x 448 at 686, 314 |
+| Buttons | 402 x 57 (52 px face, 5 px edge), 73 apart, from x 759; first at y 493 (Paused Game) and 490 (dialogs) |
+| Notice | 402 x 64, #E8F1FC, a 40 px #1357AE square with the save icon |
+| Exit Game (red) | #F14641, #F56B67 under the pointer |
+| Corner pill | right edge at 1840, bottom at 1040 |
 
-## Decisions (agreed for SH-043)
+## The backdrop
 
-1. **Settings opens the real Settings screen.** The Figma has Settings show a "Settings are coming soon" note. The game already has a
-   working Settings screen (`SidSettingsScreen`), which the pause menu opened before. Showing the note instead would take Settings away from
-   paused players, so the note is not used. The frame's Settings focus ring is what you see when you come back from Settings.
-2. **The menu has exactly the four designed buttons, plus the tutorial's two.** The old list also had Save game, Photo mode, My profile,
-   People & friends, Controls and Play tutorial. Other ways in remain:
-   - saving: autosave every 90 s, and on Back to Title / Exit Game;
-   - Photo mode: **K** and the phone;
-   - People & friends: **P**;
-   - My profile: the title screen and the phone;
-   - Play tutorial: the title screen.
+The design shows the HUD out of focus behind the menu. The HUD is drawn over the cameras, where a camera effect cannot reach it, so
+`SidPauseBlur.BeginWithHud` keeps the HUD up for one more frame, takes a picture of the finished screen, blurs it once and shows it while the
+menu (and Settings over it) is open. The HUD itself then steps aside. Online the town keeps running, but this picture stands still. During
+the tutorials, in batch mode, and if the window is resized under the menu, the live blur of the town is used instead. The shade over it halves
+the picture: 76 % black in the game's linear colour.
 
-   The full **Controls** list is no longer reachable from inside the game; the HUD's key hints cover the first days. The automated
-   tours' **Weather** button is gone too: the audit opens `SidWindows.Weather` directly.
-3. **Leave dialog layout (design review, 2026-12-11)**: the Figma frame put the cross on its own row above the title, which left an empty
-   band at the top of the card. At the design review the title was moved up to the same line as the cross, with the cross beside it. The
-   title sits 53 px from the top like the other cards, and it is centred 23 px left of the card's middle so it clears the cross by about 20 px.
-   The body and buttons moved up 70 px with it, so the card is 466 high instead of 536.
-4. **Copy to review with Design**: the Leave dialog says "Anything since your last save will be lost", as drawn. In fact both of its
-   buttons save first, so nothing is lost. "Your progress is saved." would be accurate.
+## Decisions
 
-## Other changes
-
-| Change | File |
-|---|---|
-| The tour can be restarted or ended from the pause menu | `SidTutorial.cs` |
-| "Leave this online session first (Esc, Exit Game, Back to Title)." (was "Esc, Back to title") | `Online/SidOnline.cs` |
-| Audits that pressed the old uGUI buttons by name now use `SidPauseScreen.Press` / `Has`, or open the window directly | `SidMenuLayoutAudit`, `SidInterfaceFlowAudit`, `SidClickMoveAudit`, `SidPolishAudit`, `SidPhotoModeAudit`, `SidExpansionAudit`, `SidTutorialAudit`, `Online/SidOnlineTestSleep`, `Account/SidAccountTest` |
-
-Replay Summer's tour from the title screen.
-
-## Verification
-
-Run on 2026-12-11: `LocalToolData/pause-run.ps1 -Build` (the PlayerOnly build, then the `-sidneyPauseMenuAudit` run at 1280x720).
-
-- The player build succeeded with 0 errors.
-- The in-game audit passed: **71 PASS, 0 FAIL** (`RESULT PASS failures=0`). It wrote `checks.txt` and captures 00–10 to `LocalToolData/PauseMenuAudit/`.
-- What the audit covers:
-  - Esc opens and closes the menu; the blur, HUD hiding and input lock work.
-  - Every card, button, icon and hint rect matches the design to within 1.5 px. The tutorial layout is checked to within 4 px because of rounding at 720p.
-  - Copy, the focus ring, and keyboard and mouse navigation on all three views.
-  - Unstuck → "Go back to your house?": Stay returns to the menu, and Go home really teleports the player.
-  - Settings opens over the pause and goes back to it with the Settings focus.
-  - Leave dialog: the ✕ sits on the title's line and clears the title. ✕ and Esc return to the menu. Exit Game saves, then quits through a test hook. Back to Title works.
-  - The layout holds at 1280x720, 1024x768 and 1366x768.
-- The backdrop measured against the unpaused town is about 0.46× behind the menu and about 0.2× behind a dialog, close to Figma's ~0.5× and ~0.25×. The hint bar colour reads (30,53,83) against the design's (32,53,83).
+1. **Settings opens the real Settings screen**, and the old list's other entries stay out: saving is automatic, Photo mode is **K**, People &
+   friends is **P**, the tour is on the title screen.
+2. **Copy to review with Design**: the Leave dialog says "Anything since your last save will be lost.", as drawn. In fact both of its buttons
+   save first, so nothing is lost.
