@@ -230,12 +230,12 @@ namespace SidneyHarbor.Game
         static List<Ware> ArcadeWares() => new List<Ware>
         {
             new Ware { name = "Bag of game tokens", done = () => SidHUD.I?.Toast("A jingly bag of tokens. (The machines are free, but tokens are fun.)", SidUI.Lilac, 4) },
-            new Ware { name = "Gumball", price = 1, done = () => SidHUD.I?.Toast("A cherry gumball. Chewy!", SidUI.Lilac, 3) },
-            new Ware { name = "Neon sticker", price = 2, done = () => SidHUD.I?.Toast("A glow-in-the-dark invader sticker.", SidUI.Lilac, 3) },
+            new Ware { name = "Gumball", price = 10, done = () => SidHUD.I?.Toast("A cherry gumball. Chewy!", SidUI.Lilac, 3) },
+            new Ware { name = "Neon sticker", price = 20, done = () => SidHUD.I?.Toast("A glow-in-the-dark invader sticker.", SidUI.Lilac, 3) },
         };
         // the checkout's everyday things (SidCheckout draws them); townsfolk's baskets come from SidCheckout.Basket
         static List<Ware> DeptWares() => SidCheckout.Catalog.Where(g => g.drawn).Select(g => new Ware { name = g.name, price = g.price }).ToList();
-        static readonly string[] BankRequests = { "Deposit · 120 coins", "Withdrawal · 40 coins", "Balance enquiry", "New savings jar", "Change for the ferry", "Cash a cheque" };
+        static readonly string[] BankRequests = { "Deposit · 1,200 coins", "Withdrawal · 400 coins", "Balance enquiry", "New savings jar", "Change for the ferry", "Cash a cheque" };
         static readonly string[] SalesRequests = { "Explain the blue model", "Compare the red and coral models", "Prepare a quote", "Check showroom availability" };
         static readonly string[] LibraryRequests = { "Borrow: The Tidal Quilt", "Return: Knots and Nets", "Suggest: Stories", "Borrow: Harbour Lights at Dusk", "Return: A Year of Sweet Peas", "Suggest: Nature & Sea" };
 
@@ -444,7 +444,7 @@ namespace SidneyHarbor.Game
             }
             var task = "checkout-" + v.id + "-" + seed + "-" + c.serial;
             if (InLine(v, c.serial) is SidJobActor a) a.Say(Thanks());
-            int paid = SidJobs.Award(SidJob.Cashier, task + "-" + RunTag, (v.id == SidCoffeeShop.StoreId ? "Served " : "Checked out ") + c.name + (c.Total > 0 ? " (" + c.Total + " coins)" : ""), toast);
+            int paid = SidJobs.Award(SidJob.Cashier, task + "-" + RunTag, (v.id == SidCoffeeShop.StoreId ? "Served " : "Checked out ") + c.name + (c.Total > 0 ? " (" + c.Total + " coins)" : ""), toast, v.id);
             front++; waiting = Mathf.Max(0, waiting - 1); current = null; waitedFor = 0;
             nextArrival = Mathf.Min(nextArrival, Time.time + UnityEngine.Random.Range(4f, 9f));
             return paid;
@@ -603,7 +603,7 @@ namespace SidneyHarbor.Game
         {
             var p = SidNetPlayer.ById(customer);
             string name = p ? p.PlayerName : "a friend";
-            SidJobs.Award(SidJob.Cashier, "checkout-" + (p ? p.Key : customer.ToString()) + "-" + serial, "Checked out " + name);
+            SidJobs.Award(SidJob.Cashier, "checkout-" + (p ? p.Key : customer.ToString()) + "-" + serial, "Checked out " + name, true, CurrentVenue?.id ?? "");
             if (current != null && current.player && current.client == customer && current.serial == serial) current = null;
         }
         internal void NetRefused(ulong customer, uint serial)
@@ -721,7 +721,7 @@ namespace SidneyHarbor.Game
         /// pointer.</summary>
         static string StartLabel(Venue v) =>
             v.id == SidCoffeeShop.StoreId || v.id == SidStitchery.StoreId || v.id == SidRestaurant.StoreId ? v.shortLabel
-                : v.shortLabel + " · " + SidJobs.PayFor(SidJob.Cashier) + " coins a customer";
+                : v.shortLabel + " · " + SidJobs.CounterPay(v.id) + " coins a customer";
 
         void ShowStaff(Venue v, bool on)
         {

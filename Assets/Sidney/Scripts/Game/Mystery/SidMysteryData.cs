@@ -122,7 +122,7 @@ namespace SidneyHarbor.Game
     public class MysCase
     {
         public string id, number, title, tagline, item, itemNote, theory;
-        public int coins = 50;
+        public int coins = SidEconomy.MysteryCase;
         public string badge, badgeNote, nextTeaser;
         public string[] briefing, boardIntro, solved, wrongHint, finale;
         public MysLead observer, interviewer, analyst;

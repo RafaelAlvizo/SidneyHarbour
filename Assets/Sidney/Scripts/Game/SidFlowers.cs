@@ -79,7 +79,7 @@ namespace SidneyHarbor.Game
             int stars = score > 0.8f ? 3 : score > 0.55f ? 2 : 1;
             totalStars += stars; round++;
             var s = SidSave.State;
-            int pay = 12 + stars * 8; s.coins += pay; s.flowersArranged++; s.Friend("evelyn").points += 8 + stars * 4;
+            int pay = SidEconomy.FlowersBase + stars * SidEconomy.FlowersPerStar; s.coins += pay; s.flowersArranged++; s.Friend("evelyn").points += 8 + stars * 4;
             if (round == 1) s.Add("bouquet", 1);
             Results(stars == 3 ? "Perfect!" : stars == 2 ? "Lovely bouquet" : "A good start", stars,
                 (fit > 0.7f ? "It suits the mood beautifully. " : "Flowers that match the mood a little more would suit it better. ") + (greenery ? "The eucalyptus is a nice touch. " : "A sprig of greenery would frame it. ") + "\n+" + pay + " coins" + (round == 1 ? " · you keep a spare bouquet" : ""));

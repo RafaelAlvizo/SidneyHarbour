@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
             if (!parkingWatch.Due(transform.position, Time.time) || SidVehiclePlacement.LegalParking(transform, footprint)) return;
             var state = SidSave.State;
             if (state == null) return;
-            int cost = Mathf.Clamp(state.coins, 0, 5);
+            int cost = Mathf.Clamp(state.coins, 0, SidEconomy.ParkingTicket);
             state.Spend(cost, "Parking ticket", "Sidney Harbour");
             SidHUD.I?.Toast("Parking ticket   ·   −" + cost + " coins", SidUI.Coral, 5);
             SidGame.I.SaveNow(false);

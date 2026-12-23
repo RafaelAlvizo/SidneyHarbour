@@ -52,7 +52,7 @@ namespace SidneyHarbor.Game
             new Slide { title = "A little bonus at the Bank", pose = SidSummer.Pose.Present, speech = new[] {
                 "Welcome to the Bank! Each day you visit Sidney Harbour, stop by to pick up your daily reward. See the **ATMs** on the right? In the game, click one to open the daily bonus screen." } },
             new Slide { title = "Collect and earn coins", pose = SidSummer.Pose.Present, pop = Pop.Centre, speech = new[] {
-                "Select **Collect** at the ATM for **10 coins a day** on days one through four, and **50 coins** on the fifth day in a row. Miss a day and the streak starts over.",
+                "Select **Collect** at the ATM for **" + SidEconomy.BankDaily + " coins a day** on days one through four, and **" + SidEconomy.BankRunDay + " coins** on the fifth day in a row. Miss a day and the streak starts over.",
                 "Earn more coins by doing chores or working as a **barista**, **Library clerk**, or **Department Store cashier**. Spend them on items and decorations for your home." } },
             new Slide { title = "A mystery at the Library", pose = SidSummer.Pose.Notepad, speech = new[] {
                 "Fancy a cozy mystery? Click the **first display counter** in the Library to find Thea Dueck’s collection and the link to her official website.",

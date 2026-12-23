@@ -264,7 +264,11 @@ namespace SidneyHarbor.Game
         /// <summary>Accounts created after this moment (server clock, ms since 1970) get the welcome gift; every account that
         /// existed before it never does.  The same number is in Docs/firebase/database.rules.json (rewards/$uid/welcome).</summary>
         public const long WelcomeCutoffMs = 1795111072000L;
-        public const int WelcomeCoins = 100;
+        public const int WelcomeCoins = SidEconomy.WelcomeCoins;
+        /// <summary>The gift's amount in the rules published before the economy rescale (rewards/$uid/welcome: coins === 100).
+        /// A claim the database refuses with the new amount is tried once more with this one, so the gift still arrives (as
+        /// <see cref="WelcomeCoins"/>) until the new rules are published; a claim written already is refused both times.</summary>
+        public const int WelcomeCoinsBeforeRescale = 100;
         public enum WelcomeResult { Granted, AlreadyClaimed, NotEligible, Failed }
         static bool claimingWelcome;
         /// <summary>The tests answer the database calls of the gift with their own copy of its rules (method, path, body).</summary>
@@ -324,6 +328,8 @@ namespace SidneyHarbor.Game
                     string path = "rewards/" + SidFirebase.Seg(stored.uid) + "/welcome";
                     SidFirebase.Reply r = null;
                     yield return DbCall("PUT", path, new D { { "at", SidFirebase.ServerTime }, { "coins", WelcomeCoins } }, x => r = x);
+                    if (!r.Ok && r.error == "PERMISSION_DENIED" && WelcomeCoins != WelcomeCoinsBeforeRescale)
+                        yield return DbCall("PUT", path, new D { { "at", SidFirebase.ServerTime }, { "coins", WelcomeCoinsBeforeRescale } }, x => r = x);
                     if (r.Ok) { stored.profile.welcomeAt = NowMs(); stored.welcomeUnpaid = true; SaveStored(); result = WelcomeResult.Granted; }
                     else
                     {

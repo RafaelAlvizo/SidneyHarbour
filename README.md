@@ -13,7 +13,7 @@ Maria runs the **Sidney Harbour Mystery Club** from the Sidney Library: cooperat
 - The **Interviewer** questions Rory, the delivery worker at Fresh Market.
 - The **Analyst** sorts dispatch slips at the noticeboard in Beacon Plaza. Two players share this grid.
 
-Back at the case board, everyone pins their clue and agrees on where to look. The team then checks the crates on Beacon Wharf together and returns the item to Maria for the **Harbour Helpers** badge, plus 60 coins the first time.
+Back at the case board, everyone pins their clue and agrees on where to look. The team then checks the crates on Beacon Wharf together and returns the item to Maria for the **Harbour Helpers** badge, plus 600 coins the first time.
 
 There's no timer and no penalty. Hints and retries are always there. A player who drops out keeps their place, and a teammate can take over a lead. Case 01 is *The Missing Harbour Compass*; a new case is a new file in `Resources/MysteryClub/Cases`. Details, the changes from the approved script, the art the club is still waiting for and the tests: [Docs/MYSTERY_CLUB.md](Docs/MYSTERY_CLUB.md).
 
@@ -23,7 +23,7 @@ On the title screen, **Single Player** opens your own private town with voice ch
 
 ### Jobs (November 20, 2026)
 
-Open the phone (**M**) and choose **Jobs** to work a shift and earn coins for every finished task: **taxi driver** (20 coins a ride: pick up a townsperson waving at a taxi stop and drive them to theirs), **delivery worker** (20 coins a delivery: collect an order at a shop's door and hand it to the customer or leave it at the right neighbour's door) or **store cashier** (10 coins a customer, at the café, The Harbour Lights, the bank, The Stitchery, the department store, the library or the arcade: **E** serves, scans and takes payment). The goal card and the minimap always show the next step. While no player works a register, a townsperson does, so the shops stay open. Online, other players can ride in your taxi, order a delivery from you or pay at your till. Pay is adjustable (`Resources/sidney_jobs.json`, or live from the Harbour Office) and each task pays once. Details: [Docs/JOBS.md](Docs/JOBS.md).
+Open the phone (**M**) and choose **Jobs** to work a shift and earn coins for every finished task: **taxi driver** (150 coins a ride: pick up a townsperson waving at a taxi stop and drive them to theirs), **delivery worker** (120 coins a delivery: collect an order at a shop's door and hand it to the customer or leave it at the right neighbour's door) or **store cashier** (15 to 45 coins a customer, by counter, at the café, The Harbour Lights, the bank, The Stitchery, the department store, the library or the arcade: **E** serves, scans and takes payment). The goal card and the minimap always show the next step. While no player works a register, a townsperson does, so the shops stay open. Online, other players can ride in your taxi, order a delivery from you or pay at your till. Pay is adjustable (`Resources/sidney_jobs.json`, or live from the Harbour Office) and each task pays once. Details: [Docs/JOBS.md](Docs/JOBS.md).
 
 ### The tutorial (November 20, 2026)
 
@@ -46,7 +46,7 @@ In the tutorial, **Esc** also offers **Skip this step** and **Leave the tutorial
 
 ### The bank's ATMs (November 20, 2026)
 
-Inside the Sidney Harbour Bank, walk up to either ATM and press **E**. The ATM screen shows your balance, a **daily bank bonus** (10 coins a day, 50 on the fifth day in a row, then a new run; missing a day starts over), your last 8 purchases, and **transfers**: send coins to a friend or any player by nametag, and they arrive as soon as that player is in town. Transfers need a signed-in account and a connection. Details, the database layout and the rules to publish: [Docs/BANK.md](Docs/BANK.md).
+Inside the Sidney Harbour Bank, walk up to either ATM and press **E**. The ATM screen shows your balance, a **daily bank bonus** (75 coins a day, 400 on the fifth day in a row, then a new run; missing a day starts over), your last 8 purchases, and **transfers**: send coins to a friend or any player by nametag, and they arrive as soon as that player is in town. Transfers need a signed-in account and a connection. Details, the database layout and the rules to publish: [Docs/BANK.md](Docs/BANK.md).
 
 ### Town and neighborhood overhaul (October 19, 2026)
 

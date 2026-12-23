@@ -16,7 +16,7 @@ namespace SidneyHarbor.Game
 
         public struct Entry { public int price; public bool free; public bool hasPrice, hasFree; public string note; }
 
-        /// <summary>"350 coins", or "free (worth 350)".</summary>
+        /// <summary>"25,000 coins", or "free (worth 25,000)".</summary>
         public static string Describe(int price, bool free) => free ? "free (worth " + price.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + ")" : price.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins";
 
         /// <summary>Overwrite the installed prices with the data file's (types missing from the file keep theirs).</summary>

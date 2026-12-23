@@ -9,15 +9,15 @@ The screen has three columns.
 
 * **Current balance**: the coins in your purse (the same number as the HUD), your nametag as the account holder and a
   four-digit account number.
-* **Daily bank bonus**: come to the bank once a day and press **Collect**. Days 1 to 4 of a run pay **10 coins**; the
-  fifth day in a row pays **50 coins**, and the next day starts a new run. Miss a day and the run starts again at day 1.
+* **Daily bank bonus**: come to the bank once a day and press **Collect**. Days 1 to 4 of a run pay **75 coins**; the
+  fifth day in a row pays **400 coins**, and the next day starts a new run. Miss a day and the run starts again at day 1.
   "A day" is the calendar date where you are (on the Sidney Harbour server's clock while you're signed in), not the town's
   day, so sleeping doesn't bring the next bonus sooner. Walking into the bank while today's bonus waits shows a reminder.
 * **Recent expenses**: your last 8 purchases, newest first: what, where, when, and how much. Every shop counts (the
   counters, the department store, furniture bought while decorating, a new house) and so do coins you send to someone.
   A purchase that's refunded (a house that couldn't be built) leaves the list again.
 * **Transfer coins**: pick one of your friends or type a player's nametag and press **Find**, then type an amount (or pick
-  10, 50, 100 or 500) and press **Send**. You confirm before anything happens. The coins leave your purse at once and
+  100, 500, 1,000 or 5,000) and press **Send**. You confirm before anything happens. The coins leave your purse at once and
   reach the other player as soon as they're playing (a toast and a chat line say who sent how much). At most 100,000
   coins per transfer. A transfer can't be undone. You can't send coins to yourself, to a player who blocked you or while
   your account is restricted. Transfers need a signed-in account and a connection; offline the column says so.

@@ -100,7 +100,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(2);
             if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; Info("the guided tour was put away"); }
             var s = SidSave.State;
-            s.coins = Mathf.Max(s.coins, 500);
+            s.coins = Mathf.Max(s.coins, 5000);
 
             // ---- a new home: only the bed, the wardrobe and the TV
             var lot = Housing.Mine != null ? Housing.Mine.plot : Housing.plots.FirstOrDefault(p => p != null && p.types.Contains("primrose") && Housing.IsFree(p.id));

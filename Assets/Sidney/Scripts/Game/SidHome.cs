@@ -617,7 +617,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State; int stars = StarsFor(CozyGain(ctx));
             if (stars > s.cozyStars)
             {
-                int coins = 0; for (int k = s.cozyStars + 1; k <= stars; k++) coins += 25 * k;
+                int coins = 0; for (int k = s.cozyStars + 1; k <= stars; k++) coins += SidEconomy.CozyStar * k;
                 s.cozyStars = stars; s.coins += coins;
                 SidAudio.Play("chime_soft", 0.7f, true);
                 SidHUD.I?.Toast((ctx.id == "cottage" ? "Your cottage" : "Your house") + " earned " + stars + " cozy star" + (stars > 1 ? "s" : "") + "! +" + coins + " coins", SidUI.Gold, 5);

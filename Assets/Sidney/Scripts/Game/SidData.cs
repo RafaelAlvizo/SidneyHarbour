@@ -129,7 +129,7 @@ namespace SidneyHarbor.Game
     public class SidState
     {
         public int version = 2;
-        public int coins = 150, day = 1;
+        public int coins = SidEconomy.NewGameCoins, day = 1;
         public int daysInSidney;
         public float minutes = 8 * 60 + 30;
         public Vector3 position; public float yaw; public bool hasPosition;
@@ -189,6 +189,9 @@ namespace SidneyHarbor.Game
         public int mysteriesSolved;
         public List<string> badges = new List<string>();
         public List<string> mysteryRewarded = new List<string>();
+        // Economy Consistency (additive): the coin economy this save is on (SidEconomy.Version; 0 = before the rescale, whose
+        // coins SidEconomy.Migrate multiplies once).
+        public int economy;
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)
@@ -501,6 +504,7 @@ namespace SidneyHarbor.Game
                 if (h.security == null) h.security = new SidHousePolicy();
                 h.security.Normalize();
             }
+            SidEconomy.Migrate(s);
             OnMigrate?.Invoke(s);
             if (s.schema < 3) s.schema = 3;
         }
@@ -526,7 +530,7 @@ namespace SidneyHarbor.Game
         {
             if (look == null) look = new SidLook();
             look.appearanceVersion = 1;                       // a new life: its character is made in the customisation screen
-            State = new SidState { look = look, schema = 3,
+            State = new SidState { look = look, schema = 3, economy = SidEconomy.Version,
                 neighborhoodVersion = SidNet.I && SidNet.I.Connected ? 0 : 1 };
             Settings.playerName = string.IsNullOrWhiteSpace(name) ? "Alex" : name.Trim();
             State.Add("fabric_cream", 1); State.Add("thread", 1); State.Add("seeds_sweetpea", 3); State.Add("seeds_lettuce", 3);
@@ -599,69 +603,70 @@ namespace SidneyHarbor.Game
                 }
             }
             // fabrics (Needle & Thread)
-            G("fabric_cream", "Cream calico", "Fabric", 18, "Soft unbleached cotton. Goes with everything.", new Color(0.93f, 0.89f, 0.8f));
-            G("fabric_rose", "Rose garden print", "Fabric", 22, "Faded pink roses on ivory.", new Color(0.86f, 0.55f, 0.56f));
-            G("fabric_sea", "Sea-glass cotton", "Fabric", 22, "The green-blue of the Haro Strait in June.", new Color(0.52f, 0.73f, 0.7f));
-            G("fabric_navy", "Harbour navy", "Fabric", 20, "Deep navy twill, like the marina at dusk.", new Color(0.2f, 0.27f, 0.39f));
-            G("fabric_mustard", "Mustard flannel", "Fabric", 24, "Warm and cosy, for autumn quilts.", new Color(0.8f, 0.6f, 0.23f));
-            G("fabric_sage", "Sage linen", "Fabric", 26, "Quiet, earthy, a little bit fancy.", new Color(0.62f, 0.7f, 0.6f));
-            G("fabric_berry", "Berry gingham", "Fabric", 22, "Picnic-blanket checks.", new Color(0.62f, 0.25f, 0.33f));
-            G("fabric_sky", "Sky chambray", "Fabric", 20, "Light, airy, a summer staple.", new Color(0.62f, 0.75f, 0.86f));
-            G("thread", "Spool of thread", "Notions", 6, "Strong cotton thread. One quilt needs one spool.", new Color(0.9f, 0.85f, 0.75f));
-            G("batting", "Wool batting", "Notions", 14, "The warm middle layer of a quilt.", new Color(0.96f, 0.95f, 0.9f));
+            G("fabric_cream", "Cream calico", "Fabric", 180, "Soft unbleached cotton. Goes with everything.", new Color(0.93f, 0.89f, 0.8f));
+            G("fabric_rose", "Rose garden print", "Fabric", 220, "Faded pink roses on ivory.", new Color(0.86f, 0.55f, 0.56f));
+            G("fabric_sea", "Sea-glass cotton", "Fabric", 220, "The green-blue of the Haro Strait in June.", new Color(0.52f, 0.73f, 0.7f));
+            G("fabric_navy", "Harbour navy", "Fabric", 200, "Deep navy twill, like the marina at dusk.", new Color(0.2f, 0.27f, 0.39f));
+            G("fabric_mustard", "Mustard flannel", "Fabric", 240, "Warm and cosy, for autumn quilts.", new Color(0.8f, 0.6f, 0.23f));
+            G("fabric_sage", "Sage linen", "Fabric", 260, "Quiet, earthy, a little bit fancy.", new Color(0.62f, 0.7f, 0.6f));
+            G("fabric_berry", "Berry gingham", "Fabric", 220, "Picnic-blanket checks.", new Color(0.62f, 0.25f, 0.33f));
+            G("fabric_sky", "Sky chambray", "Fabric", 200, "Light, airy, a summer staple.", new Color(0.62f, 0.75f, 0.86f));
+            G("thread", "Spool of thread", "Notions", 60, "Strong cotton thread. One quilt needs one spool.", new Color(0.9f, 0.85f, 0.75f));
+            G("batting", "Wool batting", "Notions", 140, "The warm middle layer of a quilt.", new Color(0.96f, 0.95f, 0.9f));
             // food & drink
-            G("coffee", "Cup of coffee", "Food", 5, "From Morning Tide. Smells wonderful.", new Color(0.45f, 0.3f, 0.2f));
-            G("scone", "Blueberry scone", "Food", 4, "A famous local scone.", new Color(0.85f, 0.68f, 0.45f));
-            G("bread", "Sourdough loaf", "Food", 7, "Crusty, still warm.", new Color(0.8f, 0.6f, 0.35f));
-            G("picnic", "Picnic basket", "Food", 0, "Sandwiches, scones and lemonade for a sunny afternoon.", new Color(0.75f, 0.6f, 0.4f), 30);
-            G("tea", "London fog", "Food", 5, "Earl Grey latte with vanilla.", new Color(0.7f, 0.6f, 0.5f));
+            G("coffee", "Cup of coffee", "Food", 50, "From Morning Tide. Smells wonderful.", new Color(0.45f, 0.3f, 0.2f));
+            G("scone", "Blueberry scone", "Food", 40, "A famous local scone.", new Color(0.85f, 0.68f, 0.45f));
+            G("bread", "Sourdough loaf", "Food", 70, "Crusty, still warm.", new Color(0.8f, 0.6f, 0.35f));
+            G("picnic", "Picnic basket", "Food", 0, "Sandwiches, scones and lemonade for a sunny afternoon.", new Color(0.75f, 0.6f, 0.4f), 300);
+            G("tea", "London fog", "Food", 50, "Earl Grey latte with vanilla.", new Color(0.7f, 0.6f, 0.5f));
             // fresh market produce
-            G("apples", "Bag of apples", "Food", 6, "Crunchy Saanich apples.", new Color(0.86f, 0.3f, 0.28f));
-            G("carrots", "Bunch of carrots", "Food", 4, "Sweet, with their green tops on.", new Color(0.95f, 0.55f, 0.2f));
-            G("eggs", "Free-range eggs", "Food", 7, "A half dozen from a farm up the peninsula.", new Color(0.95f, 0.9f, 0.8f));
-            G("cheese", "Island cheddar", "Food", 12, "Aged, crumbly and sharp.", new Color(0.98f, 0.82f, 0.4f));
-            G("milk", "Bottle of milk", "Food", 5, "In a proper glass bottle.", new Color(0.97f, 0.97f, 0.95f));
-            G("strawberries", "Strawberries", "Food", 9, "A punnet, still warm from the sun.", new Color(0.9f, 0.25f, 0.3f));
+            G("apples", "Bag of apples", "Food", 60, "Crunchy Saanich apples.", new Color(0.86f, 0.3f, 0.28f));
+            G("carrots", "Bunch of carrots", "Food", 40, "Sweet, with their green tops on.", new Color(0.95f, 0.55f, 0.2f));
+            G("eggs", "Free-range eggs", "Food", 70, "A half dozen from a farm up the peninsula.", new Color(0.95f, 0.9f, 0.8f));
+            G("cheese", "Island cheddar", "Food", 120, "Aged, crumbly and sharp.", new Color(0.98f, 0.82f, 0.4f));
+            G("milk", "Bottle of milk", "Food", 50, "In a proper glass bottle.", new Color(0.97f, 0.97f, 0.95f));
+            G("strawberries", "Strawberries", "Food", 90, "A punnet, still warm from the sun.", new Color(0.9f, 0.25f, 0.3f));
             // Golden Lantern (the Chinese kitchen the Restaurant & Bar replaced): kept so saved bags still know them
-            G("dumplings", "Pork & chive dumplings", "Food", 9, "Six pan-fried dumplings with black vinegar.", new Color(0.95f, 0.88f, 0.7f));
-            G("noodles", "Dan dan noodles", "Food", 11, "Springy noodles in a nutty, gently spicy sauce.", new Color(0.9f, 0.6f, 0.35f));
-            G("bao", "Char siu bao", "Food", 6, "Fluffy steamed buns with sweet barbecue pork.", new Color(0.98f, 0.96f, 0.9f));
-            G("springrolls", "Spring rolls", "Food", 7, "Crisp and golden, with sweet chili dip.", new Color(0.88f, 0.65f, 0.3f));
-            G("fortune", "Fortune cookie", "Food", 2, "What will it say?", new Color(0.95f, 0.78f, 0.45f));
-            G("jasmine", "Jasmine tea", "Food", 4, "A little pot of fragrant jasmine tea.", new Color(0.78f, 0.82f, 0.55f));
+            G("dumplings", "Pork & chive dumplings", "Food", 90, "Six pan-fried dumplings with black vinegar.", new Color(0.95f, 0.88f, 0.7f));
+            G("noodles", "Dan dan noodles", "Food", 110, "Springy noodles in a nutty, gently spicy sauce.", new Color(0.9f, 0.6f, 0.35f));
+            G("bao", "Char siu bao", "Food", 60, "Fluffy steamed buns with sweet barbecue pork.", new Color(0.98f, 0.96f, 0.9f));
+            G("springrolls", "Spring rolls", "Food", 70, "Crisp and golden, with sweet chili dip.", new Color(0.88f, 0.65f, 0.3f));
+            G("fortune", "Fortune cookie", "Food", 20, "What will it say?", new Color(0.95f, 0.78f, 0.45f));
+            G("jasmine", "Jasmine tea", "Food", 40, "A little pot of fragrant jasmine tea.", new Color(0.78f, 0.82f, 0.55f));
             // Restaurant & Bar (Beacon Avenue): the dinner menu and the bar's alcohol-free drinks
-            G("chowder", "Clam chowder", "Food", 9, "Creamy, with clams from the strait and a sourdough roll.", new Color(0.95f, 0.9f, 0.78f));
-            G("fishchips", "Fish & chips", "Food", 12, "Crispy battered lingcod with thick-cut chips and lemon.", new Color(0.93f, 0.75f, 0.4f));
-            G("linguine", "Seafood linguine", "Food", 14, "Prawns and mussels tossed in garlic butter and herbs.", new Color(0.96f, 0.86f, 0.62f));
-            G("lavacake", "Chocolate lava cake", "Food", 7, "Warm in the middle, with a scoop of vanilla.", new Color(0.4f, 0.24f, 0.16f));
-            G("lemonade", "Sparkling lemonade", "Food", 4, "Fizzy and tart, with a sprig of mint.", new Color(0.98f, 0.92f, 0.55f));
-            G("spritzer", "Berry spritzer", "Food", 5, "Muddled berries, soda and a twist of lime.", new Color(0.86f, 0.33f, 0.5f));
+            G("chowder", "Clam chowder", "Food", 90, "Creamy, with clams from the strait and a sourdough roll.", new Color(0.95f, 0.9f, 0.78f));
+            G("fishchips", "Fish & chips", "Food", 120, "Crispy battered lingcod with thick-cut chips and lemon.", new Color(0.93f, 0.75f, 0.4f));
+            G("linguine", "Seafood linguine", "Food", 140, "Prawns and mussels tossed in garlic butter and herbs.", new Color(0.96f, 0.86f, 0.62f));
+            G("lavacake", "Chocolate lava cake", "Food", 70, "Warm in the middle, with a scoop of vanilla.", new Color(0.4f, 0.24f, 0.16f));
+            G("lemonade", "Sparkling lemonade", "Food", 40, "Fizzy and tart, with a sprig of mint.", new Color(0.98f, 0.92f, 0.55f));
+            G("spritzer", "Berry spritzer", "Food", 50, "Muddled berries, soda and a twist of lime.", new Color(0.86f, 0.33f, 0.5f));
             // garden
-            G("seeds_sweetpea", "Sweet pea seeds", "Seeds", 8, "Fragrant climbing flowers. Ready in 3 days.", new Color(0.8f, 0.5f, 0.75f));
-            G("seeds_lettuce", "Lettuce seeds", "Seeds", 6, "Crisp butter lettuce. Ready in 3 days.", new Color(0.5f, 0.75f, 0.4f));
-            G("seeds_tomato", "Tomato seeds", "Seeds", 10, "Sun-sweet cherry tomatoes. Ready in 5 days.", new Color(0.85f, 0.3f, 0.25f));
-            G("seeds_dahlia", "Dahlia tubers", "Seeds", 16, "Show-stopping blooms. Ready in 6 days.", new Color(0.9f, 0.45f, 0.35f));
-            G("sweetpea", "Sweet peas", "Harvest", 14, "A fragrant bunch.", new Color(0.85f, 0.55f, 0.8f));
-            G("lettuce", "Butter lettuce", "Harvest", 10, "Fresh from your garden.", new Color(0.55f, 0.8f, 0.45f));
-            G("tomato", "Cherry tomatoes", "Harvest", 16, "A punnet of sweet tomatoes.", new Color(0.88f, 0.3f, 0.25f));
-            G("dahlia", "Dahlias", "Harvest", 28, "Big, bright and cheerful.", new Color(0.92f, 0.45f, 0.4f));
+            G("seeds_sweetpea", "Sweet pea seeds", "Seeds", 80, "Fragrant climbing flowers. Ready in 3 days.", new Color(0.8f, 0.5f, 0.75f));
+            G("seeds_lettuce", "Lettuce seeds", "Seeds", 60, "Crisp butter lettuce. Ready in 3 days.", new Color(0.5f, 0.75f, 0.4f));
+            G("seeds_tomato", "Tomato seeds", "Seeds", 100, "Sun-sweet cherry tomatoes. Ready in 5 days.", new Color(0.85f, 0.3f, 0.25f));
+            G("seeds_dahlia", "Dahlia tubers", "Seeds", 160, "Show-stopping blooms. Ready in 6 days.", new Color(0.9f, 0.45f, 0.35f));
+            G("sweetpea", "Sweet peas", "Harvest", 140, "A fragrant bunch.", new Color(0.85f, 0.55f, 0.8f));
+            G("lettuce", "Butter lettuce", "Harvest", 100, "Fresh from your garden.", new Color(0.55f, 0.8f, 0.45f));
+            G("tomato", "Cherry tomatoes", "Harvest", 160, "A punnet of sweet tomatoes.", new Color(0.88f, 0.3f, 0.25f));
+            G("dahlia", "Dahlias", "Harvest", 280, "Big, bright and cheerful.", new Color(0.92f, 0.45f, 0.4f));
             // home gardens: more to plant, and what it gives (sold like the community garden's crops)
-            G("seeds_carrot", "Carrot seeds", "Seeds", 6, "Sweet little carrots. Ready in 4 nights.", new Color(0.95f, 0.55f, 0.2f));
-            G("seeds_strawberry", "Strawberry runners", "Seeds", 9, "Berries in 4 nights, then more every 2.", new Color(0.9f, 0.25f, 0.3f));
-            G("seeds_sunflower", "Sunflower seeds", "Seeds", 8, "Tall and golden. Ready in 5 nights.", new Color(0.98f, 0.8f, 0.2f));
-            G("bulbs_tulip", "Tulip bulbs", "Seeds", 10, "Spring cups of colour. Ready in 4 nights.", new Color(0.95f, 0.38f, 0.45f));
-            G("bush_rose", "Rose bush cutting", "Seeds", 24, "Roses in 5 nights, then every 2. Keep it trimmed.", new Color(0.86f, 0.3f, 0.42f));
-            G("sapling_apple", "Apple sapling", "Seeds", 40, "A fruit tree for a tree spot. Apples from night 7, then every 3.", new Color(0.86f, 0.25f, 0.22f));
-            G("sapling_pear", "Pear sapling", "Seeds", 40, "A fruit tree for a tree spot. Pears from night 8, then every 3.", new Color(0.78f, 0.82f, 0.35f));
-            G("garden_carrots", "Home-grown carrots", "Harvest", 12, "Pulled from your own garden.", new Color(0.95f, 0.55f, 0.2f));
-            G("garden_strawberries", "Home-grown strawberries", "Harvest", 14, "Warm from the sun in your garden.", new Color(0.9f, 0.22f, 0.28f));
-            G("sunflower", "Sunflowers", "Harvest", 16, "A big, cheerful armful.", new Color(0.98f, 0.8f, 0.2f));
-            G("tulips", "Tulips", "Harvest", 18, "A bunch of bright tulips.", new Color(0.95f, 0.38f, 0.45f));
-            G("roses", "Garden roses", "Harvest", 24, "Fragrant roses from your own bush.", new Color(0.88f, 0.3f, 0.42f));
-            G("garden_apples", "Home-grown apples", "Harvest", 14, "Crisp apples from your own tree.", new Color(0.86f, 0.25f, 0.22f));
-            G("pears", "Pears", "Harvest", 14, "Sweet, juicy pears from your own tree.", new Color(0.8f, 0.84f, 0.35f));
-            G("bouquet", "Bouquet", "Flowers", 30, "Arranged at Seaside Florist.", new Color(0.9f, 0.6f, 0.7f));
-            // fish (sold at the fish market)
+            G("seeds_carrot", "Carrot seeds", "Seeds", 60, "Sweet little carrots. Ready in 4 nights.", new Color(0.95f, 0.55f, 0.2f));
+            G("seeds_strawberry", "Strawberry runners", "Seeds", 90, "Berries in 4 nights, then more every 2.", new Color(0.9f, 0.25f, 0.3f));
+            G("seeds_sunflower", "Sunflower seeds", "Seeds", 80, "Tall and golden. Ready in 5 nights.", new Color(0.98f, 0.8f, 0.2f));
+            G("bulbs_tulip", "Tulip bulbs", "Seeds", 100, "Spring cups of colour. Ready in 4 nights.", new Color(0.95f, 0.38f, 0.45f));
+            G("bush_rose", "Rose bush cutting", "Seeds", 240, "Roses in 5 nights, then every 2. Keep it trimmed.", new Color(0.86f, 0.3f, 0.42f));
+            G("sapling_apple", "Apple sapling", "Seeds", 400, "A fruit tree for a tree spot. Apples from night 7, then every 3.", new Color(0.86f, 0.25f, 0.22f));
+            G("sapling_pear", "Pear sapling", "Seeds", 400, "A fruit tree for a tree spot. Pears from night 8, then every 3.", new Color(0.78f, 0.82f, 0.35f));
+            G("garden_carrots", "Home-grown carrots", "Harvest", 120, "Pulled from your own garden.", new Color(0.95f, 0.55f, 0.2f));
+            G("garden_strawberries", "Home-grown strawberries", "Harvest", 140, "Warm from the sun in your garden.", new Color(0.9f, 0.22f, 0.28f));
+            G("sunflower", "Sunflowers", "Harvest", 160, "A big, cheerful armful.", new Color(0.98f, 0.8f, 0.2f));
+            G("tulips", "Tulips", "Harvest", 180, "A bunch of bright tulips.", new Color(0.95f, 0.38f, 0.45f));
+            G("roses", "Garden roses", "Harvest", 240, "Fragrant roses from your own bush.", new Color(0.88f, 0.3f, 0.42f));
+            G("garden_apples", "Home-grown apples", "Harvest", 140, "Crisp apples from your own tree.", new Color(0.86f, 0.25f, 0.22f));
+            G("pears", "Pears", "Harvest", 140, "Sweet, juicy pears from your own tree.", new Color(0.8f, 0.84f, 0.35f));
+            G("bouquet", "Bouquet", "Flowers", 300, "Arranged at Seaside Florist.", new Color(0.9f, 0.6f, 0.7f));
+            // fish (sold at the fish market).  Economy Consistency: these kept their values when the other prices went up
+            // ten times: a catch takes about 18 s, so a five-minute session already pays about SidEconomy.CoinsPerMinute.
             G("fish_herring", "Pacific herring", "Fish", 0, "Small and silver.", new Color(0.7f, 0.75f, 0.8f), 12);
             G("fish_rockfish", "Copper rockfish", "Fish", 0, "Spiny, coppery, delicious.", new Color(0.8f, 0.5f, 0.35f), 26);
             G("fish_sole", "Rock sole", "Fish", 0, "Flat and well camouflaged.", new Color(0.6f, 0.55f, 0.45f), 22);
@@ -670,7 +675,7 @@ namespace SidneyHarbor.Game
             G("butterfly", "Harbour butterfly", "Nature", 0, "A flutter of colour from the park.", new Color(.3f, .7f, .9f), 0);
             G("crab", "Dungeness crab", "Fish", 0, "Check its size before you keep it!", new Color(0.75f, 0.45f, 0.3f), 40);
             // quests
-            G("quilt", "Finished quilt", "Quilts", 0, "Made with love at your sewing table.", new Color(0.85f, 0.6f, 0.55f), 120);
+            G("quilt", "Finished quilt", "Quilts", 0, "Made with love at your sewing table.", new Color(0.85f, 0.6f, 0.55f), 1200);
             G("letter", "Letter", "Post", 0, "A sealed letter.", new Color(0.95f, 0.93f, 0.85f));
             G("thimble", "Silver thimble", "Treasure", 0, "A silver thimble.", new Color(0.8f, 0.8f, 0.82f));
             // the department store's items (furniture you can place; sold only by the store, at the Harbour Office's prices)

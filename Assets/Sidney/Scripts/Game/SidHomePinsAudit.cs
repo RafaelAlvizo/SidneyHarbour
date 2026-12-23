@@ -102,7 +102,7 @@ namespace SidneyHarbor.Game
             else Info("the adventure came with a home: " + Housing.Mine.type.id);
             yield return new WaitForSecondsRealtime(1);
             if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; }
-            SidSave.State.coins = Mathf.Max(SidSave.State.coins, 500);
+            SidSave.State.coins = Mathf.Max(SidSave.State.coins, 100000);   // (enough for any house on the home lot)
             SidSave.Settings.reduceMotion = true;
             yield return Until(() => Housing.Mine != null && !Housing.Building, 60);
             // a different house on the home lot, as the phone's My House does (the starter lot takes the one-lot types)

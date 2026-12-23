@@ -29,7 +29,7 @@ namespace SidneyHarbor.Game
         public static SidBankAccount I;
         /// <summary>How many purchases the save (and the ATM) keeps.</summary>
         public const int ExpenseLimit = 8;
-        public const int RunLength = 5, DailyCoins = 10, RunCoins = 50;
+        public const int RunLength = 5, DailyCoins = SidEconomy.BankDaily, RunCoins = SidEconomy.BankRunDay;
         /// <summary>The most one transfer can carry (the database rules say the same).</summary>
         public const int MaxTransfer = 100000;
 
