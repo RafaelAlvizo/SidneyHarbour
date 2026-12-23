@@ -84,7 +84,8 @@ namespace SidneyHarbor.Game
             v.pill = SidUI.New("Back", root).Fill();
             v.pillLip = Box(v.pill, "Pill lip", Navy, 20); v.pillLip.rectTransform.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 56));
             var pf = Box(v.pill, "Pill face", Color.white, 20); pf.raycastTarget = true;
-            v.pillFace = pf.rectTransform; v.pillFace.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 56));
+            // (placed by its bottom edge, as Apply moves it: from its middle it would hang half its height below its edge)
+            v.pillFace = pf.rectTransform; v.pillFace.pivot = new Vector2(0.5f, 0); v.pillFace.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 56));
             v.pillText = SidUI.Label(pf.transform, BackWords, 24, SidDesign.PrimaryMedium, Navy, TextAnchor.MiddleLeft);
             v.pillText.horizontalOverflow = HorizontalWrapMode.Overflow;
             v.pillText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(12, 0), Vector2.zero);

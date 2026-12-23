@@ -418,6 +418,45 @@ namespace SidneyHarbor.Game
             yield return Wait(1f);
             Check(SidPhoneScreen.HudShowing && SidPhoneScreen.ButtonShowing, "the HUD is back at the end");
             yield return Shot("50-hud-end", true);
+            if (SidPov.Click && !Application.isBatchMode) yield return TownViewButton(g);
+        }
+
+        /// <summary>Town View's tile and its "Back to Me ESC" pill, with real pointer events: the white face rests on its edge, rises
+        /// under the pointer, sinks when pressed, and a click goes back.</summary>
+        IEnumerator TownViewButton(SidGame g)
+        {
+            var view = SidHUD.I.viewButton; var go = view.gameObject;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            var pointer = new UnityEngine.EventSystems.PointerEventData(events) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left };
+            void Send<T>(UnityEngine.EventSystems.ExecuteEvents.EventFunction<T> what) where T : UnityEngine.EventSystems.IEventSystemHandler
+                => UnityEngine.EventSystems.ExecuteEvents.Execute(go, pointer, what);
+            Send(UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler); yield return Wait(0.8f);
+            yield return ScreenShot("51-town-view-tile-hover");
+            Send(UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+            yield return Until(() => SidTownOverview.Active, 6); yield return Wait(3f);
+            Check(SidTownOverview.Active && g.Mode == SidGame.GameMode.Overview, "the Town View tile opens Town view");
+            Send(UnityEngine.EventSystems.ExecuteEvents.pointerExitHandler); yield return Wait(0.8f);
+            var face = (RectTransform)go.transform.Find("Back/Pill face"); var lip = (RectTransform)go.transform.Find("Back/Pill lip");
+            // how far the face stands over its edge, and the edge over the screen's bottom, in the design's pixels
+            var a = new Vector3[4]; var b = new Vector3[4];
+            float scale = face.lossyScale.y;
+            float Rise() { face.GetWorldCorners(a); lip.GetWorldCorners(b); return (a[0].y - b[0].y) / scale; }
+            float rest = Rise();
+            Check(Mathf.Abs(rest) < 0.6f && Mathf.Abs(a[1].y - b[1].y) / scale < 0.6f && Mathf.Abs(b[0].y / scale - 40) < 1, "\"Back to Me\" rests on its edge, 40 px from the bottom (" + F(rest) + ", " + F(b[0].y / scale) + ")");
+            yield return ScreenShot("52-back-to-me");
+            Send(UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler); yield return Wait(0.8f);
+            Check(Mathf.Abs(Rise() - 4) < 0.6f, "it rises 4 px under the pointer (" + F(Rise()) + ")");
+            yield return ScreenShot("53-back-to-me-hover");
+            Send(UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); yield return Wait(0.8f);
+            Check(Mathf.Abs(Rise() - 2) < 0.6f, "and sinks to 2 when pressed (" + F(Rise()) + ")");
+            yield return ScreenShot("54-back-to-me-pressed");
+            Send(UnityEngine.EventSystems.ExecuteEvents.pointerUpHandler); Send(UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+            yield return Until(() => !SidTownOverview.Active && g.Mode == SidGame.GameMode.Play, 8);
+            Check(!SidTownOverview.Active && g.Mode == SidGame.GameMode.Play, "a click on it goes back to you");
+            yield return Wait(1f);
+            view.onClick.Invoke(); yield return Until(() => SidTownOverview.Active, 6); yield return Wait(2f);
+            SidWindows.Escape(); yield return Until(() => !SidTownOverview.Active && g.Mode == SidGame.GameMode.Play, 8);
+            Check(!SidTownOverview.Active && g.Mode == SidGame.GameMode.Play, "and so does Esc");
         }
 
         /// <summary>A place in the design's pixels, to one pixel of the window (the panel snaps to those: 3 of the design's in a 640 px window).</summary>
