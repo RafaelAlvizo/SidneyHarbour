@@ -182,26 +182,27 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ pause
-        /// <summary>Esc in town: the pause menu (SidPauseScreen, the approved Figma design): Resume, Unstuck me (with its "Go back to your
-        /// house?" dialog), Settings and Exit Game (with its "Leave Sidney Harbour?" dialog: Back to Title or close the game).  In the
-        /// tutorial it also offers Skip this step and Leave the tutorial.  The town behind it is blurred (SidPauseBlur).</summary>
+        /// <summary>Esc in town: the pause menu (SidPauseScreen, Day's design): Back to Game, Unstuck Me (with its "Go back to your
+        /// house?" dialog), Settings and Exit Game (with its "Leave Sidney Harbour" dialog: Back to Title or close the game).  In the
+        /// tutorial it also offers Restart tour and Leave the tutorial.  The game and its HUD are blurred behind it (SidPauseBlur).</summary>
         public static void ShowPause()
         {
             Ensure();
             if (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play || I.pause) return;
+            bool tutorial = SidTutorial.Active;
+            // the HUD stays for the picture behind the menu, then steps aside (the tutorial has its own card over the town: no HUD to show)
+            if (tutorial || SidSlideTour.Busy) SidPauseBlur.Begin();
+            else SidPauseBlur.BeginWithHud(I, () => { if (SidHUD.I && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Paused) SidHUD.I.SetVisible(false); });
             SidGame.I.SetMode(SidGame.GameMode.Paused);
             // Online this is a local input/menu state: physics, avatars and the host's simulation must keep running.
             Time.timeScale = SidOnline.InSession ? 1 : 0;
-            bool tutorial = SidTutorial.Active;
             bool house = SidHousing.I && SidHousing.I.Active != null, cottage = !house && SidWorld.I && SidWorld.I.HasCottage;
-            const string stuck = " Use this if you're stuck. Your progress isn't affected.";
             var content = new SidPauseScreen.Content
             {
                 tutorial = tutorial,
-                subtitle = () => tutorial ? "Summer’s tour" : SidSave.State.DayName + " · " + SidSave.State.Clock,
-                unstuckWhere = tutorial ? "Start of this step" : house ? "Back to my house" : cottage ? "Back to my cottage" : "Back to Bevan Avenue",
+                unstuckWhere = tutorial ? "Start of this step" : house || cottage ? "Back to Home" : "Back to Bevan Avenue",
                 goHomeTitle = tutorial ? "Start this step again?" : house ? "Go back to your house?" : cottage ? "Go back to your cottage?" : "Go back to Bevan Avenue?",
-                goHomeBody = (tutorial ? "You'll go back to where this step began." : house || cottage ? "You'll appear at your front door." : "You'll appear on Bevan Avenue.") + stuck,
+                goHomeBody = tutorial ? "You'll go back to where this step began." : house || cottage ? "You'll appear at your front door." : "You'll appear on Bevan Avenue.",
                 goHomeButton = tutorial ? "Go back" : house || cottage ? "Go home" : "Go there",
             };
             var screen = SidPauseScreen.Create(SidUI.RootRT, content, new SidPauseScreen.Actions
@@ -215,7 +216,6 @@ namespace SidneyHarbor.Game
                 leaveTutorial = () => { HidePause(); SidTutorial.Leave(); },
             });
             I.pause = screen.gameObject;
-            SidPauseBlur.Begin();
         }
         public static void HidePause()
         {
@@ -241,6 +241,7 @@ namespace SidneyHarbor.Game
         {
             Ensure();
             if (I.settings) return;
+            SidPauseBlur.Release();         // (Settings in the very frame the menu opened: don't wait for its picture)
             // the UI Toolkit Settings screen (SidSettingsScreen): over the painted harbour on the title, over a shaded town when paused
             var screen = SidSettingsScreen.Create(SidUI.RootRT, CloseSettings, SidGame.I && SidGame.I.Mode == SidGame.GameMode.Paused);
             I.settings = screen.gameObject;

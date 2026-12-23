@@ -290,18 +290,18 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- the game's own buttons, put away
         // Nothing on screen but Summer's three buttons can be pressed, so nothing else that looks pressable shows: the HUD
-        // (the chores card, Town view, Phone, Exit, the driving controls, the side arrows, the hints and toasts), the house's
+        // (Menu, Quest, Town View, Phone, Exit, the driving controls, the side arrows, the hints and toasts), the house's
         // and the shops' own Exit and action buttons, the Map's and the Phone's Close, and the chore board's Close board
         // and All chores.  What a slide is about stays: the character screen, the coffee bar, the chore notes, the Map
         // and its lists, the Phone's apps, the Town view pins; and so do the game buttons Summer names on that slide
         // (Slide.shows: the side arrows, Decorate, Rooms, Avatar, the driving controls), on that slide only.  The click
         // shield keeps those from being pressed.  All of it comes back when the tutorial closes.
         static readonly HashSet<string> HudKeeps = new HashSet<string> { "Fade", "Player names", "Player name leaders", "Barks", "Your car tag layer" };
-        static readonly HashSet<string> Pressables = new HashSet<string> { "Exit", "Exit house", "Exit location", "Leave", "Town view", "Back to me",
+        static readonly HashSet<string> Pressables = new HashSet<string> { "Exit", "Exit house", "Exit location", "Leave", "Town View", "Back to Me",
             "Cinematic", "Close", "Close board", "All chores", "Today's list", "Get out of the car", "Destinations", "Park", "Phone",
             "Rooms", "Decorate", "Avatar" };
-        const string PhoneToggle = "phone-toggle";
-        static readonly string[] PressableClasses = { "quest", PhoneToggle, "altbtn" };
+        const string PhoneClose = "phone-close";          // ("Close Phone", under the Phone's screen)
+        static readonly string[] PressableClasses = { "hudbtn", "tipcard", "altbtn", PhoneClose };
         readonly HashSet<VisualElement> closeShown = new HashSet<VisualElement>();
         readonly Dictionary<GameObject, (CanvasGroup group, bool added, float alpha, bool rays, bool interactable)> putAway =
             new Dictionary<GameObject, (CanvasGroup, bool, float, bool, bool)>();
@@ -406,7 +406,7 @@ namespace SidneyHarbor.Game
                     root.Query<UnityEngine.UIElements.Button>("close-button").ForEach(e => PutAway(e));
                     // (the Phone's own Close button, on the slide that names it)
                     if (Now != null && Now.close)
-                        root.Query(className: PhoneToggle).ForEach(e => { closeShown.Add(e); e.Query(className: "altbtn").ForEach(b => closeShown.Add(b)); });
+                        root.Query(className: PhoneClose).ForEach(e => closeShown.Add(e));
                 }
             }
             foreach (var kv in putAway)
@@ -450,8 +450,8 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>For the audit: the Phone's own Close button can be seen (the slide that names it).</summary>
-        internal static bool PhoneCloseSeen() => I && I.closeShown.Any(e => e.ClassListContains("altbtn") && e.resolvedStyle.visibility == Visibility.Visible &&
-            e.resolvedStyle.opacity > .5f && e.worldBound.width > 1 && e.Query<TextElement>().ToList().Any(t => t.text == "Close"));
+        internal static bool PhoneCloseSeen() => I && I.closeShown.Any(e => e.resolvedStyle.visibility == Visibility.Visible &&
+            e.resolvedStyle.opacity > .5f && e.worldBound.width > 1 && string.Concat(e.Query<TextElement>().ToList().Select(t => t.text)).Contains("Close"));
 
         /// <summary>For the audit: how many Town view pins can be seen, and how many of those the dialogue box covers.</summary>
         internal static (int seen, int covered, float size) TownPinsSeen()

@@ -267,15 +267,15 @@ namespace SidneyHarbor.Game
             yield return CheckCrosswalks();
             var view = SidHUD.I.viewButton;
             var caption = view.GetComponentInChildren<Text>();
-            Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == "Town view",
-                "Town view uses the driving button style");
+            Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == SidHudView.TownWords,
+                "Town View is the HUD tile");
             view.onClick.Invoke();
-            yield return WaitFor(() => SidTownOverview.Active && caption.text == "Back to me", 4);
-            Check(SidTownOverview.Active && caption.text == "Back to me", "switch to Back to me");
+            yield return WaitFor(() => SidTownOverview.Active && caption.text == SidHudView.BackWords, 4);
+            Check(SidTownOverview.Active && caption.text == SidHudView.BackWords, "switch to Back to me");
             view.onClick.Invoke();
             yield return WaitFor(() => !SidTownOverview.Active, 5);
-            yield return WaitFor(() => caption.text == "Town view", 3);
-            Check(!SidTownOverview.Active && caption.text == "Town view", "return to player");
+            yield return WaitFor(() => caption.text == SidHudView.TownWords, 3);
+            Check(!SidTownOverview.Active && caption.text == SidHudView.TownWords, "return to player");
 
             var car = SidVehicle.Player;
             car.Enter();
@@ -842,9 +842,10 @@ namespace SidneyHarbor.Game
                     N + s.name + ": pointing at something in it (" + (seen.TryGetValue(s.id, out var g0) ? g0.name : "nothing found") + ") lights its marker and says \"" + hud.BubbleText + "\"");
                 if (s.id == SidDeptCatalog.Furniture) yield return Capture("13-hover-furniture", 0.15f);
             }
-            player.Click.TestPointer = null;
+            player.Click.TestPointer = new Vector2(-4000, -4000);          // (off the screen: null would read the real mouse, wherever it rests)
             yield return null; yield return null; yield return new WaitForSecondsRealtime(0.4f);
             Check(marks.All(m => !m.hover) && !hud.BubbleShown, N + "with the pointer away, no marker is lit and the bubble is gone");
+            player.Click.TestPointer = null;
 
             IEnumerator Shut(SidDeptSection s, string how)
             {

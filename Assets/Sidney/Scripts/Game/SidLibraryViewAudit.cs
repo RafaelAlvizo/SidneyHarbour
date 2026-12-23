@@ -159,7 +159,7 @@ namespace SidneyHarbor.Game
             Check(!view.Active && Cam.mode == SidCamera.CamMode.Follow && SidClickMove.Areas == null, "on the street the camera is the Follow camera (no fixed view, no click areas)");
             Check(turns.Length == 2 && turns.All(t => !t.gameObject.activeInHierarchy), "on the street the HUD shows no turn arrows (they are Town view's own)");
             var townView = hudRoot.Find(SidLibraryView.TownViewButton);
-            Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponentInChildren<Text>().text == "Town view", "and so is its \"Town view\" button");
+            Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponentInChildren<Text>().text == SidHudView.TownWords, "and so is its \"Town view\" button");
 
             // ---- in through the street door
             game.Interact(streetDoor);
@@ -361,7 +361,7 @@ namespace SidneyHarbor.Game
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
             Check(turns.All(t => t && !t.gameObject.activeInHierarchy), when + ": the turn arrows are the HUD's again (shown in Town view only)");
             var townView = SidHUD.I.transform.Find(SidLibraryView.TownViewButton);
-            Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponent<Button>().interactable && townView.GetComponentInChildren<Text>().text == "Town view", when + ": the \"Town view\" button is back");
+            Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponent<Button>().interactable && townView.GetComponentInChildren<Text>().text == SidHudView.TownWords, when + ": the \"Town view\" button is back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");
             Check(view.ExitButton && !view.ExitButton.gameObject.activeInHierarchy, when + ": the Exit button is gone");
             // the camera turns again

@@ -92,6 +92,7 @@ namespace SidneyHarbor.Game
             s.bankLastDay = Today;
             SidSave.Save();
             BonusesCollected++;
+            SidTasks.Count(SidTasks.Bank);
             Raise();
             return b.coins;
         }

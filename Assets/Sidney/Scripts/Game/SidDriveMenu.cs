@@ -173,13 +173,6 @@ namespace SidneyHarbor.Game
             return button;
         }
 
-        internal static Button ViewButton(Transform parent, Action action)
-        {
-            var button = Tile(parent, "Town view", null, 0, 0, 184, 60, action);
-            button.name = "Button View";
-            return button;
-        }
-
         static RectTransform roadBar;
         static Button routes, park;
         static Text speedLabel;

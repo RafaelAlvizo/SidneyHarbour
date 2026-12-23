@@ -250,6 +250,7 @@ namespace SidneyHarbor.Game
                 game = e.make();
                 game.Host = this; game.Stage = gameStage; game.Entry = e;
                 game.Build();
+                SidTasks.Count(SidTasks.Arcade, e.id);
             }
             catch (Exception ex) { Debug.LogException(ex); Crashed(); }
             return true;
