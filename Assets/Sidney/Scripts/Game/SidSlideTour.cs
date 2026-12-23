@@ -101,7 +101,7 @@ namespace SidneyHarbor.Game
             new Slide { stop = Stop.Phone, pose = SidSummer.Pose.Present, pop = Pop.Narrow, close = true, speech = new[] {
                 "Press **P** or click **Phone** to open it. **Inventory** holds your items: food, yarn, furniture, and decor.",
                 "**Wallet** shows your coins, **My Profile** your info, and **Friends** and **Add Friends** your neighbours.",
-                "**My House** takes you home and **Call My Car** brings your ride. To exit, click the **Close** button." } },
+                "**My House** takes you home and **Call My Car** brings your ride. To exit, click the **Close Phone** button." } },
             new Slide { stop = Stop.Drive, pose = SidSummer.Pose.Mic, pop = Pop.TopLeft,
                 shows = new[] { "Destinations", "Cinematic", "Park", "Get out of the car" }, speech = new[] {
                 "Ready for a ride? On your **Phone**, choose **Call My Car**. Hop in and open **Destinations** to pick a stop. Your car can drive there on its own.",
