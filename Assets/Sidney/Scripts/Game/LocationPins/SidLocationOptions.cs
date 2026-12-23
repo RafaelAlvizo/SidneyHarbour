@@ -102,7 +102,9 @@ namespace SidneyHarbor.Game
             switch (id)
             {
                 case "cafe": SidCoffeeShopView.I.Pose(aspect, out eye, out rot); break;
-                case "library": SidLibraryView.I.Pose(aspect, out eye, out rot); break;
+                case "library":
+                    if (!SidLibraryView.I) return null;          // (the checks switch the view off)
+                    SidLibraryView.I.Pose(aspect, out eye, out rot); break;
                 case "dealership":
                     var motors = SidSaanichMotorsView.I;
                     motors.Pose(aspect, out eye, out rot); floor = motors.Frame.position.y; break;
@@ -145,9 +147,6 @@ namespace SidneyHarbor.Game
                     ("Inspect the Clue", Clue), ("View Club Board", () => SidMystery.UseBoard())),
                 Books(At(660,522), "Browse New Arrivals", "New Arrivals", 0),
                 Seats(At(958,423,.6f), "Reading Circle", seats.Where(i => i.label == "Armchair"), true),
-                new SidLocationOptions(At(960,616), "Explore Thea Dueck’s Books", "Thea Dueck",
-                    ("Explore the Books", SidLibrary.VisitTheaBooks), ("Meet the Author", SidLibrary.VisitAuthor),
-                    ("Crossword Puzzles", SidLibrary.VisitPuzzles)) { external = true },
                 Books(At(1293,531), "Browse Staff Picks", "Staff Picks", 2),
                 Books(At(1333,253,2), "Browse the Shelf", "Bookshelf", 4, true),
                 Job(At(1539,664), id, "Librarian", "Librarian Job")
@@ -158,7 +157,7 @@ namespace SidneyHarbor.Game
         // additional explicit hit area, with the same menu/link after confirmation.
         internal static bool Available(SidInteractable it) =>
             it.kind == SidKind.Stitchery && it.id == SidStitchery.DesignsPoint ||
-            it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId || it.Available;
+            it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId || SidBookstore.IsBooks(it) || it.Available;
 
         /// <summary>Used through its pin alone (SH-070): the fishing spots, whose "Go Fishing" pin replaced the old
         /// "Click · Fish" card and hover bubble.  (The automated runs' classic keyboard camera has no pins: E there.)</summary>
@@ -279,6 +278,13 @@ namespace SidneyHarbor.Game
                 string title = string.IsNullOrEmpty(it.label) ? it.verb : it.label;
                 string verb = string.IsNullOrEmpty(it.verb) ? "Use" : it.verb;
                 string label = verb + (title == verb ? "" : " " + title);
+                if (SidBookstore.IsBooks(it))
+                {
+                    pins.Add(new SidLocationOptions(it.transform.position + Vector3.up * .55f, "Explore Thea Dueck’s Books", "Thea Dueck",
+                        ("Explore the Books", SidBookstore.VisitTheaBooks), ("Meet the Author", SidBookstore.VisitAuthor),
+                        ("Crossword Puzzles", SidBookstore.VisitPuzzles)) { target = it, external = true });
+                    continue;
+                }
                 bool link = it.kind == SidKind.Stitchery && it.id == SidStitchery.DesignsPoint;
                 if (it.kind == SidKind.Arcade) { label = "Play an Arcade Game"; verb = "Choose a Game"; }
                 if (it.kind == SidKind.DepartmentStore) { label = "Shop " + title; verb = "Browse " + title; }
@@ -304,7 +310,7 @@ namespace SidneyHarbor.Game
                 else if (it.kind == SidKind.Shop && it.id == "books")
                 {
                     pin.label = "Buy Thea Dueck’s Books";
-                    pin.choices = new (string, Action)[] { ("Buy Thea’s Books Online", SidLibrary.BuyTheaBooks),
+                    pin.choices = new (string, Action)[] { ("Buy Thea’s Books Online", SidBookstore.BuyTheaBooks),
                         ("Browse Shop", () => Use(it)), ("View Inventory", () => SidPhone.Open("inventory")) };
                 }
                 else if (it.kind == SidKind.Shop && it.id == "market")
