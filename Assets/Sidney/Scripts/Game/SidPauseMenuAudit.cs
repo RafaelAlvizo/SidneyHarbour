@@ -78,6 +78,10 @@ namespace SidneyHarbor.Game
             Check(ok, what + " sits where the design has it (" + F(r) + " vs " + x + "," + y + " " + w + "x" + h + ")");
         }
         bool Ring(string id) { var b = S?.ButtonOf(id); return b != null && b.ClassListContains("is-focused"); }
+        /// <summary>A real click (press and release through the panel), landing on the button itself.</summary>
+        bool Click(string id) { bool ok = SidPauseScreen.ClickForAudit("pm-" + id); if (!ok) Check(false, "the pointer reaches " + id); return ok; }
+        IEnumerator Settled() { yield return Until(() => S != null && S.AtRest, 5); yield return Frames(2); }
+        static bool HudUp => SidPhoneScreen.HudShowing || SidHUD.I && SidHUD.I.MinimapRect && SidHUD.I.MinimapRect.gameObject.activeInHierarchy;
         static bool Escape() => SidWindows.Escape();        // the game's one Esc route (SidGame.Update calls it); one frame apart
 
         IEnumerator Shot(string name)
@@ -112,55 +116,76 @@ namespace SidneyHarbor.Game
             Check(S.gameObject.name == "Modal Paused" && S.transform.parent == SidUI.RootRT, "it is the \"Modal Paused\" surface");
             Check(Time.timeScale == (SidOnline.InSession ? 1 : 0), "solo the town stands still behind it (online it runs on); timeScale " + Time.timeScale);
             Check(SidPauseBlur.Active && Camera.main && Camera.main.GetComponent<SidPauseBlur>(), "the town behind it is blurred");
-            Check(SidHUD.I == null || !SidHUD.I.MinimapRect || !SidHUD.I.MinimapRect.gameObject.activeInHierarchy, "the HUD steps aside");
+            Check(!SidPauseBlur.Holding && SidPauseBlur.HasStill, "the HUD is in the blurred picture behind the menu");
+            yield return Frames(2);
+            Check(!HudUp, "and the HUD itself has stepped aside");
             Check(!g.CanUseGameplayInput, "gameplay input is blocked");
             yield return Wait(0.5f);
 
-            // ---- Paused: the frame "Paused" (1920 x 1080)
-            Check(S.CurrentView == SidPauseScreen.View.Main && Shown("pm-main") && !Shown("pm-home") && !Shown("pm-leave") && !Shown("pm-dim"), "the Paused card is shown alone");
-            Expect("pm-main-face", "the Paused card", 589, 228, 742, 625);
-            Expect("pm-resume", "Resume", 643, 468, 634, 88);
-            Expect("pm-unstuck", "Unstuck me", 643, 572, 634, 88);
-            Expect("pm-settings", "Settings", 643, 705, 305.5f, 88);
-            Expect("pm-exit", "Exit Game", 971.5f, 705, 305.5f, 88);
-            var bar = R("pm-hints-bar");
-            Check(Mathf.Abs(bar.yMin - 990) <= 1.5f && Mathf.Abs(bar.height - 60) <= 1 && Mathf.Abs(bar.center.x - 960) <= 2 && Mathf.Abs(bar.width - 613) <= 12,
-                "the key hints sit where the design has them (" + F(bar) + " vs ~655,990 613x60, centred)");
-            Check(S.TextOf("pm-title") == "Paused", "the title says Paused");
-            Check(S.TextOf("pm-subtitle") == SidSave.State.DayName + " · " + SidSave.State.Clock, "the subtitle is the day and the time (" + S.TextOf("pm-subtitle") + ")");
-            Info("Unstuck me " + S.TextOf("pm-unstuck-where") + "; dialog \"" + S.TextOf("pm-home-title") + "\"");
+            // ---- Paused Game: the final frame (1920 x 1080)
+            yield return Settled();
+            Check(S.CurrentView == SidPauseScreen.View.Main && Shown("pm-main") && !Shown("pm-home") && !Shown("pm-leave"), "the Paused Game card is shown alone");
+            Expect("pm-main-face", "the Paused Game card", 686, 271, 548, 535);
+            Expect("pm-resume", "Back to Game", 759, 493, 402, 57);
+            Expect("pm-unstuck", "Unstuck Me", 759, 566, 402, 57);
+            Expect("pm-settings", "Settings", 759, 639, 402, 57);
+            Expect("pm-exit", "Exit Game", 759, 712, 402, 57);
+            var pill = R("pm-close");
+            Check(Mathf.Abs(pill.xMax - 1840) <= 1.5f && Mathf.Abs(pill.yMax - 1040) <= 1.5f && Mathf.Abs(pill.width - 141) <= 6, "\"Close ESC\" is in the corner (" + F(pill) + ")");
+            Check(S.TextOf("pm-title") == "Paused Game", "the title says Paused Game");
+            Check(S.TextOf("pm-resume") == "Back to Game" && S.TextOf("pm-unstuck").StartsWith("Unstuck Me - Back to ") && S.TextOf("pm-settings") == "Settings" && S.TextOf("pm-exit") == "Exit Game",
+                "the four buttons say what the design has (" + S.TextOf("pm-unstuck") + ")");
+            Check(S.TextOf("pm-close").Contains("Close") && S.TextOf("pm-close").Contains("ESC"), "the pill says Close ESC");
             Check(!S.Has("skip-step") && !S.Has("leave-tutorial") && !Shown("pm-skip-step") && !Shown("pm-leave-tutorial"), "outside the tutorial there are exactly the four designed buttons");
-            Check(S.Focused == "resume" && Ring("resume") && S.FocusRingShown, "Resume has the focus ring when the menu opens");
-            Check(S.TextOf("pm-hint-esc") == "Resume", "the hints say Esc Resume");
+            Check(S.Focused == "resume" && !S.FocusRingShown && !Ring("resume"), "Back to Game is the button Enter picks; no ring before the keyboard is used");
             yield return Shot("01-paused");
 
             // ---- the keyboard walks the buttons in reading order, round the end
-            S.KeyForAudit(1); Check(S.Focused == "unstuck" && Ring("unstuck") && !Ring("resume"), "Down: Unstuck me");
+            S.KeyForAudit(1); Check(S.Focused == "resume" && Ring("resume"), "the first key shows where the focus is");
+            S.KeyForAudit(1); Check(S.Focused == "unstuck" && Ring("unstuck") && !Ring("resume"), "Down: Unstuck Me");
             S.KeyForAudit(1); Check(S.Focused == "settings" && Ring("settings"), "Down: Settings");
             yield return Shot("02-paused-settings-focus");
             S.KeyForAudit(1); Check(S.Focused == "exit" && Ring("exit"), "Down: Exit Game");
-            S.KeyForAudit(1); Check(S.Focused == "resume" && Ring("resume"), "Down again: round to Resume");
-            S.KeyForAudit(-1); Check(S.Focused == "exit", "Up: back round to Exit Game");
-            S.KeyForAudit(-1); S.KeyForAudit(-1); S.KeyForAudit(-1); Check(S.Focused == "resume", "Up three times: Resume");
+            S.KeyForAudit(1); Check(S.Focused == "close" && Ring("close"), "Down: Close");
+            S.KeyForAudit(1); Check(S.Focused == "resume" && Ring("resume"), "Down again: round to Back to Game");
+            S.KeyForAudit(-1); Check(S.Focused == "close", "Up: back round to Close");
+            for (int i = 0; i < 4; i++) S.KeyForAudit(-1);
+            Check(S.Focused == "resume", "Up four times: Back to Game");
             S.PointerForAudit(); Check(!S.FocusRingShown && !Ring("resume"), "moving the mouse takes the ring away (hover and pressed looks are the mouse's)");
 
-            // ---- Unstuck me: "Go back to your house?"
-            Check(SidPauseScreen.Press("unstuck") && S.CurrentView == SidPauseScreen.View.GoHome, "Unstuck me opens its dialog");
-            yield return Frames(2);
-            Check(Shown("pm-home") && !Shown("pm-main") && Shown("pm-dim") && Shown("pm-hints"), "the dialog replaces the card, the menu is shaded again, the hints stay");
-            Expect("pm-home-face", "the dialog card", 504, 327, 912, 425);
-            Expect("pm-stay", "Stay here", 558, 617, 391.5f, 88);
-            Expect("pm-go-home", "Go home", 971.5f, 617, 391.5f, 88);
-            Check(S.Focused == "go-home" && Ring("go-home"), "Go home has the focus ring");
-            Check(S.TextOf("pm-hint-esc") == "Cancel", "the hints say Esc Cancel");
-            Check(S.TextOf("pm-home-body").EndsWith("Use this if you're stuck. Your progress isn't affected."), "the dialog says what it does (" + S.TextOf("pm-home-body") + ")");
+            // ---- the mouse: every way back to the game
+            foreach (var way in new[] { "resume", "close", "scrim" })
+            {
+                if (S == null) { SidMenu.ShowPause(); yield return Settled(); }
+                Click(way); yield return Frames(3);
+                Check(!SidMenu.PauseOpen && g.Mode == SidGame.GameMode.Play && !SidPauseBlur.Active, "a click on " + (way == "resume" ? "Back to Game" : way == "close" ? "Close ESC" : "the game beside the card") + " goes back to the game");
+                yield return Until(() => HudUp, 3); Check(HudUp, "and the HUD comes back");
+                yield return Wait(0.6f);
+            }
+            SidMenu.ShowPause(); yield return Settled();
+            SidPauseScreen.ClickForAudit("pm-title"); yield return Frames(2);
+            Check(SidMenu.PauseOpen, "a click on the card's paper does nothing");
+
+            // ---- Unstuck Me: "Go back to your house?"
+            // (not with a click here: "Stay here" comes up under the pointer, which would take the focus)
+            SidPauseScreen.Press("unstuck"); Check(S.CurrentView == SidPauseScreen.View.GoHome, "Unstuck Me opens its dialog");
+            yield return Settled();
+            Check(Shown("pm-home") && !Shown("pm-main"), "the dialog replaces the card");
+            Expect("pm-home-face", "the dialog card", 686, 314, 548, 448);
+            Expect("pm-go-home", "Go home", 759, 490, 402, 57);
+            Expect("pm-stay", "Stay here", 759, 563, 402, 57);
+            Check(S.Focused == "go-home", "Go home is the button Enter picks");
+            Check(S.TextOf("pm-close").Contains("Back to menu"), "the pill says Back to menu");
+            Check(S.TextOf("pm-home-body").EndsWith("Use this if you're stuck.") && S.TextOf("pm-home-face").EndsWith("Your progress isn't affected."), "the dialog says what it does (" + S.TextOf("pm-home-body").Replace("\n", " / ") + ")");
             yield return Shot("03-go-home");
-            S.KeyForAudit(1); Check(S.Focused == "stay", "Down: Stay here");
-            S.KeyForAudit(1); Check(S.Focused == "go-home", "Down: round to Go home");
+            S.KeyForAudit(1); S.KeyForAudit(1); Check(S.Focused == "stay" && Ring("stay"), "Down: Stay here");
             yield return Frames(2);
-            Check(Escape() && S.CurrentView == SidPauseScreen.View.Main && SidMenu.PauseOpen && S.Focused == "unstuck" && Ring("unstuck"), "Esc cancels the dialog only, back to Unstuck me");
-            SidPauseScreen.Press("unstuck"); SidPauseScreen.Press("stay");
-            Check(S.CurrentView == SidPauseScreen.View.Main && S.Focused == "unstuck" && SidMenu.PauseOpen, "Stay here cancels too");
+            Check(Escape() && S.CurrentView == SidPauseScreen.View.Main && SidMenu.PauseOpen && S.Focused == "unstuck" && Ring("unstuck"), "Esc cancels the dialog only, back to Unstuck Me");
+            foreach (var way in new[] { "stay", "close", "scrim" })
+            {
+                yield return Settled(); Click("unstuck"); yield return Settled(); Click(way);
+                Check(S.CurrentView == SidPauseScreen.View.Main && S.Focused == "unstuck" && SidMenu.PauseOpen, "a click on " + (way == "stay" ? "Stay here" : way == "close" ? "Back to menu ESC" : "the game beside it") + " cancels too");
+            }
 
             // Go home really takes you home
             var target = (SidGame.HomeSpawn != null ? SidGame.HomeSpawn() : null) ?? g.TownStart(0.1f);
@@ -170,15 +195,15 @@ namespace SidneyHarbor.Game
             SidPlayer.I.Teleport(away, 0); yield return Wait(0.5f);
             float before = Vector3.Distance(SidPlayer.I.transform.position, target.pos);
             SidMenu.ShowPause(); yield return Frames(2);
-            SidPauseScreen.Press("unstuck"); SidPauseScreen.Press("go-home"); yield return Wait(0.6f);
+            yield return Settled(); Click("unstuck"); yield return Settled(); Click("go-home"); yield return Wait(0.6f);
             float after = Vector3.Distance(SidPlayer.I.transform.position, target.pos);
             Check(!SidMenu.PauseOpen && g.Mode == SidGame.GameMode.Play && Time.timeScale == 1 && !SidPauseBlur.Active, "Go home closes the menu and the game goes on");
             Check(before > 10 && after < 3, "Go home puts you at your front door (" + F(before) + " m away before, " + F(after) + " m after)");
             yield return Wait(1f);
 
             // ---- Settings, and back
-            SidMenu.ShowPause(); yield return Frames(2);
-            Check(SidPauseScreen.Press("settings"), "Settings is on the menu");
+            SidMenu.ShowPause(); yield return Settled();
+            Check(Click("settings"), "Settings is on the menu");
             yield return Until(() => SidSettingsScreen.Current != null, 5);
             Check(SidSettingsScreen.Current != null && !SidPauseScreen.Current && SidMenu.PauseOpen && g.Mode == SidGame.GameMode.Paused, "Settings opens the Settings screen over the paused town");
             Check(SidPauseBlur.Active, "the town stays blurred under Settings");
@@ -186,33 +211,32 @@ namespace SidneyHarbor.Game
             yield return Frames(2);
             Check(Escape() && SidSettingsScreen.Current == null, "Esc closes Settings");
             yield return Until(() => S != null && S.Ready, 5);
-            Check(S != null && S.CurrentView == SidPauseScreen.View.Main && S.Focused == "settings" && Ring("settings") && Time.timeScale == (SidOnline.InSession ? 1 : 0),
-                "back on the Paused card with Settings focused, still paused");
+            Check(S != null && S.CurrentView == SidPauseScreen.View.Main && S.Focused == "settings" && Time.timeScale == (SidOnline.InSession ? 1 : 0),
+                "back on the Paused Game card with Settings focused, still paused");
+            yield return Settled();
             yield return Shot("05-back-from-settings");
 
-            // ---- Exit Game: "Leave Sidney Harbour?"
-            Check(SidPauseScreen.Press("exit") && S.CurrentView == SidPauseScreen.View.Leave, "Exit Game opens its dialog");
-            yield return Frames(2);
-            Expect("pm-leave-face", "the dialog card", 504, 307, 912, 466);
-            Expect("pm-back-to-title", "Back to Title", 558, 636, 391.5f, 88);
-            Expect("pm-exit-game", "Exit Game", 971.5f, 636, 391.5f, 88);
-            Expect("pm-close", "the cross", 1302, 370, 69, 77);
-            {   // design review: the cross sits beside the title, on its line, and does not touch it
-                var t = S.Element("pm-leave-title") as TextElement; var tr = R("pm-leave-title"); var cr = R("pm-close");
-                var size = t == null ? Vector2.zero : t.MeasureTextSize(t.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
-                float textRight = tr.center.x + size.x / 2, textMid = tr.yMin + size.y / 2, crossMid = cr.yMin + (cr.height - 10) / 2;
-                Check(size.x > 0 && textRight < cr.xMin - 8 && tr.xMin + tr.width / 2 - size.x / 2 > 504 + 51, "the title clears the cross (text " + F(new Rect(tr.center.x - size.x / 2, tr.yMin, size.x, size.y)) + ", cross from x " + cr.xMin + ")");
-                Check(Mathf.Abs(textMid - crossMid) <= 12, "the cross is on the title's line (title middle y " + textMid.ToString("0") + ", cross middle y " + crossMid.ToString("0") + ")");
-            }
-            Check(S.TextOf("pm-leave-title") == "Leave Sidney Harbour?" && S.TextOf("pm-leave-body") == "Back to Title returns to the main menu. Exit Game closes the game. Anything since your last save will be lost.", "the copy is the design's");
-            Check(S.Focused == "back-to-title" && Ring("back-to-title"), "Back to Title has the focus ring (the safe choice)");
+            // ---- Exit Game: "Leave Sidney Harbour"
+            Click("exit"); Check(S.CurrentView == SidPauseScreen.View.Leave, "Exit Game opens its dialog");
+            yield return Settled();
+            Expect("pm-leave-face", "the dialog card", 686, 314, 548, 448);
+            Expect("pm-back-to-title", "Back to Title", 759, 490, 402, 57);
+            Expect("pm-exit-game", "Exit Game", 759, 563, 402, 57);
+            pill = R("pm-close");
+            Check(Mathf.Abs(pill.xMax - 1840) <= 1.5f && Mathf.Abs(pill.yMax - 1040) <= 1.5f && Mathf.Abs(pill.width - 234) <= 8, "\"Back to menu ESC\" is in the corner (" + F(pill) + ")");
+            Check(S.TextOf("pm-leave-title") == "Leave Sidney Harbour" && S.TextOf("pm-leave-body") == "Back to Title returns to the main menu.\nExit game closes the game"
+                && S.TextOf("pm-leave-face").EndsWith("Anything since your last save\nwill be lost."), "the copy is the design's");
+            Check(S.Focused == "back-to-title", "Back to Title is the button Enter picks (the safe choice)");
             yield return Shot("06-leave");
-            S.KeyForAudit(1); Check(S.Focused == "exit-game", "Down: Exit Game");
-            S.KeyForAudit(1); Check(S.Focused == "close", "Down: the cross");
-            yield return Shot("07-leave-close-focus");
+            S.KeyForAudit(1); S.KeyForAudit(1); Check(S.Focused == "exit-game" && Ring("exit-game"), "Down: Exit Game");
+            S.KeyForAudit(1); Check(S.Focused == "close", "Down: Back to menu");
             S.KeyForAudit(1); Check(S.Focused == "back-to-title", "Down: round to Back to Title");
-            SidPauseScreen.Press("close"); Check(S.CurrentView == SidPauseScreen.View.Main && S.Focused == "exit" && Ring("exit"), "the cross goes back to the card, Exit Game focused");
-            SidPauseScreen.Press("exit"); yield return Frames(2);
+            S.PointerForAudit();
+            foreach (var way in new[] { "close", "scrim" })
+            {
+                Click(way); Check(S.CurrentView == SidPauseScreen.View.Main && S.Focused == "exit" && SidMenu.PauseOpen, "a click on " + (way == "close" ? "Back to menu ESC" : "the game beside it") + " goes back to the card");
+                yield return Settled(); Click("exit"); yield return Settled();
+            }
             Check(Escape() && S.CurrentView == SidPauseScreen.View.Main && S.Focused == "exit", "Esc does the same");
             yield return Frames(2);
             Check(Escape() && !SidMenu.PauseOpen && g.Mode == SidGame.GameMode.Play && Time.timeScale == 1, "Esc on the card resumes");
@@ -225,8 +249,9 @@ namespace SidneyHarbor.Game
             var savedBefore = File.Exists(savePath) ? File.GetLastWriteTimeUtc(savePath) : DateTime.MinValue;
             yield return Wait(1.1f);
             SidMenu.ShowPause(); yield return Frames(2);
-            SidPauseScreen.Press("exit"); S.KeyForAudit(1); S.KeyForAudit(0);        // Down to Exit Game, Enter
-            Check(quits == 1, "Exit Game closes the game");
+            SidPauseScreen.Press("exit"); S.KeyForAudit(1); S.KeyForAudit(1); S.KeyForAudit(0);        // the ring, Down to Exit Game, Enter
+            Check(quits == 1, "Exit Game closes the game (keyboard)");
+            yield return Settled(); Click("exit-game"); Check(quits == 2, "Exit Game closes the game (mouse)");
             var saves = Directory.Exists(SidSave.Dir) ? Directory.GetFiles(SidSave.Dir, "sidney_save.json", SearchOption.AllDirectories) : new string[0];
             Check(saves.Any(p => File.GetLastWriteTimeUtc(p) > savedBefore), "and saves first (" + saves.Length + " save file(s))");
             SidMenu.QuitOverride = null;
@@ -235,28 +260,29 @@ namespace SidneyHarbor.Game
             // ---- the tutorial's version of the card (two more buttons, the card grows)
             SidMenu.ShowPause(); yield return Frames(2);
             S.TutorialForAudit(true); yield return Frames(3);
-            Check(S.Has("skip-step") && S.Has("leave-tutorial") && Shown("pm-skip-step") && Shown("pm-leave-tutorial"), "in the tutorial the card adds Skip this step and Leave the tutorial");
-            var card = R("pm-main-face"); var hints = R("pm-hints-bar");
-            Check(Mathf.Abs(card.height - (625 + 2 * 104)) <= 4f && card.yMax < hints.yMin - 10 && card.yMin > 10, "and grows to fit them, clear of the key hints (" + F(card) + ")");
-            S.KeyForAudit(1); S.KeyForAudit(1); Check(S.Focused == "skip-step", "the keys walk through them in order");
+            Check(S.Has("skip-step") && S.Has("leave-tutorial") && Shown("pm-skip-step") && Shown("pm-leave-tutorial"), "in the tutorial the card adds Restart tour and Leave the tutorial");
+            yield return Settled();
+            var card = R("pm-main-face"); var hints = R("pm-close");
+            Check(Mathf.Abs(card.height - (535 + 2 * 73)) <= 4f && card.yMax < hints.yMin - 10 && card.yMin > 10, "and grows to fit them, clear of the corner pill (" + F(card) + ")");
+            S.KeyForAudit(1); S.KeyForAudit(1); S.KeyForAudit(1); Check(S.Focused == "skip-step", "the keys walk through them in order");
             yield return Shot("08-paused-tutorial");
             S.TutorialForAudit(false);
             SidMenu.HidePause(); yield return Frames(3);
 
-            // ---- other window shapes: the card and the hints stay whole and apart
+            // ---- other window shapes: the card and the pill stay whole and apart
             foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(1024, 768), new Vector2Int(1366, 768) })
             {
                 Screen.SetResolution(size.x, size.y, false); yield return Wait(0.8f);
-                SidMenu.ShowPause(); yield return Frames(3); yield return Wait(0.3f);
-                var root = S.Element("pm-root").worldBound; card = R("pm-main-face"); hints = R("pm-hints-bar");
-                Check(root.Contains(card.min) && root.Contains(card.max) && card.yMax < hints.yMin && root.Contains(hints.max), size.x + "x" + size.y + ": the card and the hints fit, apart (" + F(card) + " in " + F(root) + ")");
+                SidMenu.ShowPause(); yield return Settled();
+                var root = S.Element("pm-root").worldBound; card = R("pm-main-face"); hints = R("pm-close");
+                Check(root.Contains(card.min) && root.Contains(card.max) && card.yMax < hints.yMin && root.Contains(hints.max), size.x + "x" + size.y + ": the card and the corner pill fit, apart (" + F(card) + " in " + F(root) + ")");
                 yield return Shot("09-paused-" + size.x + "x" + size.y);
                 SidMenu.HidePause(); yield return Frames(2);
             }
 
             // ---- Back to Title
             SidMenu.ShowPause(); yield return Frames(2);
-            SidPauseScreen.Press("exit"); SidPauseScreen.Press("back-to-title"); yield return Wait(1f);
+            yield return Settled(); Click("exit"); yield return Settled(); Click("back-to-title"); yield return Wait(1f);
             Check(g.Mode == SidGame.GameMode.Menu && !g.Started && !SidMenu.PauseOpen && Time.timeScale == 1 && !SidPauseBlur.Active, "Back to Title returns to the title screen, nothing left frozen or blurred");
             yield return Shot("10-title");
         }

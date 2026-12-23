@@ -295,7 +295,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(0.6f);
             Check(Pl.Click.Active, "overview: a walk is under way before it opens");
             var viewButton = Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == "Button View" && b.gameObject.activeInHierarchy);
-            Check(viewButton && viewButton.GetComponentInChildren<UnityEngine.UI.Text>().text == "Town view", "the HUD's View button reads \"Town view\"");
+            Check(viewButton && viewButton.GetComponentInChildren<UnityEngine.UI.Text>().text == SidHudView.TownWords, "the HUD's View button reads \"Town view\"");
             if (viewButton) viewButton.onClick.Invoke(); else SidPov.SetView(SidPov.ViewMode.TownOverview, false);
             var at = Pl.transform.position; var cam0 = Cam.transform.position;
             yield return null;
@@ -305,7 +305,7 @@ namespace SidneyHarbor.Game
             float maxStep = 0; var last = Cam.transform.position;
             for (float t = 0; t < 2.5f; t += Time.unscaledDeltaTime) { yield return null; maxStep = Mathf.Max(maxStep, Vector3.Distance(Cam.transform.position, last)); last = Cam.transform.position; }
             Check(maxStep < 8f, "the camera rises smoothly from where it was (largest step " + F(maxStep) + " m in a frame)");
-            Check(viewButton && viewButton.GetComponentInChildren<UnityEngine.UI.Text>().text == "Back to me", "the View button now reads \"Back to me\"");
+            Check(viewButton && viewButton.GetComponentInChildren<UnityEngine.UI.Text>().text == SidHudView.BackWords, "the View button now reads \"Back to me\"");
             Check(Vector3.Distance(Pl.transform.position, at) < 0.15f, "the character stopped on the spot (" + F(Vector3.Distance(Pl.transform.position, at)) + " m)");
             at = Pl.transform.position;
             yield return Shot("overview-opened", 0.1f);
@@ -383,7 +383,7 @@ namespace SidneyHarbor.Game
             var vp = Cam.cam.WorldToViewportPoint(Pl.transform.position + Vector3.up * 0.8f);
             Check(SidGame.I.Mode == SidGame.GameMode.Play && Cam.mode == SidCamera.CamMode.Follow && back < 12f && vp.z > 0 && vp.x > 0.25f && vp.x < 0.75f && vp.y > 0.15f && vp.y < 0.85f,
                 "back in Follow the camera is on the character again (" + F(back) + " m away)");
-            Check(viewButton && viewButton.GetComponentInChildren<UnityEngine.UI.Text>().text == "Town view", "and the View button reads \"Town view\" again");
+            Check(viewButton && viewButton.GetComponentInChildren<UnityEngine.UI.Text>().text == SidHudView.TownWords, "and the View button reads \"Town view\" again");
             Check(Vector3.Distance(Pl.transform.position, at) < 0.01f, "the character is exactly where it was left");
             yield return Shot("overview-back-to-follow", 0.6f);
             // the controls are back

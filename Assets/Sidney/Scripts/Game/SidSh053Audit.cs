@@ -175,7 +175,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(1);
                 Check(SidAudio.I.MusicPlaying, "the soundtrack plays on out of the door");
                 yield return new WaitForSecondsRealtime(0.6f);
-                Check(SidPhoneScreen.ChoresCanOpen == (SidChores.TodayCount > SidChores.DoneCount) && !SidPhoneScreen.ChoresOpen, "out of the house the quest card is still a button while chores are left, and no list hangs under it");
+                Check(SidPhoneScreen.HudShowing && !SidPhoneScreen.QuestAway && SidPhoneScreen.TakesPointer("Quest") && !SidPhoneScreen.QuestsOpen, "out of the house the Quest button is there, and its window is shut");
                 Check(!SidLocationView.CanTurn && new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.All(n => !SidHUD.I.transform.Find(n).gameObject.activeInHierarchy)
                     && SidHUD.I.viewButton.gameObject.activeInHierarchy, "out of the house: the arrows are gone again and Town view is back");
             }
@@ -217,7 +217,8 @@ namespace SidneyHarbor.Game
                     var b = (RectTransform)button.transform; var v = (RectTransform)hud.viewButton.transform;
                     var corners = new Vector3[4]; b.GetWorldCorners(corners); var bc = (corners[0] + corners[2]) / 2; float bottom = corners[0].y;
                     v.GetWorldCorners(corners); var vc = (corners[0] + corners[2]) / 2;
-                    Check(hud.viewButton.gameObject.activeInHierarchy && Mathf.Abs(bc.y - vc.y) < 2f && Mathf.Abs(bottom - corners[0].y) < 2f, "\"Go to Shore\" stands on the line of the Town view button (its middle at " + bc.y.ToString("F0") + ", Town view's at " + vc.y.ToString("F0") + ")");
+                    // (SH-073: Town View is an 82 px tile now, so the shorter button is centred on it)
+                    Check(hud.viewButton.gameObject.activeInHierarchy && Mathf.Abs(bc.y - vc.y) < 2f && bottom >= corners[0].y - 2f, "\"Go to Shore\" stands on the line of the Town view button (its middle at " + bc.y.ToString("F0") + ", Town view's at " + vc.y.ToString("F0") + ")");
                     Check(Mathf.Abs(bc.x - Screen.width / 2f) < 2f && bc.x < vc.x, "and in the middle of the bottom of the screen (x " + bc.x.ToString("F0") + " of " + Screen.width + ")");
                     var pillRect = hud.transform.Find("Prompt") as RectTransform;
                     Check(pillRect && pillRect.anchoredPosition.y >= b.anchoredPosition.y + b.sizeDelta.y, "clear of the place the prompt pill takes");
@@ -319,11 +320,11 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(2.5f);
             var card = SidPhoneScreen.Element("Quest");
             Check(!SidHUD.InLocal && hud.viewButton.gameObject.activeInHierarchy && map && map.gameObject.activeInHierarchy && !SidPhoneScreen.QuestAway,
-                "on the street: Town view, the street map and the quest card are on the screen");
+                "on the street: Town view, the street map and the Quest button are on the screen");
             // (the till's own guidance is a goal: put one in hand and the card must stay in the shop)
-            bool choresLeft = SidChores.TodayCount > SidChores.DoneCount;
-            Check(SidPhoneScreen.ChoresCanOpen == choresLeft && SidPhoneScreen.Press("quest") && SidPhoneScreen.ChoresOpen == choresLeft, "on the street the quest card opens the chores list too, while chores are left");
-            if (SidPhoneScreen.ChoresOpen) SidPhoneScreen.Press("quest");
+            Check(SidPhoneScreen.Press("quest") && SidPhoneScreen.QuestsOpen, "on the street the Quest button opens the Quests window too");
+            SidPhone.Close();
+            yield return Until(() => Playing && !SidPhoneScreen.QuestsOpen, 5); yield return new WaitForSecondsRealtime(0.6f);
             Game.Interact(door);
             yield return Until(() => Player.InInterior && Playing, 8);
             yield return new WaitForSecondsRealtime(1.5f);
@@ -345,41 +346,35 @@ namespace SidneyHarbor.Game
                 && card.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Visible, "back in the street they are all on the screen again");
         }
 
-        /// <summary>At home a click on the quest card opens the chores still to do under it: one row each, as wide as the
-        /// card; a chore done takes its row away; a second click shuts it.</summary>
+        /// <summary>At home a click on the Quest button opens the Quests window on its Home Tasks: today's chores, one row each in the
+        /// board's order; a chore done there and then counts and its row says so; Esc shuts it.</summary>
         IEnumerator Chores()
         {
             yield return new WaitForSecondsRealtime(0.8f);
-            int left = SidChores.TodayCount - SidChores.DoneCount;
+            var today = SidChores.Today(); int left = SidChores.TodayCount - SidChores.DoneCount;
             Check(left > 0, "today has chores still to do (" + left + ")");
-            Check(SidPhoneScreen.ChoresCanOpen && !SidPhoneScreen.ChoresOpen, "at home the quest card is a button, and its list is shut");
-            var card = SidPhoneScreen.Element("Quest"); var list = SidPhoneScreen.Element("Chore list");
-            Check(card != null && list != null && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, "nothing hangs under the card yet");
-            if (card == null || list == null) yield break;
-            SidPhoneScreen.Press("quest");
-            yield return Until(() => SidPhoneScreen.ChoresOpen && SidPhoneScreen.Animating == 0, 5);
-            yield return new WaitForSecondsRealtime(0.4f);
-            Check(SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.Flex && list.resolvedStyle.opacity > 0.95f, "a click on the card opens the list");
-            int rows = SidPhoneScreen.ChoreRows;
-            Check(rows == left, "one row for each chore still to do (" + rows + " rows, " + left + " chores)");
-            var titles = list.Query<UnityEngine.UIElements.Label>(className: "chore__title").ToList().Select(l => l.text).ToList();
-            Check(titles.SequenceEqual(SidChores.Today().Where(c => !SidChores.IsDone(c.id)).Select(c => c.title)), "they are today's chores, in the board's order (" + string.Join(", ", titles) + ")");
-            var lb = list.worldBound; var cb = card.worldBound;
-            Check(lb.yMin >= cb.yMax - 1 && lb.yMin - cb.yMax < 40 && Mathf.Abs(lb.xMin - cb.xMin) < 2 && Mathf.Abs(lb.width - cb.width) < 2,
-                "the list hangs just under the card and is as wide as it (card " + cb.xMin.ToString("F0") + ".." + cb.xMax.ToString("F0") + " down to " + cb.yMax.ToString("F0") + "; list " + lb.xMin.ToString("F0") + ".." + lb.xMax.ToString("F0") + " from " + lb.yMin.ToString("F0") + " to " + lb.yMax.ToString("F0") + ")");
-            var rowBoxes = list.Query(className: "chore").ToList().Select(r => r.worldBound).ToList();
-            Check(rowBoxes.Count == rows && rowBoxes.All(r => r.xMin >= lb.xMin && r.xMax <= lb.xMax && r.yMin >= lb.yMin && r.yMax <= lb.yMax && r.height > 30), "every row lies inside the list");
-            float tall = lb.height;
+            Check(SidPhoneScreen.TakesPointer("Quest") && !SidPhoneScreen.QuestsOpen, "at home the Quest button is there, and its window is shut");
+            SidPhoneScreen.TestClick("Quest");
+            yield return Until(() => SidPhoneScreen.QuestsOpen && SidPhoneScreen.Settled, 5);
+            SidPhoneScreen.Press("quests:tab:home");
+            yield return new WaitForSecondsRealtime(0.8f);
+            Check(SidPhoneScreen.QuestsOpen && SidPhoneScreen.QuestList == "home", "a click on it opens the window on Home Tasks");
+            if (!SidPhoneScreen.QuestsOpen) yield break;
+            var list = SidPhoneScreen.Element("Quests list"); var rows = SidPhoneScreen.Element("Quests rows");
+            var titles = UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Label>(rows, className: "qrow__title").ToList().Select(l => l.text).ToList();
+            Check(SidPhoneScreen.QuestRows == today.Count && titles.SequenceEqual(today.Select(c => c.title)), "they are today's chores, in the board's order (" + string.Join(", ", titles) + ")");
+            var lb = list.worldBound;
+            var boxes = rows.Children().Select(r => r.worldBound).ToList();
+            Check(boxes.All(r => r.xMin >= lb.xMin && r.xMax <= lb.xMax && r.yMin >= lb.yMin - 1 && r.yMax <= lb.yMax + 1 && r.height > 60), "every row lies inside the list");
             yield return PanelShot("07-chores-list-at-home");
-            // one chore done: one row fewer, a shorter list
-            var done = SidChores.Today().First(c => !SidChores.IsDone(c.id));
+            var done = today.First(c => !SidChores.IsDone(c.id));
+            string before = SidPhoneScreen.TextOf("Quests bonus count");
             SidChores.MarkDone(done.id);
-            yield return Until(() => SidPhoneScreen.ChoreRows == left - 1, 5);
-            yield return new WaitForSecondsRealtime(0.4f);
-            Check(SidPhoneScreen.ChoreRows == left - 1 && list.worldBound.height < tall - 20, "with " + done.title + " done its row is gone and the list is shorter (" + tall.ToString("F0") + " -> " + list.worldBound.height.ToString("F0") + ")");
-            SidPhoneScreen.Press("quest");
-            yield return Until(() => !SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, 5);
-            Check(!SidPhoneScreen.ChoresOpen && list.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None, "a second click shuts it");
+            yield return Until(() => SidPhoneScreen.TextOf("Quests bonus count") != before, 5);
+            Check(SidPhoneScreen.TextOf("Quests bonus count") == SidChores.DoneCount + "/" + today.Count, "with " + done.title + " done the count says so (" + before + " -> " + SidPhoneScreen.TextOf("Quests bonus count") + ")");
+            Check(SidWindows.Escape(), "Esc");
+            yield return Until(() => !SidPhoneScreen.QuestsOpen && Playing, 5);
+            Check(!SidPhoneScreen.QuestsOpen && Playing, "Esc shuts it");
         }
 
         /// <summary>Inside your own house the two side arrows are on the screen (and no Town view button): a click
