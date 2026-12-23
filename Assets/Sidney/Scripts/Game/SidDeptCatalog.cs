@@ -22,11 +22,14 @@ namespace SidneyHarbor.Game
         /// <summary>Given away (SH-068): no coins, and it can be taken while no price is set.  From the record's "free" field,
         /// or, without one, the store's own free shelf (<see cref="SidDeptCatalog.FreeShelf"/>), whatever price is set.</summary>
         public bool free;
+        /// <summary>SH-076: one of the game's own pieces (the classic range and the garden planters, <see cref="SidDeptCatalog.Classic"/>),
+        /// sold at its built-in price.  No Firebase record and no store preview: the shop shows the item's own icon.</summary>
+        public bool classic;
 
         public bool HasPrice => price.HasValue && price.Value > 0;
         public bool IsFree => free;
         /// <summary>This game has the model, so a bought one can be delivered and placed.</summary>
-        public bool InThisGame => SidDeptItems.Get(id) != null;
+        public bool InThisGame => classic ? SidCatalog.Get(id) != null : SidDeptItems.Get(id) != null;
         /// <summary>Can be bought now: active, a valid price, and a model in this game.</summary>
         public bool Purchasable => active && (free || HasPrice) && InThisGame;
         /// <summary>What it costs now: 0 when free.</summary>
@@ -140,6 +143,7 @@ namespace SidneyHarbor.Game
             loaded = true;
             Notes.Clear();
             var items = Merge(SidDeptItems.All, remote, Notes);
+            foreach (var c in Classic()) if (!items.Any(i => i.id == c.id)) items.Add(c);
             foreach (var s in sections) s.items.Clear();
             foreach (var it in items.OrderBy(i => i.order).ThenBy(i => i.name, StringComparer.OrdinalIgnoreCase))
             {
@@ -196,6 +200,52 @@ namespace SidneyHarbor.Game
                 });
             }
             return outList;
+        }
+
+        /// <summary>The room filter the classic range sits under in the Furniture section.</summary>
+        public const string ClassicRoom = "Classic";
+        /// <summary>SH-076: shopping left the home's decorate tray, so the pieces only that tray sold are on the store's shelves now,
+        /// at the prices they always had (sidney_catalog.json, SidGardenRules.Planters): the classic range (the old Woods &amp; Co.
+        /// furniture) in Furniture under its own "Classic" room, and the planters, the garden bench and the birdbath in Gardening.
+        /// Built into the game, so they are on sale whatever the Firebase catalog says (and before it has ever been read).
+        /// Pure apart from reading SidCatalog: the audits call it directly.</summary>
+        public static List<SidDeptItem> Classic()
+        {
+            var list = new List<SidDeptItem>();
+            int n = 0;
+            foreach (var it in SidCatalog.Items.Values.OrderBy(i => i.price).ThenBy(i => i.name, StringComparer.OrdinalIgnoreCase))
+            {
+                if (it == null || !it.furniture || it.price <= 0 || SidDeptItems.IsDeptItem(it.id)) continue;
+                bool planter = SidGardenRules.IsPlanter(it.id), garden = planter || it.category == "Garden";
+                string size = it.size != null && it.size.Length >= 2 ? it.size[0].ToString("0.0", CultureInfo.InvariantCulture) + " × " + it.size[1].ToString("0.0", CultureInfo.InvariantCulture) + " m" : null;
+                list.Add(new SidDeptItem
+                {
+                    id = it.id, name = it.name, classic = true, active = true, order = 100000 + n++,
+                    section = garden ? Gardening : Furniture,
+                    room = garden ? "Garden" : ClassicRoom,
+                    category = planter ? "Planters" : garden ? (it.group == "seating" ? "Garden Seating" : "Garden Decor") : ClassicCategory(it.group),
+                    description = planter ? it.desc + " Lay it out in your garden, then plant seeds in it."
+                        : "A piece from Sidney Harbour's classic range, made to last." + (size != null ? " " + size + "." : ""),
+                    price = Math.Min(it.price, MaxPrice),
+                });
+            }
+            return list;
+        }
+        static string ClassicCategory(string group)
+        {
+            switch (group)
+            {
+                case "beds": return "Beds";
+                case "seating": return "Seating";
+                case "tables": return "Tables";
+                case "storage": return "Storage";
+                case "lighting": return "Lighting";
+                case "plants": return "Plants";
+                case "rugs": return "Rugs";
+                case "wall": return "Wall Decor";
+                case "kitchen_bath": return "Kitchen";
+                default: return "Decor";
+            }
         }
 
         static string Str(Dictionary<string, object> r, string key) => r.TryGetValue(key, out var v) && v is string s && !string.IsNullOrWhiteSpace(s) ? s.Trim() : null;

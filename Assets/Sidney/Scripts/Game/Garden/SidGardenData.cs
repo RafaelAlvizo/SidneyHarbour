@@ -72,8 +72,8 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ planters: garden furniture you grow things in
         public sealed class Planter { public string id, name, desc; public int price; public float w, d, h; public bool tree; }
-        /// <summary>The pieces that make a planting spot, placed anywhere on the lawn in decorate mode (bought from the tray
-        /// like any furniture).  A raised bed and a long border take seeds, bulbs and rose cuttings; a tree plot a sapling.</summary>
+        /// <summary>The pieces that make a planting spot, placed anywhere on the lawn in decorate mode (bought at the
+        /// Department Store's Gardening section since SH-076, SidDeptCatalog.Classic).  A raised bed and a long border take seeds, bulbs and rose cuttings; a tree plot a sapling.</summary>
         public static readonly Planter[] Planters =
         {
             new Planter { id = "garden_bed", name = "Raised garden bed", desc = "A cedar bed of good soil for vegetables and flowers.", price = 400, w = 1.2f, d = 1.2f, h = 0.3f },

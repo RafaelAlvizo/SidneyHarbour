@@ -303,7 +303,7 @@ namespace SidneyHarbor.Game
             ring.enabled = false;
             var face = b.targetGraphic.transform;
             var pic = SidUI.Panel(face, Field, SidUI.RoundLg, "Picture"); ((RectTransform)pic.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -206), new Vector2(-14, -14));
-            var tex = SidDeptItems.PreviewAt(item.icon);
+            var tex = Picture(item);
             var ri = SidUI.New("Image", pic.transform).gameObject.AddComponent<RawImage>(); ri.raycastTarget = false;
             if (tex) { ri.texture = tex; ri.rectTransform.Fill(6); KeepSquare(ri); }
             else { ri.texture = Resources.Load<Texture2D>(s.icon); ri.color = new Color(s.color.r, s.color.g, s.color.b, 0.55f); ri.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96, 96)); }
@@ -333,7 +333,7 @@ namespace SidneyHarbor.Game
                 if (buyButton) { buyButton.interactable = false; SidUI.SetLabel(buyButton, "Buy"); }
                 return;
             }
-            var tex = SidDeptItems.PreviewAt(it.icon);
+            var tex = Picture(it);
             dPicture.texture = tex; dPicture.enabled = tex;
             dName.text = it.name;
             dMeta.text = string.Join("  ·  ", new[] { it.room, it.category }.Where(x => !string.IsNullOrEmpty(x)));
@@ -388,6 +388,17 @@ namespace SidneyHarbor.Game
             coinsText.text = "You have " + s.coins + " coins";
             ShowDetail();
             ItemBought?.Invoke(Section, it);
+        }
+
+        /// <summary>An item's picture: the store's preview, or for the game's own classic pieces and planters (SH-076) the
+        /// item's icon, the same one the bag and the decorate tray show.</summary>
+        static Texture Picture(SidDeptItem it)
+        {
+            if (it == null) return null;
+            var tex = SidDeptItems.PreviewAt(it.icon);
+            if (tex) return tex;
+            var sp = it.classic ? SidUI.ItemIcon(it.id) : null;
+            return sp ? sp.texture : null;
         }
 
         /// <summary>The previews are square pictures: keep them square (centred, as big as fits) whatever the slot's shape.</summary>
