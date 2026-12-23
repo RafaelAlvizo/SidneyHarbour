@@ -351,7 +351,7 @@ namespace SidneyHarbor.Game
             return false;
         }
 
-        RectTransform promptPill; Text promptText, promptKey;
+        RectTransform promptPill; Text promptText;
         /// <summary>Each frame: which pointed thing the player is walking up to, and the HUD's prompt at the bottom of the
         /// screen, which belongs to the pointer for these things: up while the pointer is on one, wherever the player
         /// stands, and down again as soon as it leaves.  Every other prompt is the HUD's own, untouched.</summary>
@@ -366,20 +366,19 @@ namespace SidneyHarbor.Game
                 if (pl.Click.Using == thing.use) thing.walkingFrame = Time.frameCount;
                 if (pl.Click.Hover == thing.use && game && game.CanUseGameplayInput) now = thing;
             }
+            // (a thing with a location pin is named by its pin and the hover bubble: no prompt card under them as well)
+            if (now != null && SidLocationPins.Covers(now.use)) now = null;
             if (!promptPill)
             {
                 promptPill = SidHUD.I.transform.Find("Prompt") as RectTransform;
                 if (!promptPill) return;
                 foreach (Transform c in promptPill) { var t = c.GetComponent<Text>(); if (t) promptText = t; }
-                var key = promptPill.Find("Key");
-                promptKey = key ? key.GetComponentInChildren<Text>(true) : null;
             }
             if (!promptText) return;
             if (now != null)
             {
                 if (!promptPill.gameObject.activeSelf) promptPill.gameObject.SetActive(true);
                 if (promptText.text != now.use.Prompt) promptText.text = now.use.Prompt;
-                if (promptKey && promptKey.transform.parent.gameObject.activeSelf && promptKey.text != "Click") promptKey.text = "Click";
             }
             else if (promptPill.gameObject.activeSelf)
                 foreach (var thing in pointedThings)

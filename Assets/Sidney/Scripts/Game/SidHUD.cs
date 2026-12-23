@@ -20,7 +20,8 @@ namespace SidneyHarbor.Game
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         Text prompt, hint, promptKey;
-        RectTransform promptKeyRT;
+        RectTransform promptKeyRT, promptFace;
+        string fittedPrompt, fittedKey;
         Image promptCard, fade;
         /// <summary>The HUD's inset from the screen edges (the design's 60 px), and the top of the space under its quest card.</summary>
         public const float Inset = 60, UnderQuest = -184;
@@ -82,18 +83,11 @@ namespace SidneyHarbor.Game
             bedText = SidUI.Label(bedChip, "", 22, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
             bedText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(22, 0), new Vector2(-16, 0));
             bedChip.gameObject.SetActive(false);
-            // prompt (bottom-centre)
-            promptCard = SidUI.Panel(root, Paper, SidUI.Pill, "Prompt", true);
-            ((RectTransform)promptCard.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(520, 70));
-            var key = SidUI.Panel(promptCard.transform, SidUI.Sage, SidUI.Round, "Key");
-            ((RectTransform)key.transform).At(new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(48, 48));
-            promptKeyRT = (RectTransform)key.transform;
-            promptKey = SidUI.Label(key.transform, "E", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)promptKey.transform).Fill();
-            promptKey.resizeTextForBestFit = true; promptKey.resizeTextMinSize = 14; promptKey.resizeTextMaxSize = 26;
-            prompt = SidUI.Label(promptCard.transform, "", 26, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
-            ((RectTransform)prompt.transform).Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
-            prompt.resizeTextForBestFit = true; prompt.resizeTextMinSize = 18; prompt.resizeTextMaxSize = prompt.fontSize;
-            prompt.verticalOverflow = VerticalWrapMode.Truncate;
+            // prompt (bottom-centre): the design's Alternative Button, the thing to do and its key ("Get in your boat  [E]")
+            promptCard = SidDesign.AltButton(root, "Prompt", "", "E", out prompt, out promptKey);
+            ((RectTransform)promptCard.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(520, 60));
+            promptFace = (RectTransform)promptCard.transform.Find("Face");
+            promptKeyRT = (RectTransform)promptKey.transform.parent;
             // point and click (SidPov): the prompt is a button too, a click on it is the E key
             var promptButton = promptCard.gameObject.AddComponent<Button>(); promptButton.transition = Selectable.Transition.None;
             promptButton.onClick.AddListener(() =>
@@ -104,12 +98,12 @@ namespace SidneyHarbor.Game
             });
             // SH-053: "Go to Shore", only while you swim (LateUpdate): the nearest place to climb out, and out you get.
             // Bottom centre, on the line of the "Town view" button.
-            shoreButton = SidUI.Button(root, "Go to Shore", () =>
+            shoreButton = SidDesign.Button(root, "Go to Shore", () =>
             {
                 var pl = SidPlayer.I;
                 if (!pl || !pl.Swimming || !SidGame.I || !SidGame.I.CanUseGameplayInput) return;
                 if (pl.Shore.Active) pl.Shore.Cancel(); else pl.Shore.Begin();
-            }, SidUI.Style.Primary, 24, 250, 60);
+            }, SidDesign.ButtonKind.Primary, 250, height: 60, type: SidDesign.Type.GeneralBold, name: "Go to Shore");
             shoreButton.name = "Button Go to Shore";
             ((RectTransform)shoreButton.transform).At(new Vector2(0.5f, 0), new Vector2(0, ViewRowY), new Vector2(250, 60));
             shoreButton.navigation = new Navigation { mode = Navigation.Mode.None };
@@ -170,11 +164,12 @@ namespace SidneyHarbor.Game
         /// <summary>The hover label, the floating view switch, and the side arrows (Town view's, and your own house's).</summary>
         void BuildPointer()
         {
-            var tip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.Pill, "Hover tip", true);
+            var tip = SidDesign.Tip(root, "Hover tip");
             tip.raycastTarget = false;                       // never between the pointer and the world it points at
             hoverTip = (RectTransform)tip.transform;
             hoverTip.anchorMin = hoverTip.anchorMax = new Vector2(0.5f, 0.5f); hoverTip.pivot = new Vector2(0, 0.5f); hoverTip.sizeDelta = new Vector2(240, 46);
-            hoverText = SidUI.Label(hoverTip, "", 22, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter);
+            hoverText = SidDesign.Label(hoverTip, "", SidDesign.Type.LargeBodyBold, SidDesign.FontColor, TextAnchor.MiddleCenter);
+            hoverText.fontSize = Mathf.RoundToInt(20 * SidUI.Scale);
             hoverText.rectTransform.Fill(6); hoverText.horizontalOverflow = HorizontalWrapMode.Overflow;
             hoverTip.gameObject.SetActive(false);
 
@@ -263,6 +258,8 @@ namespace SidneyHarbor.Game
             var hover = bar && game.CanUseGameplayInput && pl && !pl.InVehicle && !pl.Aboard && !pl.RidingIn && (test.HasValue || !SidPov.PointerOverUI) ? pl.Click.Hover : null;
             // in Town Overview: the building under the pointer (a click opens its card)
             string building = bar && overview ? SidTownOverview.HoverName : null;
+            // (not while the prompt button already names the same thing: one label per thing, never two)
+            if (building == null && hover && hover == displayedTarget && promptCard.gameObject.activeSelf) hover = null;
             bool tip = !SidLocationPins.Open && (hover || building != null);
             if (hoverTip.gameObject.activeSelf != tip) hoverTip.gameObject.SetActive(tip);
             if (!tip) return;
@@ -281,17 +278,23 @@ namespace SidneyHarbor.Game
         public Button ShoreButton => shoreButton;
         SidInteractable displayedTarget;
         string shownKey = "E";
-        /// <summary>The key badge on the prompt pill ("" hides it).  Wider keys ("Space") get a wider badge.</summary>
+        /// <summary>The keycap on the prompt ("" hides it; wider keys, "Space", get a wider cap), and the prompt sized round
+        /// its words and key (the Alternative Button hugs its label).</summary>
         void SetPromptKey(string k)
         {
             k = k ?? "";
-            if (k == shownKey) return;
-            shownKey = k;
-            promptKeyRT.gameObject.SetActive(k.Length > 0);
-            float w = k.Length <= 1 ? 48 : Mathf.Min(110, 26 + 15 * k.Length);
-            promptKeyRT.sizeDelta = new Vector2(w, 48);
-            promptKey.text = k;
-            prompt.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(k.Length > 0 ? w + 30 : 28, 0), new Vector2(-16, 0));
+            if (k != shownKey) { shownKey = k; promptKey.text = k; }
+            if (fittedPrompt == prompt.text && fittedKey == k) return;
+            fittedPrompt = prompt.text; fittedKey = k;
+            SidDesign.FitAlt((RectTransform)promptCard.transform, prompt, promptKey);
+        }
+        /// <summary>The prompt's face sinks onto its depth while it is pressed (the Alternative Button's third state).</summary>
+        void PressPrompt()
+        {
+            if (!promptFace) return;
+            bool down = PointerPlay && Input.GetMouseButton(0) && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)promptCard.transform, Input.mousePosition, null);
+            float y = down ? 2 : 4;
+            if (promptFace.offsetMin.y != y) promptFace.offsetMin = new Vector2(0, y);
         }
 
         void BuildMinimap()
@@ -527,10 +530,14 @@ namespace SidneyHarbor.Game
 
         void ShowToast(string msg, Color? accent, float seconds)
         {
-            var card = SidUI.Panel(toastBox, Paper, SidUI.Pill, "Toast", true);
+            // the design's card: navy edge, Surface/Page face on its depth, Quicksand; the dot keeps the message's colour
+            var face = SidDesign.Card(toastBox, "Toast");
+            var card = face.parent.GetComponent<Image>();
+            card.raycastTarget = false;                      // a message only: never between the pointer and the world
             var r = (RectTransform)card.transform; r.Size(0, 64);
-            var dot = SidUI.Icon(card.transform, SidUI.Circle, accent ?? SidUI.Sage, 22); ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(22, 0), new Vector2(22, 22));
-            var t = SidUI.Label(card.transform, msg, 24, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft); ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(58, 0), new Vector2(-24, 0));
+            var dot = SidUI.Icon(face, SidUI.Circle, accent ?? SidUI.Sage, 20); ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(22, 0), new Vector2(20, 20));
+            var t = SidDesign.Label(face, msg, SidDesign.Type.LargeBodyBold, SidDesign.FontColor, TextAnchor.MiddleLeft); t.fontSize = Mathf.RoundToInt(22 * SidUI.Scale);
+            ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(56, 0), new Vector2(-24, 0));
             // never wider than the screen on small windows
             float screen = SidUI.RootRT ? SidUI.RootRT.rect.width - 40 : 680;
             var le = card.gameObject.GetComponent<LayoutElement>();
@@ -568,10 +575,20 @@ namespace SidneyHarbor.Game
         {
             foreach (var b in barks) if (b.who == who && b.rt) Destroy(b.rt.gameObject);
             barks.RemoveAll(b => b.who == who || !b.rt);
-            var card = SidUI.Panel(barkLayer, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.RoundLg, "Bark", true);
+            // a speech bubble like the location bubble: navy stroke, Surface/Page, Quicksand
+            var card = SidDesign.Tip(barkLayer, "Bark");
+            card.raycastTarget = false;                      // a speech bubble only: never between the pointer and the world
             var r = (RectTransform)card.transform; r.pivot = new Vector2(0.5f, 0); r.sizeDelta = new Vector2(Mathf.Clamp(text.Length * 12 + 50, 160, 420), text.Length > 34 ? 88 : 56);
-            var t = SidUI.Label(card.transform, text, 21, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)t.transform).Fill(12);
+            var t = SidDesign.Label(card.transform, text, SidDesign.Type.LargeBodyBold, SidDesign.FontColor, TextAnchor.MiddleCenter); t.fontSize = Mathf.RoundToInt(20 * SidUI.Scale);
+            ((RectTransform)t.transform).Fill(12);
             r.sizeDelta = new Vector2(r.sizeDelta.x, Mathf.Max(56, SidUI.TextHeight(t, r.sizeDelta.x - 24) + 24));
+            // its tail, pointing down at whoever speaks (a navy triangle with a paper one inside it, as the location bubble's)
+            foreach (var (tint, w, h, y) in new[] { (SidPinUI.Ink, 24f, 14f, -12f), (SidPinUI.Paper, 18f, 10f, -8.5f) })
+            {
+                var tail = SidUI.Icon(r, SidDesign.BubbleTail, tint, w); tail.preserveAspect = false;
+                tail.rectTransform.anchorMin = tail.rectTransform.anchorMax = new Vector2(0.5f, 0); tail.rectTransform.pivot = new Vector2(0.5f, 0);
+                tail.rectTransform.sizeDelta = new Vector2(w, h); tail.rectTransform.anchoredPosition = new Vector2(0, y);
+            }
             barks.Add((r, who, Time.time + seconds));
         }
 
@@ -637,6 +654,9 @@ namespace SidneyHarbor.Game
             // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
             //  only repeat or contradict it, right over the front of the room)
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
+            // (nor where the location pins say it: a thing with a pin of its own, or anything in a room or home with pins up;
+            //  the pins are the new interface, and the card under them was the old one saying the same thing twice)
+            if (showPrompt && pointing && SidLocationPins.Covers(tgt)) showPrompt = false;
             bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || boatBeside) && game.Mode == SidGame.GameMode.Play);
             promptCard.gameObject.SetActive(promptShown && !SidLocationPins.Open && !SidVehicle.Inside && !cinematic && !SidTutorial.Active);
             string keyText = "E";
@@ -652,9 +672,9 @@ namespace SidneyHarbor.Game
                 bool going = SidPlayer.I.Shore.Active;
                 if (going != shoreGoing || shoreLabel.text.Length == 0) { shoreGoing = going; shoreLabel.text = going ? "Going to shore…" : "Go to Shore"; }
             }
-            // point and click: the prompt itself is the button (E still works)
-            if (pointing && keyText == "E") keyText = "Click";
+            // point and click: the prompt itself is the button, and E still works (its keycap says so)
             SetPromptKey(keyText);
+            if (promptCard.gameObject.activeSelf) PressPrompt();
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
             // (and steps aside for "Go to Shore", which stands on its line while you swim)

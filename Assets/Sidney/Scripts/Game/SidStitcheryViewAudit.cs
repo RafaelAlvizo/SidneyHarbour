@@ -261,7 +261,8 @@ namespace SidneyHarbor.Game
             Check(on == asked, "pointing anywhere on the display names it beside the pointer (" + on + " of " + asked + " points: \"" + prompt + "\")");
             Check(under == asked, "\"" + SidStitcheryView.WebsiteLine + "\" stands directly under it (" + under + " of " + asked + ")");
             Check(fits == asked, "both lines are inside their boxes, with air each side (" + fits + " of " + asked + ")");
-            Check(bottom == asked, "the prompt at the bottom of the screen says \"" + prompt + "\" while the pointer is on the display, from across the shop (" + bottom + " of " + asked + ")");
+            // (the display has its location pin: the pin and the bubble name it, and the old prompt card no longer says it again)
+            Check(bottom == 0, "no prompt card saying \"" + prompt + "\" while the pointer is on the display: its pin says it (" + bottom + " of " + asked + " up)");
             yield return null; yield return null; yield return null;
             Check(!PromptUp(), "and it goes when the pointer leaves the display");
             {
@@ -313,8 +314,7 @@ namespace SidneyHarbor.Game
                 space = promptText.rectTransform.rect.width;
             }
             int fitted = promptText && full > 0 ? Mathf.Min(promptText.fontSize, Mathf.FloorToInt(promptText.fontSize * space / full)) : 0;
-            Check(PromptUp() && fitted >= promptText.resizeTextMinSize + 4,
-                "with the pointer on the display again, the prompt at the bottom says \"" + prompt + "\" inside its pill (" + fitted + " px letters of " + (promptText ? promptText.fontSize : 0) + ")");
+            Check(!PromptUp(), "with the pointer on the display again, still no prompt card under its pin (" + fitted + " px letters would fit)");
             opened.Clear();
             if (Pl.Target == display) game.Interact(Pl.Target);
             yield return null;
@@ -359,9 +359,17 @@ namespace SidneyHarbor.Game
             {
                 var spot = L(cand.x, 0, cand.z);
                 yield return ClickAt(spot);
-                yield return Until(() => !Pl.Click.Active, 14);
+                string went = Pl.Click.Using ? Pl.Click.Using.Prompt : "the floor"; Vector3 startAt = Pl.transform.position;
+                bool walking = Pl.Click.Active; string why = "";
+                for (float t0 = Time.realtimeSinceStartup; Pl.Click.Active && Time.realtimeSinceStartup - t0 < 14;)
+                {
+                    var g = SidGame.I;
+                    why = (g && !g.CanUseGameplayInput ? " input-off" : "") + (SidLocationPins.Open ? " pin-sheet" : "") + (Pl.frozen ? " frozen" : "")
+                        + (Pl.Knocked ? " knocked" : "") + (Pl.ShakingHands ? " handshake" : "") + (SidWindows.HasOpen ? " window" : "");
+                    yield return null;
+                }
                 yield return new WaitForSecondsRealtime(0.2f);
-                Check(Pl.InInterior && Flat(Pl.transform.position - spot).magnitude < 0.6f, "a click on the floor walks there (" + cand.ToString("F1") + ": " + F(Flat(Pl.transform.position - spot).magnitude) + " m off, still in the shop)");
+                Check(Pl.InInterior && Flat(Pl.transform.position - spot).magnitude < 0.6f, "a click on the floor walks there (" + cand.ToString("F1") + ": " + F(Flat(Pl.transform.position - spot).magnitude) + " m off, still in the shop; went for " + went + " from " + startAt.ToString("F1") + " to " + Pl.transform.position.ToString("F1") + (walking ? "" : ", never walked") + (why.Length > 0 ? ";" + why : "") + ")");
             }
             Check(opened.Count == 0, "walking about opens nothing");
 

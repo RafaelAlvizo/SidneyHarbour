@@ -108,11 +108,11 @@ namespace SidneyHarbor.Game
             ArcUI.Panel(head, SidUI.Hex("#FFFBEF"), 0, 0, 940, 170, SidUI.Round, "Paper");
             ArcUI.Emoji(head, "round_pushpin", 470, 4, 58).name = "Pin";
             bool all = SidChores.AllDone;
-            ArcUI.Txt(head, all ? "All done for today!" : "Today's chores", 58, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 20, 22, 900, 70, "Title");
+            ArcUI.Txt(head, all ? "All done for today!" : "Today's chores", 58, SidDesign.PrimaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter, 20, 22, 900, 70, "Title");
             int earned = SidChores.EarnedToday;
-            ArcUI.Txt(head, s.TownDate + "  ·  " + (earned > 0 ? "<color=#B57A14>earned today: " + earned + " coins</color>" : "each chore pays coins"), 24, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleCenter, 20, 88, 900, 34, "Day");
+            ArcUI.Txt(head, s.TownDate + "  ·  " + (earned > 0 ? "<color=#B57A14>earned today: " + earned + " coins</color>" : "each chore pays coins"), 24, SidDesign.SecondaryBold, SidUI.Hex("#576981"), TextAnchor.MiddleCenter, 20, 88, 900, 34, "Day");
             var bar = ArcUI.Bar(head, 250, 130, 300, 18, ArcUI.Good, total == 0 ? 0 : done / (float)total, SidUI.Hex("#EEE2D2"));
-            ArcUI.Txt(head, done + " / " + total + " done", 24, ArcUI.Heavy, ArcUI.SageDark, TextAnchor.MiddleLeft, 570, 120, 200, 38, "Count");
+            ArcUI.Txt(head, done + " / " + total + " done", 24, SidDesign.SecondaryBold, ArcUI.SageDark, TextAnchor.MiddleLeft, 570, 120, 200, 38, "Count");
             if (all) { ArcUI.Emoji(head, "party", 80, 70, 84); ArcUI.Emoji(head, "sparkles", 860, 70, 74); }
 
             {
@@ -120,14 +120,14 @@ namespace SidneyHarbor.Game
                 float[] tilt = { -2.5f, 1.8f, -1f, 2.6f, -1.8f };
                 for (int i = 0; i < today.Count; i++)
                     Note(today[i], x0 + i * (w + gap), 330 + (i % 2) * 18, w, h, tilt[i % tilt.Length], true);
-                if (today.Count == 0) ArcUI.Txt(boardView, "No chores today. Enjoy the day!", 36, ArcUI.Heading, Color.white, TextAnchor.MiddleCenter, 0, 480, SW, 60);
+                if (today.Count == 0) ArcUI.Txt(boardView, "No chores today. Enjoy the day!", 36, SidDesign.PrimarySemiBold, Color.white, TextAnchor.MiddleCenter, 0, 480, SW, 60);
             }
 
             // footer
-            var close = ArcUI.Btn(boardView, "Close board", Quit, ArcUI.Look.Coral, 70, 960, 300, 80, 30, "cross");
+            var close = Btn(boardView, "Close board", Quit, false, 70, 960, 300, 80, "cross");
             close.name = "Button Close";
             ArcUI.Txt(boardView, "Press Start on a note, or click the note to see how it's played. New chores every day.",
-                26, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleCenter, 400, 960, SW - 800, 80, "Footer hint");
+                26, SidDesign.SecondaryBold, SidUI.Hex("#576981"), TextAnchor.MiddleCenter, 400, 960, SW - 800, 80, "Footer hint");
         }
 
         void Note(ChoreEntry e, float x, float y, float w, float h, float rot, bool big)
@@ -142,8 +142,8 @@ namespace SidneyHarbor.Game
             float u = big ? 1 : 0.7f;
             ArcUI.Emoji(rt, today || big ? "pushpin" : "round_pushpin", w / 2, 6, 52 * u).name = "Pin";
             var icon = Emo(rt, e.emoji, w / 2, 112 * u + 6, 120 * u);
-            ArcUI.Fit(ArcUI.Txt(rt, e.title, (int)(34 * u), ArcUI.Heading, ArcUI.Ink, TextAnchor.MiddleCenter, 12, 186 * u + 4, w - 24, 48 * u, "Title"), 14);
-            if (big) ArcUI.Txt(rt, e.blurb, 22, ArcUI.Body, ArcUI.InkSoft, TextAnchor.UpperCenter, 22, 246, w - 44, 70, "Blurb");
+            ArcUI.Fit(ArcUI.Txt(rt, e.title, (int)(34 * u), SidDesign.PrimarySemiBold, SidPinUI.Ink, TextAnchor.MiddleCenter, 12, 186 * u + 4, w - 24, 48 * u, "Title"), 14);
+            if (big) ArcUI.Txt(rt, e.blurb, 22, SidDesign.SecondaryMedium, SidUI.Hex("#576981"), TextAnchor.UpperCenter, 22, 246, w - 44, 70, "Blurb");
 
             // the status chip at the bottom
             string chip; Color chipC; string chipIcon = null;
@@ -159,7 +159,7 @@ namespace SidneyHarbor.Game
             float cw = big ? 170 : 150, ch = big ? 50 : 40;
             var c = ArcUI.Panel(rt, chipC, w / 2 - cw / 2, h - ch - (big ? 22 : 14), cw, ch, SidUI.Pill, "Chip");
             if (chipIcon != null) ArcUI.Icon(c.transform, chipIcon, Color.white, 30, ch / 2, ch * 0.55f);
-            ArcUI.Fit(ArcUI.Txt(c.transform, chip, (int)(ch * 0.46f), ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, chipIcon != null ? 34 : 8, 0, cw - (chipIcon != null ? 42 : 16), ch), 12);
+            ArcUI.Fit(ArcUI.Txt(c.transform, chip, (int)(ch * 0.46f), SidDesign.SecondaryBold, Color.white, TextAnchor.MiddleCenter, chipIcon != null ? 34 : 8, 0, cw - (chipIcon != null ? 42 : 16), ch), 12);
             if (runLeft >= 0) liveChips.Add((c.GetComponentInChildren<Text>(), e.id));
             if (done)
             {
@@ -178,13 +178,13 @@ namespace SidneyHarbor.Game
             {
                 // ready: one click finishes it (unload the washer, collect the router's coins)
                 c.gameObject.SetActive(false);
-                var go = ArcUI.Btn(rt, SidChores.RunningReady(e.id) + "  ·  +" + e.coins, () => { SidAudio.Play("paper", 0.4f, true); Launch(e); }, ArcUI.Look.Gold, w / 2 - 125, h - 74, 250, 60, 24, "check");
+                var go = Btn(rt, SidChores.RunningReady(e.id) + "  ·  +" + e.coins, () => { SidAudio.Play("paper", 0.4f, true); Launch(e); }, true, w / 2 - 125, h - 74, 250, 60, "check");
                 go.name = "Button Start " + e.id;
             }
             else if (big && today && !done && runLeft < 0)
             {
                 c.gameObject.SetActive(false);
-                var go = ArcUI.Btn(rt, "Start  ·  +" + e.coins, () => { SidAudio.Play("paper", 0.4f, true); Launch(e); }, ArcUI.Look.Sage, w / 2 - 125, h - 74, 250, 60, 24, "play");
+                var go = Btn(rt, "Start  ·  +" + e.coins, () => { SidAudio.Play("paper", 0.4f, true); Launch(e); }, true, w / 2 - 125, h - 74, 250, 60, "play");
                 go.name = "Button Start " + e.id;
             }
             notes.Add((rt, e));
@@ -199,6 +199,25 @@ namespace SidneyHarbor.Game
             return i;
         }
 
+        /// <summary>The board's buttons: the location pins' design (SidDesign), Primary or Secondary, placed like the
+        /// arcade kit's (x, y from the top left, y down).</summary>
+        static Button Btn(Transform parent, string label, System.Action onClick, bool primary, float x, float y, float w, float h, string icon)
+        {
+            var b = SidDesign.Button(parent, label, onClick, primary ? SidDesign.ButtonKind.Primary : SidDesign.ButtonKind.Secondary, w,
+                icon != null ? SidArcadeArt.Icon(icon) : null, height: h, type: SidDesign.Type.GeneralBold);
+            ((RectTransform)b.transform).TL(x, y, w, h);
+            return b;
+        }
+
+        /// <summary>A card's navy edge and depth, as the pins' sheet, in place of the old stitched border.</summary>
+        static void Edge(RectTransform card)
+        {
+            var stitch = card.Find("Stitch"); if (stitch) stitch.gameObject.SetActive(false);
+            var img = card.GetComponent<Image>(); if (!img) return;
+            var o = img.gameObject.AddComponent<Outline>(); o.effectColor = SidPinUI.Ink; o.effectDistance = new Vector2(2, -2);
+            var d = img.gameObject.AddComponent<Shadow>(); d.effectColor = SidPinUI.Ink; d.effectDistance = new Vector2(0, -6);
+        }
+
         // ================================================================== start card
         void Intro(ChoreEntry e)
         {
@@ -209,30 +228,31 @@ namespace SidneyHarbor.Game
             bool today = SidChores.IsToday(e.id), done = SidChores.IsDone(e.id);
             float w = 860, h = 640;
             var card = ArcUI.Modal(screen, w, h, out modal, CloseModal, "Start card");
+            Edge(card);
             ArcUI.Panel(card, e.color, 0, 0, w, 18, SidUI.Round, "Band");
             var em = Emo(card, e.emoji, 120, 120, 150); ArcFx.Bob(em, 5, 0.5f);
-            ArcUI.Fit(ArcUI.Txt(card, e.title, 52, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleLeft, 230, 52, w - 270, 70, "Title"), 26);
+            ArcUI.Fit(ArcUI.Txt(card, e.title, 52, SidDesign.PrimaryBold, SidPinUI.Ink, TextAnchor.MiddleLeft, 230, 52, w - 270, 70, "Title"), 26);
             string tag = !today ? "Not on today's list" : done ? "Done today. New chores tomorrow!" : "On today's list  ·  pays " + e.coins + " coins";
             var tc = !today ? SidUI.Hex("#B8A894") : done ? ArcUI.Good : Color.Lerp(e.color, Color.black, 0.18f);
             var chip = ArcUI.Panel(card, tc, 230, 130, 22 + tag.Length * 13.5f, 44, SidUI.Pill, "Tag");
-            ArcUI.Txt(chip.transform, tag, 21, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 0, 22 + tag.Length * 13.5f, 44);
+            ArcUI.Txt(chip.transform, tag, 21, SidDesign.SecondaryBold, Color.white, TextAnchor.MiddleCenter, 0, 0, 22 + tag.Length * 13.5f, 44);
             float y = 222;
             for (int i = 0; i < e.how.Length; i++)
             {
-                var row = ArcUI.Panel(card, SidUI.Hex("#FBF1E0"), 60, y, w - 120, 86, SidUI.RoundLg, "Step " + (i + 1));
+                var row = ArcUI.Panel(card, Color.white, 60, y, w - 120, 86, SidUI.RoundLg, "Step " + (i + 1));
                 var dot = ArcUI.Panel(row.transform, e.color, 18, 17, 52, 52, SidUI.Circle, "Number");
-                ArcUI.Txt(dot.transform, (i + 1).ToString(), 28, ArcUI.Display, Color.white, TextAnchor.MiddleCenter, 0, 0, 52, 52);
-                ArcUI.Fit(ArcUI.Txt(row.transform, e.how[i], 27, ArcUI.Bold, ArcUI.Ink, TextAnchor.MiddleLeft, 90, 0, w - 230, 86), 16);
+                ArcUI.Txt(dot.transform, (i + 1).ToString(), 28, SidDesign.PrimaryBold, Color.white, TextAnchor.MiddleCenter, 0, 0, 52, 52);
+                ArcUI.Fit(ArcUI.Txt(row.transform, e.how[i], 27, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleLeft, 90, 0, w - 230, 86), 16);
                 ArcFx.Pop(row, 0.28f, 0.05f + i * 0.06f);
                 y += 98;
             }
             // (a chore done today is not played again: SH-068)
             bool canStart = today && !done || AuditAnyChore;
-            var no = ArcUI.Btn(card, canStart ? "Not now" : "Close", CloseModal, ArcUI.Look.Cream, canStart ? w / 2 - 330 : w / 2 - 150, h - 112, 300, 80, 28);
+            var no = Btn(card, canStart ? "Not now" : "Close", CloseModal, false, canStart ? w / 2 - 330 : w / 2 - 150, h - 112, 300, 80, null);
             no.name = "Button Not now";
             if (canStart)
             {
-                var go = ArcUI.Btn(card, "Start", () => Launch(e), ArcUI.Look.Sage, w / 2 + 30, h - 112, 300, 80, 30, "play");
+                var go = Btn(card, "Start", () => Launch(e), true, w / 2 + 30, h - 112, 300, 80, "play");
                 go.name = "Button Start";
             }
         }

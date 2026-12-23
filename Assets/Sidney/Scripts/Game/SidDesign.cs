@@ -142,6 +142,98 @@ namespace SidneyHarbor.Game
             return (RectTransform)outer.transform;
         }
 
+        /// <summary>The Figma "Alternative Button": an action paired with its keyboard key.  A white face (Surface/Default)
+        /// raised on a 4 px navy depth (Border/Action), its label in Sour Gummy Medium 24 (Text/On-action-alt) and, on the
+        /// right, a 40 x 40 keycap (Text/Body, radius 12) with the key in Quicksand Bold 20.  The label and the "Key" are
+        /// children of the root itself (the HUD's prompt is found that way by the fixed room views and the checks).
+        /// <see cref="FitAlt"/> sizes it round its label.</summary>
+        public static Image AltButton(Transform parent, string name, string label, string key, out Text text, out Text keyText)
+        {
+            var root = SidUI.Panel(parent, SidPinUI.Ink, Rounded, name);
+            var face = SidUI.Panel(root.transform, Color.white, Rounded, "Face"); face.raycastTarget = false;
+            ((RectTransform)face.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 4), Vector2.zero);
+            text = SidUI.Label(root.transform, label, 24, PrimaryMedium, SidPinUI.Ink, TextAnchor.MiddleLeft);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow; text.verticalOverflow = VerticalWrapMode.Truncate;
+            var cap = SidUI.Panel(root.transform, SidPinUI.Ink, SidUI.Round, "Key"); cap.raycastTarget = false;
+            cap.pixelsPerUnitMultiplier = 16f / 12f;      // Border Radius/sm-md
+            keyText = SidUI.Label(cap.transform, key, 20, SecondaryBold, Color.white, TextAnchor.MiddleCenter);
+            keyText.rectTransform.Fill(2); keyText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            FitAlt(root.rectTransform, text, keyText);
+            return root;
+        }
+
+        /// <summary>Sizes an <see cref="AltButton"/> round its label and key (padding 12 / 8, gap 12, max width 760); an
+        /// empty key hides the keycap.</summary>
+        public static void FitAlt(RectTransform root, Text text, Text keyText, float maxWidth = 760)
+        {
+            var cap = keyText ? (RectTransform)keyText.transform.parent : null;
+            bool key = keyText && !string.IsNullOrEmpty(keyText.text);
+            float kw = key ? Mathf.Max(40, Mathf.Ceil(keyText.preferredWidth) + 20) : 0;
+            if (cap) { cap.gameObject.SetActive(key); cap.At(new Vector2(1, 0.5f), new Vector2(-8, 2), new Vector2(kw, 40)); }
+            text.fontSize = Mathf.RoundToInt(24 * SidUI.Scale);
+            float room = maxWidth - 12 - (key ? kw + 20 : 12);
+            SidUI.OneLine(text, room, 40, 16);
+            float tw = Mathf.Min(room, Mathf.Ceil(text.preferredWidth) + 2);
+            text.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 1), new Vector2(12, 4), new Vector2(12 + tw, 0));
+            root.sizeDelta = new Vector2(12 + tw + (key ? 12 + kw + 8 : 12), 60);
+        }
+
+        /// <summary>A small label card (the hover tip, a speech bubble): a navy stroke round the pins' paper, as the
+        /// location pins' own labels.  Its text goes on the root.</summary>
+        public static Image Tip(Transform parent, string name)
+        {
+            var edge = SidUI.Panel(parent, SidPinUI.Ink, Rounded, name);
+            var fill = SidUI.Panel(edge.transform, SidPinUI.Paper, Rounded, "Inside"); fill.raycastTarget = false;
+            ((RectTransform)fill.transform).Fill(2);
+            return edge;
+        }
+
+        /// <summary>A card like the pins' option sheet: a navy edge with a 6 px depth under the pins' paper face.
+        /// Returns the face (put the content on it).</summary>
+        public static RectTransform Card(Transform parent, string name, Color? face = null)
+        {
+            var edge = SidUI.Panel(parent, SidPinUI.Ink, Rounded, name);
+            var inside = SidUI.Panel(edge.transform, face ?? SidPinUI.Paper, Rounded, "Face"); inside.raycastTarget = false;
+            ((RectTransform)inside.transform).Place(Vector2.zero, Vector2.one, new Vector2(2, 6), new Vector2(-2, -2));
+            return (RectTransform)inside.transform;
+        }
+
+        /// <summary>A pop-up card over a dimmed screen, like the location pins' option sheet: the card's navy edge with
+        /// its depth under the pins' paper face, a Sour Gummy title (Text/Heading) and a Quicksand subtitle (Text/Caption).
+        /// Returns the body to fill; <paramref name="root"/> is the dim (push it on SidWindows).</summary>
+        public static RectTransform Modal(string title, out GameObject root, float w = 900, float h = 640, string subtitle = null)
+        {
+            var dim = SidUI.Panel(SidUI.RootRT, new Color(0.106f, 0.157f, 0.227f, 0.5f), null, "Modal " + title); ((RectTransform)dim.transform).Fill(); dim.sprite = null;
+            root = dim.gameObject;
+            var card = SidUI.Panel(dim.transform, SidPinUI.Ink, SidUI.RoundLg, "Card");
+            var cr = ((RectTransform)card.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(w, h));
+            var face = SidUI.Panel(cr, SidPinUI.Paper, SidUI.RoundLg, "Face"); face.raycastTarget = false;
+            ((RectTransform)face.transform).Place(Vector2.zero, Vector2.one, new Vector2(2, 8), new Vector2(-2, -2));
+            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(w, h); fit.Refresh();
+            var head = SidUI.Label(cr, title, 46, PrimarySemiBold, SidUI.Hex("#1B283A"), TextAnchor.UpperLeft, "Title");
+            ((RectTransform)head.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(48, -98), new Vector2(-120, -30));
+            Text sub = null;
+            if (subtitle != null)
+            {
+                sub = SidUI.Label(cr, subtitle, 24, SecondaryMedium, SidUI.Hex("#576981"), TextAnchor.UpperLeft, "Subtitle");
+                ((RectTransform)sub.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(50, -140), new Vector2(-120, -96));
+            }
+            var body = SidUI.New("Body", cr); body.Place(Vector2.zero, Vector2.one, new Vector2(48, 40), new Vector2(-48, subtitle != null ? -156 : -112));
+            var layout = card.gameObject.AddComponent<SidModalLayout>(); layout.title = head; layout.subtitle = sub; layout.body = body; layout.Refresh();
+            return body;
+        }
+
+        /// <summary>A bar's track in the pins' style (navy edge round white); its fill goes inside, 2 px in.</summary>
+        public static Image Track(Transform parent, string name, Color fillColour, out Image fill)
+        {
+            var edge = SidUI.Panel(parent, SidPinUI.Ink, SidUI.Pill, name);
+            var inside = SidUI.Panel(edge.transform, Color.white, SidUI.Pill, "Inside"); inside.raycastTarget = false;
+            ((RectTransform)inside.transform).Fill(2);
+            fill = SidUI.Panel(edge.transform, fillColour, SidUI.Pill, "Fill"); fill.raycastTarget = false;
+            var fr = (RectTransform)fill.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = new Vector2(0, 1); fr.offsetMin = new Vector2(2, 2); fr.offsetMax = new Vector2(-2, -2);
+            return edge;
+        }
+
         // ---------------------------------------------------------------- shapes and icons (drawn once, in white, tinted)
         static Sprite rounded, dots, rotate, locate, needle;
         /// <summary>A rounded rectangle with the guide's corner (16).</summary>

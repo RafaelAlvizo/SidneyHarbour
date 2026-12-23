@@ -13,6 +13,20 @@ namespace SidneyHarbor.Game
         internal Pin Selected { get; private set; }
         internal RectTransform Sheet { get; private set; }
         internal static bool Open => SidLocationHud.I && SidLocationHud.I.Pins && SidLocationHud.I.Pins.Selected != null;
+        bool outdoor;
+        /// <summary>The pins speak for this thing, so the HUD's older prompt card must not say it again: it has a pin of
+        /// its own, or the player is in a room or a home whose pins are up and it is a kind of thing the pins are made
+        /// for (doors, seats, counters, furniture: there the pins and the hover bubble are the whole of it).  People, a
+        /// job's counter, the tour and the Mystery Club never get pins, so their prompt stays.</summary>
+        internal static bool Covers(SidInteractable it)
+        {
+            var p = SidLocationHud.I ? SidLocationHud.I.Pins : null;
+            if (!p || !p.built || !p.layer || !p.layer.gameObject.activeInHierarchy || !it) return false;
+            foreach (var pin in p.pins) if (pin.data.target == it) return true;
+            return !p.outdoor && (p.pins.Count > 0 || SidLocationView.On) && Pinned(it.kind);
+        }
+        /// <summary>The kinds of thing a room's pins can stand for (SidLocationOptions leaves the others out).</summary>
+        static bool Pinned(SidKind k) => k != SidKind.Npc && k != SidKind.Handshake && k != SidKind.Job && k != SidKind.Tutorial && k != SidKind.Mystery;
         RectTransform layer, banner, icon;
         CanvasGroup sheetGroup;
         SidRoom room;
@@ -105,6 +119,7 @@ namespace SidneyHarbor.Game
             layer.SetAsFirstSibling();
             pins.Clear();
             built = true;
+            outdoor = outside;
             exit = null;
             var store = room ? SidStore.All.FirstOrDefault(s => s && s.room == room) : null;
             var targets = outside ? nearby : room ? room.GetComponentsInChildren<SidInteractable>().ToList()

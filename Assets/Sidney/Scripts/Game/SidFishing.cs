@@ -127,35 +127,44 @@ namespace SidneyHarbor.Game
             ui = SidUI.New("FishingUI", SidUI.RootRT); ui.Fill();
             bool tour = SidTutorial.Active;
             // the instruction, at the bottom (on Summer's tour her coach gives it at the top: one voice at a time)
-            var card = SidUI.Panel(ui, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.Pill, "Help", true);
+            // (the pop-ups in the location pins' style: a navy edge on its depth round their paper, Quicksand)
+            var card = Plate(ui, "Help", SidPinUI.Paper);
             ((RectTransform)card.transform).At(new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(940, 74));
             if (tour) card.gameObject.SetActive(false);
-            label = SidUI.Label(card.transform, "", 27, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)label.transform).Fill(14);
+            label = SidUI.Label(card.transform, "", 26, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)label.transform).Fill(14);
             // the cast bar
-            var pb = SidUI.Panel(ui, new Color(1, 1, 1, 0.9f), SidUI.Pill, "Power", true);
+            var pb = SidDesign.Track(ui, "Power", SidPinUI.Blue, out powerFill);
             ((RectTransform)pb.transform).At(new Vector2(0.5f, 0), new Vector2(0, 136), new Vector2(520, 30));
-            powerFill = SidUI.Panel(pb.transform, SidUI.Sea, SidUI.Pill, "Fill"); var pr = (RectTransform)powerFill.transform; pr.anchorMin = Vector2.zero; pr.anchorMax = new Vector2(0, 1); pr.offsetMin = pr.offsetMax = Vector2.zero;
             // the reel: a wide bar that fills while the button is held
-            var reel = SidUI.Panel(ui, new Color(1, 1, 1, 0.92f), SidUI.Pill, "Reel", true);
+            var reel = SidDesign.Track(ui, "Reel", SidDesign.Tertiary, out reelFill);
             ((RectTransform)reel.transform).At(new Vector2(0.5f, 0), new Vector2(0, 136), new Vector2(620, 44));
-            reelFill = SidUI.Panel(reel.transform, SidUI.Gold, SidUI.Pill, "Fill"); var rr = (RectTransform)reelFill.transform; rr.anchorMin = Vector2.zero; rr.anchorMax = new Vector2(0, 1); rr.offsetMin = rr.offsetMax = Vector2.zero;
-            var rl = SidUI.Label(reel.transform, "Reeling in", 22, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Words"); ((RectTransform)rl.transform).Fill();
+            var rl = SidUI.Label(reel.transform, "Reeling in", 22, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter, "Words"); ((RectTransform)rl.transform).Fill();
             reel.gameObject.SetActive(false);
             // the session: time left, fish and coins so far, and Finish (top centre; under the tour's coach on the tour)
-            var hud = SidUI.Panel(ui, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.RoundLg, "Session", true);
+            var hud = Plate(ui, "Session", SidPinUI.Paper);
             hudCard = ((RectTransform)hud.transform).At(new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(760, 84));
             var row = SidUI.HStack(hudCard, 26, 0, TextAnchor.MiddleCenter); row.Place(Vector2.zero, Vector2.one, new Vector2(26, 8), new Vector2(-26, -8));
-            timeText = SidUI.Label(row, "", 27, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Time"); ((RectTransform)timeText.transform).Size(210, 60);
-            countText = SidUI.Label(row, "", 27, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Fish"); ((RectTransform)countText.transform).Size(130, 60);
-            coinsText = SidUI.Label(row, "", 27, SidUI.Heavy, SidUI.Hex("#9A6A12"), TextAnchor.MiddleCenter, "Coins"); ((RectTransform)coinsText.transform).Size(150, 60);
-            finishButton = SidUI.Button(row, "Finish", Finish, SidUI.Style.Secondary, 24, 150, 58);
+            timeText = SidUI.Label(row, "", 26, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter, "Time"); ((RectTransform)timeText.transform).Size(210, 60);
+            countText = SidUI.Label(row, "", 26, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter, "Fish"); ((RectTransform)countText.transform).Size(130, 60);
+            coinsText = SidUI.Label(row, "", 26, SidDesign.SecondaryBold, SidUI.Hex("#9A6A12"), TextAnchor.MiddleCenter, "Coins"); ((RectTransform)coinsText.transform).Size(150, 60);
+            finishButton = SidDesign.Button(row, "Finish", Finish, SidDesign.ButtonKind.Secondary, 150, height: 58, type: SidDesign.Type.GeneralBold);
             if (tour) hud.gameObject.SetActive(false);
             // "!" over the bobber at a bite
-            var badge = SidUI.Panel(ui, SidUI.Hex("#F2B33D"), SidUI.Round, "Bite", true);
+            var badge = Plate(ui, "Bite", SidDesign.Tertiary);
             biteBadge = ((RectTransform)badge.transform).At(Vector2.zero, Vector2.zero, new Vector2(74, 74));
-            var bl = SidUI.Label(badge.transform, "!", 52, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)bl.transform).Fill();
+            var bl = SidUI.Label(badge.transform, "!", 50, SidDesign.PrimaryBold, Color.white, TextAnchor.MiddleCenter); ((RectTransform)bl.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 4), Vector2.zero);
             badge.gameObject.SetActive(false);
             RefreshHud();
+        }
+
+        /// <summary>A card in the location pins' style: the navy edge (its 6 px depth along the bottom) round a face of
+        /// <paramref name="face"/>; what goes on it is added to the card itself (the face is its first child).</summary>
+        static Image Plate(Transform parent, string name, Color face)
+        {
+            var edge = SidUI.Panel(parent, SidPinUI.Ink, SidUI.RoundLg, name);
+            var inside = SidUI.Panel(edge.transform, face, SidUI.RoundLg, "Inside"); inside.raycastTarget = false;
+            ((RectTransform)inside.transform).Place(Vector2.zero, Vector2.one, new Vector2(2, 6), new Vector2(-2, -2));
+            return edge;
         }
 
         void Say(string text) { if (label) label.text = text; }
@@ -401,17 +410,17 @@ namespace SidneyHarbor.Game
         {
             if (catchCard) Destroy(catchCard.gameObject);
             var tier = SidFishArt.TierOf(id);
-            var card = SidUI.Panel(ui, SidUI.Paper, SidUI.RoundLg, "Catch", true);
+            var card = Plate(ui, "Catch", SidPinUI.Paper);
             catchCard = ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-40, 30), new Vector2(380, 360));
             var frame = SidUI.Panel(card.transform, Color.Lerp(SidFishArt.TierColour(tier), Color.white, .82f), SidUI.RoundLg, "Picture");
             ((RectTransform)frame.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -196), new Vector2(-24, -22));
             var pic = SidUI.Icon(frame.transform, SidUI.ItemIcon(id), Color.white, 170); ((RectTransform)pic.transform).Fill(6);
             var chip = SidUI.Panel(card.transform, SidFishArt.TierColour(tier), SidUI.Pill, "Tier");
             ((RectTransform)chip.transform).At(new Vector2(.5f, 1), new Vector2(0, -206), new Vector2(200, 36));
-            var ct = SidUI.Label(chip.transform, SidFishArt.TierName(tier), 21, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)ct.transform).Fill();
-            var name = SidUI.Label(card.transform, SidCatalog.Name(id), 30, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Name");
+            var ct = SidUI.Label(chip.transform, SidFishArt.TierName(tier), 20, SidDesign.SecondaryBold, Color.white, TextAnchor.MiddleCenter); ((RectTransform)ct.transform).Fill();
+            var name = SidUI.Label(card.transform, SidCatalog.Name(id), 30, SidDesign.PrimarySemiBold, SidUI.Hex("#1B283A"), TextAnchor.MiddleCenter, "Name");
             ((RectTransform)name.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 70), new Vector2(-16, 118));
-            var coins = SidUI.Label(card.transform, "+" + SidFishArt.Coins(id) + " coins", 30, SidUI.Heavy, SidUI.Hex("#9A6A12"), TextAnchor.MiddleCenter, "Coins");
+            var coins = SidUI.Label(card.transform, "+" + SidFishArt.Coins(id) + " coins", 28, SidDesign.SecondaryBold, SidUI.Hex("#9A6A12"), TextAnchor.MiddleCenter, "Coins");
             ((RectTransform)coins.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 22), new Vector2(-16, 68));
             // a rare or prize fish: a ring of little stars round the card for a moment
             if (tier >= SidFishArt.Tier.Rare)
@@ -582,14 +591,14 @@ namespace SidneyHarbor.Game
         void ShowResults()
         {
             ui.gameObject.SetActive(false);          // (the session's bar and the instruction would peep out behind the card)
-            var body = SidUI.Modal("Your catch", out var root, 900, 880, TimeLeft <= 0 ? "Time's up! Here is what you caught." : "Here is what you caught.");
+            var body = SidDesign.Modal("Your catch", out var root, 900, 880, TimeLeft <= 0 ? "Time's up! Here is what you caught." : "Here is what you caught.");
             results = (RectTransform)root.transform;
             const float Foot = 92, Gap = 20, Space = 8;
             var gold = SidUI.Hex("#9A6A12");
             float width = body.rect.width, room = body.rect.height - Foot - Gap;
             if (catches.Count == 0)
             {
-                var none = SidUI.Label(body, "No fish this time. The fish will be waiting for you next time!", 28, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleCenter);
+                var none = SidUI.Label(body, "No fish this time. The fish will be waiting for you next time!", 28, SidDesign.SecondaryBold, SidUI.Hex("#576981"), TextAnchor.MiddleCenter);
                 none.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(40, Foot + Gap), new Vector2(-40, 0));
             }
             else
@@ -602,24 +611,26 @@ namespace SidneyHarbor.Game
                 for (int i = 0; i < kinds.Count; i++)
                 {
                     string id = kinds[i].Key; int n = kinds[i].Count(); var tier = SidFishArt.TierOf(id);
-                    var row = (RectTransform)SidUI.Panel(content, SidUI.Cream, SidUI.RoundLg, "Row " + id).transform;
+                    var row = (RectTransform)SidUI.Panel(content, Color.white, SidUI.RoundLg, "Row " + id).transform;
+                    var edge = row.gameObject.AddComponent<Outline>(); edge.effectColor = SidUI.Hex("#ABB4C0"); edge.effectDistance = new Vector2(1.5f, -1.5f);
                     float top = -i * (high + Space);
                     row.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, top - high), new Vector2(0, top));
                     ((RectTransform)SidUI.Icon(row, SidUI.ItemIcon(id), Color.white, 80).transform).At(new Vector2(0, .5f), new Vector2(26, 0), new Vector2(80, Mathf.Min(80, high - 4)));
                     // the columns: name over tier | how many at what price | coins
                     float count = 150, coins = 170, right = 30, left = 126, name = width - left - count - coins - right - 24;
-                    Cell(row, SidCatalog.Name(id), 27, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft, left, name, 0, high / 2 - 2, "Name");
-                    Cell(row, SidFishArt.TierName(tier), 21, SidUI.Heavy, SidFishArt.TierColour(tier), TextAnchor.UpperLeft, left, name, -high / 2 + 2, 0, "Tier");
-                    Cell(row, n + " × " + SidFishArt.Coins(id), 26, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleRight, width - right - coins - count, count, -high / 2, high / 2, "Count");
-                    Cell(row, n * SidFishArt.Coins(id) + " coins", 27, SidUI.Heavy, gold, TextAnchor.MiddleRight, width - right - coins, coins, -high / 2, high / 2, "Coins");
+                    Cell(row, SidCatalog.Name(id), 27, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.LowerLeft, left, name, 0, high / 2 - 2, "Name");
+                    Cell(row, SidFishArt.TierName(tier), 21, SidDesign.SecondaryBold, SidFishArt.TierColour(tier), TextAnchor.UpperLeft, left, name, -high / 2 + 2, 0, "Tier");
+                    Cell(row, n + " × " + SidFishArt.Coins(id), 26, SidDesign.SecondarySemiBold, SidUI.Hex("#576981"), TextAnchor.MiddleRight, width - right - coins - count, count, -high / 2, high / 2, "Count");
+                    Cell(row, n * SidFishArt.Coins(id) + " coins", 27, SidDesign.SecondaryBold, gold, TextAnchor.MiddleRight, width - right - coins, coins, -high / 2, high / 2, "Coins");
                 }
             }
             // the totals on the left, Collect on the right, on the card's bottom line
             var foot = SidUI.New("Totals", body).Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, Foot));
             float half = width - 400;
-            Cell(foot, "Fish caught: " + catches.Count, 32, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, 26, half - 26, 0, Foot / 2, "Fish");
-            Cell(foot, "Total: <color=#9A6A12>" + SessionCoins + " coins</color>", 32, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, 26, half - 26, -Foot / 2, 0, "Total");
-            var button = SidUI.Button(foot, catches.Count > 0 ? "Collect " + SessionCoins + " coins" : "Done", () => { SidAudio.Play(catches.Count > 0 ? "coin" : "ui_click", .7f); CloseResults(); }, SidUI.Style.Primary, 28, 380, 72);
+            Cell(foot, "Fish caught: " + catches.Count, 30, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleLeft, 26, half - 26, 0, Foot / 2, "Fish");
+            Cell(foot, "Total: <color=#9A6A12>" + SessionCoins + " coins</color>", 30, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleLeft, 26, half - 26, -Foot / 2, 0, "Total");
+            var button = SidDesign.Button(foot, catches.Count > 0 ? "Collect " + SessionCoins + " coins" : "Done", () => { SidAudio.Play(catches.Count > 0 ? "coin" : "ui_click", .7f); CloseResults(); },
+                SidDesign.ButtonKind.Primary, 380, height: 72, type: SidDesign.Type.GeneralBold);
             ((RectTransform)button.transform).At(new Vector2(1, .5f), Vector2.zero, new Vector2(380, 72));
             SidWindows.Push(root, () => { results = null; End(); });
         }

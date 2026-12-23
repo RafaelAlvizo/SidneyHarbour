@@ -251,7 +251,8 @@ namespace SidneyHarbor.Game
                     Pl.Click.TestPointer = null;
                     Check(on == asked, "pointing anywhere on the back bar names it beside the pointer (" + on + " of " + asked + " points: \"" + orderPrompt + "\")");
                     Check(fits == asked, "its words are inside their pill, with air each side (" + fits + " of " + asked + ")");
-                    Check(bottom == asked, "the prompt at the bottom of the screen says the same while the pointer is on the back bar (" + bottom + " of " + asked + ")");
+                    // (the bar has its location pin: the pin and the bubble name it, and the old prompt card no longer says it again)
+                    Check(bottom == 0, "no prompt card at the bottom while the pointer is on the back bar: its pin says it (" + bottom + " of " + asked + " up)");
                     yield return null; yield return null; yield return null;
                     Check(!PromptUp() && (!tip || !tip.gameObject.activeInHierarchy || tipText.text != orderPrompt), "and both go when the pointer leaves the back bar");
                     // beside the back bar (on the wall just past either end of it), and where the order point itself
