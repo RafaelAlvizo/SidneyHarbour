@@ -64,6 +64,26 @@ namespace SidneyHarbor.Game
         static bool Shown(UButton b) => b && b.isActiveAndEnabled;
         static bool Selected(UButton b) => b && EventSystem.current && EventSystem.current.currentSelectedGameObject == b.gameObject;
 
+        /// <summary>The shop's counter stands sideways at the front, on the side of the picture it should be, with someone
+        /// behind it who faces across the shop; both whole on the screen and clear of the box.</summary>
+        void Cashier(string n, string storeId, string counterName, bool right)
+        {
+            var store = SidStore.Get(storeId); var room = store ? store.room : null; var cam = SidCamera.I.cam;
+            var counter = room ? room.transform.Find(counterName) : null; var who = SidSlideTour.Keeper(storeId);
+            Check(counter, n + ": its counter"); Check(who, n + ": someone behind the counter");
+            if (!counter || !who) return;
+            var box = SidSlideTour.BoxOnScreen();
+            Vector2 At(Vector3 w) => cam.WorldToScreenPoint(w);
+            bool Clear(Vector3 w) { var p = At(w); return p.x > 0 && p.y > 0 && p.x < Screen.width && p.y < Screen.height && !box.Contains(p); }
+            float side = right ? 1 : -1; var c = At(counter.position); var k = At(who.position);
+            Check((c.x - Screen.width * .5f) * side > Screen.width * .1f, n + ": the counter is on the " + (right ? "right" : "left") + " (" + c + ")");
+            Check((k.x - c.x) * side > 20, n + ": the cashier stands behind it, by the " + (right ? "right" : "left") + " wall (" + k + ")");
+            var ahead = cam.transform.InverseTransformDirection(who.forward);
+            Check(ahead.x * side < -.9f, n + ": facing the " + (right ? "left" : "right") + " wall");
+            var b = counter.GetComponent<BoxCollider>();
+            Check(SidBookstore.Corners(counter, new Bounds(b.center, b.size)).All(Clear) && Clear(who.position + Vector3.up * 1.2f) && Clear(who.position + Vector3.up * .3f), n + ": counter and cashier in full view, clear of the box");
+        }
+
         IEnumerator Slide(int i)
         {
             yield return Until(() => SidSlideTour.Index == i && SidSlideTour.Staged, 25);
@@ -117,6 +137,7 @@ namespace SidneyHarbor.Game
                     var (seen, covered, size) = SidSlideTour.TownPinsSeen();
                     Check(seen >= 8 && covered == 0 && size >= 40, n + ": its pins show, large (" + seen + " on screen, " + covered + " under the box, " + size.ToString("0") + " px)");
                     Check(!SidSlideTour.HomePinSeen(), n + ": without the player's own house pin");
+                    Check(!SidTownOverview.Pins.Any(p => p && p.Find("Pin tag") is Transform tag && tag.gameObject.activeInHierarchy), n + ": only the pins, no names under them");
                     // (the same place and heading whoever plays: worked out from the town, not the player's house)
                     var cam = SidCamera.I.transform; SidCozyData.Load();
                     Write("INFO " + n + ": the camera is " + (cam.position - SidCozyData.Roundabout).ToString("F1") + " from the roundabout, heading " + cam.eulerAngles.ToString("F1"));
@@ -129,9 +150,9 @@ namespace SidneyHarbor.Game
                     Check(SidSlideTour.HidesPins && !GameObject.Find("Location pins"), n + ": no blue location pins");
                     Check(AtmsWhole(), n + ": both ATMs whole, above the box");
                     break;
-                case SidSlideTour.Stop.Bookstore: Check(In(SidBookstore.StoreId) && SidBookstore.I && SidBookstore.I.Active, n + ": inside the Bookstore"); Check(SidCamera.I.cam.clearFlags == CameraClearFlags.SolidColor && SidCamera.I.cam.backgroundColor.maxColorComponent < .1f, n + ": on the dark backdrop of the other shops"); break;
+                case SidSlideTour.Stop.Bookstore: Cashier(n, SidBookstore.StoreId, "Counter", false); Check(In(SidBookstore.StoreId) && SidBookstore.I && SidBookstore.I.Active, n + ": inside the Bookstore"); Check(SidCamera.I.cam.clearFlags == CameraClearFlags.SolidColor && SidCamera.I.cam.backgroundColor.maxColorComponent < .1f, n + ": on the dark backdrop of the other shops"); break;
                 case SidSlideTour.Stop.Arcade: Check(In("arcade"), n + ": inside the Arcade"); break;
-                case SidSlideTour.Stop.Stitchery: Check(In(SidStitchery.StoreId), n + ": inside The Stitchery"); break;
+                case SidSlideTour.Stop.Stitchery: Check(In(SidStitchery.StoreId), n + ": inside The Stitchery"); Cashier(n, SidStitchery.StoreId, "Checkout counter", true); break;
                 case SidSlideTour.Stop.Coffee: Check(In(SidCoffeeShop.StoreId), n + ": inside Morning Tide Coffee"); break;
                 case SidSlideTour.Stop.Barista: Check(SidCoffeeBar.IsOpen && SidJobs.Current != SidJob.Cashier, n + ": the coffee bar screen, without a shift"); break;
                 case SidSlideTour.Stop.FindHome: Check(SidTownOverview.Active && SidTownOverview.HomeBoost > 2, n + ": Town view over the house, its pin made big"); break;

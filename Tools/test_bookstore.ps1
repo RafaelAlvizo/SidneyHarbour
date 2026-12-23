@@ -1,5 +1,5 @@
 # Plays the Sidney Bookstore (SidBookstoreAudit, Docs/SH-077.md) in a test player with its own save folder, and writes the
-# checks and pictures to LocalToolData/Bookstore/run-<time>: no seats, the register by the exit, Thea Dueck's books on the
+# checks and pictures to LocalToolData/Bookstore/run-<time>: no seats, the counter sideways on the left with its keeper, Thea Dueck's books on the
 # tables and their link (to a stand-in: no browser opens).  Build the player first (Tools/global.ps1 -Action BuildLocal).
 param([string]$Exe = '')
 $ErrorActionPreference = 'Stop'

@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
                 "Earn more with chores or a job as a **barista**, **Library clerk**, or **Department Store cashier**. Spend your coins on things for your home." } },
             new Slide { stop = Stop.Bookstore, pose = SidSummer.Pose.Notepad, keep = () => SidBookstore.I ? SidBookstore.I.Showpieces : Enumerable.Empty<Vector3[]>(), speech = new[] {
                 "Fancy a cozy mystery? **Thea Dueck’s collection** is on the tables at the **Sidney Bookstore**. Hover over the books and click to visit her official website.",
-                "Ready to buy? The cash register is right by the exit. I always leave here with something to read." } },
+                "Ready to buy? The cash register is on your left, near the exit. I always leave here with something to read." } },
             new Slide { stop = Stop.Arcade, pose = SidSummer.Pose.Clap, speech = new[] {
                 "Time to play! Sit down at any machine in the **Harbour Arcade**. In **Find the Differences**, you spot the stitches that changed between two pictures.",
                 "Prefer a race? Match sewing notions before time runs out in **Thread Rush**. Come back later and try them all!" } },
@@ -332,6 +332,22 @@ namespace SidneyHarbor.Game
             return true;
         }
 
+        /// <summary>Whoever works in this shop is behind its counter now, not still on the way there.</summary>
+        static void Staff(string storeId)
+        {
+            foreach (var n in SidNPC.All.ToList()) if (n && n.person != null && n.person.shop == storeId && !n.InsideStore) n.Replan();
+            SidJobCashier.Attend(storeId);
+        }
+
+        /// <summary>The person behind this shop's counter, while there is one.</summary>
+        internal static Transform Keeper(string storeId)
+        {
+            var n = SidNPC.All.FirstOrDefault(p => p && p.person != null && p.person.shop == storeId && p.InsideStore);
+            if (n) return n.transform;
+            var a = SidJobCashier.Attendant(storeId);
+            return a ? a.transform : null;
+        }
+
         /// <summary>A room of the player's house, by its name (the living room, the kitchen, the bedroom).</summary>
         bool InHouse(params string[] names)
         {
@@ -479,13 +495,13 @@ namespace SidneyHarbor.Game
                     }
                     break;
                 case Stop.Bookstore:
-                    if (!Inside(SidBookstore.StoreId)) Street(HouseFront());
+                    if (!Inside(SidBookstore.StoreId)) Street(HouseFront()); else Staff(SidBookstore.StoreId);
                     break;
                 case Stop.Arcade:
                     if (!Inside("arcade")) Street(HouseFront());
                     break;
                 case Stop.Stitchery:
-                    if (!Inside(SidStitchery.StoreId)) Street(HouseFront());
+                    if (!Inside(SidStitchery.StoreId)) Street(HouseFront()); else Staff(SidStitchery.StoreId);
                     break;
                 case Stop.Coffee:
                     if (!Inside(SidCoffeeShop.StoreId)) Street(HouseFront());

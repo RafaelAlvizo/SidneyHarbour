@@ -11,15 +11,20 @@ using Object = UnityEngine.Object;
 namespace SidneyHarbor.EditorTools
 {
     /// <summary>The Sidney Bookstore's room (SH-077): Thea Dueck's collection on show on the two tables, no chairs, and
-    /// the counter with the cash register at the front by the exit, square to the fixed camera.  The town build uses
+    /// the counter with the cash register at the front on the left, sideways: the keeper stands with their back to the
+    /// left wall and looks across the shop.  The town build uses
     /// BookCounter and TheaDisplay (SidneyPolish.Furnish); RefitBookstore makes the same change to the saved scene.</summary>
     public static partial class SidneyPolish
     {
         const string BookDisplay = "Thea Dueck's collection", BookCovers = "Thea Dueck's covers", BookArt = "Assets/Sidney/Bookstore", BookDir = "Assets/Sidney/Town/Generated/Bookstore";
 
-        /// <summary>The middle of the Bookstore's counter (room frame): beside the door, inside the front wall, leaving
-        /// room for customers in front of it.  The keeper stands behind it and faces the door and the camera.</summary>
-        static Vector3 BookCounter(Room r) => new Vector3(Far(r) * 2.0f, 0, r.hd - 1.6f);
+        /// <summary>The middle of the Bookstore's counter (room frame): at the front, on the side away from the door (the
+        /// left of the picture), with room for the keeper between it and the bookcase on that wall.</summary>
+        static Vector3 BookCounter(Room r) => new Vector3(Far(r) * (r.hw - 1.9f), 0, r.hd - 2.0f);
+        /// <summary>Which way the Bookstore's counter is turned: sideways, its front to the middle of the shop.</summary>
+        static Quaternion BookCounterTurn(Room r) => Quaternion.Euler(0, -90 * Far(r), 0);
+        /// <summary>How far behind the counter the keeper stands, and how far in front of it the customer.</summary>
+        const float BookKeeper = 0.85f, BookCustomer = 0.75f, BookCounterDeep = 0.8f;
 
         /// <summary>The author's six books (Bookstore/Textures, the covers as she publishes them): the picture and the colour
         /// of the rest of the book.</summary>
@@ -120,6 +125,24 @@ namespace SidneyHarbor.EditorTools
                 }
         }
 
+        /// <summary>Move and turn one furnishing within a saved merged mesh: the vertices within <paramref name="half"/> of
+        /// where it stands (from the floor up to half.y), with their normals.</summary>
+        static int Place(MeshFilter mf, Vector3 from, Quaternion was, Vector3 half, Vector3 to, Quaternion turn)
+        {
+            var mesh = mf.sharedMesh; var v = mesh.vertices; var n = mesh.normals; var by = turn * Quaternion.Inverse(was); int moved = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                var p = Quaternion.Inverse(was) * (v[i] - from);
+                if (Mathf.Abs(p.x) > half.x || p.y > half.y || Mathf.Abs(p.z) > half.z) continue;
+                v[i] = to + by * (v[i] - from); if (n.Length == v.Length) n[i] = by * n[i];
+                moved++;
+            }
+            if (moved == 0) return 0;
+            mesh.vertices = v; if (n.Length == v.Length) mesh.normals = n;
+            mesh.RecalculateBounds(); EditorUtility.SetDirty(mesh);
+            return moved;
+        }
+
         [MenuItem("Sidney Harbor/Sidney Bookstore/Refit the saved room (SH-077)")]
         public static void RefitBookstore()
         {
@@ -144,23 +167,27 @@ namespace SidneyHarbor.EditorTools
                 if (seats.Count > 0) throw new Exception(seats.Count + " seats are left: " + string.Join(", ", seats.Select(s => s.transform.parent.name + "/" + s.name)));
                 foreach (var c in room.GetComponentsInChildren<SidExtra>(true)) log.Add("NOTE a townsperson in the room: " + c.name + " at " + Lp(c.transform).ToString("F2"));
 
-                // 2. the counter and its register to the front, with its collider, its point and the keeper's spot
+                // 2. the counter and its register at the front on the left, sideways, with its collider, its point and the
+                // keeper's spot (from wherever and however it stands now)
                 var fittings = room.Find("Fittings").GetComponent<MeshFilter>();
                 if (!AssetDatabase.GetAssetPath(fittings.sharedMesh).StartsWith("Assets/")) throw new Exception("the fittings are not a saved mesh");
                 var counter = room.Find("Counter"); var from = Lp(counter); from.y = 0;
-                var to = BookCounter(r); var by = to - from;
-                if (by.magnitude > 0.01f)
+                var keeper = store.keeperSpot ? store.keeperSpot : room.Find("Keeper");
+                var shop = room.GetComponentsInChildren<SidInteractable>(true).First(i => i.kind == SidKind.Shop && i.id == store.id);
+                var back = Lp(keeper) - from; back.y = 0;
+                var was = Quaternion.LookRotation(-back.normalized); var to = BookCounter(r); var turn = BookCounterTurn(r);
+                if ((to - from).magnitude > 0.01f || Quaternion.Angle(was, turn) > 1)
                 {
-                    if (from.z > 0) throw new Exception("the counter stands at " + from.ToString("F2") + ": neither where it was nor where it goes");
-                    int moved = Shift(fittings, p => Mathf.Abs(p.x - from.x) < 1.6f && Mathf.Abs(p.z - from.z) < 0.5f && p.y < 1.6f, p => by);
+                    int moved = Place(fittings, from, was, new Vector3(1.6f, 1.6f, 0.5f), to, turn);
                     if (moved == 0) throw new Exception("no counter in the fittings");
-                    foreach (var t in new[] { counter, store.keeperSpot ? store.keeperSpot : room.Find("Keeper") }) if (t) t.position += r.frame.MultiplyVector(by);
-                    var shop = room.GetComponentsInChildren<SidInteractable>(true).First(i => i.kind == SidKind.Shop && i.id == store.id);
-                    shop.transform.position += r.frame.MultiplyVector(by);
-                    log.Add("counter " + from.ToString("F2") + " to " + to.ToString("F2") + " (" + moved + " vertices), its point at " + Lp(shop.transform).ToString("F2"));
-                    log.Add("keeper at " + (store.keeperSpot ? Lp(store.keeperSpot).ToString("F2") : "none"));
+                    log.Add("counter " + from.ToString("F2") + " turned " + was.eulerAngles.y.ToString("F0") + " to " + to.ToString("F2") + " turned " + turn.eulerAngles.y.ToString("F0") + " (" + moved + " vertices)");
                 }
-                else log.Add("the counter is at the front already");
+                else log.Add("the counter is in its place already");
+                counter.SetPositionAndRotation(r.frame.MultiplyPoint3x4(to + Vector3.up * 0.5f), r.frame.rotation);
+                counter.GetComponent<BoxCollider>().size = new Vector3(BookCounterDeep, 1.0f, 2.9f);
+                keeper.SetPositionAndRotation(r.frame.MultiplyPoint3x4(to + turn * Vector3.back * BookKeeper + Vector3.up * 0.02f), r.frame.rotation * turn);
+                shop.transform.position = r.frame.MultiplyPoint3x4(to + turn * Vector3.forward * BookCustomer + Vector3.up);
+                log.Add("keeper at " + Lp(keeper).ToString("F2") + ", the shop's point at " + Lp(shop.transform).ToString("F2"));
 
                 // 3. the author's books on the tables, in place of the reading lamps
                 var mb = new MB(); var fronts = new MB(); int n = 0;
@@ -195,7 +222,7 @@ namespace SidneyHarbor.EditorTools
             finally { emitDir = GenDir; reusable.Clear(); }
             Directory.CreateDirectory("Reports/Sidney/Bookstore");
             File.WriteAllLines("Reports/Sidney/Bookstore/refit.txt", log);
-            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+            RefitDone(ok);
         }
     }
 }

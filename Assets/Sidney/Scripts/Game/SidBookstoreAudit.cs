@@ -79,10 +79,17 @@ namespace SidneyHarbor.Game
             var counter = room.Find("Counter"); var at = f.InverseTransformPoint(counter.position);
             var exit = f.InverseTransformPoint(view.ExitDoor.transform.position);
             var till = room.GetComponentsInChildren<SidInteractable>(true).First(i => i.kind == SidKind.Shop && i.id == store.id);
-            var across = f.InverseTransformDirection(counter.right);
-            Check(at.z > view.HalfDepth - 2.2f && Mathf.Abs(across.x) > .99f && Mathf.Abs(at.x - exit.x) < 4.2f, "the counter is at the front, parallel to the camera, beside the exit (" + at.ToString("F2") + ", exit " + exit.ToString("F2") + ")");
+            var box = counter.GetComponent<BoxCollider>(); var size = f.InverseTransformVector(counter.TransformVector(box.size));
+            Check(at.z > view.HalfDepth - 2.6f && at.x > view.HalfWidth - 2.4f && Mathf.Abs(size.z) > Mathf.Abs(size.x) * 3, "the counter is at the front on the left, sideways (" + at.ToString("F2") + ", " + size.ToString("F2") + ", exit " + exit.ToString("F2") + ")");
             var kp = store.keeperSpot ? f.InverseTransformPoint(store.keeperSpot.position) : Vector3.zero;
-            Check(kp.z < at.z - .5f && kp.z > at.z - 1.2f && Mathf.Abs(kp.x - at.x) < .1f, "its keeper stands behind it (" + kp.ToString("F2") + ")");
+            var kf = store.keeperSpot ? f.InverseTransformDirection(store.keeperSpot.forward) : Vector3.zero;
+            Check(kp.x > at.x + .5f && kp.x < at.x + 1.2f && Mathf.Abs(kp.z - at.z) < .1f && kf.x < -.99f, "its keeper stands behind it, facing the right wall (" + kp.ToString("F2") + ", towards " + kf.ToString("F2") + ")");
+            var tp = f.InverseTransformPoint(till.transform.position);
+            Check(tp.x < at.x - .5f, "the customer stands in front of it (" + tp.ToString("F2") + ")");
+            var daniel = SidNPC.All.FirstOrDefault(p => p && p.person != null && p.person.shop == store.id);
+            if (daniel) { SidSave.State.minutes = SidWorld.TourMinutes; daniel.Replan(); yield return new WaitForSecondsRealtime(.6f); }
+            Check(daniel && daniel.InsideStore && Vector3.Distance(daniel.transform.position, store.keeperSpot.position) < .2f, "Daniel is at work behind it");
+            yield return Shot("1-shop-with-keeper");
 
             // ---- the books: named, with where a click leads, on both tables
             var books = view.TheaBooks;

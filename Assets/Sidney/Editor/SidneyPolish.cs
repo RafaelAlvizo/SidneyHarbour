@@ -793,11 +793,14 @@ namespace SidneyHarbor.EditorTools
                 float counterZ = -room.hd + 0.95f;
                 Furnish(roomRoot, room, fn, counterZ, p);
                 FinishRoom(roomRoot, room, fn);
-                // (the Bookstore's counter stands at the front by the door: SidneyBookstoreRefit)
-                var behind = fn == SidBookstore.StoreId ? BookCounter(room) - new Vector3(0, 0, 0.85f) : new Vector3(0, 0, counterZ);
-                var keeper = Spot(roomRoot, "Keeper", room.L(behind.x, 0.02f, behind.z), room.Yaw(0));
+                // (the Bookstore's counter stands sideways at the front on the left: SidneyBookstoreRefit)
+                bool books = fn == SidBookstore.StoreId;
+                var turn = books ? BookCounterTurn(room) : Quaternion.identity;
+                var behind = books ? BookCounter(room) + turn * Vector3.back * BookKeeper : new Vector3(0, 0, counterZ);
+                var before = books ? BookCounter(room) + turn * Vector3.forward * BookCustomer : behind + new Vector3(0, 0, 1.5f);
+                var keeper = Spot(roomRoot, "Keeper", room.L(behind.x, 0.02f, behind.z), room.Yaw(turn.eulerAngles.y));
                 var counter = counters.FirstOrDefault(i => i.id == fn);
-                if (counter) { counter.transform.SetParent(roomRoot, true); counter.transform.position = room.L(behind.x, 1.0f, behind.z + 1.5f); counter.radius = 2.4f; }
+                if (counter) { counter.transform.SetParent(roomRoot, true); counter.transform.position = room.L(before.x, 1.0f, before.z); counter.radius = 2.4f; }
                 Entrance(store, front, fwd, label, null, Color.white, Color.white, SidStore.Kind.Shop, arrive, out var outside);
                 Door(roomRoot, room.L(room.doorX, 1.0f, room.hd - 0.35f), "Back out to the street", "Leave", outside, false, 1.8f);
                 var st = store.gameObject.AddComponent<SidStore>(); st.id = fn; st.label = label; st.kind = SidStore.Kind.Shop; st.outside = outside;
@@ -1136,10 +1139,12 @@ namespace SidneyHarbor.EditorTools
             Color wood = H("#A9774C"), dark = H("#6E4A30"), cream = H("#F3EBDD");
             // the counter (keeper stands behind it at the poi), with a register
             bool food = fn == "cafe" || fn == "market";
-            var till = fn == SidBookstore.StoreId ? BookCounter(r) : new Vector3(0, 0, zCounter);
-            Counter(mb, till, Mathf.Min(2.8f, hw * 2 - 1.4f), food ? H("#7FA88A") : wood, food ? H("#F4F1EA") : H("#E8D8BF"), q);
-            Register(mb, till + new Vector3(0.75f, 1.0f, 0.05f), back);
-            Wall(parent, r.frame, till + Vector3.up * 0.5f, new Vector3(Mathf.Min(2.9f, hw * 2 - 1.3f), 1.0f, 0.7f), "Counter");
+            bool sideways = fn == SidBookstore.StoreId;
+            var till = sideways ? BookCounter(r) : new Vector3(0, 0, zCounter); var turned = sideways ? BookCounterTurn(r) : q;
+            float across = Mathf.Min(2.9f, hw * 2 - 1.3f);
+            Counter(mb, till, Mathf.Min(2.8f, hw * 2 - 1.4f), food ? H("#7FA88A") : wood, food ? H("#F4F1EA") : H("#E8D8BF"), turned);
+            Register(mb, till + turned * new Vector3(0.75f, 1.0f, 0.05f), turned * back);
+            Wall(parent, r.frame, till + Vector3.up * 0.5f, sideways ? new Vector3(BookCounterDeep, 1.0f, across) : new Vector3(across, 1.0f, 0.7f), "Counter");
             // wall units along both sides, from behind the counter to the window
             float wallLen = zFront - (zCounter + 1.0f);
             float wallMid = (zFront + zCounter + 1.0f) / 2;

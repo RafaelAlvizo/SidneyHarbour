@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
     /// click walks up to them and opens the author's own page of books (<see cref="TheaBooksUrl"/>) in the player's web
     /// browser.  While the pointer is on them a small card beside it says where a click leads;</item>
     /// <item>a sign on the end of the front table that says whose they are;</item>
-    /// <item>the cash register by the exit, where her books are bought (<see cref="BuyTheaBooks"/>).</item>
+    /// <item>the counter with the cash register, sideways at the front on the left, where her books are bought (<see cref="BuyTheaBooks"/>).</item>
     /// </list>
     /// There is nowhere to sit in the shop.  SidStore adds this to the Bookstore.</summary>
     [DefaultExecutionOrder(200)]

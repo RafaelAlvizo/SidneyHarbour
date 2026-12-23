@@ -110,10 +110,9 @@ namespace SidneyHarbor.Game
                 badge.localScale = Vector3.one * Mathf.Lerp(1f, 0.64f, Mathf.InverseLerp(65f, 280f, screen.z));
                 if (PinBoost > 1.01f)
                 {
-                    // the tutorial: large pins, the same ones for everyone (your own house is somewhere else for each player)
+                    // the tutorial: large pins without names, the same ones for everyone (your own house is somewhere else for each player)
                     badge.localScale *= PinBoost;
                     if (entry.place.kind == PickKind.YourHome) badge.gameObject.SetActive(false);
-                    else if (entry.place.store && entry.place.store.id == SidBank.StoreId) Spotlight(badge, true, "Bank", 1.25f);
                     continue;
                 }
                 if (entry.place.kind == PickKind.YourHome) Spotlight(badge, HomeBoost > 1.01f, "Your house", HomeBoost);
