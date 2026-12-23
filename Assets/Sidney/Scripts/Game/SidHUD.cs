@@ -246,7 +246,9 @@ namespace SidneyHarbor.Game
             bool canView = (!SidTutorial.Active || SidTutorial.TownAllowed) && !InLocal;
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewTile.SetBack(overview); }
             // (for the phone it slides off to its corner like the rest of the HUD; anything else covering the screen takes it at once)
-            bool leaving = viewTile.Show(canView && bar, !game || game.Mode != SidGame.GameMode.Phone) && !(canView && bar);
+            // (and the tutorial's slides show the town without it: SidSlideTour)
+            bool tile = canView && bar && !SidSlideTour.Locked;
+            bool leaving = viewTile.Show(tile, !game || game.Mode != SidGame.GameMode.Phone) && !tile;
             bool row = bar || homeTurns || leaving;
             if (povBar.gameObject.activeSelf != row) povBar.gameObject.SetActive(row);
             // the side arrows: while Town view is open (the "Town view" button) and inside your own house, nowhere else

@@ -50,6 +50,7 @@ namespace SidneyHarbor.Game
             // one button under the screen: "Close Phone" on the apps, "Back" inside one; the words change on the button
             var nav = Button(homeWrap, "secondary", "large", "Close Phone", null, null, TapNav);
             nav.root.name = "Phone nav button";
+            nav.root.AddToClassList("phone-close");                     // (SidSlideTour puts it away)
             navHome = nav.label; navHome.AddToClassList("phone__nav-text");
             navBack = E("phone__nav-back", nav.face, "Phone nav back");
             Icon("arrow-left", navBack, "ph-icon--20");
@@ -276,7 +277,7 @@ namespace SidneyHarbor.Game
         }
         void UpdateTips()
         {
-            bool home = open && phoneUp && !suspended && phoneApp == null && page == null;
+            bool home = open && phoneUp && !suspended && phoneApp == null && page == null && !SidSlideTour.Busy;      // (in the tutorial Summer does the talking)
             bool welcome = home && !welcomeSeen && !(SidSave.Settings != null && SidSave.Settings.hidePhoneWelcome);
             if (welcome != welcomeShown) { welcomeShown = welcome; ShowTip(tipWelcome, welcome, 0.34f, () => welcomeShown); }
             if (home != tipsShown) { tipsShown = home; ShowTip(tipKey, home, 0.42f, () => tipsShown); }

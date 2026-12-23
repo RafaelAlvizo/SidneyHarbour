@@ -90,7 +90,7 @@ namespace SidneyHarbor.Game
         public static void Count(string id, string key = null)
         {
             var d = Get(id);
-            if (d == null || S == null || !(SidGame.I && SidGame.I.Started)) return;
+            if (d == null || S == null || !(SidGame.I && SidGame.I.Started) || SidSlideTour.Busy) return;     // (nothing Summer does in the tutorial counts)
             Ensure();
             var t = S.townTasks.Find(x => x.id == id);
             if (Whole(t, d) >= d.goal) return;
@@ -120,7 +120,7 @@ namespace SidneyHarbor.Game
         public static void Tick()
         {
             var car = SidVehicle.Driving;
-            if (!car || S == null || !(SidGame.I && SidGame.I.Started)) { driving = null; return; }
+            if (!car || S == null || !(SidGame.I && SidGame.I.Started) || SidSlideTour.Busy) { driving = null; return; }
             var at = car.transform.position; at.y = 0;
             if (car == driving)
             {

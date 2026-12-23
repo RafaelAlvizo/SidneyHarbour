@@ -241,17 +241,17 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- the game's own buttons, put away
         // Nothing on screen but Summer's three buttons can be pressed, so nothing else that looks pressable shows: the HUD
-        // (the chores card, Town view, Phone, Exit, the driving controls, the side arrows, the hints and toasts), the house's
+        // (Menu, Quest, Town View, Phone, Exit, the driving controls, the side arrows, the hints and toasts), the house's
         // and the shops' own Exit and action buttons, the Map's and the Phone's Close, and the chore board's Close board
         // and All chores.  What a slide is about stays: the character screen, the coffee bar, the chore notes, the Map
         // and its lists, the Phone's apps, the Town view pins; and so do the game buttons Summer names on that slide
         // (Slide.shows: the side arrows, Decorate, Rooms, Avatar, the driving controls), on that slide only.  The click
         // shield keeps those from being pressed.  All of it comes back when the tutorial closes.
         static readonly HashSet<string> HudKeeps = new HashSet<string> { "Fade", "Player names", "Player name leaders", "Barks", "Your car tag layer" };
-        static readonly HashSet<string> Pressables = new HashSet<string> { "Exit", "Exit house", "Exit location", "Leave", "Town view", "Back to me",
+        static readonly HashSet<string> Pressables = new HashSet<string> { "Exit", "Exit house", "Exit location", "Leave", "Town View", "Back to Me",
             "Cinematic", "Close", "Close board", "All chores", "Today's list", "Get out of the car", "Destinations", "Park", "Phone",
             "Rooms", "Decorate", "Avatar" };
-        static readonly string[] PressableClasses = { "quest", "phone-toggle", "altbtn" };
+        static readonly string[] PressableClasses = { "hudbtn", "tipcard", "altbtn", "phone-close" };
         readonly Dictionary<GameObject, (CanvasGroup group, bool added, float alpha, bool rays, bool interactable)> putAway =
             new Dictionary<GameObject, (CanvasGroup, bool, float, bool, bool)>();
         readonly Dictionary<VisualElement, StyleEnum<Visibility>> putAwayElements = new Dictionary<VisualElement, StyleEnum<Visibility>>();
