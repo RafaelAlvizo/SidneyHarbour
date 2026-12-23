@@ -329,7 +329,6 @@ namespace SidneyHarbor.Game
         public bool PreviewShown => preview && preview.gameObject.activeInHierarchy;
         /// <summary>What the card says about the click.</summary>
         public const string PreviewTitle = "Opens a website", PreviewNote = "Click the books to visit " + SidLibrary.TheaBooksLabel + " in your web browser";
-        static readonly Color Card = new Color(1, 0.985f, 0.955f, 0.97f);
 
         void EnsureHud()
         {
@@ -348,12 +347,13 @@ namespace SidneyHarbor.Game
 
             // where a click on the books leads, shown beside the pointer while it is on them (under the HUD's own
             // label, which names them)
-            var card = SidUI.Panel(holder, Card, SidUI.Round, "Link preview", true); card.raycastTarget = false;
+            // (the location pins' label card: a navy edge round their paper, Quicksand; the address in the Action blue)
+            var card = SidDesign.Tip(holder, "Link preview"); card.raycastTarget = false;
             preview = (RectTransform)card.transform;
             preview.anchorMin = preview.anchorMax = new Vector2(0.5f, 0.5f);
-            var title = SidUI.Label(preview, PreviewTitle, 16, SidUI.Bold, SidUI.InkSoft, TextAnchor.UpperLeft, "Title");
-            previewSite = SidUI.Label(preview, SidLibrary.TheaBooksSite, 22, SidUI.Heavy, SidUI.Sea, TextAnchor.UpperLeft, "Address");
-            previewNote = SidUI.Label(preview, PreviewNote, 16, SidUI.Body, SidUI.Ink, TextAnchor.UpperLeft, "Note");
+            var title = SidUI.Label(preview, PreviewTitle, 16, SidDesign.SecondaryBold, SidUI.Hex("#576981"), TextAnchor.UpperLeft, "Title");
+            previewSite = SidUI.Label(preview, SidLibrary.TheaBooksSite, 22, SidDesign.SecondaryBold, SidPinUI.Blue, TextAnchor.UpperLeft, "Address");
+            previewNote = SidUI.Label(preview, PreviewNote, 16, SidDesign.SecondaryMedium, SidPinUI.Ink, TextAnchor.UpperLeft, "Note");
             float y = -10;
             foreach (var t in new[] { title, previewSite, previewNote })
             {
