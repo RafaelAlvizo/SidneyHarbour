@@ -31,13 +31,23 @@ namespace SidneyHarbor.Game
             BustCrop = .5f, BustScale = .37f, BustLeft = 46, WordsLeft = 312,
             // beside the Phone there is less room: a narrower card and a smaller Summer
             NarrowWidth = 640, NarrowBust = .29f, NarrowLeft = 40, NarrowWords = 236,
-            WelcomeScale = 1.25f;
+            WelcomeScale = 1.1f,
+            // SH-085: a slide's whole message in one box: wider, and as tall as its words (Summer is shown further down
+            // her picture, so her head still stands over the top); PlainHigh is the three-line card's height
+            WholeWidth = 1040, PlainHigh = 222, ParagraphGap = 9,
+            // the Town view pin drawn beside her words: its tile, and the room it takes from the words
+            SampleTile = 92, SampleWide = SampleTile + 20;
+        /// <summary>The ring and the name tag that point something out (SH-085): the design's Primary/500.</summary>
+        static readonly Color MarkBlue = SidUI.Hex("#186DD9");
 
         GameObject canvasGo;
         RectTransform card, row;
         CanvasGroup cardFade;
         RawImage summer;
-        RectTransform bust, tabRt;
+        RectTransform bust, tabRt, sample, mark, markTag;
+        UImage markRing, markPulse;
+        Text markText;
+        Canvas tourCanvas;
         Text words;
         UButton skip, previous, next;
         Text nextLabel;
@@ -52,7 +62,7 @@ namespace SidneyHarbor.Game
         {
             Teardown();
             canvasGo = new GameObject("Tutorial pop-up", typeof(RectTransform));
-            var canvas = canvasGo.AddComponent<Canvas>();
+            var canvas = tourCanvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = SortOrder;
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
@@ -63,6 +73,20 @@ namespace SidneyHarbor.Game
             var sheet = SidUI.New("Click shield", rootRt).Fill();
             var shield = sheet.gameObject.AddComponent<UImage>();
             shield.color = new Color(0, 0, 0, 0); shield.raycastTarget = true;
+
+            // what Summer points out on a slide (the Bank's pin, the Phone button): a ring round it and its name, under her card
+            mark = SidUI.New("Marker", rootRt);
+            mark.anchorMin = mark.anchorMax = Vector2.zero; mark.pivot = Vector2.one * .5f; mark.sizeDelta = Vector2.zero;
+            markPulse = SidUI.Icon(mark, ChoreArt.Ring(.1f), MarkBlue, 10); markPulse.name = "Pulse"; markPulse.raycastTarget = false;
+            markRing = SidUI.Icon(mark, ChoreArt.Ring(.16f), MarkBlue, 10); markRing.name = "Ring"; markRing.raycastTarget = false;
+            var tagEdge = SidUI.Panel(mark, MarkBlue, SidUI.Pill, "Name");
+            tagEdge.raycastTarget = false; markTag = tagEdge.rectTransform;
+            markTag.anchorMin = markTag.anchorMax = Vector2.one * .5f;
+            var tagFace = SidUI.Panel(markTag, Color.white, SidUI.Pill, "Face");
+            tagFace.rectTransform.Fill(3); tagFace.raycastTarget = false;
+            markText = SidUI.Label(tagFace.transform, "", 22, SidDesign.SecondaryBold, WordsInk, TextAnchor.MiddleCenter, "Name");
+            markText.rectTransform.Fill(); markText.raycastTarget = false; markText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            mark.gameObject.SetActive(false);
 
             // the card, its shadow behind it (SidUI.Panel's own shadow is drawn over the face and greys it)
             card = SidUI.New("Pop-up", rootRt);
@@ -95,6 +119,17 @@ namespace SidneyHarbor.Game
             words = SidUI.Label(card, "", 23, SidDesign.PrimaryMedium, WordsInk, TextAnchor.UpperLeft, "Words");
             words.lineSpacing = 1.1f;
             var wr = words.rectTransform; wr.anchorMin = wr.anchorMax = wr.pivot = new Vector2(0, 1);
+
+            // a Town view pin, as it is drawn over the town, on a tile at the right of her words (the slide about the pins)
+            sample = SidUI.New("Pin example", card);
+            sample.anchorMin = sample.anchorMax = sample.pivot = Vector2.one;
+            sample.anchoredPosition = new Vector2(-Pad, -(WordsTop + 4)); sample.sizeDelta = Vector2.one * SampleTile;
+            var tile = SidUI.Panel(sample, SidUI.Hex("#E8F1FC"), SidUI.Round, "Tile");
+            tile.rectTransform.Fill(); tile.raycastTarget = false;
+            var pinArt = SidMapMarkers.Badge(tile.transform, SidMapMarkers.Cat.Shop, null, 64);
+            pinArt.name = "Pin"; pinArt.At(Vector2.one * .5f, Vector2.zero, Vector2.one * 64);
+            foreach (var g in pinArt.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            sample.gameObject.SetActive(false);
 
             // Skip Tutorial, Previous and Continue, left to right under her words
             row = SidUI.New("Buttons", card);
@@ -156,15 +191,19 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- a slide
         static readonly Regex Bold = new Regex(@"\*\*(.+?)\*\*");
-        /// <summary>One line of Summer's dialogue as the card shows it: **bold** to rich text.</summary>
-        internal static string Words(Slide s, int line) => Bold.Replace((s.bare != null && KitchenBare() ? s.bare : s.speech)[line], "<b>$1</b>");
+        /// <summary>One line of Summer's dialogue as the card shows it: **bold** to rich text, and a small gap between the
+        /// paragraphs of a slide that says everything in one box.</summary>
+        internal static string Words(Slide s, int line) => Bold.Replace((s.bare != null && KitchenBare() ? s.bare : s.speech)[line], "<b>$1</b>")
+            .Replace("\n", "\n<size=" + ParagraphGap + "> </size>\n");
 
         void Present(Slide s, int i, int line)
         {
             if (!canvasGo) Build();
             bool first = i == 0 && line == 0, last = i == Count - 1 && line == s.speech.Length - 1, narrow = s.pop == Pop.Narrow;
             words.text = Words(s, line);
-            float width = narrow ? NarrowWidth : CardWidth, left = narrow ? NarrowWords : WordsLeft, inner = width - left - Pad;
+            float width = narrow ? NarrowWidth : s.whole ? WholeWidth : CardWidth, left = narrow ? NarrowWords : WordsLeft;
+            float inner = width - left - Pad - (s.pinSample ? SampleWide : 0);
+            sample.gameObject.SetActive(s.pinSample);
             cardScale = s.pop == Pop.Welcome ? WelcomeScale : 1;
             // (the same height whether the slide's lines are long or short, so the buttons stay put from line to line)
             float textHigh = 0;
@@ -179,10 +218,13 @@ namespace SidneyHarbor.Game
             row.anchoredPosition = new Vector2(left, 22);
             tabRt.anchoredPosition = new Vector2(left - 6, -14);
 
-            float scale = narrow ? NarrowBust : BustScale;
+            // Summer stands on the card's lower edge with her head over its top: a taller card shows more of her
+            float scale = narrow ? NarrowBust : BustScale, full = 1536 * scale;
+            float crop = Mathf.Clamp((high + full * BustCrop - PlainHigh) / full, BustCrop, 1);
             summer.texture = SidSummer.Picture(s.pose);
+            summer.uvRect = new Rect(0, 1 - crop, 1, crop);
             var sr = summer.rectTransform;
-            sr.sizeDelta = new Vector2(1024, 1536 * BustCrop) * scale;
+            sr.sizeDelta = new Vector2(1024 * scale, full * crop);
             sr.anchoredPosition = new Vector2(-(narrow ? NarrowLeft : BustLeft), 0);
             bust.sizeDelta = sr.sizeDelta + new Vector2(60, 60);
 
@@ -288,6 +330,46 @@ namespace SidneyHarbor.Game
             card.localScale = Vector3.one * cardScale * Mathf.Lerp(.96f, 1f, ease);
         }
 
+        // ---------------------------------------------------------------- what Summer points out (SH-085)
+        /// <summary>Each frame, after the game has drawn its own screens: the ring and the name round the thing this slide
+        /// points out (Slide.mark), where that is on the screen now.  The name stands under it, or over it near the
+        /// bottom of the screen.</summary>
+        void DrawMark()
+        {
+            if (!mark) return;
+            var s = Now; Rect? at = staged && !closing && s?.mark != null ? s.mark() : null;
+            if (mark.gameObject.activeSelf != at.HasValue) mark.gameObject.SetActive(at.HasValue);
+            if (!at.HasValue) return;
+            float k = tourCanvas && tourCanvas.scaleFactor > 0 ? 1 / tourCanvas.scaleFactor : 1;
+            var r = at.Value; float size = Mathf.Max(r.width, r.height) * k * 1.42f;
+            mark.anchoredPosition = r.center * k;
+            bool calm = SidSave.Settings != null && SidSave.Settings.reduceMotion;
+            float beat = calm ? 0 : Time.unscaledTime * .9f % 1f;
+            markRing.rectTransform.sizeDelta = Vector2.one * size;
+            markPulse.rectTransform.sizeDelta = Vector2.one * size * (1 + .55f * beat);
+            markPulse.color = new Color(MarkBlue.r, MarkBlue.g, MarkBlue.b, calm ? 0 : 1 - beat);
+            bool named = !string.IsNullOrEmpty(s.markName);
+            if (markTag.gameObject.activeSelf != named) markTag.gameObject.SetActive(named);
+            if (!named) return;
+            if (markText.text != s.markName) markText.text = s.markName;
+            bool above = r.center.y < Screen.height * .25f;
+            markTag.pivot = new Vector2(.5f, above ? 0 : 1);
+            markTag.anchoredPosition = new Vector2(0, (size * .5f + 8) * (above ? 1 : -1));
+            markTag.sizeDelta = new Vector2(Mathf.Ceil(markText.preferredWidth) + 36, 40);
+        }
+
+        /// <summary>For the audit: the ring is drawn, and where it is on the screen (pixels).</summary>
+        internal static Rect? MarkOnScreen()
+        {
+            if (!I || !I.mark || !I.mark.gameObject.activeInHierarchy) return null;
+            var w = new Vector3[4]; I.markRing.rectTransform.GetWorldCorners(w);
+            return Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+        }
+        internal static string MarkName => I && I.markTag && I.markTag.gameObject.activeInHierarchy ? I.markText.text : null;
+        /// <summary>For the audit: the Town view pin drawn in the box, when this slide has one.</summary>
+        internal static RectTransform PinSample => I && I.sample && I.sample.gameObject.activeInHierarchy ? I.sample : null;
+        internal static RectTransform WordsRect => I && I.words ? I.words.rectTransform : null;
+
         // ---------------------------------------------------------------- the game's own buttons, put away
         // Nothing on screen but Summer's three buttons can be pressed, so nothing else that looks pressable shows: the HUD
         // (Menu, Quest, Town View, Phone, Exit, the driving controls, the side arrows, the hints and toasts), the house's
@@ -302,6 +384,8 @@ namespace SidneyHarbor.Game
             "Rooms", "Decorate", "Avatar" };
         const string PhoneClose = "phone-close";          // ("Close Phone", under the Phone's screen)
         static readonly string[] PressableClasses = { "hudbtn", "altbtn", PhoneClose };
+        // (the HUD's clock comes up with its tiles on the slide that shows the Phone button; the Quests window's own X)
+        static readonly string[] PutAwayNames = { "Clock", "Button Close Quests" };
         readonly HashSet<VisualElement> closeShown = new HashSet<VisualElement>();
         readonly Dictionary<GameObject, (CanvasGroup group, bool added, float alpha, bool rays, bool interactable)> putAway =
             new Dictionary<GameObject, (CanvasGroup, bool, float, bool, bool)>();
@@ -404,9 +488,12 @@ namespace SidneyHarbor.Game
                     if (root == null) continue;
                     foreach (var cls in PressableClasses) root.Query(className: cls).ForEach(PutAway);
                     root.Query<UnityEngine.UIElements.Button>("close-button").ForEach(e => PutAway(e));
+                    foreach (var name in PutAwayNames) PutAway(root.Q(name));
                     // (the Phone's own Close button, on the slide that names it)
                     if (Now != null && Now.close)
                         root.Query(className: PhoneClose).ForEach(e => closeShown.Add(e));
+                    // (the HUD tile this slide is about: the Phone button)
+                    if (Now?.tile != null && root.Q(Now.tile) is VisualElement shownTile) closeShown.Add(shownTile);
                 }
             }
             foreach (var kv in putAway)

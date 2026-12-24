@@ -190,7 +190,8 @@ namespace SidneyHarbor.Game
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out var p);
                 pin.visible = screen.z > 0 && Mathf.Abs(p.x) < half.x - 22 && p.y > -half.y + 28 && p.y < half.y - 54 &&
                     (ReferenceEquals(target, null) || target && target.isActiveAndEnabled && !target.occupied && SidLocationOptions.Available(target));
-                if (pin.visible) pin.visible = Place(i, ref p, half.y);
+                // (the tutorial's Stitchery slide keeps only the pins Summer talks about)
+                if (pin.visible) pin.visible = SidSlideTour.KeepsPin(pin.data) && Place(i, ref p, half.y);
                 if (pin == Selected && !pin.visible) Close();
                 pin.position = p;
                 if (pin.visible && Selected == null && (pin.button.Over || target && view && view.HasMarker(target) && pl.Click.Hover == target))
@@ -209,7 +210,7 @@ namespace SidneyHarbor.Game
                 if (!pin.visible) alpha = 0;
                 pin.group.alpha = alpha;
                 pin.group.blocksRaycasts = pin.button.interactable = show && alpha > .8f;
-                pin.hover = pin == hover;
+                pin.hover = pin == hover || SidSlideTour.OpensPins;          // (the tutorial shows them open, their names in view)
                 pin.Draw(active, reduce ? 1 : Time.unscaledDeltaTime);
                 if (alpha <= 0) continue;
                 float k = reduce || active ? 1 : show ? Spring(t, 7, 21) : alpha;

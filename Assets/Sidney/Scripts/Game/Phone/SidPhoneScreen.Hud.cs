@@ -22,6 +22,21 @@ namespace SidneyHarbor.Game
         float hudReadAt, questNewUntil; string shownQuest = "\u0001", shownClock;
         (VisualElement e, float x, float y, float delay)[] hudPieces;
 
+        /// <summary>The Phone tile's name in the panel (the tutorial keeps it in view on the slide about it).</summary>
+        public const string PhoneTileName = "Phone button";
+
+        /// <summary>Where a named piece of the HUD is on the screen, in screen pixels (y up), or null while the HUD is
+        /// away or the piece is not drawn.  The tutorial draws its ring round the Phone button with it.</summary>
+        internal static Rect? OnScreen(string name)
+        {
+            var e = Element(name);
+            if (e?.panel == null || !I.hudShown || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.opacity < .5f) return null;
+            var panel = e.panel.visualTree.worldBound; var b = e.worldBound;
+            if (panel.width < 1 || panel.height < 1 || b.width < 1 || b.height < 1) return null;
+            float kx = Screen.width / panel.width, ky = Screen.height / panel.height;
+            return Rect.MinMaxRect(b.xMin * kx, Screen.height - b.yMax * ky, b.xMax * kx, Screen.height - b.yMin * ky);
+        }
+
         /// <summary>The Quest tile is put away (inside a shop, SH-053).</summary>
         public static bool QuestAway => I && I.questAway;
 
@@ -60,7 +75,7 @@ namespace SidneyHarbor.Game
             clockText = T("", "t-h5 clock__time", clock, "Clock text");
 
             phoneTile = HudButton(hud, "teal", "Phone", true, () => OpenPhone(null));
-            phoneTile.root.name = "Phone button";
+            phoneTile.root.name = PhoneTileName;
             phoneTile.root.AddToClassList("hudbtn--phone");
             Pic("hud-phone", phoneTile.face, "hudbtn__phone-pic");
             Reg("toggle", () => { if (open) CloseAll(true); else OpenPhone(null); });
@@ -123,7 +138,8 @@ namespace SidneyHarbor.Game
         {
             bool started = g && g.Started;
             var mode = g ? g.Mode : SidGame.GameMode.Menu;
-            bool pieces = started && !open && (mode == SidGame.GameMode.Play || SidPauseBlur.Holding) && !SidTutorial.Active && !SidSlideTour.Busy && !SidCamera.CinematicActive;
+            // (the tutorial's slides show the town without the HUD, but for the one that points out the Phone button: SidSlideTour.ShowsHud)
+            bool pieces = started && !open && (mode == SidGame.GameMode.Play || SidPauseBlur.Holding) && !SidTutorial.Active && (!SidSlideTour.Busy || SidSlideTour.ShowsHud) && !SidCamera.CinematicActive;
             // the phone opening (and Town view) sends the pieces off with the design's motion; anything else taking the
             // screen (photo mode, a window, the pause menu, a scene) takes them at once, so nothing of the HUD lingers over it
             bool snap = started && mode != SidGame.GameMode.Play && mode != SidGame.GameMode.Phone && mode != SidGame.GameMode.Overview;

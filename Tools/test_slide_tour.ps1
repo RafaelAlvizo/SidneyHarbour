@@ -1,4 +1,4 @@
-# Plays Play Tutorial (Summer's 20 stops, SidSlideTourAudit) through in a test player with its own save folder, and
+# Plays Play Tutorial (Summer's 22 stops, SidSlideTourAudit) through in a test player with its own save folder, and
 # writes the checks and a picture of each slide to LocalToolData/SlideTour/run-<time>.  Your own save is never touched.
 # Build the player first (Tools/global.ps1 -Action BuildLocal puts it in Builds/Windows).
 # -House house1 (or house2, house3, primrose ...): only the stops that differ from house to house, in that kind of house.

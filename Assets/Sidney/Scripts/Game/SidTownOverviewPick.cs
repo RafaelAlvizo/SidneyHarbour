@@ -490,6 +490,19 @@ namespace SidneyHarbor.Game
                 return null;
             }
         }
+        /// <summary>The tutorial (SH-085): where a place's pin is on the screen (screen pixels; the HUD is an overlay
+        /// canvas), or null while it is not drawn.  Summer's slide puts a ring round the Bank's.</summary>
+        internal static Rect? PinOnScreen(string storeId)
+        {
+            if (!I || !Active) return null;
+            foreach (var entry in I.locations)
+            {
+                if (!entry.badge || !entry.place.store || entry.place.store.id != storeId || !entry.badge.gameObject.activeInHierarchy) continue;
+                var w = new Vector3[4]; entry.badge.GetWorldCorners(w);
+                return Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+            }
+            return null;
+        }
         static readonly Color SpotlightGold = SidUI.Hex("#F2B33D");
 
         /// <summary>A pin with a pulsing gold ring and its name under it.</summary>

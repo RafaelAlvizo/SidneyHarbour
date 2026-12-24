@@ -6,9 +6,9 @@ using UnityEngine.AI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md): Summer's 20-stop tutorial, played over the live town.
+    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md, Docs/SH-085.md): Summer's 22-stop tutorial, played over the live town.
     /// Each slide puts the player and the camera where the slide is (the bank, the Bookstore, the Arcade, the Stitchery, the café, Town view, the
-    /// house and its rooms, the chore board, the Map, the Phone, a drive) and opens the game's own screen there; nothing
+    /// house and its rooms, the chore board, the Map, the Quests window, the Phone, a drive) and opens the game's own screen there; nothing
     /// can be touched but Summer's three buttons: Continue (Finish Tutorial on the last slide), Previous slide and Skip
     /// Tutorial.  Skip and Finish go straight back to the title screen.  Nothing is saved: the town is only looked at.
     /// This file is the slides and the staging; SidSlideTourPanel.cs draws Summer and her pop-up.</summary>
@@ -21,22 +21,38 @@ namespace SidneyHarbor.Game
         internal enum Pop { BottomLeft, BottomRight, TopLeft, TopRight, Centre, Wall, Narrow, Welcome }
 
         /// <summary>The stops, in order (Slides has one for each).</summary>
-        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Stitchery, Coffee, Barista, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, Map, Phone, Drive, Goodbye }
+        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Stitchery, Coffee, Barista, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, Map, Quests, PhoneButton, Phone, Drive, Goodbye }
 
         internal sealed class Slide
         {
             public Stop stop;
-            /// <summary>What Summer says here, one dialogue at a time: each fits in three lines of the box.</summary>
+            /// <summary>What Summer says here, one dialogue at a time: each fits in three lines of the box.  A <see cref="whole"/>
+            /// slide has one, as long as it needs; a line break in it starts a new paragraph.</summary>
             public string[] speech;
             /// <summary>What she says instead in a home whose kitchen has no sink yet (as many lines).</summary>
             public string[] bare;
             public SidSummer.Pose pose = SidSummer.Pose.Present;
             public Pop pop = Pop.BottomLeft;
+            /// <summary>SH-085: the slide's whole message in one larger box (wider, and as tall as its words), not three
+            /// lines at a time.</summary>
+            public bool whole;
+            /// <summary>SH-085: a Town view pin is drawn in the box, beside Summer's words about the pins.</summary>
+            public bool pinSample;
+            /// <summary>SH-085: the place on screen Summer points out with a gold ring and its name (screen pixels; null
+            /// while it is not on screen), and that name.</summary>
+            public System.Func<Rect?> mark;
+            public string markName;
             /// <summary>The game's own buttons Summer names on this slide: they stay in view here (and still can't be
             /// pressed), and are hidden on every other slide.  By label, or by name for the arrows (which have none).</summary>
             public string[] shows;
+            /// <summary>SH-085: the HUD's own tiles (Menu, Quest, the clock, Phone) are up on this slide, and the one named
+            /// here stays in view ("Phone button"); the others are put away like every other game button.</summary>
+            public string tile;
             /// <summary>The blue location pins stay in view (Summer points them out).</summary>
             public bool pins;
+            /// <summary>SH-085: of the blue location pins, only these stay (null: all of them), opened as they are under the
+            /// pointer, so their names can be read.</summary>
+            public System.Func<SidLocationOptions, bool> pinsOnly;
             /// <summary>Town view's red "Your house" pin stays in view (the other Town view pins are put away).</summary>
             public bool home;
             /// <summary>Town view's location pins stay in view, drawn large, over the same part of town for every player.</summary>
@@ -47,36 +63,39 @@ namespace SidneyHarbor.Game
             public System.Func<IEnumerable<Vector3[]>> keep;
         }
 
-        /// <summary>Summer's tutorial (SH-077).  **Bold** marks the game's own names for things.</summary>
+        /// <summary>Summer's tutorial (SH-077, SH-085).  **Bold** marks the game's own names for things.</summary>
         internal static readonly Slide[] Slides =
         {
-            new Slide { stop = Stop.Welcome, pose = SidSummer.Pose.Wave, pop = Pop.Welcome, speech = new[] {
-                "Hello, neighbour! I’m Summer from Sidney BC News. Let me show you how to create your avatar, get around town, and earn coins.",
+            new Slide { stop = Stop.Welcome, pose = SidSummer.Pose.Wave, pop = Pop.Welcome, whole = true, speech = new[] {
+                "Hello, neighbour! I’m Summer from Sidney BC News. Let me show you how to create your avatar, get around town, and earn coins.\n" +
                 "We’ll peek inside a few of my favourite spots, look around your new home, and finish with a drive. Select **Continue** whenever you’re ready." } },
             new Slide { stop = Stop.Avatar, pose = SidSummer.Pose.Present, speech = new[] {
                 "Your Sidney look starts here! Pick a starter look in **Character**, then use **Hair**, **Eyes**, and **Skin** to make it yours.",
                 "**Undo changes** takes back your edits. **Done** saves your look." } },
-            new Slide { stop = Stop.Town, pose = SidSummer.Pose.Point, town = true, shows = new[] { "Button Turn left", "Button Turn right" }, speech = new[] {
-                "Here’s Sidney from above! **Town view** is the fastest way to get around. In the game, click a pin to teleport straight there.",
+            new Slide { stop = Stop.Town, pose = SidSummer.Pose.Point, town = true, whole = true, pinSample = true,
+                mark = () => SidTownOverview.PinOnScreen(SidBank.StoreId), markName = "Bank",
+                shows = new[] { "Button Turn left", "Button Turn right" }, speech = new[] {
+                "Here’s Sidney from above! **Town view** is the fastest way to get around. In the game, click a pin like this one to teleport straight there.\n" +
                 "Drag to pan, use the side arrows to turn, or scroll to zoom. See those pins downtown? Our first stop is the **Bank**." } },
             new Slide { stop = Stop.Bank, pose = SidSummer.Pose.Present, speech = new[] {
                 "**Welcome to the bank!** Each day you visit Sidney Harbour, stop by to pick up your daily reward.",
                 "See the **ATMs** on the right? In the game, click one to open the daily bonus screen." } },
-            new Slide { stop = Stop.Atms, pose = SidSummer.Pose.Present, pop = Pop.Centre, speech = new[] {
-                "Select **Collect** at the ATM for **" + SidEconomy.BankDaily + " coins a day** on days one through four, and **" + SidEconomy.BankRunDay + " coins** on the fifth day in a row. Miss a day and it starts over.",
+            new Slide { stop = Stop.Atms, pose = SidSummer.Pose.Present, pop = Pop.Centre, whole = true, speech = new[] {
+                "Click **Collect** at the ATM for **" + SidEconomy.BankDaily + " coins a day** on days one through four, and **" + SidEconomy.BankRunDay + " coins** on the fifth day in a row. Miss a day and it starts over.\n" +
                 "Earn more with chores or a job as a **barista**, **Library clerk**, or **Department Store cashier**. Spend your coins on things for your home." } },
             new Slide { stop = Stop.Bookstore, pose = SidSummer.Pose.Notepad, keep = () => SidBookstore.I ? SidBookstore.I.Showpieces : Enumerable.Empty<Vector3[]>(), speech = new[] {
                 "Fancy a cozy mystery? **Thea Dueck’s collection** is on the tables at the **Sidney Bookstore**. Hover over the books and click to visit her official website.",
-                "Ready to buy? The cash register is on your left, near the exit. I always leave here with something to read." } },
+                "The cash register is on your left, near the exit. I always leave here with something to read." } },
             new Slide { stop = Stop.Arcade, pose = SidSummer.Pose.Clap, speech = new[] {
-                "Time to play! Sit down at any machine in the **Harbour Arcade**. In **Find the Differences**, you spot the stitches that changed between two pictures.",
-                "Prefer a race? Match sewing notions before time runs out in **Thread Rush**. Come back later and try them all!" } },
-            new Slide { stop = Stop.Stitchery, pose = SidSummer.Pose.Present, speech = new[] {
+                "Time to play! Sit down at any machine in the **Harbour Arcade** to start a game. Go and explore!" } },
+            // (the blue markers of the hoop display and the workshop table: where her designs, her free patterns and The Victoria Sampler are)
+            new Slide { stop = Stop.Stitchery, pose = SidSummer.Pose.Present, pins = true,
+                pinsOnly = p => p.target && p.target.kind == SidKind.Stitchery && (p.target.id == SidStitchery.DesignsPoint || p.target.id == "craft"), speech = new[] {
                 "Love needlework? At **The Stitchery**, look for the framed hoops on the wall. That’s where you’ll find **Thea Dueck’s designs** and her **free patterns**.",
                 "You’ll find **The Victoria Sampler** there too, and at the workshop table, along with needlework courses." } },
             new Slide { stop = Stop.Coffee, pose = SidSummer.Pose.Thumbs, speech = new[] {
                 "Something smells good! At **Morning Tide Coffee**, order a coffee or pastry at the counter, then find a seat and enjoy.",
-                "If you want a job as a barista, I’ll show you how in the next slide." } },
+                "If you want a job as a barista to earn coins, I’ll show you how in the next slide." } },
             new Slide { stop = Stop.Barista, pose = SidSummer.Pose.Present, pop = Pop.Wall, speech = new[] {
                 "Choose **Work as a Barista** at the café counter to earn coins. Read the order, follow the **Recipes** steps, and serve it at **Pick-up**.",
                 "For this coffee, you’d start with a clean mug, brew a shot, and top it up with hot water." } },
@@ -86,7 +105,7 @@ namespace SidneyHarbor.Game
                 "And here we are, right outside your place! When you’re playing, click the front door to go inside. I’ll show you the living room next." } },
             new Slide { stop = Stop.Living, pose = SidSummer.Pose.Present, shows = new[] { "Decorate" }, speech = new[] {
                 "Make yourself at home! The items and furniture you buy at the **Department Store** are ready to place in any room when you open **Decorate**.",
-                "Your **Chore board** hangs near the front door and lists your daily chores. Let’s go take a look!" } },
+                "Your **Chore board** hangs on the wall and lists your daily chores. Let’s go take a look!" } },
             new Slide { stop = Stop.Chores, pose = SidSummer.Pose.Notepad, speech = new[] {
                 "**Daily chores** are quick tasks around the house, like watering plants or doing the laundry. Click a note, play it through, and earn its coins.",
                 "Each chore pays once a day, and there’s a fresh list on the board every day." } },
@@ -98,9 +117,15 @@ namespace SidneyHarbor.Game
             new Slide { stop = Stop.Map, pose = SidSummer.Pose.Point, speech = new[] {
                 "The red pin on the **Sidney Harbour Map** shows where you are. Use **+** or **−** to zoom, or the location button to centre the map on yourself.",
                 "When you’re playing, choose a map icon or a name from either list to visit places like the Library or the Department Store." } },
-            new Slide { stop = Stop.Phone, pose = SidSummer.Pose.Present, pop = Pop.Narrow, close = true, speech = new[] {
-                "Press **P** or click **Phone** to open it. **Inventory** holds your items: food, yarn, furniture, and decor.",
-                "**Wallet** shows your coins, **My Profile** your info, and **Friends** and **Add Friends** your neighbours.",
+            new Slide { stop = Stop.Quests, pose = SidSummer.Pose.Notepad, speech = new[] {
+                "**Quests** are your to-do list! **Home Tasks** are your daily chores, and **Town Tasks** take you out to places like the bank and the arcade.",
+                "Every task pays coins, and both lists are new each day. To open them, click the **Quest** button at the top left of your screen." } },
+            new Slide { stop = Stop.PhoneButton, pose = SidSummer.Pose.Point, tile = SidPhoneScreen.PhoneTileName,
+                mark = () => SidPhoneScreen.OnScreen(SidPhoneScreen.PhoneTileName), markName = "Phone", speech = new[] {
+                "Your **Phone** is always with you! Look for the **Phone** button in the bottom right corner of your screen. Click it, or press **P**, to open it." } },
+            new Slide { stop = Stop.Phone, pose = SidSummer.Pose.Present, pop = Pop.Narrow, close = true, whole = true, speech = new[] {
+                "Here’s your **Phone**! **Inventory** holds your items: food, yarn, furniture, and decor.\n" +
+                "**Wallet** shows your coins, **My Profile** your info, and **Friends** and **Add Friends** your neighbours.\n" +
                 "**My House** takes you home and **Call My Car** brings your ride. To exit, click the **Close Phone** button." } },
             new Slide { stop = Stop.Drive, pose = SidSummer.Pose.Mic, pop = Pop.TopLeft,
                 shows = new[] { "Destinations", "Cinematic", "Park", "Get out of the car" }, speech = new[] {
@@ -129,6 +154,13 @@ namespace SidneyHarbor.Game
         /// <summary>The blue location pins are put away (they can't be clicked here), but for the slide that points them
         /// out (SidLocationPins).</summary>
         internal static bool HidesPins => I && I.running && !(I.index >= 0 && I.index < Count && Slides[I.index].pins);
+        /// <summary>SH-085: this blue location pin stays on the slide on screen (all of them, unless the slide names the
+        /// ones it keeps: The Stitchery's links to Thea Dueck's designs and The Victoria Sampler).</summary>
+        internal static bool KeepsPin(SidLocationOptions pin) => !(I && I.running) || I.Now?.pinsOnly == null || I.Now.pinsOnly(pin);
+        /// <summary>SH-085: the pins that stay are drawn open, as under the pointer, so their names can be read.</summary>
+        internal static bool OpensPins => I && I.running && I.Now?.pinsOnly != null;
+        /// <summary>SH-085: the HUD's tiles are up on this slide (one of them stays in view: the Phone button).</summary>
+        internal static bool ShowsHud => I && I.running && !I.closing && I.staged && I.Now?.tile != null;
 
         bool running, closing, staged;
         // furniture put away for the ATMs' picture (it stood between the camera and the machines)
@@ -551,6 +583,14 @@ namespace SidneyHarbor.Game
                     yield return null;
                     SidMapScreen.Open();
                     break;
+                case Stop.Quests:        // the Quests window (Home Tasks and Town Tasks), over the street
+                    Street(HouseFront());
+                    yield return null;
+                    SidPhone.Open("quests");
+                    break;
+                case Stop.PhoneButton:        // out in front of the house, the HUD's Phone button in its corner
+                    Street(HouseFront());
+                    break;
                 case Stop.Phone:        // the Phone, out in front of the house
                     Street(HouseFront());
                     yield return null;
@@ -771,6 +811,7 @@ namespace SidneyHarbor.Game
             if (pl && !pl.frozen) pl.frozen = true;
             Guard();
             HideChrome();
+            DrawMark();
         }
     }
 }
