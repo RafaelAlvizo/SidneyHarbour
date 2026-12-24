@@ -301,7 +301,7 @@ namespace SidneyHarbor.Game
             "Cinematic", "Close", "Close board", "All chores", "Today's list", "Get out of the car", "Destinations", "Park", "Phone",
             "Rooms", "Decorate", "Avatar" };
         const string PhoneClose = "phone-close";          // ("Close Phone", under the Phone's screen)
-        static readonly string[] PressableClasses = { "hudbtn", "tipcard", "altbtn", PhoneClose };
+        static readonly string[] PressableClasses = { "hudbtn", "altbtn", PhoneClose };
         readonly HashSet<VisualElement> closeShown = new HashSet<VisualElement>();
         readonly Dictionary<GameObject, (CanvasGroup group, bool added, float alpha, bool rays, bool interactable)> putAway =
             new Dictionary<GameObject, (CanvasGroup, bool, float, bool, bool)>();

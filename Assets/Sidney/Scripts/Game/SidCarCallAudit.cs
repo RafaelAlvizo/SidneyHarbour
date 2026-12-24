@@ -337,7 +337,7 @@ namespace SidneyHarbor.Game
             // the Actions window has the button, and the other buttons are still there
             SidPhone.Open("actions"); yield return new WaitForSecondsRealtime(0.8f);
             var buttons = SidUI.RootRT.GetComponentsInChildren<UnityEngine.UI.Text>().Select(t => t.text).ToList();
-            foreach (var label in new[] { "Call car", "Change look", "Sit on the ground  ·  G", "Stand up", "Wave  ·  1", "Stretch  ·  8" })
+            foreach (var label in new[] { "Call car", "Change look", "Sit on the ground", "Stand up", "Wave", "Disco" })
                 Check(buttons.Contains(label), "Actions window shows \"" + label + "\"");
             SidPhone.Close(); yield return new WaitForSecondsRealtime(0.4f);
 

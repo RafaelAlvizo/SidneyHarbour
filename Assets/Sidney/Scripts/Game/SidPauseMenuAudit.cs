@@ -131,11 +131,11 @@ namespace SidneyHarbor.Game
             Expect("pm-settings", "Settings", 759, 639, 402, 57);
             Expect("pm-exit", "Exit Game", 759, 712, 402, 57);
             var pill = R("pm-close");
-            Check(Mathf.Abs(pill.xMax - 1840) <= 1.5f && Mathf.Abs(pill.yMax - 1040) <= 1.5f && Mathf.Abs(pill.width - 141) <= 6, "\"Close ESC\" is in the corner (" + F(pill) + ")");
+            Check(Mathf.Abs(pill.xMax - 1840) <= 1.5f && Mathf.Abs(pill.yMax - 1040) <= 1.5f && Mathf.Abs(pill.width - 93) <= 6, "\"Close\" is in the corner (" + F(pill) + ")");
             Check(S.TextOf("pm-title") == "Paused Game", "the title says Paused Game");
             Check(S.TextOf("pm-resume") == "Back to Game" && S.TextOf("pm-unstuck").StartsWith("Unstuck Me - Back to ") && S.TextOf("pm-settings") == "Settings" && S.TextOf("pm-exit") == "Exit Game",
                 "the four buttons say what the design has (" + S.TextOf("pm-unstuck") + ")");
-            Check(S.TextOf("pm-close").Contains("Close") && S.TextOf("pm-close").Contains("ESC"), "the pill says Close ESC");
+            Check(S.TextOf("pm-close").Contains("Close") && !S.TextOf("pm-close").Contains("ESC"), "the pill says Close, with no key on it (\"" + S.TextOf("pm-close") + "\")");
             Check(!S.Has("skip-step") && !S.Has("leave-tutorial") && !Shown("pm-skip-step") && !Shown("pm-leave-tutorial"), "outside the tutorial there are exactly the four designed buttons");
             Check(S.Focused == "resume" && !S.FocusRingShown && !Ring("resume"), "Back to Game is the button Enter picks; no ring before the keyboard is used");
             yield return Shot("01-paused");
@@ -223,7 +223,7 @@ namespace SidneyHarbor.Game
             Expect("pm-back-to-title", "Back to Title", 759, 490, 402, 57);
             Expect("pm-exit-game", "Exit Game", 759, 563, 402, 57);
             pill = R("pm-close");
-            Check(Mathf.Abs(pill.xMax - 1840) <= 1.5f && Mathf.Abs(pill.yMax - 1040) <= 1.5f && Mathf.Abs(pill.width - 234) <= 8, "\"Back to menu ESC\" is in the corner (" + F(pill) + ")");
+            Check(Mathf.Abs(pill.xMax - 1840) <= 1.5f && Mathf.Abs(pill.yMax - 1040) <= 1.5f && Mathf.Abs(pill.width - 186) <= 8, "\"Back to menu\" is in the corner (" + F(pill) + ")");
             Check(S.TextOf("pm-leave-title") == "Leave Sidney Harbour" && S.TextOf("pm-leave-body") == "Back to Title returns to the main menu.\nExit game closes the game"
                 && S.TextOf("pm-leave-face").EndsWith("Anything since your last save\nwill be lost."), "the copy is the design's");
             Check(S.Focused == "back-to-title", "Back to Title is the button Enter picks (the safe choice)");

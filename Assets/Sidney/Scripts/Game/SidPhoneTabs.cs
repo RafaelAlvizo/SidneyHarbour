@@ -362,14 +362,14 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < emotes.Length; i++)
             {
                 int slot = i + 1;
-                SidUI.Button(grid, emotes[i] + "  ·  " + slot, () => { Close(); if (SidPlayer.I) SidPlayer.I.PlayEmote(slot); }, SidUI.Style.Tile, 26);
+                SidUI.Button(grid, emotes[i], () => { Close(); if (SidPlayer.I) SidPlayer.I.PlayEmote(slot); }, SidUI.Style.Tile, 26);
             }
             SidUI.Label(column, "Take a break", 28, SidUI.Title);
             var row = SidUI.HStack(column, 18);
-            SidUI.Button(row, "Sit on the ground  ·  G", () => { Close(); if (SidPlayer.I) SidPlayer.I.SitOnGround(); }, SidUI.Style.Primary, 24, 420, 72);
+            SidUI.Button(row, "Sit on the ground", () => { Close(); if (SidPlayer.I) SidPlayer.I.SitOnGround(); }, SidUI.Style.Primary, 24, 340, 72);
             var stand = SidUI.Button(row, "Stand up", () => { Close(); if (SidPlayer.I) SidPlayer.I.Stand(); }, SidUI.Style.Secondary, 24, 280, 72);
             stand.interactable = SidPlayer.I && SidPlayer.I.IsSeated;
-            SidUI.Button(row, "Photo mode  ·  K", () => { Close(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 24, 340, 72);
+            SidUI.Button(row, "Photo mode", () => { Close(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 24, 340, 72);
             // your look, your home and your car
             SidUI.Label(column, "Your look, home & car", 28, SidUI.Title);
             var home = SidUI.HStack(column, 18);
@@ -378,16 +378,8 @@ namespace SidneyHarbor.Game
             SidUI.Button(home, "Call car", () => { Close(); SidCarCall.Call(); }, SidUI.Style.Secondary, 24, 340, 72);
             // inside a home of your own (any registered home): the same test SidHome.Enter makes
             if (SidPlayer.I && !SidPlayer.I.InVehicle && !SidPlayer.I.RidingIn && SidHome.HomeHere() != null)
-                SidUI.Button(home, "Decorate  ·  H", () => { Close(); SidHome.Enter(); }, SidUI.Style.Primary, 24, 340, 72);
-            // the keys for all of this, from the one controls table
-            var keys = SidUI.HStack(column, 26); keys.Size(0, 44);
-            SidUI.KeyBadge(keys, "B"); SidUI.Label(keys, "Actions", 20, SidUI.Body, SidUI.InkSoft);
-            foreach (var b in SidControls.In(SidControls.Emotes))
-            {
-                if (b.hudOrder <= 0) continue;
-                SidUI.KeyBadge(keys, b.hudKeys); SidUI.Label(keys, char.ToUpperInvariant(b.hudText[0]) + b.hudText.Substring(1), 20, SidUI.Body, SidUI.InkSoft);
-            }
-            SidUI.Label(column, "Esc closes the phone · the pause menu lists every control.", 20, SidUI.Body, SidUI.InkSoft);
+                SidUI.Button(home, "Decorate", () => { Close(); SidHome.Enter(); }, SidUI.Style.Primary, 24, 340, 72);
+            // (no row of key caps under the buttons: SH-079.  The keys still work, and Settings lists every control.)
         }
 
         static void Journal()

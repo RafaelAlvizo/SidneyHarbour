@@ -140,9 +140,7 @@ namespace SidneyHarbor.Game
             v.padding = new RectOffset(0, 6, 2, 8);
             SidUI.Fit(expenseList);
 
-            // ---- footer: Esc, the connection, Done
-            var hint = SidUI.KeyHint(page, "Esc", "Leave the ATM", 19);
-            hint.At(new Vector2(0, 0), new Vector2(56, 30), new Vector2(330, 40));
+            // ---- footer: the connection, Done (Esc leaves too; the footer no longer says so: SH-079)
             connectionText = SidUI.Label(page, "", 19, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Connection");
             connectionText.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(900, 40));
             closeButton = SidUI.Button(page, "Done", Close, SidUI.Style.Primary, 23, 200, 54);

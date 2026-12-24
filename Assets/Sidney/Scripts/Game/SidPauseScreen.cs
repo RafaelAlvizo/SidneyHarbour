@@ -151,7 +151,7 @@ namespace SidneyHarbor.Game
 
             // ---- the way back, in the corner
             cornerBox = E("corner-action", root, "pm-corner");
-            corner = AltButton(cornerBox, CornerWords, "ESC", () => { keyboard = false; Activate("close"); });
+            corner = AltButton(cornerBox, CornerWords, () => { keyboard = false; Activate("close"); });
             E("ph-focus-ring", corner.root);
             Register("close", corner.root);
 

@@ -11,7 +11,7 @@ namespace SidneyHarbor.Game
     /// <summary>Opt-in check of the Sidney Library's fixed view (-sidneyLibraryViewAudit &lt;folder&gt; -sidneySaveDir &lt;folder&gt;
     /// -sidneyClickMove; folders without spaces), in the real game: going in through the street door puts the camera in
     /// its fixed place with the whole room in the picture; it cannot be turned, zoomed or moved; the room is shown open;
-    /// none of its shelves is a link (Thea Dueck's books are in the Bookstore: SidBookstoreAudit); the shelves, the seats and the floor play as before; the Exit button goes back to Beacon
+    /// none of its shelves is a link (Thea Dueck's books are in the Bookstore: SidBookstoreAudit); the bookshelves and the reading circle have nothing to use (SH-079); the desk, the board, a seat and the floor play as before; the Exit button goes back to Beacon
     /// Avenue and the Follow camera, the HUD, the room and the collision are as they were.  Writes checks.txt and
     /// pictures (drawn into a 1600 x 900 texture) and quits with 0 when everything passed.</summary>
     public sealed class SidLibraryViewAudit : MonoBehaviour
@@ -129,8 +129,11 @@ namespace SidneyHarbor.Game
             var streetDoor = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target && SidRoom.Of(i.target) == store.room && !SidRoom.Of(i.transform));
             Check(streetDoor && view.ExitDoor, "the street door into the library, and the room's door back out");
             if (!streetDoor || !view.ExitDoor) { Finish(); yield break; }
-            var shelves = room.GetComponentsInChildren<SidInteractable>(true).Where(i => i.kind == SidKind.Library && i.id == "shelf").ToList();
-            Check(shelves.Count == 6 && !shelves.Any(s => s.Prompt.Contains("Thea")) && !room.Find("Thea's Books sign"), "six shelf points, none of them the author's (" + shelves.Count + ")");
+            // ---- SH-079: the bookshelves and the reading circle are furniture, with nothing to use; no author's sign
+            var points = room.GetComponentsInChildren<SidInteractable>(true).Where(i => i.kind == SidKind.Library).ToList();
+            Check(points.All(i => i.id != "shelf") && !room.Find("Thea's Books sign"), "no bookshelf has an interaction point, and no author's sign (" + points.Count(i => i.id == "shelf") + " shelf points left)");
+            var circle = room.GetComponentsInChildren<SidLibraryZone>(true).Where(z => z.kind == SidLibraryZone.Kind.Reading).SelectMany(z => z.points).Where(i => i).ToList();
+            Check(circle.All(i => i.occupied), "the reading circle's armchairs offer no seat (" + circle.Count(i => !i.occupied) + " free seat points left)");
 
             // ---- how the camera was before this view: in and out with the view switched off (what leaving must give back)
             var libraryCamera = SidCamera.FixedViews.FirstOrDefault(callback => ReferenceEquals(callback.Target, view));
@@ -176,10 +179,9 @@ namespace SidneyHarbor.Game
             foreach (float x in new[] { -hw, hw }) foreach (float z in new[] { -hd, hd }) foreach (float y in new[] { 0f, h }) corners.Add(L(x, y, z));
             Check(corners.All(c => InPicture(c)), "the whole room is in the picture (floor, side walls, back wall)");
             Check(InPicture(Pl.transform.position + Vector3.up * 0.8f, 0.03f), "the player is in the picture at the door");
-            Check(view.Areas.Count(a => a.action == SidLibraryView.Island) == 3, "the three island bookcases are clicked on themselves");
             var boardPt = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "board");
             var boardArea = view.Areas.FirstOrDefault(a => a.action == SidLibraryView.Board);
-            Check(boardPt && view.Areas.Count == 4 && boardArea.use == boardPt && InPicture(room.TransformPoint(boardArea.box.center), 0.02f), "the notice board is clicked on itself, in the picture");
+            Check(boardPt && view.Areas.Count == 1 && boardArea.use == boardPt && InPicture(room.TransformPoint(boardArea.box.center), 0.02f), "one click area, the notice board's, in the picture");
             var parts = SidLibraryView.OpenParts.Select(n => room.Find(n)).ToArray();
             var partR = parts.Select(t => t ? t.GetComponent<MeshRenderer>() : null).ToArray();
             var opens = parts.Select(t => t ? t.Find(SidLibraryView.OpenName) : null).ToArray();
@@ -242,21 +244,22 @@ namespace SidneyHarbor.Game
             SidGame.Handlers.TryGetValue(SidKind.Library, out var libraryHandler);
             SidGame.Handlers[SidKind.Library] = it => { uses.Add(it); libraryHandler?.Invoke(it); };
 
-            // ---- the rest of the room plays as before: the shelves, the desk, the board, a seat, the floor
+            // ---- the bookcases answer no pointer and no click (SH-079); the desk, the board, a seat and the floor play as before
             opened.Clear(); uses.Clear();
-            foreach (var other in shelves)
             {
-                SidInteractable got = null; bool card = true; yield return HoverAt(other.transform.position, (g, c) => { got = g; card = c; });
-                Check(got == other && !card && other.verb == "Browse", "a shelf is pointed at as before, with no link (" + (got ? got.Prompt : "nothing") + ")");
-            }
-            {
-                var fiction = shelves.OrderBy(s => Flat(room.InverseTransformPoint(s.transform.position) - new Vector3(0, 0, 1)).magnitude).First();
+                var spots = new[] { new Vector3(0, 1.36f, 1.0f), new Vector3(0, 0.6f, 2.65f), new Vector3(-3.5f, 1.3f, 1.0f), new Vector3(3.5f, 1.3f, 1.0f), new Vector3(5.2f, 1.2f, -4.6f), new Vector3(-5.1f, 1.2f, -4.6f) };
+                int quiet = 0;
+                foreach (var p in spots)
+                {
+                    SidInteractable got = boardPt; yield return HoverAt(room.TransformPoint(p), (g, c) => got = g);
+                    if (!got || got.kind != SidKind.Library || got.id == "seat") quiet++;
+                }
+                Check(quiet == spots.Length, "pointing at the bookcases names nothing to use (" + quiet + " of " + spots.Length + " points)");
                 game.PlaceAt(new SidSpawn { pos = L(1.75f, 0.05f, 3.6f), yaw = room.eulerAngles.y + 180, room = store.room, interior = true });
                 yield return new WaitForSecondsRealtime(0.4f);
-                yield return ClickAt(fiction.transform.position);
-                yield return Until(() => uses.Count > 0, 16);
-                yield return new WaitForSecondsRealtime(0.3f);
-                Check(uses.Count == 1 && uses[0] == fiction && opened.Count == 0, "a click on the middle bookcase (" + fiction.label + ") is its own note, and opens no link (" + uses.Count + " used, " + opened.Count + " opened)");
+                yield return ClickAt(room.TransformPoint(new Vector3(0, 1.36f, 1.3f)));
+                yield return new WaitForSecondsRealtime(3f);
+                Check(uses.Count == 0 && opened.Count == 0, "a click on the middle bookcase uses nothing and opens no link (" + uses.Count + " used, " + opened.Count + " opened)");
             }
             {
                 var it = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "desk");

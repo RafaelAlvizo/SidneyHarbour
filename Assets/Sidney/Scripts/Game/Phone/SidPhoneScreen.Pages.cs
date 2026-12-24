@@ -220,7 +220,7 @@ namespace SidneyHarbor.Game
             sh.items.Add((invTabs.root, "item", 0.12f));
             foreach (var (id, _, _) in InvTabs) { string k = id; Reg("inv:tab:" + id, () => Select(invTabs, k, true)); }
             var end = E("page__header-end", header);
-            var close = AltButton(end, "Close", "ESC", () => CloseAll(true));
+            var close = AltButton(end, "Close", () => CloseAll(true));
             close.root.name = "Button Close";
             Reg("inventory:close", () => close.onClick());
             sh.items.Add((end, "item", 0.18f));

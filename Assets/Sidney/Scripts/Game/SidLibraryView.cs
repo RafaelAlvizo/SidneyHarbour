@@ -260,7 +260,7 @@ namespace SidneyHarbor.Game
             exitDoor = null; _ = ExitDoor;
         }
 
-        // ---------------------------------------------------------------- the board and the island bookcases, clicked on themselves
+        // ---------------------------------------------------------------- the notice board, clicked on itself
         /// <summary>One click area: a box in room space, the size of the thing, and what a click on it uses.</summary>
         public struct Area { public string action; public Bounds box; public SidInteractable use; }
         readonly List<Area> areas = new List<Area>();
@@ -274,17 +274,10 @@ namespace SidneyHarbor.Game
             var board = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "board");
             var b = SidLibrary.BoardCentre;
             if (board) areas.Add(new Area { action = Board, use = board, box = new Bounds(new Vector3(b.x - 0.1f, b.y + 0.27f, b.z), new Vector3(0.2f, 1.58f, 1.7f)) });
-            // the three island bookcases: their points are inside them, behind the books the pointer is on
-            foreach (var it in room.GetComponentsInChildren<SidInteractable>(true))
-            {
-                if (it.kind != SidKind.Library || it.id != "shelf" || !Islands.Contains(it.label)) continue;
-                var p = room.InverseTransformPoint(it.transform.position);
-                areas.Add(new Area { action = Island, use = it, box = new Bounds(new Vector3(p.x, 0.68f, p.z), new Vector3(1.1f, 1.36f, 3.4f)) });
-            }
+            // (the bookcases are furniture: they have no click area, SH-079)
         }
         /// <summary>The notice board's click area (the board the room already had).</summary>
-        public const string Board = "Notice board", Island = "Island bookcase";
-        static readonly string[] Islands = { "Fiction", "Mysteries and adventures", "New arrivals" };
+        public const string Board = "Notice board";
 
         /// <summary>The thing the pointer is on: the nearest of the areas its ray goes through.</summary>
         public SidInteractable Pick(Ray ray) => PickArea(ray, out var a) ? a.use : null;
@@ -328,7 +321,7 @@ namespace SidneyHarbor.Game
             exitButton = SidPinUI.Shortcut(holder, "Exit", Leave);
             exitButton.name = "Button Exit";
             // bottom right, in the place of the HUD's own view button (which steps aside in here: TurnButtons)
-            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(166, 56));      // beside the Phone button (SH-051)
+            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(SidPinUI.ShortcutWidth("Exit"), 56));      // beside the Phone button (SH-051)
             exitButton.navigation = new Navigation { mode = Navigation.Mode.None };
         }
 

@@ -14,9 +14,6 @@
                 <ui:VisualElement picking-mode="Ignore" class="mp-alt__depth">
                     <ui:VisualElement name="close-surface" picking-mode="Ignore" class="mp-alt__surface">
                         <ui:Label name="close-text" text="Close" picking-mode="Ignore" class="mp-text mp-alt__label" />
-                        <ui:VisualElement name="close-keycap" picking-mode="Ignore" class="mp-keycap">
-                            <ui:Label text="ESC" picking-mode="Ignore" class="mp-text mp-keycap__text" />
-                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:Button>

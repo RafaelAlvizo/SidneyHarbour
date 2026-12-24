@@ -210,7 +210,6 @@ namespace SidneyHarbor.Game
                 b.clicked += () => { if (CanOpen(t) && t != tab) { SidAudio.Click(); SetTab(t); } };
                 b.RegisterCallback<PointerEnterEvent>(_ => { if (CanOpen(t) && t != tab) SidAudio.Hover(); });
             }
-            Bind("cc-key-prev", () => StepTab(-1)); Bind("cc-key-next", () => StepTab(1));
             if (undo != null) undo.clicked += () => { SidAudio.Click(); Undo(); };
             if (confirm != null) confirm.clicked += () => { SidAudio.Click(); Confirm(); };
             TurnButton("cc-turn-left", -1); TurnButton("cc-turn-right", 1);
@@ -234,11 +233,6 @@ namespace SidneyHarbor.Game
             Refresh();
         }
 
-        void Bind(string name, Action act)
-        {
-            var b = root.Q<Button>(name);
-            if (b != null) b.clicked += () => { SidAudio.Click(); act(); };
-        }
         void Paint(string name, SidCustomizerIcons.Glyph glyph)
         {
             var e = root.Q(name);

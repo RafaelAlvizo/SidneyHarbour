@@ -32,14 +32,12 @@
                 <ui:VisualElement picking-mode="Ignore" class="cc-turn__shade" />
                 <ui:VisualElement picking-mode="Ignore" class="cc-turn__face">
                     <ui:Label text="Turn left" picking-mode="Ignore" class="cc-text cc-turn__text" />
-                    <ui:VisualElement picking-mode="Ignore" class="cc-key cc-key--turn"><ui:Label text="A" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:VisualElement>
                 </ui:VisualElement>
             </ui:Button>
             <ui:Button name="cc-turn-right" focusable="false" class="cc-turn__btn cc-turn__btn--right">
                 <ui:VisualElement picking-mode="Ignore" class="cc-turn__shade" />
                 <ui:VisualElement picking-mode="Ignore" class="cc-turn__face">
                     <ui:Label text="Turn right" picking-mode="Ignore" class="cc-text cc-turn__text" />
-                    <ui:VisualElement picking-mode="Ignore" class="cc-key cc-key--turn"><ui:Label text="D" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:VisualElement>
                 </ui:VisualElement>
             </ui:Button>
         </ui:VisualElement>
@@ -50,9 +48,8 @@
                 <ui:VisualElement picking-mode="Ignore" class="cc-panel__lip" />
                 <ui:VisualElement name="cc-panel-face" class="cc-panel__face">
 
-                    <!-- the tabs, between the Q and E key caps -->
+                    <!-- the tabs (Q and E still step through them; the keys are no longer drawn: SH-079) -->
                     <ui:VisualElement name="cc-tabs" picking-mode="Ignore" class="cc-tabs">
-                        <ui:Button name="cc-key-prev" focusable="false" class="cc-key cc-key--tab"><ui:Label text="Q" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:Button>
                         <ui:VisualElement name="cc-tab-row" picking-mode="Ignore" class="cc-tab-row">
                             <ui:Button name="cc-tab-character" focusable="false" class="cc-tab cc-tab--first">
                                 <ui:VisualElement picking-mode="Ignore" class="cc-tab__lip" />
@@ -94,7 +91,6 @@
                                 </ui:VisualElement>
                             </ui:Button>
                         </ui:VisualElement>
-                        <ui:Button name="cc-key-next" focusable="false" class="cc-key cc-key--tab cc-key--next"><ui:Label text="E" picking-mode="Ignore" class="cc-text cc-key__text" /></ui:Button>
                     </ui:VisualElement>
 
                     <!-- the open tab: its name, one line of help, its choices -->

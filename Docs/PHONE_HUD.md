@@ -71,8 +71,8 @@ the next day's list. Progress is kept in the save (`SidState.townTasks`, `townRe
 
 ## The phone
 
-Eight apps, in the design's order. One button under the screen reads **Close Phone** on the home screen and **Back** inside an app. Beside the
-home screen stand a welcome card ("Got it!" puts it away, "Don't show this again" for good) and a card about the P key.
+Eight apps, in the design's order. One button under the screen reads **Close Phone** on the home screen and **Back** inside an app. Nothing
+stands beside the home screen (the welcome card and the card about the P key were removed in SH-079).
 
 | App | Does |
 |---|---|
@@ -109,7 +109,7 @@ It starts a new game and checks the HUD (places, sizes, the pointer), the Quests
 phone screen, Back / Close / Esc, the banners and that the HUD comes back. Then it shows the prototype's people and bag
 (`SidPhoneScreen.Demo`) for the screens that need friends and items. It writes `checks.txt` and a 1920 x 1080 picture of every screen.
 
-While **Play Tutorial** (SH-072) runs, the HUD tiles and the phone's welcome cards stay away and nothing counts towards the Town Tasks.
+While **Play Tutorial** (SH-072) runs, the HUD tiles stay away and nothing counts towards the Town Tasks.
 
 The page behind Add Friends is blurred with UI Toolkit's own filter, whose shader (`Hidden/UIR/GaussianBlur`) must stay in the project's
 Always Included Shaders: the editor always has it, a built game only then.

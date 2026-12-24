@@ -124,9 +124,7 @@ namespace SidneyHarbor.Game
                 Info("town door '" + door.Prompt + "': prompt " + (card && card.activeSelf ? "shown" : "hidden") + (SidLocationPins.Covers(door) ? " (it has a pin)" : ""));
                 if (card && card.activeSelf)
                 {
-                    var key = card.transform.Find("Key");
-                    var keyText = key ? key.GetComponentInChildren<Text>() : null;
-                    Check(key && Near(key.GetComponent<Image>().color, SidPinUI.Ink) && keyText && keyText.text != "Click", "the town prompt has a navy keycap with its key ('" + (keyText ? keyText.text : "") + "')");
+                    Check(!card.transform.Find("Key") && card.GetComponentsInChildren<Text>().Length == 1, "the town prompt shows its words alone, no keyboard key (SH-079)");
                     Check(card.GetComponentsInChildren<Text>().Any(t => t.font == SidDesign.PrimaryMedium), "the town prompt's words are Sour Gummy Medium");
                 }
                 Check(!(card && card.activeSelf && SidLocationPins.Covers(door)), "no prompt card for a door that has its own pin");

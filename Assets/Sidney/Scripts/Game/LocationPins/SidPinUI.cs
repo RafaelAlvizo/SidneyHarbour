@@ -148,17 +148,18 @@ namespace SidneyHarbor.Game
             return root;
         }
 
+        /// <summary>How wide <see cref="Shortcut"/> makes its button for a caption (24 px Sour Gummy, 16 px each side).</summary>
+        internal static float ShortcutWidth(string caption) => caption.Length > 5 ? 160 : 108;
+
+        /// <summary>The white corner button of a room or a sheet ("Exit", "Exit house", "Close"): its caption centred.  Esc
+        /// does the same thing, and the button no longer says so (SH-079).</summary>
         internal static Button Shortcut(Transform parent, string caption, Action run)
         {
-            float width = caption.Length > 5 ? 204 : caption == "Exit" ? 166 : 148;
+            float width = ShortcutWidth(caption);
             var face = Box(parent, caption, Color.white, 20);
             face.rectTransform.At(Bottom, Vector2.zero, new Vector2(width, 60)).Size(width, 60);
-            var label = Label(face.transform, caption, 24, SidDesign.PrimaryMedium, Ink);
-            SidUI.OneLine(label, width - 88, 50).rectTransform.At(Left, new Vector2(12, 0), new Vector2(width - 88, 54));
-            var key = Box(face.transform, "Key", Ink);
-            key.rectTransform.At(Right, new Vector2(-8, 0), new Vector2(58, 44));
-            var esc = Label(key.transform, "ESC", 20, SidDesign.SecondaryBold, Color.white, TextAnchor.MiddleCenter);
-            SidUI.OneLine(esc, 52, 40).rectTransform.Fill();
+            var label = Label(face.transform, caption, 24, SidDesign.PrimaryMedium, Ink, TextAnchor.MiddleCenter);
+            SidUI.OneLine(label, width - 32, 50).rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(16, 0), new Vector2(-16, 0));
             var button = Button(face, run);
             button.transition = Selectable.Transition.ColorTint;
             return button;
@@ -194,7 +195,7 @@ namespace SidneyHarbor.Game
                 b.Face = face;
                 b.Paint();
             }
-            ((RectTransform)Shortcut(card, "Close", close).transform).At(Vector2.zero, new Vector2(24, 24), new Vector2(148, 60));
+            ((RectTransform)Shortcut(card, "Close", close).transform).At(Vector2.zero, new Vector2(24, 24), new Vector2(ShortcutWidth("Close"), 60));
             return (RectTransform)card.parent;
         }
     }

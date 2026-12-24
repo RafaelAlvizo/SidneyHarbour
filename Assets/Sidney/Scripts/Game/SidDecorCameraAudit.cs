@@ -258,7 +258,7 @@ namespace SidneyHarbor.Game
                 // the tray's turn buttons: clicked for real, four times round, naming each wall
                 var ui = GameObject.Find("Decorate UI");
                 var buttons = ui ? ui.GetComponentsInChildren<UnityEngine.UI.Button>(true) : new UnityEngine.UI.Button[0];
-                var right = buttons.FirstOrDefault(b => b.name == "Button Turn  ·  E"); var left = buttons.FirstOrDefault(b => b.name == "Button Q  ·  Turn");
+                var right = buttons.FirstOrDefault(b => b.name == "Button Turn  ▶"); var left = buttons.FirstOrDefault(b => b.name == "Button ◀  Turn");
                 var facing = typeof(SidDecor).GetProperty("Facing");
                 Check(right && left && right.isActiveAndEnabled && left.isActiveAndEnabled && facing != null, label + ": the tray shows the turn buttons");
                 if (right && left && facing != null)

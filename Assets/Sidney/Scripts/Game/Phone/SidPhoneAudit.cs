@@ -236,7 +236,9 @@ namespace SidneyHarbor.Game
             Check(State == "home" && g.Mode == SidGame.GameMode.Phone, "P opens the phone on its home screen (" + State + ", " + g.Mode + ")");
             Check(!SidPhoneScreen.HudShowing && !SidPhoneScreen.ButtonShowing, "the whole HUD steps aside");
             Check(SidPhoneScreen.PCloses, "P would close the phone again");
-            Check(Shown("Phone welcome") && Shown("Phone key tip") && Inside(R("Phone welcome")) && Inside(R("Phone key tip")), "the welcome and P-key cards stand beside it (" + F(R("Phone welcome")) + "; " + F(R("Phone key tip")) + ")");
+            // SH-079: no cards stand beside the phone (the welcome card and the card about the P key are gone)
+            Check(SidPhoneScreen.Element("Phone welcome") == null && SidPhoneScreen.Element("Phone key tip") == null && !Press("tips:gotit") && !Press("tips:never"),
+                "no welcome card and no P-key card beside the phone");
             Check(Shown("Phone") && Inside(R("Phone")), "the phone is on screen (" + F(R("Phone")) + ")");
             Check(!g.CanUseGameplayInput, "gameplay input is blocked while the phone is up");
             yield return Wait(1f); yield return Measure(150); float phoneMs = frameMs;
@@ -252,13 +254,11 @@ namespace SidneyHarbor.Game
             Check(!Press("app:quests") && !Press("app:add-friends"), "Quests and Add Friends are not apps any more");
             Press("app:store"); yield return Wait(0.6f);
             Check(State == "home" && Txt("Banner title") == "Shops are in town", "Store says where the shops are (" + Txt("Banner title") + ")");
-            Press("tips:gotit"); yield return Wait(0.6f);
-            Check(!Shown("Phone welcome") && Shown("Phone key tip"), "Got it! puts the welcome card away");
 
             // ---- Call My Car (the real game)
             Press("app:call-my-car"); yield return Rest(); yield return Wait(0.6f);
             Check(State == "app:car", "Call My Car opens (" + State + ")");
-            Check(SidPhoneScreen.CornerShowing && Shown("Button Corner Close") && !Shown("Phone key tip"), "inside an app Close ESC stands in the corner and the cards are away");
+            Check(SidPhoneScreen.CornerShowing && Shown("Button Corner Close"), "inside an app Close stands in the corner");
             Info("car place line: " + Txt("Car place") + "; problem: " + (SidCarCall.Problem() ?? "none"));
             yield return Shot("03-car");
             Press("car:notnow"); yield return Rest();
@@ -300,13 +300,10 @@ namespace SidneyHarbor.Game
             yield return Rest(); yield return Wait(0.6f);
             Check(g.Mode == SidGame.GameMode.Play, "and the game carries on");
             SidPhoneScreen.TestClick("Phone button"); yield return Rest(); yield return Wait(0.6f);
-            Check(State == "home" && Shown("Phone welcome"), "a real click on the Phone button opens it, with the welcome card again");
-            Press("tips:never"); yield return Wait(0.6f);
-            Check(!Shown("Phone welcome") && SidSave.Settings.hidePhoneWelcome, "Don’t show this again puts the card away for good");
+            Check(State == "home", "a real click on the Phone button opens it");
             Press("home"); yield return Rest(); yield return Wait(0.4f);
             Check(State == "closed" && g.Mode == SidGame.GameMode.Play, "Close Phone closes it");
             SidPhone.Open(); yield return Rest(); yield return Wait(0.6f);
-            Check(!Shown("Phone welcome") && Shown("Phone key tip"), "the welcome card stays away the next time");
             Press("app:help"); yield return Wait(0.6f);
             Check(State == "closed" && SidWindows.HasOpen, "Help opens the controls window");
             SidWindows.CloseTop(); yield return Wait(0.8f);

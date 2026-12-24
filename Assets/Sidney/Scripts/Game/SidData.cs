@@ -85,7 +85,6 @@ namespace SidneyHarbor.Game
         // ---- online (additive) ----
         public string playerId = "";      // this copy's player id, made on first use: how friends and car permissions recognise you
         public List<SidPlayerRef> playerFriends = new List<SidPlayerRef>();   // online friends (the "Friends only" car setting)
-        public bool hidePhoneWelcome;        // "Don't show this again" on the phone's welcome card (SH-073)
         public bool hidePlayTogetherIntro;   // "Never Show Again" on Play Together's "How Play Together Works" page (SH-044)
         // ---- social: chat and proximity voice (additive; the voice chat volume is `voice` above) ----
         public bool voiceOn = true;       // take part in voice chat during online sessions

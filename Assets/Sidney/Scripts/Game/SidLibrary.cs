@@ -10,10 +10,11 @@ namespace SidneyHarbor.Game
     /// <list type="bullet">
     /// <item>"seat": an armchair or a reading-table chair.  A seat with someone on it (a townsperson, or a friend online) is busy;</item>
     /// <item>"desk": the reception and circulation desk;</item>
-    /// <item>"shelf": a bookshelf (fiction, harbour and history, children's corner, gardening and crafts, the new arrivals table);</item>
     /// <item>"board": the community notice board.</item>
     /// </list>
-    /// The desk supports librarian shifts and circulation.  The room is seen from one fixed camera with an Exit button
+    /// The room has two actions, each with its pin: the Mystery Club and the librarian's job at the desk
+    /// (SidLocationOptions).  Its bookshelves and the reading circle are furniture, with nothing to use on them
+    /// (SH-079: <see cref="Retire"/>).  The room is seen from one fixed camera with an Exit button
     /// (<see cref="SidLibraryView"/>).  (Thea Dueck's books and their link are in the Bookstore: <see cref="SidBookstore"/>.)</summary>
     public class SidLibrary : MonoBehaviour
     {
@@ -22,6 +23,28 @@ namespace SidneyHarbor.Game
         /// <summary>The library's name (the sign, the door, the map).</summary>
         public const string VenueName = "Sidney Library";
         public SidStore store;
+
+        // ---------------------------------------------------------------- what the room no longer offers (SH-079)
+        bool retired;
+        /// <summary>The bookshelves' "Browse" points and the reading circle's free armchairs were things to use; the room
+        /// keeps the furniture and loses the interactions (the saved scene still holds their points, so they are taken
+        /// out here, once the room is there).  A townsperson reading in the circle keeps their chair.</summary>
+        void Retire()
+        {
+            if (retired) return;
+            var room = store && store.room ? store.room.transform : null;
+            if (!room) return;
+            retired = true;
+            foreach (var it in room.GetComponentsInChildren<SidInteractable>(true))
+                if (it.kind == SidKind.Library && it.id == "shelf") Destroy(it.gameObject);
+            var sat = new HashSet<SidInteractable>(room.GetComponentsInChildren<SidExtra>(true).Select(e => e.seat));
+            foreach (var z in room.GetComponentsInChildren<SidLibraryZone>(true))
+            {
+                if (z.kind != SidLibraryZone.Kind.Reading) continue;
+                foreach (var seat in z.points)
+                    if (seat && seat.id == "seat" && !seat.occupied && !sat.Contains(seat)) Destroy(seat);
+            }
+        }
 
         // ---------------------------------------------------------------- the notice board (the Mystery Club's board)
         /// <summary>Where the notice board hangs (room space, its middle): on the east wall by the front corner, over the
@@ -59,7 +82,7 @@ namespace SidneyHarbor.Game
         {
             I = this;
             SidGame.Handlers[SidKind.Library] = Use;
-            PlaceBoard();
+            Retire(); PlaceBoard();
             // the room is seen from one fixed camera, with an Exit button (SidLibraryView)
             if (!GetComponent<SidLibraryView>()) gameObject.AddComponent<SidLibraryView>();
         }
@@ -75,7 +98,7 @@ namespace SidneyHarbor.Game
         void Update()
         {
             bool inside = PlayerInside;
-            if (!boardPlaced) PlaceBoard();          // (the room may come after this does)
+            if (!retired || !boardPlaced) { Retire(); PlaceBoard(); }          // (the room may come after this does)
             if (inside && !wasInside) { SidAudio.Play(SidAudio.Done, 0.25f); UpdateWindows(); }
             wasInside = inside;
             if (inside && Time.frameCount % 120 == 0) UpdateWindows();
@@ -111,10 +134,6 @@ namespace SidneyHarbor.Game
                     // Jobs: the circulation desk (borrowing, returns, a library card), served by a townsperson or a player working it
                     SidAudio.Play("chime_soft", 0.4f);
                     SidJobCashier.OpenCounter("library");
-                    break;
-                case "shelf":
-                    SidAudio.Play("paper", 0.4f);
-                    SidHUD.I?.Toast(string.IsNullOrEmpty(it.label) ? "Rows and rows of books." : it.label + ". Borrowing books is coming soon.", SidUI.Gold, 4);
                     break;
                 case "board":
                     // the community board is the Mystery Club's board (Mystery/SidMystery.cs): this week's case and the teams

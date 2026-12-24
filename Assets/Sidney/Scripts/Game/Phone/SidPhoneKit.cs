@@ -168,18 +168,19 @@ namespace SidneyHarbor.Game
         public sealed class Alt
         {
             public VisualElement root, face, lip;
-            public Morph label, key;
+            public Morph label;
             public Action onClick;
         }
 
-        public static Alt AltButton(VisualElement parent, string text, string shortcut, Action onClick, string classes = null)
+        /// <summary>The white corner button ("Close", "Back to menu"): its words alone, centred.  Esc does the same thing,
+        /// and the button no longer names the key (SH-079).</summary>
+        public static Alt AltButton(VisualElement parent, string text, Action onClick, string classes = null)
         {
             var a = new Alt { onClick = onClick };
             a.root = E("altbtn " + (classes ?? ""), parent);
             a.lip = E("altbtn__lip", a.root);
             a.face = E("altbtn__face", a.root);
             a.label = NewMorph(E("altbtn__label", a.face), text, 0);
-            a.key = NewMorph(E("altbtn__key", a.face), shortcut, 24);
             Pressable(a.root, () => a.onClick?.Invoke());
             return a;
         }

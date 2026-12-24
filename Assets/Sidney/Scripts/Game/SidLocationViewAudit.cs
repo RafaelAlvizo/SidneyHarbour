@@ -145,7 +145,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(.6f);
                 Check(RoomCamera(store) && !SidHUD.I.viewButton.gameObject.activeInHierarchy, store.id + " uses a fixed room camera without Town view");
                 var pins = hud.pins;
-                int expected = store.id == "library" ? 6 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
+                int expected = store.id == "library" ? 2 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
                 Check((expected > 0 ? pins.Count == expected : pins.Count > 0) && pins.All(p => p.data.choices.Length > 0),
                     store.id + " has " + pins.Count + " pins, " + pins.Count(p => p.Shown) + " in view");
                 if (store.id == "restaurant") Check(pins.Any(p => p.data.target && p.data.target.kind == SidKind.Shop), "the back bar has a menu pin");
@@ -165,7 +165,8 @@ namespace SidneyHarbor.Game
                     }
                     finally { SidBookstore.OpenLink = library; SidStitchery.WebsiteOpener = stitchery; }
                     if (store.id == "books") Check(store.label == "Sidney Bookstore" && links.OrderBy(l => l).SequenceEqual(new[] { SidBookstore.BookshopUrl, SidBookstore.TheaBooksUrl, SidBookstore.AuthorUrl, SidBookstore.PuzzlesUrl }.OrderBy(l => l)) && !store.room.GetComponentsInChildren<SidInteractable>(true).Any(i => i.seat), "bookstore purchase and reader links, no seats");
-                    if (store.id == "library") Check(links.Count == 0, "no author links in the library (they are in the bookstore)");
+                    if (store.id == "library") Check(links.Count == 0 && pins.All(p => !p.data.external) && pins.Select(p => p.data.label).OrderBy(l => l).SequenceEqual(new[] { "Join the Mystery Club", "Work as a Librarian" }),
+                        "the library has its two actions, the Mystery Club and the librarian's job, and no website link (" + string.Join(", ", pins.Select(p => p.data.label)) + ")");
                     if (store.id == "stitchery") Check(links.Contains("https://victoriasampler.com/") && links.Contains(SidStitchery.CoursesUrl), "Stitchery courses and sampler links");
                 }
                 if (expected != 0) Check(pins.Count(p => p.data.job) == 1 && pins.All(p => p.Shown), store.id + " has one shift and all pins in view");

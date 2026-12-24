@@ -98,26 +98,6 @@
     color: rgb(46, 60, 78);
 }
 
-/* ------------------------------------------------------------ key caps: navy, 40 x 40, a white letter */
-.cc-key, .cc-key:hover, .cc-key:active, .cc-key:focus {
-    margin: 0; padding: 0;
-    width: 40px; height: 40px;
-    flex-shrink: 0;
-    border-width: 0;
-    border-radius: 10px;
-    background-color: rgb(45, 67, 97);
-    align-items: center;
-    justify-content: center;
-}
-.cc-key--tab:hover { background-color: rgb(56, 82, 117); }
-.cc-key--tab:active { background-color: rgb(36, 54, 79); }
-.cc-key__text, .cc-key__text:hover {
-    font-size: 20px;
-    color: rgb(255, 255, 255);
-    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
-    -unity-text-align: middle-center;
-}
-
 /* ------------------------------------------------------------ Turn left / Turn right: white pills 48 high, 44 px above the bottom, centred
    between the left edge (47) and the panel */
 .cc-turn {
@@ -149,7 +129,8 @@
     background-color: rgb(255, 255, 255);
     flex-direction: row;
     align-items: center;
-    padding-left: 17px; padding-right: 8px;
+    justify-content: center;
+    padding-left: 17px; padding-right: 17px;
 }
 .cc-turn__btn:hover > .cc-turn__face { background-color: rgb(246, 250, 255); }
 .cc-turn__btn:active > .cc-turn__face, .cc-turn__btn.is-held > .cc-turn__face { background-color: rgb(226, 236, 250); top: 1px; }
@@ -157,9 +138,8 @@
     font-size: 23.3px;
     color: rgb(44, 62, 84);
     -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-SemiBold.ttf");
-    -unity-text-align: middle-left;
+    -unity-text-align: middle-center;
 }
-.cc-key--turn { margin-left: 14px; }
 
 /* ------------------------------------------------------------ the panel: 929 x 1001 at 951.5, 39.5 (centred in the height, 39.5 from the
    right); a 3 px navy outline, a 5 px lip, corner radius 44 */
@@ -188,7 +168,7 @@
     background-color: rgb(254, 247, 238);
 }
 
-/* ------------------------------------------------------------ tabs: Q, five tabs 144 x 88 (7 apart), E; from 986, 74 */
+/* ------------------------------------------------------------ tabs: five tabs across the panel, 88 high (7 apart); from 986, 74 */
 .cc-tabs {
     position: absolute;
     left: 31.5px; right: 31.5px; top: 31.5px;
@@ -199,7 +179,6 @@
 .cc-tab-row {
     flex-grow: 1;
     height: 88px;
-    margin-left: 16px; margin-right: 16px;
     flex-direction: row;
 }
 .cc-tab, .cc-tab:hover, .cc-tab:active, .cc-tab:focus, .cc-tab:disabled {
@@ -272,7 +251,6 @@
 }
 .cc-tab.is-on .cc-tab__dot { border-color: rgb(255, 255, 255); }
 .cc-tab__dot.is-hidden { display: none; }
-.cc-key--next, .cc-key--next:hover, .cc-key--next:active, .cc-key--next:focus { margin-left: 0; }
 
 /* ------------------------------------------------------------ the open tab's name and help */
 .cc-title, .cc-title:hover {

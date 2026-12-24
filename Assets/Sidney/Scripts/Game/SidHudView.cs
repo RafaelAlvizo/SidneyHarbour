@@ -38,17 +38,7 @@ namespace SidneyHarbor.Game
             img.color = color; img.raycastTarget = false;
             return img;
         }
-        /// <summary>A navy keycap ("M", "ESC") as on the design's buttons: 40 tall, radius 12, white bold 20.</summary>
-        public static RectTransform Keycap(Transform parent, string key)
-        {
-            var cap = Box(parent, "Key " + key, Navy, 12);
-            var t = SidUI.Label(cap.transform, key, 20, SidDesign.SecondaryBold, Color.white, TextAnchor.MiddleCenter);
-            t.rectTransform.Fill(); t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            cap.rectTransform.sizeDelta = new Vector2(Mathf.Max(40, Mathf.Ceil(t.preferredWidth) + 16), 40);
-            return cap.rectTransform;
-        }
-
-        RectTransform rt, tile, face, picture, tip, pill, pillFace, pillKey; Text tipText, pillText; Image pillLip;
+        RectTransform rt, tile, face, picture, tip, pill, pillFace; Text tipText, pillText; Image pillLip;
         CanvasGroup group, tipGroup; Button button;
         bool back, over, down, wanted; float shownK, faceY, faceV, tipK, tipV, pillY, pillV;
 
@@ -80,17 +70,15 @@ namespace SidneyHarbor.Game
             v.tip.At(new Vector2(0.5f, 0), new Vector2(0, Size + TipGap), new Vector2(Mathf.Ceil(v.tipText.preferredWidth) + 34, 40));
             v.tip.pivot = new Vector2(0.5f, 0);
 
-            // Town view's way back: the design's white button with its key
+            // Town view's way back: the design's white button (Esc does it too; the button names no key, SH-079)
             v.pill = SidUI.New("Back", root).Fill();
             v.pillLip = Box(v.pill, "Pill lip", Navy, 20); v.pillLip.rectTransform.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 56));
             var pf = Box(v.pill, "Pill face", Color.white, 20); pf.raycastTarget = true;
             // (placed by its bottom edge, as Apply moves it: from its middle it would hang half its height below its edge)
             v.pillFace = pf.rectTransform; v.pillFace.pivot = new Vector2(0.5f, 0); v.pillFace.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 56));
-            v.pillText = SidUI.Label(pf.transform, BackWords, 24, SidDesign.PrimaryMedium, Navy, TextAnchor.MiddleLeft);
+            v.pillText = SidUI.Label(pf.transform, BackWords, 24, SidDesign.PrimaryMedium, Navy, TextAnchor.MiddleCenter);
             v.pillText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            v.pillText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(12, 0), Vector2.zero);
-            v.pillKey = Keycap(pf.transform, "ESC");
-            v.pillKey.anchorMin = v.pillKey.anchorMax = v.pillKey.pivot = new Vector2(1, 0.5f); v.pillKey.anchoredPosition = new Vector2(-8, 0);
+            v.pillText.rectTransform.Fill();
 
             v.button = root.gameObject.AddComponent<Button>();
             v.button.targetGraphic = fill; v.button.transition = Selectable.Transition.None;
@@ -107,7 +95,7 @@ namespace SidneyHarbor.Game
             back = on;
             tipText.text = on ? BackWords : TownWords; pillText.text = tipText.text;
             tile.gameObject.SetActive(!on); tip.gameObject.SetActive(!on); pill.gameObject.SetActive(on);
-            rt.sizeDelta = on ? new Vector2(12 + Mathf.Ceil(pillText.preferredWidth) + 12 + pillKey.sizeDelta.x + 8, 60) : Vector2.one * Size;
+            rt.sizeDelta = on ? new Vector2(Mathf.Ceil(pillText.preferredWidth) + 32, 60) : Vector2.one * Size;
             over = down = false; tipK = 0; faceY = 0; pillY = 0;
             shownK = 0;                       // (each comes in from the corner)
             Apply();

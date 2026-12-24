@@ -65,7 +65,7 @@ namespace SidneyHarbor.Game
             bool invite = SidOnline.InSession && SidOnline.Kind == SidOnline.Link.Relay;
             if (invite) SidUI.Button(buttons, "Invite friends", () => { SidWindows.CloseTop(); SidInviteView.OpenPicker(); }, SidUI.Style.Primary, 22, 200, 60).name = "Button Invite friends";
             SidUI.Button(buttons, "People & friends", () => { SidWindows.CloseTop(); SidPeople.Open(); }, SidUI.Style.Secondary, 22, invite ? 250 : 300, 60);
-            SidUI.Button(buttons, "Close · Tab", SidWindows.CloseTop, invite ? SidUI.Style.Secondary : SidUI.Style.Primary, 22, invite ? 170 : 200, 60);
+            SidUI.Button(buttons, "Close", SidWindows.CloseTop, invite ? SidUI.Style.Secondary : SidUI.Style.Primary, 22, invite ? 170 : 200, 60);
         }
 
         /// <summary>What the list shows, to redraw it when someone arrives or leaves while it is open.</summary>

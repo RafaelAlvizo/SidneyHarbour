@@ -27,7 +27,6 @@ namespace SidneyHarbor.Game
         float phoneHideAt = -1;
         bool phoneUp;                    // (the session can be open for the Quests window with the phone away)
         VisualElement navHome, navBack; bool navInApp;
-        VisualElement tipWelcome, tipKey; bool tipsShown, welcomeShown, welcomeSeen;
 
         void BuildPhone()
         {
@@ -59,7 +58,6 @@ namespace SidneyHarbor.Game
             Reg("home", nav.Press);
             var side = E("phone__side-buttons", screen);
             E("phone__side-button", side); E("phone__side-button", side);
-            BuildTips();
             phoneBannerSlot = E("banner-slot banner-slot--top", stage, "Phone banners");
 
             // resting: below the screen, put away
@@ -180,7 +178,6 @@ namespace SidneyHarbor.Game
                 phoneDim.style.display = DisplayStyle.None;
             }
             SetAppBadge("friends", RequestCount);
-            UpdateTips();
             if (!open) return;
             if (phoneApp == "car") UpdateCar();
             else if (phoneApp == "wallet") UpdateWallet();
@@ -243,56 +240,6 @@ namespace SidneyHarbor.Game
             motion.Tween(next, 0.14f, SidPhoneMotion.EaseOut, opacity: 1);
             motion.To(old, SidPhoneMotion.Soft, y: -way);
             motion.Tween(old, 0.14f, SidPhoneMotion.EaseOut, opacity: 0);
-        }
-
-        // ------------------------------------------------------------ the two cards beside the phone (src/screens/PhoneTips.tsx)
-        /// <summary>"Welcome to your phone!" (Got it: until the phone next comes up; Don't show this again: for good, a setting) and the
-        /// card about the P key.  They stand beside the phone's home screen only.</summary>
-        void BuildTips()
-        {
-            tipWelcome = E("tipcard tipcard--welcome", stage, "Phone welcome");
-            T("Welcome to\nyour phone!", "t-h5 tipcard__title", tipWelcome);
-            T("Check your inventory, add friends or view your friends list, see how many coins you have, call your car, etc.", "t-p-lg t-wrap tipcard__text", tipWelcome);
-            var ok = Button(tipWelcome, "primary", "large", "Got it!", null, null, () => { welcomeSeen = true; });
-            ok.root.name = "Button Got it";
-            var never = Button(tipWelcome, "secondary", "large", "Don’t show this again", null, null, () =>
-            {
-                welcomeSeen = true;
-                if (SidSave.Settings == null) return;
-                SidSave.Settings.hidePhoneWelcome = true;
-                SidSave.SaveSettings();
-            });
-            never.root.name = "Button Never again";
-            Reg("tips:gotit", () => { if (welcomeShown) ok.Press(); });
-            Reg("tips:never", () => { if (welcomeShown) never.Press(); });
-            tipKey = E("tipcard tipcard--key", stage, "Phone key tip");
-            T("P", "t-p-lg-bold", E("tipcard__cap", tipKey));
-            T("You can close/open your phone\nby pressing <b>P</b> on your keyboard", "t-p-lg tipcard__keytext", tipKey);
-            foreach (var card in new[] { tipWelcome, tipKey })
-            {
-                card.pickingMode = PickingMode.Position;
-                motion.Set(card, x: 64, scale: 0.9f, opacity: 0);
-                card.style.display = DisplayStyle.None;
-            }
-        }
-        void UpdateTips()
-        {
-            bool home = open && phoneUp && !suspended && phoneApp == null && page == null && !SidSlideTour.Busy;      // (in the tutorial Summer does the talking)
-            bool welcome = home && !welcomeSeen && !(SidSave.Settings != null && SidSave.Settings.hidePhoneWelcome);
-            if (welcome != welcomeShown) { welcomeShown = welcome; ShowTip(tipWelcome, welcome, 0.34f, () => welcomeShown); }
-            if (home != tipsShown) { tipsShown = home; ShowTip(tipKey, home, 0.42f, () => tipsShown); }
-        }
-        void ShowTip(VisualElement card, bool on, float delay, System.Func<bool> shown)
-        {
-            if (on)
-            {
-                card.style.display = DisplayStyle.Flex;
-                motion.Set(card, x: 64, scale: 0.9f, opacity: 0);
-                motion.To(card, SidPhoneMotion.Pop, x: 0, scale: 1, opacity: 1, delay: delay);
-                return;
-            }
-            motion.Tween(card, 0.16f, SidPhoneMotion.EaseIn, x: 36, scale: 0.96f, opacity: 0);
-            card.schedule.Execute(() => { if (!shown()) card.style.display = DisplayStyle.None; }).StartingIn(200);
         }
 
         /// <summary>An app opens inside the phone: the grid zooms past and clears, the app grows out of its icon and its blocks follow.</summary>

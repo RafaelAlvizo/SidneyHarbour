@@ -216,8 +216,6 @@ namespace SidneyHarbor.Game
                 faceX[m.key] = x0 + cx;
             }
             var b = ArcUI.Btn(strip, "Chat", Toggle, drawer ? ArcUI.Look.Sage : ArcUI.Look.Cream, bx, 9, 170, 54, 24);
-            var cap = ArcUI.Panel(b.transform, drawer ? ArcUI.A(Color.white, 0.3f) : SidUI.Hex("#F1E3C8"), 170 - 46, 11, 30, 28, SidUI.Round, "Key");
-            ArcUI.Txt(cap.transform, "T", 17, SidUI.Heavy, drawer ? Color.white : SidUI.Ink, TextAnchor.MiddleCenter, 0, 0, 30, 28);
             Speech(b.transform, 30, 26, drawer ? Color.white : MysUI.Navy);
             if (quit) QuitLink(strip, "Quit", bx + 170 + 2, 9, 68, 54, 18);
             if (SidMystery.Unread > 0 && !drawer)

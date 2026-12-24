@@ -242,16 +242,18 @@ namespace SidneyHarbor.Game
             Expect("cc-panel-face", "the panel", 951.5f, 39.5f, 929, 1001);
             Expect("cc-look-face", "the \"Your look\" card", 39.5f, 39.5f, 240, 105, 3f);
             Check((S.Element("cc-look-name") as Label).text == first.name, "\"Your look\" names the character (" + (S.Element("cc-look-name") as Label).text + ")");
-            Expect("cc-key-prev", "the Q key cap", 986, 98, 40, 40);
-            Expect("cc-key-next", "the E key cap", 1806, 98, 40, 40);
+            // SH-079: no key caps on the screen (Q / E beside the tabs, A / D on the turn buttons); the keys still work
+            Check(S.Element("cc-key-prev") == null && S.Element("cc-key-next") == null && S.Root.Query<Label>().ToList().All(l => !new[] { "Q", "E", "A", "D" }.Contains(l.text)),
+                "no keyboard keys are drawn on the screen");
             if (first.hasBeard)
             {
-                Expect("cc-tab-character", "the Character tab", 1042, 74, 144, 88);
-                Expect("cc-tab-hair", "the Hair tab", 1193, 74, 144, 88);
-                Expect("cc-tab-skin", "the Skin tab", 1646, 74, 144, 88);
+                // (five tabs across the panel's 860 px, 7 apart)
+                Expect("cc-tab-character", "the Character tab", 986, 74, 166.4f, 88);
+                Expect("cc-tab-hair", "the Hair tab", 1159.4f, 74, 166.4f, 88);
+                Expect("cc-tab-skin", "the Skin tab", 1679.6f, 74, 166.4f, 88);
             }
-            Expect("cc-turn-left", "Turn left", 313, 988, 171, 48, 4f);
-            Expect("cc-turn-right", "Turn right", 500, 988, 187, 48, 4f);
+            Expect("cc-turn-left", "Turn left", 357.5f, 988, 126, 48, 4f);
+            Expect("cc-turn-right", "Turn right", 499.5f, 988, 142, 48, 4f);
             Expect("cc-undo", "Undo changes", 1473.5f, 948.5f, 222, 52);
             Expect("cc-done", "Done", 1710.5f, 948.5f, 135, 52, 4f);
             float card = cast.Count <= 4 ? 202.25f : 158.4f;

@@ -50,13 +50,13 @@ namespace SidneyHarbor.Game
             Heading(a, "Talking");
             SidSettingsUI.Toggle(a, "Voice chat in online sessions", s.voiceOn, v => { s.voiceOn = v; SidSave.SaveSettings(); }, false, 52);
             var mode = SidUI.HStack(a, 12); mode.Size(0, 64);
-            var ptt = SidUI.Button(mode, "Push-to-talk · hold V", () => { s.openMic = false; SidSave.SaveSettings(); Redraw(); }, SidUI.Style.Secondary, 21, 0, 60);
+            var ptt = SidUI.Button(mode, "Push-to-talk", () => { s.openMic = false; SidSave.SaveSettings(); Redraw(); }, SidUI.Style.Secondary, 21, 0, 60);
             var open = SidUI.Button(mode, "Open mic", () => { s.openMic = true; SidSave.SaveSettings(); Redraw(); }, SidUI.Style.Secondary, 21, 0, 60);
             ((RectTransform)ptt.transform).Flex(1); ((RectTransform)open.transform).Flex(1);
             SidSettingsUI.Paint(ptt, !s.openMic); SidSettingsUI.Paint(open, s.openMic);
             Note(a, s.openMic ? "Open mic sends whenever your voice passes the line on the meter. Use headphones so friends don't hear themselves echo back."
                 : "Hold V while you talk; nothing is sent while V is up.", 54);
-            SidSettingsUI.Toggle(a, "Mute my microphone (N)", s.micMuted, v => SidVoice.SetMuted(v), false, 52);
+            SidSettingsUI.Toggle(a, "Mute my microphone", s.micMuted, v => SidVoice.SetMuted(v), false, 52);
             Heading(a, "Microphone");
             var devices = SidVoice.Devices;
             // Keep every available device accessible without growing beyond the window.

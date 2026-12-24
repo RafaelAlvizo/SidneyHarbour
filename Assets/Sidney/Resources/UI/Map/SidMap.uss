@@ -184,7 +184,7 @@
 .mp-loc.is-current:active .mp-loc__depth, .mp-loc.is-closed:active .mp-loc__depth { top: 24px; height: 64px; padding-bottom: 4px; }
 .mp-loc:focus .mp-loc__depth { background-color: rgb(24, 109, 217); }
 
-/* ------------------------------------------------------------ Close (Alternative Button): the face only; hover shows 4 px of depth */
+/* ------------------------------------------------------------ Close (Alternative Button): the face only, its word centred (no key on it: SH-079); hover shows 4 px of depth */
 .mp-close-row {
     position: absolute;
     left: 50%; right: 0; bottom: 50%;
@@ -204,20 +204,13 @@
 .mp-alt__surface {
     flex-direction: row;
     align-items: center;
-    padding: 8px 8px 8px 12px;
+    justify-content: center;
+    height: 56px;
+    padding: 0 16px;
     border-radius: 20px;
     background-color: rgb(255, 255, 255);
 }
-.mp-alt__label { font-size: 24px; height: 28px; margin-right: 12px; }
-.mp-keycap {
-    min-width: 40px; height: 40px;
-    padding: 0 8px;
-    border-radius: 12px;
-    background-color: rgb(45, 67, 97);
-    align-items: center;
-    justify-content: center;
-}
-.mp-keycap__text { font-size: 20px; color: rgb(255, 255, 255); }
+.mp-alt__label { font-size: 24px; height: 28px; }
 
 /* ------------------------------------------------------------ the map frame (SidMapScreen sets its rectangle and corner radius: HUD minimap <-> open map) */
 .mp-frame { position: absolute; }
