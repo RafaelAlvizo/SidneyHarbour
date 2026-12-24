@@ -200,9 +200,9 @@ namespace SidneyHarbor.Game
             CameraAt(L(0, 1.8f, 4.4f), L(0, 1.4f, -3f), 72); yield return Capture("11-room-from-door");
             CameraAt(L(6.0f, 2.6f, 4.2f), L(-2.5f, 0.8f, -2.5f), 70); yield return Capture("12-room-from-one-corner");
             CameraAt(L(-6.0f, 2.6f, 4.2f), L(2.5f, 0.8f, -2.5f), 70); yield return Capture("13-room-from-other-corner");
-            CameraAt(L(0, 1.6f, 0.2f), L(0, 1.5f, -4.8f), 64); yield return Capture("14-checkout");
+            CameraAt(PL(0.6f, 2.0f, 8.6f), PL(5.2f, 0.9f, 7.2f), 64); yield return Capture("14-checkout");
             CameraAt(L(-1.5f, 1.7f, -4f), L(6.8f, 1.3f, -2.6f), 66); yield return Capture("15-thread-wall");
-            CameraAt(L(1.5f, 1.8f, -1.0f), L(-6.8f, 1.2f, -1.6f), 66); yield return Capture("16-fabric-shelves");
+            CameraAt(PL(0, 1.9f, 5.2f), PL(0, 1.2f, 0), 66); yield return Capture("16-fabric-shelves");
             CameraAt(L(-1.2f, 1.9f, 0.0f), L(-4.8f, 0.8f, -2.2f), 62); yield return Capture("17-workshop");
             CameraAt(L(0.2f, 2.0f, 4.2f), L(-0.2f, 0.7f, -0.4f), 62); yield return Capture("18-display-tables");
             CameraAt(L(0, 1.7f, -1.0f), L(0, 1.8f, 4.8f), 70); yield return Capture("19-towards-the-door");
@@ -213,7 +213,7 @@ namespace SidneyHarbor.Game
             Inside(PL(0, 0.05f, 9.0f), room.eulerAngles.y + 180);
             yield return null;
             bool ok = false;
-            foreach (var wp in new[] { PL(-2.8f, 0, 8.3f), PL(-3.0f, 0, 6.5f), PL(-3.0f, 0, 4.4f), PL(0, 0, 3.0f), PL(3.0f, 0, 4.3f), PL(3.2f, 0, 6.5f), PL(3.0f, 0, 8.3f), PL(0, 0, 9.0f) })
+            foreach (var wp in new[] { PL(-2.8f, 0, 8.3f), PL(-3.0f, 0, 6.5f), PL(-3.0f, 0, 4.4f), PL(0, 0, 2.95f), PL(2.3f, 0, 3.1f), PL(2.3f, 0, 5.5f), PL(4.9f, 0, 5.6f), PL(4.9f, 0, 8.4f), PL(4.9f, 0, 5.6f), PL(2.3f, 0, 5.6f), PL(2.2f, 0, 8.3f), PL(0, 0, 9.0f) })
             {
                 yield return Walk(player, wp, 14f, r => ok = r);
                 Check(ok, "walk to " + room.InverseTransformPoint(wp).ToString("F1") + " (clear path)");

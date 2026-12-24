@@ -145,7 +145,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(.6f);
                 Check(RoomCamera(store) && !SidHUD.I.viewButton.gameObject.activeInHierarchy, store.id + " uses a fixed room camera without Town view");
                 var pins = hud.pins;
-                int expected = store.id == "library" ? 7 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
+                int expected = store.id == "library" ? 6 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
                 Check((expected > 0 ? pins.Count == expected : pins.Count > 0) && pins.All(p => p.data.choices.Length > 0),
                     store.id + " has " + pins.Count + " pins, " + pins.Count(p => p.Shown) + " in view");
                 if (store.id == "restaurant") Check(pins.Any(p => p.data.target && p.data.target.kind == SidKind.Shop), "the back bar has a menu pin");
@@ -154,35 +154,48 @@ namespace SidneyHarbor.Game
                 if (store.id == "books" || store.id == "library" || store.id == "stitchery")
                 {
                     var links = new List<string>();
-                    var library = SidLibrary.OpenLink;
+                    var library = SidBookstore.OpenLink;
                     var stitchery = SidStitchery.WebsiteOpener;
                     try
                     {
-                        SidLibrary.OpenLink = SidStitchery.WebsiteOpener = links.Add;
+                        SidBookstore.OpenLink = SidStitchery.WebsiteOpener = links.Add;
                         foreach (var option in pins.Where(p => p.Shown).Select(p => p.data))
                             foreach (var choice in option.choices)
                                 if (option.external || choice.label == "Buy Thea’s Books Online") choice.run();
                     }
-                    finally { SidLibrary.OpenLink = library; SidStitchery.WebsiteOpener = stitchery; }
-                    if (store.id == "books") Check(store.label == "Sidney Bookstore" && links.SequenceEqual(new[] { SidLibrary.BookshopUrl }), "bookstore purchase link");
-                    if (store.id == "library") Check(links.SequenceEqual(new[] { SidLibrary.TheaBooksUrl, SidLibrary.AuthorUrl, SidLibrary.PuzzlesUrl }), "library reader links");
+                    finally { SidBookstore.OpenLink = library; SidStitchery.WebsiteOpener = stitchery; }
+                    if (store.id == "books") Check(store.label == "Sidney Bookstore" && links.OrderBy(l => l).SequenceEqual(new[] { SidBookstore.BookshopUrl, SidBookstore.TheaBooksUrl, SidBookstore.AuthorUrl, SidBookstore.PuzzlesUrl }.OrderBy(l => l)) && !store.room.GetComponentsInChildren<SidInteractable>(true).Any(i => i.seat), "bookstore purchase and reader links, no seats");
+                    if (store.id == "library") Check(links.Count == 0, "no author links in the library (they are in the bookstore)");
                     if (store.id == "stitchery") Check(links.Contains("https://victoriasampler.com/") && links.Contains(SidStitchery.CoursesUrl), "Stitchery courses and sampler links");
                 }
                 if (expected != 0) Check(pins.Count(p => p.data.job) == 1 && pins.All(p => p.Shown), store.id + " has one shift and all pins in view");
                 foreach (var pin in pins.Where(p => p.Shown).ToArray())
                 {
+                    if (store.id == "house" && pin.data.choices.Length == 1)
+                    {
+                        // (at home a pin with one thing to do does it on the first click, with no card)
+                        pin.button.onClick.Invoke();
+                        // (the player walks up to it first)
+                        yield return WaitFor(() => SidChoreBoard.IsOpen || SidWindows.HasOpen || !game.CanUseGameplayInput, 12);
+                        yield return new WaitForSecondsRealtime(.6f);
+                        Check(hud.Selected == null && !hud.Sheet && (SidChoreBoard.IsOpen || SidWindows.HasOpen || !game.CanUseGameplayInput), store.id + " opens " + pin.data.title + " straight away");
+                        if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit(); else SidWindows.Escape();
+                        yield return WaitFor(() => game.CanUseGameplayInput, 5);
+                        Check(game.CanUseGameplayInput, "dismissed " + pin.data.title);
+                        continue;
+                    }
                     pin.button.onClick.Invoke();
                     yield return null;
                     Check(hud.Selected == pin && hud.Sheet && hud.Sheet.GetComponentsInChildren<Button>().Length == pin.data.choices.Length + 1 &&
                         pins.All(p => p == pin || !p.button.interactable), store.id + " opens " + pin.data.title);
                     if (!hud.Sheet) continue;
-                    if (store.id == "library" && pin.data.external)
+                    if (store.id == "books" && pin.data.external)
                     {
                         string opened = null;
-                        var old = SidLibrary.OpenLink;
-                        try { SidLibrary.OpenLink = url => opened = url; hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke(); }
-                        finally { SidLibrary.OpenLink = old; }
-                        Check(opened == SidLibrary.TheaBooksUrl, "author link uses the library URL");
+                        var old = SidBookstore.OpenLink;
+                        try { SidBookstore.OpenLink = url => opened = url; hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke(); }
+                        finally { SidBookstore.OpenLink = old; }
+                        Check(opened == SidBookstore.TheaBooksUrl, "author link uses the bookstore URL");
                     }
                     else if (store.id == "library" && pin.data.job)
                     {
@@ -254,15 +267,15 @@ namespace SidneyHarbor.Game
             yield return CheckCrosswalks();
             var view = SidHUD.I.viewButton;
             var caption = view.GetComponentInChildren<Text>();
-            Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == "Town view",
-                "Town view uses the driving button style");
+            Check(view.targetGraphic && view.targetGraphic.name == "Face" && caption.text == SidHudView.TownWords,
+                "Town View is the HUD tile");
             view.onClick.Invoke();
-            yield return WaitFor(() => SidTownOverview.Active && caption.text == "Back to me", 4);
-            Check(SidTownOverview.Active && caption.text == "Back to me", "switch to Back to me");
+            yield return WaitFor(() => SidTownOverview.Active && caption.text == SidHudView.BackWords, 4);
+            Check(SidTownOverview.Active && caption.text == SidHudView.BackWords, "switch to Back to me");
             view.onClick.Invoke();
             yield return WaitFor(() => !SidTownOverview.Active, 5);
-            yield return WaitFor(() => caption.text == "Town view", 3);
-            Check(!SidTownOverview.Active && caption.text == "Town view", "return to player");
+            yield return WaitFor(() => caption.text == SidHudView.TownWords, 3);
+            Check(!SidTownOverview.Active && caption.text == SidHudView.TownWords, "return to player");
 
             var car = SidVehicle.Player;
             car.Enter();
@@ -829,9 +842,10 @@ namespace SidneyHarbor.Game
                     N + s.name + ": pointing at something in it (" + (seen.TryGetValue(s.id, out var g0) ? g0.name : "nothing found") + ") lights its marker and says \"" + hud.BubbleText + "\"");
                 if (s.id == SidDeptCatalog.Furniture) yield return Capture("13-hover-furniture", 0.15f);
             }
-            player.Click.TestPointer = null;
+            player.Click.TestPointer = new Vector2(-4000, -4000);          // (off the screen: null would read the real mouse, wherever it rests)
             yield return null; yield return null; yield return new WaitForSecondsRealtime(0.4f);
             Check(marks.All(m => !m.hover) && !hud.BubbleShown, N + "with the pointer away, no marker is lit and the bubble is gone");
+            player.Click.TestPointer = null;
 
             IEnumerator Shut(SidDeptSection s, string how)
             {

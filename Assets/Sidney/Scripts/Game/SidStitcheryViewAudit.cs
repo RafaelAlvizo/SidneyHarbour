@@ -145,7 +145,7 @@ namespace SidneyHarbor.Game
             Info("leaving before this view: camera " + F(baseOffset.magnitude) + " m from the player, looking down " + F(basePitch) + " degrees");
             view.enabled = true;
             yield return null; yield return null;
-            int buttonsBefore = hudRoot.GetComponentsInChildren<Button>(true).Length;
+            int buttonsBefore = hudRoot.GetComponentsInChildren<Button>(true).Count(b => !b.GetComponentInParent<SidLocationHud>(true) && b.name != "Exit");          // (the pins and the room's own bar aside)
 
             // ---- on Beacon Avenue, the Follow camera as it is everywhere
             game.PlaceAt(new SidSpawn { pos = store.outside.position, yaw = store.outside.eulerAngles.y + 180 });
@@ -185,6 +185,18 @@ namespace SidneyHarbor.Game
                 bool met = Physics.Raycast(eyeAt, (aim - eyeAt).normalized, out var first, 200f, ~0, QueryTriggerInteraction.Ignore);
                 Check(!met || (first.collider.name != "Ceiling" && !first.collider.name.StartsWith("Wall")), "the pointer looks in past the ceiling and the front wall (it meets " + (met ? first.collider.name : "nothing") + " first)");
             }
+            // the checkout: sideways on the right, next to the exit, the cashier behind it facing the left wall
+            yield return Until(() => SidJobCashier.Attendant(SidStitchery.StoreId), 5);
+            var checkout = store.room.transform.Find("Checkout counter"); var clerk = SidJobCashier.Attendant(SidStitchery.StoreId);
+            Check(checkout && clerk, "a checkout counter, with a cashier at it");
+            if (checkout && clerk)
+            {
+                // (room space: +x is the left of the picture, +z the front)
+                var tl = frame.InverseTransformPoint(checkout.position); var cl = frame.InverseTransformPoint(clerk.transform.position); var size = checkout.GetComponent<BoxCollider>().size;
+                Check(tl.x < -2.5f && tl.z > 1.5f && size.z > size.x * 2, "the counter is on the right, at the front, sideways (" + tl.ToString("F2") + ", " + size.ToString("F2") + ")");
+                Check(cl.x < tl.x - 0.6f && Mathf.Abs(cl.z - tl.z) < 1.2f && frame.InverseTransformDirection(clerk.transform.forward).x > 0.99f, "the cashier stands behind it, facing the left wall (" + cl.ToString("F2") + ")");
+                Check(InPicture(clerk.transform.position + Vector3.up * 1.3f, 0.02f) && InPicture(clerk.transform.position, 0.02f), "the cashier is in the picture");
+            }
             yield return Shot("fixed-view");
             yield return Shot("fixed-view-with-hud", true);
 
@@ -201,7 +213,7 @@ namespace SidneyHarbor.Game
             float walked = Flat(Pl.transform.position - stood).magnitude;
             Check(walked > 0.8f && Vector3.Distance(Cam.transform.position, pos1) < 0.001f && Quaternion.Angle(Cam.transform.rotation, rot1) < 0.01f,
                 "walking about (" + F(walked) + " m with the keys) does not move the camera");
-            Check(frame.InverseTransformPoint(Pl.transform.position).z < frame.InverseTransformPoint(stood).z - 0.4f, "the up key walks into the picture (towards the counter)");
+            Check(frame.InverseTransformPoint(Pl.transform.position).z < frame.InverseTransformPoint(stood).z - 0.4f, "the up key walks into the picture (towards the back wall)");
             Check(Mathf.Abs(Cam.yaw - yaw1) < 0.01f && Mathf.Abs(Cam.pitch - pitch1) < 0.01f && Mathf.Abs(Cam.distance - dist1) < 0.01f && Mathf.Abs(SidSave.Settings.viewZoom - zoom1) < 0.0001f,
                 "the Follow orbit is untouched meanwhile (heading, angle, distance, zoom)");
 
@@ -214,8 +226,8 @@ namespace SidneyHarbor.Game
             Check(exit && exit.gameObject.activeInHierarchy && exit.interactable && exit.GetComponentInChildren<Text>().text == "Exit", "an Exit button is on the HUD");
             Check(exitRect && exitRect.anchorMin == new Vector2(1, 0) && exitRect.anchorMax == new Vector2(1, 0) && Vector2.Distance(exitRect.anchoredPosition, SidHUD.CornerButton) < 0.5f
                 && Mathf.Abs(exitRect.rect.width - 166) < 0.5f && Mathf.Abs(exitRect.rect.height - 56) < 0.5f, "Exit stands in the bottom right corner (166 x 56), as in Morning Tide");
-            int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Length;
-            Check(buttonsNow == buttonsBefore + 1, "Exit is the only button added (" + buttonsBefore + " HUD buttons before, " + buttonsNow + " now): no button for the display");
+            int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Count(b => !b.GetComponentInParent<SidLocationHud>(true) && b != exit);
+            Check(buttonsNow == buttonsBefore, "besides the pins, Exit is the only button added (" + buttonsBefore + " other HUD buttons before, " + buttonsNow + " now)");
 
             // ---- the hoop and pattern display: "Visit · Thea Dueck's designs", and "Click to open website." under it
             var display = view.Display;
@@ -231,7 +243,7 @@ namespace SidneyHarbor.Game
             if (Pl.IsSeated) Pl.Stand();
             game.PlaceAt(new SidSpawn { pos = L(0, 0.05f, hd - 1.2f), yaw = frame.eulerAngles.y + 180, room = store.room, interior = true });
             yield return new WaitForSecondsRealtime(0.4f);
-            int on = 0, asked = 0, under = 0, fits = 0;
+            int on = 0, asked = 0;
             foreach (var b in view.DisplayAreas)
             {
                 // (the face of the display that looks into the room: its middle and near its corners)
@@ -243,24 +255,15 @@ namespace SidneyHarbor.Game
                     Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(frame.TransformPoint(p));
                     yield return null; yield return null; yield return null;
                     asked++;
-                    bool named = Pl.Click.Hover == display && tip && tip.gameObject.activeInHierarchy && tipText.text == prompt;
+                    // (its pin names it, SidPinUI: here only that the pointer finds it, anywhere on it)
+                    bool named = Pl.Click.Hover == display;
                     if (named) on++;
                     if (named && PromptUp()) bottom++;
-                    var web = view.WebsiteTip; var webText = web ? web.GetComponentInChildren<Text>(true) : null;
-                    if (named && web && web.gameObject.activeInHierarchy && webText.text == SidStitcheryView.WebsiteLine)
-                    {
-                        // directly under the name: the same edge, the gap of a few pixels, nothing overlapping
-                        float gap = (tip.anchoredPosition.y - tip.sizeDelta.y / 2) - (web.anchoredPosition.y + web.sizeDelta.y / 2);
-                        if (web.pivot == tip.pivot && Mathf.Abs(web.anchoredPosition.x - tip.anchoredPosition.x) < 0.5f && gap > 2f && gap < 12f) under++;
-                        // both lines inside their boxes (6 px of padding each side, and air beyond that)
-                        if (tipText.preferredWidth <= tip.sizeDelta.x - 12 - 20 && webText.preferredWidth <= web.sizeDelta.x - 12 - 20 && webText.preferredHeight <= web.sizeDelta.y && tip.sizeDelta.x < 520 && web.sizeDelta.x < 520) fits++;
-                    }
                 }
             }
             Pl.Click.TestPointer = null;
-            Check(on == asked, "pointing anywhere on the display names it beside the pointer (" + on + " of " + asked + " points: \"" + prompt + "\")");
-            Check(under == asked, "\"" + SidStitcheryView.WebsiteLine + "\" stands directly under it (" + under + " of " + asked + ")");
-            Check(fits == asked, "both lines are inside their boxes, with air each side (" + fits + " of " + asked + ")");
+            Check(on == asked, "the pointer finds the display anywhere on it (" + on + " of " + asked + " points)");
+            Check(SidLocationHud.I && SidLocationHud.I.Pins.pins.Any(p => p.Shown && p.data.external && p.data.target == display), "its pin with the website links is over it");
             // (the display has its location pin: the pin and the bubble name it, and the old prompt card no longer says it again)
             Check(bottom == 0, "no prompt card saying \"" + prompt + "\" while the pointer is on the display: its pin says it (" + bottom + " of " + asked + " up)");
             yield return null; yield return null; yield return null;

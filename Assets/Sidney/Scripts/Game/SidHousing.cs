@@ -564,12 +564,13 @@ namespace SidneyHarbor.Game
             Migrate(s);                 // loaded saves were already checked by SidSave.Load; this is cheap and idempotent
             if (Owned == null && Starter != null && (!SidOnline.InSession || SidOnline.PersonalTown))
             {
-                var home = plots.Where(p => OnlinePlot(p) && p.Takes(Starter))
+                var first = Type(SidSlideTourAudit.House) ?? Starter;          // (the tutorial's checks look at the other houses too)
+                var home = plots.Where(p => OnlinePlot(p) && p.Takes(first) && (first == Starter || p.types.Contains(first.id)))
                     .OrderByDescending(p => p.types.Count).ThenBy(p => p.id, StringComparer.Ordinal).FirstOrDefault();
                 if (home != null)
                 {
                     var cottage = s.unplacedHome ?? new SidHouse();
-                    cottage.plotId = home.id; cottage.type = Starter.id; cottage.claimedDay = s.day;
+                    cottage.plotId = home.id; cottage.type = first.id; cottage.claimedDay = s.day;
                     s.houses.Add(cottage);
                     s.unplacedHome = null;
                     s.SetFlag(WelcomeChoice);
@@ -735,7 +736,7 @@ namespace SidneyHarbor.Game
         {
             string preferredPlot = personalVisit ? soloPlot : "";
             var preferred = personalVisit ? null : Type(SidSave.State.visitingHouseDesign);
-            string design = preferred != null && OwnsDesign(preferred) ? preferred.id : soloType ?? Starter?.id;
+            string design = SidSlideTourAudit.House ?? (preferred != null && OwnsDesign(preferred) ? preferred.id : soloType ?? Starter?.id);
             // (the tutorial only looks at the town: a new life gets the starter home for the visit, unsaved, and chooses its
             // home when it really plays)
             if (personalVisit && SidSave.State.Flag(WelcomeChoice) && !SidSlideTour.Busy)

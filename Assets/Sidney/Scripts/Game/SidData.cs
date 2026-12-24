@@ -35,6 +35,11 @@ namespace SidneyHarbor.Game
     }
     [Serializable] public class SidFriend { public string id; public int points; public int lastTalk = -1, lastGift = -1; public bool met; public int Hearts => Mathf.Clamp(points / 100, 0, 10); }
     [Serializable] public class SidQuest { public string id; public int stage; public bool done; public string target, data; public int reward; }
+    /// <summary>One of today's Town Tasks (SidTasks): how far it is, what already counted towards it, and whether it has paid.</summary>
+    [Serializable] public class SidTownTask { public string id; public float progress; public bool claimed; public List<string> seen = new List<string>(); }
+    /// <summary>A Town Task finished on an earlier day and not claimed yet ("bonus" for a day's bonus): its coins still wait.</summary>
+    [Serializable] public class SidTownReward { public string id; public int times, coins; }
+
     /// <summary>One purchase (or coins sent to another player), for the ATM's recent expenses.</summary>
     [Serializable] public class SidExpense
     {
@@ -80,6 +85,7 @@ namespace SidneyHarbor.Game
         // ---- online (additive) ----
         public string playerId = "";      // this copy's player id, made on first use: how friends and car permissions recognise you
         public List<SidPlayerRef> playerFriends = new List<SidPlayerRef>();   // online friends (the "Friends only" car setting)
+        public bool hidePhoneWelcome;        // "Don't show this again" on the phone's welcome card (SH-073)
         public bool hidePlayTogetherIntro;   // "Never Show Again" on Play Together's "How Play Together Works" page (SH-044)
         // ---- social: chat and proximity voice (additive; the voice chat volume is `voice` above) ----
         public bool voiceOn = true;       // take part in voice chat during online sessions
@@ -173,6 +179,13 @@ namespace SidneyHarbor.Game
         public int choreCoinsTotal;         // every coin chores ever paid
         public int homeTaskDay;             // SH-068: home activities paid today (tea, washing up at the sink: SidHomeTasks)
         public List<string> homeTasksDone = new List<string>();
+        // Town Tasks (SH-073, SidTasks; additive): today's list with its progress, its bonus, the rewards of earlier days that
+        // were never claimed (they wait for the player), and the task the HUD's Quest button names.
+        public int townTaskDay;
+        public List<SidTownTask> townTasks = new List<SidTownTask>();
+        public bool townBonusClaimed;
+        public List<SidTownReward> townRewards = new List<SidTownReward>();
+        public string questTracked;
         public long choreWifiUtc;           // SH-068: a router left starting up (ChoreWifi): when it was switched on, real time (0 = none)
         public int choreWifiPort;
         // The bank (additive): the last purchases (newest first, at most SidBankAccount.ExpenseLimit), the daily bank bonus

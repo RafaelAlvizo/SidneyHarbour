@@ -72,12 +72,20 @@ namespace SidneyHarbor.Game
             a.uid = r.Json.S("localId"); a.token = r.Json.S("idToken");
             made.Add(a);
             var key = SidNametag.Key(a.nametag);
-            yield return SidFirebase.Db("PATCH", "", a.token, new D
+            var claim = new D
             {
                 { "nametags/" + key, new D { { "uid", a.uid }, { "name", a.nametag }, { "at", SidFirebase.ServerTime } } },
                 { "users/" + a.uid + "/nametag", a.nametag }, { "users/" + a.uid + "/nametagKey", key }, { "users/" + a.uid + "/createdAt", SidFirebase.ServerTime },
                 { "ageGate/" + a.uid, new D { { "adultSince", 1L }, { "at", SidFirebase.ServerTime } } },
-            }, x => r = x);
+            };
+            yield return SidFirebase.Db("PATCH", "", a.token, claim, x => r = x);
+            if (!r.Ok && r.error == "PERMISSION_DENIED")
+            {
+                // as the game does (SidAccount): a database whose published rules don't know ageGate yet still takes the profile without it
+                claim.Remove("ageGate/" + a.uid);
+                yield return SidFirebase.Db("PATCH", "", a.token, claim, x => r = x);
+                if (r.Ok) Debug.LogWarning("friends test: account " + letter + " was only accepted without its age record: the published rules differ from Docs/firebase/database.rules.json");
+            }
             Check(r.Ok, "account " + letter + " has nametag " + a.nametag + (r.Ok ? "" : " (" + r.error + ")"));
             a.client = new SidFriendsClient(a.uid, a.nametag, done => TokenOf(a, done), this);
         }

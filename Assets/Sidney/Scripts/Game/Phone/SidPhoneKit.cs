@@ -125,6 +125,40 @@ namespace SidneyHarbor.Game
             return b;
         }
 
+        // ------------------------------------------------------------ HUD button (SH-073): an 82 px tile on a 4 px edge
+        public sealed class HudTile
+        {
+            public VisualElement root, face, badge; public Label count; int shown = -1;
+            /// <summary>The red count on the corner: hidden at 0, pops in.</summary>
+            public void SetBadge(int n, SidPhoneMotion motion, bool animate)
+            {
+                if (n == shown) return;
+                bool was = shown > 0; shown = n;
+                badge.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                count.text = n > 99 ? "99+" : n.ToString();
+                if (n > 0 && !was && animate) { motion.Set(badge, scale: 0); motion.To(badge, SidPhoneMotion.Pop, scale: 1); }
+            }
+        }
+
+        /// <summary>tone: navy | blue | teal; <paramref name="name"/>: its hover bubble, over or under the tile (null: none).</summary>
+        public static HudTile HudButton(VisualElement parent, string tone, string name, bool above, Action onClick)
+        {
+            var t = new HudTile { root = E("hudbtn hudbtn--" + tone, parent) };
+            E("hudbtn__lip", t.root);
+            t.face = E("hudbtn__face", t.root);
+            t.badge = E("hudbtn__badge-pop", t.root);
+            t.count = T("", "t-p-lg-bold", E("hudbtn__badge", t.badge));
+            t.badge.style.display = DisplayStyle.None;
+            if (name != null)
+            {
+                var tip = E("hudbtn__tip hudbtn__tip--" + (above ? "above" : "below"), t.root);
+                E("hudbtn__tip-point", tip);
+                T(name, "t-h6-alt", tip);
+            }
+            Pressable(t.root, onClick);
+            return t;
+        }
+
         // ------------------------------------------------------------ Alternative Button, with text that changes on itself (Morph)
         public sealed class Morph
         {

@@ -1,7 +1,6 @@
 # Plays the Sidney Library's fixed view (SidLibraryViewAudit) in a test player with its own save folder, and writes the
 # checks and the pictures to LocalToolData/LibraryView/run-<time>: going in and out, the camera locked and given back,
-# the author's books clicked on themselves (the link goes to a stand-in: no browser opens), the card that says where a
-# click leads, the sign, the Exit button.  Your own save and settings are never touched.
+# its shelves and notice board, no author links (those are in the Bookstore: test_bookstore.ps1), the Exit button.  Your own save and settings are never touched.
 # Build the player first (and the open room, when the library's room was rebuilt):
 #   Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyLibraryOpenRoom.Build
 #   Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory

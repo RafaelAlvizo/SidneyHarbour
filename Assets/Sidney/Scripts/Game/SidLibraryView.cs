@@ -5,8 +5,7 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The Sidney Library seen from one fixed camera (the Current Sitemap's "Library" location, whose one action
-    /// is "Thea's Books").  While the player is inside the library:
+    /// <summary>The Sidney Library seen from one fixed camera (<see cref="SidLibrary"/>).  While the player is inside the library:
     /// <list type="bullet">
     /// <item>the camera stands still in front of the room and above it, looking in over the front wall like a doll's
     /// house: the whole room in one picture.  The player cannot turn, zoom or move it
@@ -14,10 +13,6 @@ namespace SidneyHarbor.Game
     /// they leave.  The room is shown open for it: the ceiling and the front wall are left out (open copies of the
     /// room's own meshes, cut by SidneyLibraryOpenRoom), the things on the front wall with them, and a dark backdrop
     /// lies round the room.  Nothing in the room moves or changes;</item>
-    /// <item>the author's books (the stacks on the island bookcase in the middle of the room) are clicked on themselves
-    /// (<see cref="SidClickMove.Areas"/>): a click walks up to them and opens the author's page of books in the web
-    /// browser (<see cref="SidLibrary.VisitTheaBooks"/>).  While the pointer is on them a small card beside it says
-    /// where a click leads, before anything is clicked;</item>
     /// <item>the notice board (the Mystery Club's board) hangs on the east wall, where this picture shows it, and is
     /// clicked on itself too;</item>
     /// <item>an Exit button on the HUD goes back out to Beacon Avenue through the room's own door.</item>
@@ -102,13 +97,10 @@ namespace SidneyHarbor.Game
             Present(drivenFrame == Time.frameCount);
             // the picture ends just behind the room (other rooms stand under the town too, some of them beyond this one)
             if (presented && cam) cam.farClipPlane = Reach();
-            // (the sign on the author's bookcase is small in this picture: its words are drawn at the size they show)
-            if (presented && cam && lib) lib.SharpenSign(cam);
             if (!presented || !holder) return;
             // (the HUD shows and hides its own children; these are ours)
             bool play = SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play;
             if (exitButton && exitButton.gameObject.activeSelf != play) exitButton.gameObject.SetActive(play);
-            PlacePreview(play);
         }
 
         /// <summary>How far back the camera stands so the whole room is in the picture: the floor to its front edge, the
@@ -202,7 +194,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Once per room: its shell and the open copies of it, the things on the front wall and under the
-        /// ceiling, the books that are clicked and their area.</summary>
+        /// ceiling, the board that is clicked and its area.</summary>
         void Prepare()
         {
             var room = Room;
@@ -268,32 +260,31 @@ namespace SidneyHarbor.Game
             exitDoor = null; _ = ExitDoor;
         }
 
-        // ---------------------------------------------------------------- the books that are clicked
+        // ---------------------------------------------------------------- the board and the island bookcases, clicked on themselves
         /// <summary>One click area: a box in room space, the size of the thing, and what a click on it uses.</summary>
         public struct Area { public string action; public Bounds box; public SidInteractable use; }
         readonly List<Area> areas = new List<Area>();
         /// <summary>The click areas (room space), for the checks.</summary>
         public IReadOnlyList<Area> Areas => areas;
-        /// <summary>The name of the library's action, as the sitemap lists it.</summary>
-        public const string TheaBooks = "Thea's Books";
-
         void FindThings(Transform room)
         {
             areas.Clear();
-            var books = lib ? lib.TheaBooks : null;
-            if (!books) return;
-            // the island bookcase in the middle of the room: its shelves of books and the stacks lying on its top, no
-            // more (the rug it stands on and the aisles beside it are floor)
-            var c = SidLibrary.TheaIsland; var s = SidLibrary.TheaIslandSize; float top = SidLibrary.TheaBooksTop;
-            areas.Add(new Area { action = TheaBooks, use = books, box = new Bounds(new Vector3(c.x, top / 2, c.z), new Vector3(s.x + 0.1f, top, s.z + 0.1f)) });
             // the notice board on the east wall (the Mystery Club's board) with the name plate over it: seen from the
             // side in this picture, so it is clicked on itself as well (its prompt stands out on the floor in front of it)
             var board = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "board");
             var b = SidLibrary.BoardCentre;
             if (board) areas.Add(new Area { action = Board, use = board, box = new Bounds(new Vector3(b.x - 0.1f, b.y + 0.27f, b.z), new Vector3(0.2f, 1.58f, 1.7f)) });
+            // the three island bookcases: their points are inside them, behind the books the pointer is on
+            foreach (var it in room.GetComponentsInChildren<SidInteractable>(true))
+            {
+                if (it.kind != SidKind.Library || it.id != "shelf" || !Islands.Contains(it.label)) continue;
+                var p = room.InverseTransformPoint(it.transform.position);
+                areas.Add(new Area { action = Island, use = it, box = new Bounds(new Vector3(p.x, 0.68f, p.z), new Vector3(1.1f, 1.36f, 3.4f)) });
+            }
         }
-        /// <summary>The notice board's click area (not one of the sitemap's actions: the board the room already had).</summary>
-        public const string Board = "Notice board";
+        /// <summary>The notice board's click area (the board the room already had).</summary>
+        public const string Board = "Notice board", Island = "Island bookcase";
+        static readonly string[] Islands = { "Fiction", "Mysteries and adventures", "New arrivals" };
 
         /// <summary>The thing the pointer is on: the nearest of the areas its ray goes through.</summary>
         public SidInteractable Pick(Ray ray) => PickArea(ray, out var a) ? a.use : null;
@@ -320,15 +311,10 @@ namespace SidneyHarbor.Game
             return it == exitDoor;
         }
 
-        // ---------------------------------------------------------------- the HUD: Exit, the link's preview
-        RectTransform holder, preview; Button exitButton; Text previewSite, previewNote;
-        /// <summary>The Exit button and the card that says where a click leads (for the checks).</summary>
+        // ---------------------------------------------------------------- the HUD: Exit
+        RectTransform holder; Button exitButton;
+        /// <summary>The Exit button (for the checks).</summary>
         public Button ExitButton => exitButton;
-        public RectTransform Preview => preview;
-        /// <summary>The card is showing: the pointer is on the books.</summary>
-        public bool PreviewShown => preview && preview.gameObject.activeInHierarchy;
-        /// <summary>What the card says about the click.</summary>
-        public const string PreviewTitle = "Opens a website", PreviewNote = "Click the books to visit " + SidLibrary.TheaBooksLabel + " in your web browser";
 
         void EnsureHud()
         {
@@ -344,55 +330,6 @@ namespace SidneyHarbor.Game
             // bottom right, in the place of the HUD's own view button (which steps aside in here: TurnButtons)
             ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(166, 56));      // beside the Phone button (SH-051)
             exitButton.navigation = new Navigation { mode = Navigation.Mode.None };
-
-            // where a click on the books leads, shown beside the pointer while it is on them (under the HUD's own
-            // label, which names them)
-            // (the location pins' label card: a navy edge round their paper, Quicksand; the address in the Action blue)
-            var card = SidDesign.Tip(holder, "Link preview"); card.raycastTarget = false;
-            preview = (RectTransform)card.transform;
-            preview.anchorMin = preview.anchorMax = new Vector2(0.5f, 0.5f);
-            var title = SidUI.Label(preview, PreviewTitle, 16, SidDesign.SecondaryBold, SidUI.Hex("#576981"), TextAnchor.UpperLeft, "Title");
-            previewSite = SidUI.Label(preview, SidLibrary.TheaBooksSite, 22, SidDesign.SecondaryBold, SidPinUI.Blue, TextAnchor.UpperLeft, "Address");
-            previewNote = SidUI.Label(preview, PreviewNote, 16, SidDesign.SecondaryMedium, SidPinUI.Ink, TextAnchor.UpperLeft, "Note");
-            float y = -10;
-            foreach (var t in new[] { title, previewSite, previewNote })
-            {
-                t.horizontalOverflow = HorizontalWrapMode.Overflow;
-                float h = Mathf.Ceil(t.preferredHeight);
-                t.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(16, y - h), new Vector2(-16, y));
-                y -= h + 2;
-            }
-            float width = Mathf.Ceil(Mathf.Max(title.preferredWidth, previewSite.preferredWidth, previewNote.preferredWidth)) + 32;
-            preview.sizeDelta = new Vector2(width, -y + 8);
-            preview.gameObject.SetActive(false);
-        }
-
-        /// <summary>The canvas camera, when the HUD is drawn by one (it is an overlay in play; the checks draw it with the camera).</summary>
-        Camera UiCamera()
-        {
-            var canvas = holder.GetComponentInParent<Canvas>();
-            canvas = canvas ? canvas.rootCanvas : null;
-            return canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        }
-
-        /// <summary>The card beside the pointer while it is on the books: a click will open the author's website.</summary>
-        void PlacePreview(bool play)
-        {
-            if (!preview) return;
-            var game = SidGame.I; var pl = SidPlayer.I;
-            var books = lib ? lib.TheaBooks : null;
-            Vector2? test = pl ? pl.Click.TestPointer : null;
-            bool show = play && books && game.CanUseGameplayInput && pl && pl.Click.Hover == books && (test.HasValue || !SidPov.PointerOverUI);
-            if (preview.gameObject.activeSelf != show) preview.gameObject.SetActive(show);
-            if (!show) return;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(holder, test ?? (Vector2)Input.mousePosition, UiCamera(), out var at)) return;
-            // under the HUD's label for the thing (to the right of the pointer, or to its left near the edge of the
-            // screen); over the pointer instead when there is no room below
-            float w = preview.sizeDelta.x, h = preview.sizeDelta.y;
-            bool flip = at.x + 30 + w > holder.rect.width * 0.5f - 12;
-            bool above = at.y - 62 - h < -holder.rect.height * 0.5f + 12;
-            preview.pivot = new Vector2(flip ? 1 : 0, above ? 0 : 1);
-            preview.anchoredPosition = at + new Vector2(flip ? -22 : 30, above ? 4 : -62);
         }
 
         /// <summary>The Exit button: back out to Beacon Avenue through the room's own door (the same fade, the same spot
@@ -421,7 +358,7 @@ namespace SidneyHarbor.Game
         SidInteractable exitDoor;
 
         /// <summary>The HUD's one-line hint, for this room (the town's speaks of turning and zooming the view).</summary>
-        public const string Hint = "Click to walk · Click the books on the middle bookcase to visit " + SidLibrary.TheaBooksLabel + " online · Exit to leave · M map · B actions · Esc menu";
+        public const string Hint = "Click to walk · Click pins to interact · Exit to leave · M map · B actions · Esc menu";
         Text hint;
 
         /// <summary>The HUD's two turn arrows turn the Follow camera; here there is nothing to turn, so they step aside,

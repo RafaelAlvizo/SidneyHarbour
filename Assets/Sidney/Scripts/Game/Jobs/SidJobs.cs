@@ -131,6 +131,7 @@ namespace SidneyHarbor.Game
             s.coins += pay; s.jobEarned += pay;
             if (job == SidJob.Taxi) s.jobRides++; else if (job == SidJob.Delivery) s.jobDeliveries++; else s.jobCheckouts++;
             ShiftEarned += pay; ShiftTasks++; Paid++;
+            SidTasks.Count(SidTasks.Job);
             SidSave.Save();
             if (toast)
             {

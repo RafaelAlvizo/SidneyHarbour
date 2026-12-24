@@ -24,10 +24,10 @@ namespace SidneyHarbor.Game
         string fittedPrompt, fittedKey;
         Image promptCard, fade;
         /// <summary>The HUD's inset from the screen edges (the design's 60 px), and the top of the space under its quest card.</summary>
-        public const float Inset = 60, UnderQuest = -184;
+        public const float Inset = 80, UnderQuest = -146;
         /// <summary>Where a room's own corner button (a fixed view's Exit) stands: beside the phone HUD's Phone button, on its row
-        /// (the Phone button is 140 wide at right 60, bottom 32; anchor and pivot bottom right).</summary>
-        public static readonly Vector2 CornerButton = new Vector2(-216, 34);
+        /// (the Phone tile is 82 square at right 80, bottom 40; anchor and pivot bottom right, a 56 tall button centred on the tile).</summary>
+        public static readonly Vector2 CornerButton = new Vector2(-186, 52);
         static readonly Color Paper = SidUI.Hex("#FEF7EE");     // the design's Tertiary 50
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
@@ -43,15 +43,14 @@ namespace SidneyHarbor.Game
             }
         }
         // minimap: the town turns under you (or stays north-up); markers that matter stay on the rim when out of view
-        RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone; Texture2D mapTex;
+        RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone, mapKey; SidHudView viewTile; Texture2D mapTex;
         CanvasGroup mapGroup; float mapK;
-        const float MapSize = 240, HintLeft = 324;      // the design's minimap; the hint starts right of it
+        const float MapSize = 240, HintLeft = 344;      // the design's minimap; the hint starts right of it
         SidRouteLine routeLine;    // the way to your destination, drawn on the turning map under every pin
-        float mapScale = 3.2f;     // pixels per metre at the minimap (zooms out while driving)
+        float mapScale = 1.7f;     // pixels per metre at the minimap (zooms out while driving)
         Vector3? goalWhere;
         bool activitiesPinned;
         readonly List<(RectTransform rt, Vector3 pos)> mapPins = new List<(RectTransform, Vector3)>();
-        readonly List<(RectTransform rt, Vector2 dir)> compass = new List<(RectTransform, Vector2)>();
         readonly List<(CanvasGroup g, System.Func<bool> open)> activityPins = new List<(CanvasGroup, System.Func<bool>)>();
         sealed class EdgePin { public RectTransform rt, pointer; public Text distance; public System.Func<Vector3?> where; public float size; public bool pulse; }
         readonly List<EdgePin> edgePins = new List<EdgePin>();
@@ -112,7 +111,7 @@ namespace SidneyHarbor.Game
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
-            ((RectTransform)hint.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(HintLeft, 32), new Vector2(-260, 92));
+            ((RectTransform)hint.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(HintLeft, 40), new Vector2(-290, 100));
             // toasts (top-centre)
             toastBox = SidUI.VStack(root, 10, 0, TextAnchor.UpperCenter, false);
             toastBox.At(new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(700, 400));
@@ -133,9 +132,9 @@ namespace SidneyHarbor.Game
         Button turnLeft, turnRight;
         /// <summary>The side arrow that turns the view to the right (Summer's tour points at it in Town view).</summary>
         internal Button TurnRightButton => turnRight;
-        RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
+        RectTransform hoverTip, povBar; Text hoverText; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>How far above the bottom of the screen the row of view buttons stands ("Town view", and "Go to Shore" in the middle).</summary>
-        const float ViewRowY = 32;
+        const float ViewRowY = 51;       // (60 tall, centred on the 82 px tiles whose bottom edge is at 40)
 
         /// <summary>Inside a place of business (a shop, the bank, the library, a restaurant: any store's own room that is
         /// not somebody's home).  In there the room is the whole picture (SH-053): no "Town view" button (it stood on top
@@ -176,19 +175,18 @@ namespace SidneyHarbor.Game
             povBar = SidUI.New("View controls", root).Fill();
             turnLeft = TurnButton(-1);
             turnRight = TurnButton(1);
-            var view = viewButton = SidDriveMenu.ViewButton(povBar, () =>
+            viewButton = SidHudView.Create(povBar, () =>        // left of the Phone tile; "Back to Me" in the corner while Town view is open
             {
                 if (BarLive) SidPov.SetView(SidTownOverview.Active ? SidPov.ViewMode.Follow : SidPov.ViewMode.TownOverview, false);
             });
-            ((RectTransform)view.transform).At(new Vector2(1, 0), new Vector2(-250, ViewRowY), new Vector2(184, 60));      // left of the Phone button
-            viewLabel = view.GetComponentInChildren<Text>();
+            viewTile = viewButton.GetComponent<SidHudView>();
             cinemaButton = SidUI.Button(povBar, "Cinematic", () =>
             {
                 if (!SidCarCall.DrivingRoute(SidVehicle.Driving)) return;
                 if (SidTownOverview.Active) SidGame.I.SetMode(SidGame.GameMode.Play);
                 SidCamera.I.ToggleCinematic();
             }, SidUI.Style.Secondary, 23, 174, 60);
-            cinemaButton.GetComponent<RectTransform>().At(new Vector2(1,0), new Vector2(-450,ViewRowY), new Vector2(174,60));
+            cinemaButton.GetComponent<RectTransform>().At(new Vector2(1,0), new Vector2(-292,ViewRowY), new Vector2(174,60));
             cinemaButton.gameObject.SetActive(false);
             povBar.gameObject.SetActive(false);
         }
@@ -231,18 +229,23 @@ namespace SidneyHarbor.Game
             {
                 hintPointing = pointing; hintOverview = overview;
                 hint.text = overview ? SidControls.HudHintOverview : SidControls.HudHintFor(pointing);
-                hint.rectTransform.offsetMax = new Vector2(pointing || overview ? -650 : -260, 92);      // (clear of the row of buttons and the Phone button)
+                hint.rectTransform.offsetMax = new Vector2(pointing || overview ? -650 : -290, 100);      // (clear of the row of buttons and the Phone button)
             }
             // (a location's fixed view can't be turned or swapped: no arrows, no View button; its own bubble names things)
-            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview)
+            bool held = SidPauseBlur.Holding;       // (still up for the pause menu's picture)
+            bool bar = shown && game && ((pointing && (game.Mode == SidGame.GameMode.Play || held)) || game.Mode == SidGame.GameMode.Overview)
                 && !SidLocationView.On && !SidRoom.Current && !(SidPlayer.I && (SidPlayer.I.InInterior || SidPlayer.I.Indoors));
             // ...but your own house's view does turn: its two arrows are there (they alone: no "Town view" in the house)
             bool homeTurns = shown && game && pointing && game.Mode == SidGame.GameMode.Play && SidLocationView.CanTurn && !SidCamera.CinematicActive;
-            if (povBar.gameObject.activeSelf != (bar || homeTurns)) povBar.gameObject.SetActive(bar || homeTurns);
-            if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
             // (never inside a shop: the town is not looked over from in there, and Exit has that corner)
             bool canView = (!SidTutorial.Active || SidTutorial.TownAllowed) && !InLocal;
-            if (viewButton.gameObject.activeSelf != (canView && bar)) viewButton.gameObject.SetActive(canView && bar);
+            if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewTile.SetBack(overview); }
+            // (for the phone it slides off to its corner like the rest of the HUD; anything else covering the screen takes it at once)
+            // (and the tutorial's slides show the town without it: SidSlideTour)
+            bool tile = canView && bar && !SidSlideTour.Locked;
+            bool leaving = viewTile.Show(tile, !game || game.Mode != SidGame.GameMode.Phone) && !tile;
+            bool row = bar || homeTurns || leaving;
+            if (povBar.gameObject.activeSelf != row) povBar.gameObject.SetActive(row);
             // the side arrows: while Town view is open (the "Town view" button) and inside your own house, nowhere else
             bool showTurns = (bar && overview && !SidCamera.CinematicActive && canView) || homeTurns;
             if (turnLeft.gameObject.activeSelf != showTurns)
@@ -299,11 +302,13 @@ namespace SidneyHarbor.Game
 
         void BuildMinimap()
         {
-            mapTex = Resources.Load<Texture2D>("sidney_map");
+            // the painted town of the design, drawn to the same bounds as the Map screen's; the aerial photo should it be missing
+            mapTex = Resources.Load<Texture2D>("UI/Phone/img-minimap");
+            if (!mapTex) mapTex = Resources.Load<Texture2D>("sidney_map");
             // the design's minimap: a 240 white frame (radius 44) round a 224 map (radius 40, Secondary 300 under the map at 86 %),
             // in the bottom-left corner at the HUD inset
             var frame = SidUI.Panel(root, Color.white, SidUI.RoundXl, "Minimap");
-            mapRoot = ((RectTransform)frame.transform).At(Vector2.zero, new Vector2(Inset, 32), new Vector2(MapSize, MapSize));
+            mapRoot = ((RectTransform)frame.transform).At(Vector2.zero, new Vector2(Inset, 40), new Vector2(MapSize, MapSize));
             mapGroup = frame.gameObject.AddComponent<CanvasGroup>();
             // a click on the minimap opens the Map screen, as M does
             var open = frame.gameObject.AddComponent<Button>();
@@ -318,13 +323,6 @@ namespace SidneyHarbor.Game
             var line = SidUI.New("Route", mapRT); line.Fill();
             routeLine = line.gameObject.AddComponent<SidRouteLine>(); routeLine.width = 6; routeLine.casing = 2;
             mapRT.anchorMin = mapRT.anchorMax = new Vector2(0.5f, 0.5f); mapRT.anchoredPosition = Vector2.zero;
-            // north on a small coral disc that rides the frame as the map turns (the design's frame has no compass letters)
-            {
-                var disc = SidUI.Icon(mapRoot, SidUI.Circle, SidUI.Heart, 26); disc.name = "North";
-                var rt = (RectTransform)disc.transform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-                SidUI.Label(rt, "N", 17, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter).rectTransform.Fill();
-                compass.Add((rt, Vector2.up));
-            }
             mapOverlay = SidUI.New("Markers", mapRoot); mapOverlay.Fill();
             // shops (gold bag) and apartment lobbies (teal); your home is an edge marker below
             foreach (var st in SidStore.All.OrderBy(x => x.kind == SidStore.Kind.Shop ? 1 : 0)) StorePin(st);
@@ -338,15 +336,18 @@ namespace SidneyHarbor.Game
             youMarker.pivot = new Vector2(0.5f, 0.5f);
             youArrow = (RectTransform)youMarker.Find("Arrow"); youCone = (RectTransform)youMarker.Find("Cone");
             youCone.SetParent(mask, true); youCone.SetAsLastSibling();      // the cone under every marker, the arrow over them
-            // the design marks you with the red map pin (its tip on your spot); the cone still shows where the camera looks
-            var pin = Resources.Load<Sprite>("UI/Phone/icon-map-marker");
-            if (pin && youArrow)
+            // the design marks you with a red heading arrow, outlined in white (SH-073); it turns with you, so the camera's cone is not drawn
+            var heading = Resources.Load<Texture2D>("UI/Phone/icon-heading");
+            if (heading && youArrow)
             {
                 foreach (var g in youArrow.GetComponentsInChildren<Graphic>(true)) g.enabled = false;
-                var p = SidUI.Icon(youMarker, pin, Color.white, 32); p.name = "Pin"; p.raycastTarget = false;
-                var prt = (RectTransform)p.transform; prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f); prt.pivot = new Vector2(0.5f, 0.07f);
-                prt.anchoredPosition = Vector2.zero; prt.sizeDelta = new Vector2(32, 43);
+                foreach (var g in youCone.GetComponentsInChildren<Graphic>(true)) g.enabled = false;
+                var h = SidUI.New("Heading", youArrow).gameObject.AddComponent<RawImage>(); h.texture = heading; h.raycastTarget = false;
+                h.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64, 64)); h.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             }
+            // the key that opens the Map screen, on the frame's bottom edge
+            mapKey = SidHudView.Keycap(mapRoot, "M");
+            mapKey.anchorMin = mapKey.anchorMax = new Vector2(0.5f, 0); mapKey.pivot = new Vector2(0.5f, 0); mapKey.anchoredPosition = new Vector2(0, -14);
         }
 
         /// <summary>A marker kept inside the minimap: where it is when it's in view, otherwise on the rim with a little
@@ -610,8 +611,9 @@ namespace SidneyHarbor.Game
 
         public void SetVisible(bool v)
         {
+            if (!v && SidPauseBlur.Holding) return;      // (the pause menu takes the HUD away itself, once it is in the picture behind it)
             shown = v;
-            foreach (Transform c in root) if (c != fade.transform && c != toastBox && c != mapRoot) c.gameObject.SetActive(v);
+            foreach (Transform c in root) if (c != fade.transform && c != toastBox && c != mapRoot && (c != povBar || v || SnapMap)) c.gameObject.SetActive(v);
             // the minimap slides away for the phone (UpdateMinimap); a window, the pause menu or a scene covering the screen takes it at once
             if (!v && mapRoot && SnapMap) { mapK = 0; mapRoot.gameObject.SetActive(false); }
             DecorPanels();
@@ -677,8 +679,8 @@ namespace SidneyHarbor.Game
             if (promptCard.gameObject.activeSelf) PressPrompt();
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
-            // (and steps aside for "Go to Shore", which stands on its line while you swim)
-            hint.gameObject.SetActive(!SidLocationPins.Open && game && ((s.day <= 2 && !SidRoom.Current && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On && !shore) || game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active));
+            // (in the street the design's HUD has no line of help: Summer's tour teaches the controls)
+            hint.gameObject.SetActive(!SidLocationPins.Open && game && game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active);
             if (decorating != SidDecor.Active || tour != SidTutorial.HidesMinimap) DecorPanels();
             bool chip = shown && !decorating && !SidLocationView.On && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
@@ -725,14 +727,14 @@ namespace SidneyHarbor.Game
             if (mapRoot.gameObject.activeSelf != live) mapRoot.gameObject.SetActive(live);
             if (!live) return;
             float away = showMap ? 1 - mapK : 1 - mapK * mapK;
-            mapRoot.anchoredPosition = new Vector2(Inset - 48 * away, 32 - 16 * away);
+            mapRoot.anchoredPosition = new Vector2(Inset - 48 * away, 40 - 16 * away);
             mapRoot.localScale = Vector3.one * (0.94f + 0.06f * (1 - away));
             mapGroup.alpha = 1 - away;
             if (!activitiesPinned && SidWorld.I) PinActivities();
             var p = SidMapMarkers.LocalMapPoint() ?? SidPlayer.I.transform.position;
             SyncPlayerPins();
             var world = SidMapMarkers.World;
-            mapScale = Mathf.Lerp(mapScale, SidVehicle.Inside || SidTaxi.Riding ? 2.1f : 3.2f, 1 - Mathf.Exp(-3 * Time.unscaledDeltaTime));
+            mapScale = Mathf.Lerp(mapScale, SidVehicle.Inside || SidTaxi.Riding ? 1.35f : 1.7f, 1 - Mathf.Exp(-3 * Time.unscaledDeltaTime));
             mapRT.sizeDelta = new Vector2(world.width, world.height) * mapScale;
             mapRT.pivot = SidMapMarkers.UV(p);
             mapRT.anchoredPosition = Vector2.zero;
@@ -743,12 +745,6 @@ namespace SidneyHarbor.Game
             float facing = SidPlayer.I.transform.eulerAngles.y;      // the player rides along in the car
             youArrow.localRotation = Quaternion.Euler(0, 0, turn - facing);
             youCone.localRotation = Quaternion.Euler(0, 0, turn - camYaw);
-            foreach (var (rt, dir) in compass)
-            {
-                // north sits on the square frame like a tab, sliding round it as the map turns
-                Vector2 v = spin * dir; float edge = Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.y));
-                rt.anchoredPosition = v * ((MapSize / 2 - 4) / Mathf.Max(0.01f, edge));
-            }
             foreach (var (rt, wp) in mapPins)
             {
                 if (!rt) continue;

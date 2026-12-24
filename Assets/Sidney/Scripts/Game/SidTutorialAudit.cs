@@ -810,52 +810,58 @@ namespace SidneyHarbor.Game
             Check(!SidCustomizer.IsOpen && SidGame.I.Mode == SidGame.GameMode.Play, "Back in the town after the greetings");
         }
 
-        /// <summary>Free play: the HUD's "chores left" card is a button in the street (as at home) and in Town view.  A click
-        /// opens today's chores under it and leaves the player where they are; inside a shop the card is put away.  A click on
-        /// one of the chores takes the player home, up to the board, with that chore's card open.</summary>
+        /// <summary>Free play: the HUD's Quest button opens the Quests window in the street and leaves the player where they are; inside a
+        /// shop it is put away, and in Town view the whole HUD is (SH-073).  Go on one of the Home Tasks takes the player home, up to
+        /// the board, with that chore started.</summary>
         IEnumerator ChoresCard()
         {
             var market = SidStore.Get("market");
             var door = SidTownOverview.DoorInto(market);
             if (market) SidGame.I.PlaceAt(new SidSpawn { pos = market.outside.position + Vector3.up * .05f, yaw = market.outside.eulerAngles.y });
             yield return new WaitForSecondsRealtime(.8f);
-            yield return Until(() => SidPhoneScreen.QuestLinksToChores, 5);
+            yield return Until(() => SidPhoneScreen.HudShowing && SidPhoneScreen.Animating == 0, 6);
             Write("Chores today " + SidChores.TodayCount + ", done " + SidChores.DoneCount + ", goal in hand " + SidQuests.Current().Has +
                 ", in " + (SidRoom.Current ? SidRoom.Current.name : "the town"));
-            Check(SidPhoneScreen.QuestLinksToChores, "In the street the chores card is a button while chores are left");
-            if (!SidPhoneScreen.QuestLinksToChores) yield break;
+            Check(SidPhoneScreen.HudShowing && !SidPhoneScreen.QuestAway, "In the street the Quest button is on the screen");
+            if (!SidPhoneScreen.HudShowing) yield break;
             yield return Shot("chores-card");
-            Check(SidPhoneScreen.QuestTakesPointer, "The pointer lands on the chores card");
+            Check(SidPhoneScreen.TakesPointer("Quest"), "The pointer lands on the Quest button");
             // (a press and release through the panel, as the mouse's: not a call to the handler)
             var at = SidPlayer.I.transform.position;
-            SidPhoneScreen.TestClickQuest();
-            yield return Until(() => SidPhoneScreen.ChoresOpen && SidPhoneScreen.Animating == 0, 5);
-            Check(SidPhoneScreen.ChoresOpen && SidPhoneScreen.ChoreRows > 0, "A real click on the chores card opens today's chores under it");
+            SidPhoneScreen.TestClick("Quest");
+            yield return Until(() => SidPhoneScreen.QuestsOpen && SidPhoneScreen.Settled, 5);
+            Check(SidPhoneScreen.QuestsOpen && SidPhoneScreen.QuestRows > 0, "A real click on it opens the Quests window");
             Check(!SidHousing.I.InsideHouse && !SidChoreBoard.IsOpen && Vector3.Distance(at, SidPlayer.I.transform.position) < 1f, "The player stays in the street (no trip home)");
             yield return Shot("chores-card-list", .4f);
+            SidPhone.Close();
+            yield return Until(() => SidGame.I.Mode == SidGame.GameMode.Play, 5);
+            yield return new WaitForSecondsRealtime(.6f);
             if (market && market.room && door)
             {
                 SidGame.I.Interact(door);
                 yield return Until(() => SidRoom.Current == market.room && SidGame.I.Mode == SidGame.GameMode.Play, 8);
                 yield return new WaitForSecondsRealtime(.8f);
-                Check(SidPhoneScreen.QuestAway && !SidPhoneScreen.ChoresOpen && !SidPhoneScreen.QuestLinksToChores, "Inside the market the card and its list are put away");
+                SidPhoneScreen.Press("quest");
+                Check(SidPhoneScreen.QuestAway && !SidPhoneScreen.QuestsOpen, "Inside the market the Quest button is put away");
                 var wayOut = SidInteractable.All.FirstOrDefault(it => it && it.kind == SidKind.Door && it.target && it.isActiveAndEnabled && SidRoom.Of(it.transform) == market.room && SidRoom.Of(it.target) != market.room);
                 if (wayOut) SidGame.I.Interact(wayOut);
                 yield return Until(() => !SidRoom.Current && SidGame.I.Mode == SidGame.GameMode.Play, 8);
                 yield return new WaitForSecondsRealtime(.8f);
             }
-            // in Town view the card is a button too, and a chore on its list is the way home to that chore
             if (SidRoom.Current || SidPlayer.I.InInterior) yield break;
             Check(SidPov.SetView(SidPov.ViewMode.TownOverview, false), "Town view opens in free play");
-            yield return Until(() => SidTownOverview.Active && SidPhoneScreen.QuestLinksToChores, 8);
+            yield return Until(() => SidTownOverview.Active && !SidPhoneScreen.HudShowing, 8);
             yield return new WaitForSecondsRealtime(2.2f);
-            Check(SidTownOverview.Active && SidPhoneScreen.QuestLinksToChores && SidPhoneScreen.QuestTakesPointer, "In Town view the chores card is a button");
-            SidPhoneScreen.TestClickQuest();
-            yield return Until(() => SidPhoneScreen.ChoresOpen && SidPhoneScreen.Animating == 0, 5);
-            Check(SidPhoneScreen.ChoresOpen && SidPhoneScreen.ChoreRows > 0 && SidTownOverview.Active, "A click opens today's chores over Town view");
-            yield return Shot("chores-town-view", .4f);
+            Check(SidTownOverview.Active && !SidPhoneScreen.HudShowing && !SidPhoneScreen.TakesPointer("Quest"), "In Town view the HUD is away and nothing of it takes the pointer");
+            Check(SidPov.SetView(SidPov.ViewMode.Follow, false), "Back to the player");
+            yield return Until(() => !SidTownOverview.Active && SidGame.I.Mode == SidGame.GameMode.Play && SidPhoneScreen.HudShowing, 10);
+            yield return new WaitForSecondsRealtime(.8f);
+            SidPhoneScreen.TestClick("Quest");
+            yield return Until(() => SidPhoneScreen.QuestsOpen && SidPhoneScreen.Settled, 5);
+            SidPhoneScreen.Press("quests:tab:home");
+            yield return new WaitForSecondsRealtime(.8f);
             var chore = SidChores.Today().FirstOrDefault(c => !SidChores.IsDone(c.id));
-            Check(chore != null && SidPhoneScreen.TestClickChore(chore.id), "A click on a chore starts the trip home" + (chore != null ? " (" + chore.title + ")" : ""));
+            Check(chore != null && SidPhoneScreen.TestClick("Quest button " + chore.id), "Go on a Home Task" + (chore != null ? " (" + chore.title + ")" : ""));
             yield return Until(() => SidChoreBoard.IsOpen && !SidChoreBoardSpot.Fetching, 30);
             yield return new WaitForSecondsRealtime(.6f);
             // (SH-068: a chore picked from the list starts straight away)

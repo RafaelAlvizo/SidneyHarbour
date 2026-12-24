@@ -242,6 +242,7 @@ namespace SidneyHarbor.Game
             vehicle.SetDown(spot, facing);
             bayPos = vehicle.transform.position; bayYaw = vehicle.transform.eulerAngles.y;
             Outcome = "arrived";
+            SidTasks.Count(SidTasks.Summon);
             SidCarTag.Show(vehicle);
             float away = Vector3.Distance(Flat(pl.transform.position), Flat(bayPos));
             // the HUD's banner (SidPhoneScreen) says it; the toast stays for a game without the phone HUD, and for a

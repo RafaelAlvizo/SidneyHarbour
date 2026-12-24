@@ -1,19 +1,24 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UButton = UnityEngine.UI.Button;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Plays the title screen's Play Tutorial through (SidSlideTour, Docs/SH-072.md) in a test player with its own
-    /// save folder: every slide's place and screen, a picture of each, Summer's three buttons, Previous slide, Finish
+    /// <summary>Plays the title screen's Play Tutorial through (SidSlideTour, Docs/SH-077.md) in a test player with its own
+    /// save folder: every slide's place and screen, a picture of each, each of Summer's dialogues (three lines at most), her three buttons, Previous, Finish
     /// Tutorial and Skip Tutorial back to the title screen with Play Tutorial focused, and that nothing was saved.
-    /// Run with -sidneySlideTourAudit &lt;folder&gt; -sidneySaveDir &lt;folder&gt; (Tools/test_slide_tour.ps1 does it).</summary>
+    /// Run with -sidneySlideTourAudit &lt;folder&gt; -sidneySaveDir &lt;folder&gt; (Tools/test_slide_tour.ps1 does it).
+    /// With -sidneySlideTourHouse &lt;house type&gt; the visit is to that kind of house, and only the stops that differ from
+    /// house to house are looked at (the town, the doorstep, the living room, the kitchen and the bedroom).</summary>
     public sealed class SidSlideTourAudit : MonoBehaviour
     {
         readonly List<string> lines = new List<string>();
+        /// <summary>The kind of house the checks ask for (null: the starter home).</summary>
+        internal static string House => SidSave.Arg("-sidneySlideTourAudit") != null ? SidSave.Arg("-sidneySlideTourHouse") : null;
         string folder; int failures, errors; bool finished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -59,21 +64,43 @@ namespace SidneyHarbor.Game
         static bool Shown(UButton b) => b && b.isActiveAndEnabled;
         static bool Selected(UButton b) => b && EventSystem.current && EventSystem.current.currentSelectedGameObject == b.gameObject;
 
+        /// <summary>The shop's counter stands sideways at the front, on the side of the picture it should be, with someone
+        /// behind it who faces across the shop; both whole on the screen and clear of the box.</summary>
+        void Cashier(string n, string storeId, string counterName, bool right)
+        {
+            var store = SidStore.Get(storeId); var room = store ? store.room : null; var cam = SidCamera.I.cam;
+            var counter = room ? room.transform.Find(counterName) : null; var who = SidSlideTour.Keeper(storeId);
+            Check(counter, n + ": its counter"); Check(who, n + ": someone behind the counter");
+            if (!counter || !who) return;
+            var box = SidSlideTour.BoxOnScreen();
+            Vector2 At(Vector3 w) => cam.WorldToScreenPoint(w);
+            bool Clear(Vector3 w) { var p = At(w); return p.x > 0 && p.y > 0 && p.x < Screen.width && p.y < Screen.height && !box.Contains(p); }
+            float side = right ? 1 : -1; var c = At(counter.position); var k = At(who.position);
+            Check((c.x - Screen.width * .5f) * side > Screen.width * .1f, n + ": the counter is on the " + (right ? "right" : "left") + " (" + c + ")");
+            Check((k.x - c.x) * side > 20, n + ": the cashier stands behind it, by the " + (right ? "right" : "left") + " wall (" + k + ")");
+            var ahead = cam.transform.InverseTransformDirection(who.forward);
+            Check(ahead.x * side < -.9f, n + ": facing the " + (right ? "left" : "right") + " wall");
+            var b = counter.GetComponent<BoxCollider>();
+            Check(SidBookstore.Corners(counter, new Bounds(b.center, b.size)).All(Clear) && Clear(who.position + Vector3.up * 1.2f) && Clear(who.position + Vector3.up * .3f), n + ": counter and cashier in full view, clear of the box");
+        }
+
         IEnumerator Slide(int i)
         {
             yield return Until(() => SidSlideTour.Index == i && SidSlideTour.Staged, 25);
-            yield return new WaitForSecondsRealtime(i == 16 ? 5f : i == 14 || i == 15 ? 2.2f : 1.6f);
-            var s = SidSlideTour.Slides[i];
-            string n = "slide " + (i + 1) + " (" + s.title + ")";
-            Check(SidSlideTour.Index == i && SidSlideTour.Staged, n + ": on screen");
-            Check(SidSlideTour.TitleText == s.title, n + ": title");
+            var s = SidSlideTour.Slides[i]; var stop = s.stop;
+            yield return new WaitForSecondsRealtime(stop == SidSlideTour.Stop.Drive ? 5f : stop == SidSlideTour.Stop.Map || stop == SidSlideTour.Stop.Phone ? 2.2f : 1.6f);
+            string n = "slide " + (i + 1) + " (" + stop + ")";
+            Check(SidSlideTour.Index == i && SidSlideTour.Staged && (int)stop == i, n + ": on screen, in its place in the order");
+            Check(SidSlideTour.Line == 0 && SidSlideTour.WordsText == SidSlideTour.Words(s, 0), n + ": its first dialogue");
+            Check(SidSlideTour.CardPlain, n + ": the box is plain #FEF7EE");
+            Check(!FindObjectsByType<UnityEngine.UI.Text>(FindObjectsSortMode.None).Any(t => System.Text.RegularExpressions.Regex.IsMatch(t.text, @"^\d+ of " + SidSlideTour.Count + "$")), n + ": no slide counter");
             Check(Shown(SidSlideTour.SkipButton), n + ": Skip Tutorial shown");
-            Check(Shown(SidSlideTour.PreviousButton) == (i > 0), n + ": Previous slide " + (i > 0 ? "shown" : "hidden"));
-            Check(SidSlideTour.NextText == (i == SidSlideTour.Count - 1 ? "Finish Tutorial" : "Continue"), n + ": " + SidSlideTour.NextText);
+            Check(Shown(SidSlideTour.PreviousButton) == (i > 0), n + ": Previous " + (i > 0 ? "shown" : "hidden"));
+            Check(SidSlideTour.NextText == (i == SidSlideTour.Count - 1 && s.speech.Length == 1 ? "Finish Tutorial" : "Continue"), n + ": " + SidSlideTour.NextText);
             if (i > 0)
             {
                 var skip = (RectTransform)SidSlideTour.SkipButton.transform; var prev = (RectTransform)SidSlideTour.PreviousButton.transform;
-                Check(prev.position.x > skip.position.x, n + ": Previous slide is to the right of Skip Tutorial");
+                Check(prev.position.x > skip.position.x, n + ": Previous is to the right of Skip Tutorial");
             }
             Check(Selected(SidSlideTour.NextButton) || Selected(SidSlideTour.PreviousButton) || Selected(SidSlideTour.SkipButton), n + ": the tutorial has the keyboard");
             Check(SidPlayer.I.frozen && SidSlideTour.Locked, n + ": the game's own input is held");
@@ -87,51 +114,76 @@ namespace SidneyHarbor.Game
             if (SidSlideTour.Slides[i].home) Check(SidSlideTour.HomePinSeen(), n + ": the red Your house pin shows");
             Check(SidSlideTour.Slides[i].pins ? !SidSlideTour.HidesPins && SidSlideTour.PinsSeen() : SidSlideTour.HidesPins && !SidSlideTour.PinsSeen(),
                 n + (SidSlideTour.Slides[i].pins ? ": the blue markers show" : ": no blue markers"));
-            if (SidSlideTour.Slides[i].pop == SidSlideTour.Pop.Wall)
+            var box = SidSlideTour.BoxOnScreen();
+            Check(box.xMin >= 0 && box.yMin >= 0 && box.xMax <= Screen.width && box.yMax <= Screen.height + 1, n + ": the whole box, Summer's head too, is on screen (" + box + ")");
+            if (s.pop == SidSlideTour.Pop.Wall) Check(box.yMin > Screen.height * .43f, n + ": the box is up on the wall, over the counter's things");
+            else if (s.pop != SidSlideTour.Pop.Welcome) Check(!box.Contains(new Vector2(Screen.width * .5f, Screen.height * .5f)) && box.height < Screen.height * .36f, n + ": the box is low and clear of the middle of the screen");
+            if (s.keep != null)
             {
-                var c = new Vector3[4]; SidSlideTour.CardRect.GetWorldCorners(c);
-                Check(c[0].y > Screen.height * .43f, n + ": the pop-up is up on the wall, over the counter's things");
-            }
-            else if (SidSlideTour.Slides[i].pop != SidSlideTour.Pop.Centre && SidSlideTour.Slides[i].pop != SidSlideTour.Pop.Welcome)   // (the welcome keeps the first design, across the middle)
-            {
-                var c = new Vector3[4]; SidSlideTour.CardRect.GetWorldCorners(c);
-                var middle = new Vector2(Screen.width * .5f, Screen.height * .5f);
-                Check(!new Rect(c[0].x, c[0].y, c[2].x - c[0].x, c[2].y - c[0].y).Contains(middle) && (SidSlideTour.Slides[i].pop == SidSlideTour.Pop.Column || c[2].y < Screen.height * .62f),
-                    n + ": the pop-up keeps clear of the middle of the screen");
-                if (i == 14)        // the Map: the pop-up stays low, under its locations and the red you-are-here pin
-                    Check(c[2].y < Screen.height * .45f, n + ": the pop-up sits at the bottom, clear of the Map's locations");
+                var keep = SidSlideTour.KeepOnScreen();
+                float most = keep.Count == 0 ? 1 : keep.Max(k => SidSlideTour.Overlap(box, k) / Mathf.Max(1, k.width * k.height));
+                bool inView = keep.Count > 0 && keep.All(k => k.xMin > -2 && k.yMin > -2 && k.xMax < Screen.width + 2 && k.yMax < Screen.height + 2);
+                Check(keep.Count > 0 && most < .02f, n + ": the box covers none of what it is to keep in view (" + keep.Count + " things, " + (most * 100).ToString("0") + "% at most)");
+                Check(inView, n + ": all of them are on screen (" + string.Join(" ", keep) + ")");
             }
             var pl = SidPlayer.I; var room = SidRoom.Current;
-            switch (i)
+            bool In(string store) => room && room == SidStore.Get(store)?.room;
+            switch (stop)
             {
-                case 1: Check(SidCustomizer.IsOpen, n + ": the character screen is open"); break;
-                case 2: Check(SidTownOverview.Active, n + ": Town view"); break;
-                case 3: Check(room && room == SidStore.Get(SidBank.StoreId)?.room, n + ": inside the bank"); break;
-                case 4:
-                    Check(room && room == SidStore.Get(SidBank.StoreId)?.room && SidCamera.I.mode == SidCamera.CamMode.Shot, n + ": the camera on the bank's ATMs");
-                    Check(SidSlideTour.CardRect && Mathf.Abs(SidSlideTour.CardRect.anchorMin.x - .5f) < .01f && SidSlideTour.SummerRect && Mathf.Abs(SidSlideTour.SummerRect.anchorMin.x - .5f) < .01f,
-                        n + ": Summer in the middle, in front of the ATMs, the pop-up centred");
+                case SidSlideTour.Stop.Avatar: Check(SidCustomizer.IsOpen, n + ": the character screen is open"); break;
+                case SidSlideTour.Stop.Town:
+                {
+                    Check(SidTownOverview.Active, n + ": Town view");
+                    var (seen, covered, size) = SidSlideTour.TownPinsSeen();
+                    Check(seen >= 8 && covered == 0 && size >= 40, n + ": its pins show, large (" + seen + " on screen, " + covered + " under the box, " + size.ToString("0") + " px)");
+                    Check(!SidSlideTour.HomePinSeen(), n + ": without the player's own house pin");
+                    Check(!SidTownOverview.Pins.Any(p => p && p.Find("Pin tag") is Transform tag && tag.gameObject.activeInHierarchy), n + ": only the pins, no names under them");
+                    // (the same place and heading whoever plays: worked out from the town, not the player's house)
+                    var cam = SidCamera.I.transform; SidCozyData.Load();
+                    Write("INFO " + n + ": the camera is " + (cam.position - SidCozyData.Roundabout).ToString("F1") + " from the roundabout, heading " + cam.eulerAngles.ToString("F1"));
+                    Check(Mathf.Abs(SidSave.State.minutes - SidWorld.TourMinutes) < 1 && SidWorld.I.WeatherChoice == 1, n + ": the same sunny morning for everyone");
+                    break;
+                }
+                case SidSlideTour.Stop.Bank: Check(In(SidBank.StoreId), n + ": inside the bank"); Check(s.speech[0].StartsWith("**Welcome to the bank!**"), n + ": opens with the welcome"); break;
+                case SidSlideTour.Stop.Atms:
+                    Check(In(SidBank.StoreId) && SidCamera.I.mode == SidCamera.CamMode.Shot, n + ": the camera on the bank's ATMs");
                     Check(SidSlideTour.HidesPins && !GameObject.Find("Location pins"), n + ": no blue location pins");
-                    Check(AtmsWhole(), n + ": both ATMs whole, above the pop-up");
+                    Check(AtmsWhole(), n + ": both ATMs whole, above the box");
                     break;
-                case 5: Check(room && room == SidStore.Get(SidLibrary.StoreId)?.room, n + ": inside the Library"); break;
-                case 6: Check(room && room == SidStore.Get(SidCoffeeShop.StoreId)?.room, n + ": inside Morning Tide Coffee"); break;
-                case 7: Check(SidCoffeeBar.IsOpen && SidJobs.Current != SidJob.Cashier, n + ": the coffee bar screen, without a shift"); break;
-                case 8: Check(SidTownOverview.Active && SidTownOverview.HomeBoost > 2, n + ": Town view over the house, its pin made big"); break;
-                case 9: Check(!pl.InInterior && SidHousing.I && SidHousing.I.Mine?.outside && Vector3.Distance(pl.transform.position, SidHousing.I.Mine.outside.position) < 3, n + ": at the doorstep"); break;
-                case 10: case 13: Check(SidHousing.I && SidHousing.I.InsideHouse, n + ": inside the house"); break;
-                case 12:
+                case SidSlideTour.Stop.Bookstore: Cashier(n, SidBookstore.StoreId, "Counter", false); Check(In(SidBookstore.StoreId) && SidBookstore.I && SidBookstore.I.Active, n + ": inside the Bookstore"); Check(SidCamera.I.cam.clearFlags == CameraClearFlags.SolidColor && SidCamera.I.cam.backgroundColor.maxColorComponent < .1f, n + ": on the dark backdrop of the other shops"); break;
+                case SidSlideTour.Stop.Arcade: Check(In("arcade"), n + ": inside the Arcade"); break;
+                case SidSlideTour.Stop.Stitchery: Check(In(SidStitchery.StoreId), n + ": inside The Stitchery"); Cashier(n, SidStitchery.StoreId, "Checkout counter", true); break;
+                case SidSlideTour.Stop.Coffee: Check(In(SidCoffeeShop.StoreId), n + ": inside Morning Tide Coffee"); break;
+                case SidSlideTour.Stop.Barista: Check(SidCoffeeBar.IsOpen && SidJobs.Current != SidJob.Cashier, n + ": the coffee bar screen, without a shift"); break;
+                case SidSlideTour.Stop.FindHome: Check(SidTownOverview.Active && SidTownOverview.HomeBoost > 2, n + ": Town view over the house, its pin made big"); break;
+                case SidSlideTour.Stop.Doorstep: Check(!pl.InInterior && SidHousing.I && SidHousing.I.Mine?.outside && Vector3.Distance(pl.transform.position, SidHousing.I.Mine.outside.position) < 3, n + ": at the doorstep"); break;
+                case SidSlideTour.Stop.Living: case SidSlideTour.Stop.Bedroom: Check(SidHousing.I && SidHousing.I.InsideHouse, n + ": inside the house"); break;
+                case SidSlideTour.Stop.Kitchen:
                     Check(SidHousing.I && SidHousing.I.InsideHouse, n + ": inside the house");
-                    Check(SidSlideTour.KitchenFacing() > .7f, n + ": the kitchen from the front (facing " + SidSlideTour.KitchenFacing().ToString("0.00") + ")");
+                    if (SidSlideTour.KitchenBare()) Check(SidSlideTour.WordsText.Contains("Department Store") && !SidSlideTour.WordsText.Contains("sink</b> at") && !SidSlideTour.WordsText.Contains("Wash dishes"), n + ": no kitchen in this house yet, and Summer says where to get one");
+                    else Check(SidSlideTour.WordsText.Contains("Wash dishes") && SidSlideTour.KitchenFacing() > .7f, n + ": the kitchen from the front (facing " + SidSlideTour.KitchenFacing().ToString("0.00") + ")");
                     break;
-                case 11: Check(SidChoreBoard.IsOpen, n + ": the Today’s chores board"); break;
-                case 14: Check(SidMapScreen.IsOpen, n + ": the Map"); break;
-                case 15: Check(SidPhone.IsOpen, n + ": the Phone"); break;
-                case 16: Check(pl.InVehicle && SidCarCall.DrivingRoute(SidVehicle.Driving), n + ": driving on its own to Beacon Avenue"); break;
-                case 17: Check(SidTownOverview.Active, n + ": Town view, the whole town"); break;
+                case SidSlideTour.Stop.Chores: Check(SidChoreBoard.IsOpen, n + ": the Today’s chores board"); break;
+                case SidSlideTour.Stop.Map: Check(SidMapScreen.IsOpen, n + ": the Map"); break;
+                case SidSlideTour.Stop.Phone: Check(SidPhone.IsOpen, n + ": the Phone"); Check(SidSlideTour.PhoneCloseSeen(), n + ": its Close button shows"); break;
+                case SidSlideTour.Stop.Drive: Check(pl.InVehicle && SidCarCall.DrivingRoute(SidVehicle.Driving), n + ": driving on its own to Beacon Avenue"); break;
+                case SidSlideTour.Stop.Goodbye: Check(SidTownOverview.Active, n + ": Town view, the whole town"); break;
             }
             yield return Shot("slide-" + (i + 1).ToString("00"));
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sidneySlideTourDump") >= 0) Dump(i);
+            // ---- the rest of what she says here, one dialogue at a time, the place as it is
+            for (int k = 0; k < s.speech.Length; k++)
+            {
+                if (k > 0)
+                {
+                    Press(SidSlideTour.NextButton, "Continue to dialogue " + (k + 1) + " of slide " + (i + 1));
+                    yield return null; yield return null;
+                    Check(SidSlideTour.Index == i && SidSlideTour.Line == k && SidSlideTour.WordsText == SidSlideTour.Words(s, k), n + ": dialogue " + (k + 1));
+                    Check(SidSlideTour.NextText == (i == SidSlideTour.Count - 1 && k == s.speech.Length - 1 ? "Finish Tutorial" : "Continue"), n + ": " + SidSlideTour.NextText);
+                    yield return Shot("slide-" + (i + 1).ToString("00") + "-" + (k + 1), .3f);
+                }
+                Check(SidSlideTour.LinesShown > 0 && SidSlideTour.LinesShown <= SidSlideTour.MaxLines, n + ": dialogue " + (k + 1) + " takes " + SidSlideTour.LinesShown + " lines");
+            }
         }
 
         /// <summary>Every corner of the bank's ATMs is on screen, above the top of Summer's card.</summary>
@@ -212,25 +264,42 @@ namespace SidneyHarbor.Game
             var title = SidTitleScreen.Current;
             Check(title != null && title.Visible("tutorial") && title.TextOf("tutorial") == "Play Tutorial", "Play Tutorial on the title screen");
             bool hadSave = SidSave.HasSave;
-            Check(SidSlideTour.Count == 18, "18 slides");
+            Check(SidSlideTour.Count == 20, "20 slides");
             yield return Shot("00-title");
 
             // ---- round one: every slide, Previous slide once, then Finish Tutorial
             Check(title != null && title.Press("tutorial"), "press Play Tutorial");
             yield return Until(() => SidSlideTour.Locked && SidSlideTour.Index == 0, 120);
             Check(SidSlideTour.Index == 0, "Play Tutorial opens slide 1");
+            if (House != null)
+            {
+                yield return Until(() => SidSlideTour.Staged, 30);
+                Check(SidHousing.I.Mine != null && SidHousing.I.Mine.type.id == House, "the visit is to a " + House + " (" + SidHousing.I.Mine?.type.id + ")");
+                foreach (var at in new[] { SidSlideTour.Stop.Town, SidSlideTour.Stop.FindHome, SidSlideTour.Stop.Doorstep, SidSlideTour.Stop.Living, SidSlideTour.Stop.Kitchen, SidSlideTour.Stop.Bedroom })
+                {
+                    SidSlideTour.TestShow(at); yield return null;
+                    yield return Slide((int)at);
+                }
+                Finish(); yield break;
+            }
             for (int i = 0; i < SidSlideTour.Count; i++)
             {
                 yield return Slide(i);
                 if (finished) yield break;
                 if (i < SidSlideTour.Count - 1) Press(SidSlideTour.NextButton, "Continue on slide " + (i + 1));
             }
-            Press(SidSlideTour.PreviousButton, "Previous slide on slide 18");
-            yield return Until(() => SidSlideTour.Index == 16 && SidSlideTour.Staged, 20);
-            Check(SidSlideTour.Index == 16, "Previous slide goes back one slide (18 → 17)");
+            int end = SidSlideTour.Count - 1, talk = SidSlideTour.Slides[end - 1].speech.Length;
+            Press(SidSlideTour.PreviousButton, "Previous on the last slide");
+            yield return Until(() => SidSlideTour.Index == end - 1 && SidSlideTour.Staged, 20);
+            Check(SidSlideTour.Index == end - 1 && SidSlideTour.Line == talk - 1, "Previous goes back to the last dialogue of the slide before");
             yield return new WaitForSecondsRealtime(2);
-            Press(SidSlideTour.NextButton, "Continue on slide 17");
-            yield return Until(() => SidSlideTour.Index == 17 && SidSlideTour.Staged, 20);
+            Press(SidSlideTour.PreviousButton, "Previous again");
+            yield return null;
+            Check(SidSlideTour.Index == end - 1 && SidSlideTour.Line == talk - 2 && SidSlideTour.Staged, "and then through that slide's dialogues, its place as it is");
+            Press(SidSlideTour.NextButton, "Continue"); yield return null;
+            Press(SidSlideTour.NextButton, "Continue");
+            yield return Until(() => SidSlideTour.Index == end && SidSlideTour.Staged, 20);
+            while (SidSlideTour.NextText != "Finish Tutorial" && SidSlideTour.Index == end) { Press(SidSlideTour.NextButton, "Continue"); yield return null; }
             Press(SidSlideTour.NextButton, "Finish Tutorial");
             yield return Back("Finish Tutorial");
             Check(SidSave.HasSave == hadSave && SidVehicle.Driving == null, "nothing was saved and the car was left behind");
@@ -241,10 +310,13 @@ namespace SidneyHarbor.Game
             Check(title != null && title.Press("tutorial"), "press Play Tutorial again");
             yield return Until(() => SidSlideTour.Locked && SidSlideTour.Index == 0 && SidSlideTour.Staged, 120);
             Check(SidSlideTour.Index == 0, "Play Tutorial opens slide 1 every time");
-            Press(SidSlideTour.NextButton, "Continue");
-            yield return Until(() => SidSlideTour.Index == 1 && SidSlideTour.Staged, 20);
-            Press(SidSlideTour.NextButton, "Continue");
-            yield return Until(() => SidSlideTour.Index == 2 && SidSlideTour.Staged, 20);
+            for (int press = 0; press < 12 && SidSlideTour.Index < 2; press++)
+            {
+                Press(SidSlideTour.NextButton, "Continue");
+                yield return null;
+                yield return Until(() => SidSlideTour.Staged, 20);
+            }
+            Check(SidSlideTour.Index == 2, "on slide 3 again");
             yield return new WaitForSecondsRealtime(1);
             Press(SidSlideTour.SkipButton, "Skip Tutorial on slide 3");
             yield return Back("Skip Tutorial");

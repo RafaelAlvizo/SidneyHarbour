@@ -351,7 +351,7 @@ namespace SidneyHarbor.Game
             buy.interactable = false;
             if (fn == "books")
             {
-                var books = SidUI.Button(dr, "Buy Thea’s Books Online", SidLibrary.BuyTheaBooks, SidUI.Style.Secondary, 21, 296, 60);
+                var books = SidUI.Button(dr, "Buy Thea’s Books Online", SidBookstore.BuyTheaBooks, SidUI.Style.Secondary, 21, 296, 60);
                 ((RectTransform)books.transform).At(new Vector2(.5f, 0), new Vector2(0, 108), new Vector2(296, 60));
                 dDesc.rectTransform.offsetMin = new Vector2(24, 180);
             }
