@@ -158,7 +158,7 @@ namespace SidneyHarbor.Game
             // the Quests window is part of this session, with the phone itself put away
             if (which == "quests") { ClosePage(); CloseApp(); ShowPhone(false); ShowQuests(true); return; }
             ShowQuests(false);
-            if (!phoneUp) { SidAudio.Play("phone", 0.5f, true); welcomeSeen = false; ShowPhone(true); }
+            if (!phoneUp) { SidAudio.Play("phone", 0.5f, true); ShowPhone(true); }
             switch (which)
             {
                 case "inventory": case "bag": OpenPage("inventory"); break;
@@ -288,7 +288,7 @@ namespace SidneyHarbor.Game
         void Reg(string id, Action a) { controls[id] = a; }
 
         /// <summary>Press a named control as a click would ("menu", "quest", "toggle", "corner", "quests:tab:town", "quests:act:bank", "quests:bonus",
-        /// "quests:close", "app:wallet", "home", "tips:gotit", "tips:never", "car:summon", "wallet:send", "page:back",
+        /// "quests:close", "app:wallet", "home", "car:summon", "wallet:send", "page:back",
         /// "page:close", "inv:tab:food", "inv:slot:2", "friends:tab:requests", "friends:sort", "friends:add", "friends:wave:0",
         /// "req:accept:0", "req:decline:0", "addf:close", "addf:send:0"...).  False when there is no such control right now.</summary>
         public static bool Press(string id)

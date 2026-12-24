@@ -55,8 +55,8 @@ namespace SidneyHarbor.Game
                 "Select **Collect** at the ATM for **10 coins a day** on days one through four, and **50 coins** on the fifth day in a row. Miss a day and the streak starts over.",
                 "Earn more coins by doing chores or working as a **barista**, **Library clerk**, or **Department Store cashier**. Spend them on items and decorations for your home." } },
             new Slide { title = "A mystery at the Library", pose = SidSummer.Pose.Notepad, speech = new[] {
-                "Fancy a cozy mystery? Click the **first display counter** in the Library to find Thea Dueck’s collection and the link to her official website.",
-                "You can also play **Mystery Club** games or earn coins as a **Library clerk**. I always leave here with something to read." } },
+                "Fancy a cozy mystery? At the Library, join the **Mystery Club** to play its games and solve a case with friends.",
+                "You can also earn coins as a **Library clerk**. I always leave here with something to read." } },
             new Slide { title = "A break at Morning Tide Coffee", pose = SidSummer.Pose.Thumbs, speech = new[] {
                 "Something smells good! At **Morning Tide Coffee**, order a coffee or pastry at the counter, then find a seat and enjoy. Next, I’ll show you what it looks like behind the counter." } },
             new Slide { title = "Work a barista shift", pose = SidSummer.Pose.Present, pop = Pop.Wall, speech = new[] {

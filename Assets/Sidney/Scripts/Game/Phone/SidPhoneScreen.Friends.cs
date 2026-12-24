@@ -131,7 +131,7 @@ namespace SidneyHarbor.Game
             reqPane.style.display = DisplayStyle.None;
 
             var closeBox = E("page__close", sh.content);
-            var close = AltButton(closeBox, "Close", "ESC", () => CloseAll(true));
+            var close = AltButton(closeBox, "Close", () => CloseAll(true));
             close.root.name = "Button Close";
             Reg("friends:close", () => close.onClick());
             sh.items.Add((closeBox, "item", 0.18f));

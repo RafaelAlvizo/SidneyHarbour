@@ -104,18 +104,17 @@ namespace SidneyHarbor.EditorTools
             var readSeats = new List<SidInteractable>(); var loungeSeats = new List<SidInteractable>(); var stackPoints = new List<SidInteractable>();
 
             // ================= the wall bookcases: two flanking the back window, the tall one on the party wall, the low one front left
-            foreach (var (px, label) in new[] { (-5.1f, "Children's corner"), (5.2f, "Gardening and crafts") })
+            // (the bookcases are furniture: no "Browse" point stands by any of them, SH-079)
+            foreach (var px in new[] { -5.1f, 5.2f })
             {
                 var M = Matrix4x4.TRS(new Vector3(-px, 0, -hd + 0.2f), Quaternion.identity, Vector3.one);
                 LBookcase(shelves, M, 2.2f, 2.2f, 0.4f, 5);
                 Wall(parent, F, new Vector3(-px, 1.1f, -hd + 0.2f), new Vector3(2.2f, 2.2f, 0.4f), "Bookcase");
-                stackPoints.Add(LPoint(parent, "shelf", label, "Browse", Wl(new Vector3(-px, 1.0f, -hd + 1.0f)), 1.6f));
             }
             {
                 var M = Matrix4x4.TRS(new Vector3(-hw + 0.225f, 0, -hd + 2.5f), Quaternion.Euler(0, 90, 0), Vector3.one);
                 LBookcase(shelves, M, 3.7f, 2.6f, 0.45f, 6);
                 Wall(parent, F, new Vector3(-hw + 0.225f, 1.3f, -hd + 2.5f), new Vector3(0.45f, 2.6f, 3.7f), "Tall bookcase");
-                stackPoints.Add(LPoint(parent, "shelf", "Harbour and local history", "Browse", Wl(new Vector3(-hw + 1.1f, 1.0f, -hd + 2.5f)), 1.8f));
                 var L2 = Matrix4x4.TRS(new Vector3(hw - 0.2f, 0, -hd + 8.3f), Quaternion.Euler(0, -90, 0), Vector3.one);
                 LBookcase(shelves, L2, 1.8f, 0.95f, 0.4f, 2);
                 Wall(parent, F, new Vector3(hw - 0.2f, 0.475f, -hd + 8.3f), new Vector3(0.4f, 0.95f, 1.8f), "Low bookcase");
@@ -123,14 +122,12 @@ namespace SidneyHarbor.EditorTools
             }
 
             // ================= the three island bookcases, each on its own rug
-            var islandNames = new[] { "Fiction", "Mysteries and adventures", "New arrivals" };
             for (int i = 0; i < 3; i++)
             {
                 float px = (i - 1) * 3.5f; var c = Rl(px, 0, 6.0f);
                 LRug(rugs, c, 1.95f, 4.0f);
                 LIsland(shelves, Matrix4x4.TRS(c, Quaternion.identity, Vector3.one), 1.0f, 3.3f, 1.0f);
                 Wall(parent, F, c + Vector3.up * 0.65f, new Vector3(1.0f, 1.3f, 3.3f), "Island bookcase");
-                stackPoints.Add(LPoint(parent, "shelf", islandNames[i], "Browse", Wl(c + Vector3.up * 1.0f), 2.2f));
             }
 
             // ================= the reading group at the back: a round table, four olive armchairs on a round rug

@@ -145,7 +145,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(.6f);
                 Check(RoomCamera(store) && !SidHUD.I.viewButton.gameObject.activeInHierarchy, store.id + " uses a fixed room camera without Town view");
                 var pins = hud.pins;
-                int expected = store.id == "library" ? 7 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
+                int expected = store.id == "library" ? 2 : store.id == "cafe" || store.id == "dealership" ? 4 : 0;
                 Check((expected > 0 ? pins.Count == expected : pins.Count > 0) && pins.All(p => p.data.choices.Length > 0),
                     store.id + " has " + pins.Count + " pins, " + pins.Count(p => p.Shown) + " in view");
                 if (store.id == "restaurant") Check(pins.Any(p => p.data.target && p.data.target.kind == SidKind.Shop), "the back bar has a menu pin");
@@ -165,7 +165,8 @@ namespace SidneyHarbor.Game
                     }
                     finally { SidLibrary.OpenLink = library; SidStitchery.WebsiteOpener = stitchery; }
                     if (store.id == "books") Check(store.label == "Sidney Bookstore" && links.SequenceEqual(new[] { SidLibrary.BookshopUrl }), "bookstore purchase link");
-                    if (store.id == "library") Check(links.SequenceEqual(new[] { SidLibrary.TheaBooksUrl, SidLibrary.AuthorUrl, SidLibrary.PuzzlesUrl }), "library reader links");
+                    if (store.id == "library") Check(links.Count == 0 && pins.All(p => !p.data.external) && pins.Select(p => p.data.label).OrderBy(l => l).SequenceEqual(new[] { "Join the Mystery Club", "Work as a Librarian" }),
+                        "the library has its two actions, the Mystery Club and the librarian's job, and no website link (" + string.Join(", ", pins.Select(p => p.data.label)) + ")");
                     if (store.id == "stitchery") Check(links.Contains("https://victoriasampler.com/") && links.Contains(SidStitchery.CoursesUrl), "Stitchery courses and sampler links");
                 }
                 if (expected != 0) Check(pins.Count(p => p.data.job) == 1 && pins.All(p => p.Shown), store.id + " has one shift and all pins in view");
@@ -176,15 +177,7 @@ namespace SidneyHarbor.Game
                     Check(hud.Selected == pin && hud.Sheet && hud.Sheet.GetComponentsInChildren<Button>().Length == pin.data.choices.Length + 1 &&
                         pins.All(p => p == pin || !p.button.interactable), store.id + " opens " + pin.data.title);
                     if (!hud.Sheet) continue;
-                    if (store.id == "library" && pin.data.external)
-                    {
-                        string opened = null;
-                        var old = SidLibrary.OpenLink;
-                        try { SidLibrary.OpenLink = url => opened = url; hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke(); }
-                        finally { SidLibrary.OpenLink = old; }
-                        Check(opened == SidLibrary.TheaBooksUrl, "author link uses the library URL");
-                    }
-                    else if (store.id == "library" && pin.data.job)
+                    if (store.id == "library" && pin.data.job)
                     {
                         hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke();
                         yield return new WaitForSecondsRealtime(.8f);

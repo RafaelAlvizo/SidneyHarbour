@@ -401,7 +401,7 @@ namespace SidneyHarbor.Game
             exitButton = SidPinUI.Shortcut(exitHolder, "Exit", Leave);
             exitButton.name = "Button Exit";
             // in the bottom right corner, where the HUD's own view button stands in town (it steps aside in here)
-            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(166, 56));      // beside the Phone button (SH-051)
+            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), SidHUD.CornerButton, new Vector2(SidPinUI.ShortcutWidth("Exit"), 56));      // beside the Phone button (SH-051)
             exitButton.navigation = new Navigation { mode = Navigation.Mode.None };
         }
 

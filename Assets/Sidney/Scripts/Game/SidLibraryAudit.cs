@@ -240,10 +240,10 @@ namespace SidneyHarbor.Game
                 Check(!player.IsSeated && ok && player.GetComponent<CharacterController>().enabled, s.label + " " + n + ": stands up and walks away");
             }
 
-            // ---- the shelves, the desk and the notice board answer with a note only (no borrowing: not approved gameplay)
+            // ---- the desk and the notice board answer with a note only; the bookshelves have no point at all (SH-079)
             var points = SidInteractable.All.Where(i => i && i.kind == SidKind.Library && i.id != "seat" && SidRoom.Of(i.transform) == store.room).ToList();
-            Check(points.Count(p => p.id == "shelf") == 6 && points.Count(p => p.id == "desk") == 1 && points.Count(p => p.id == "board") == 1,
-                "6 shelf points, the circulation desk and the community board (" + string.Join(", ", points.Select(p => p.id + ":" + p.label)) + ")");
+            Check(points.Count(p => p.id == "shelf") == 0 && points.Count(p => p.id == "desk") == 1 && points.Count(p => p.id == "board") == 1,
+                "no shelf points, the circulation desk and the community board (" + string.Join(", ", points.Select(p => p.id + ":" + p.label)) + ")");
             foreach (var pt in points)
             {
                 var at = StandNear(pt.transform.position, room.position.y);

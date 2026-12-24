@@ -251,7 +251,7 @@ namespace SidneyHarbor.Game
         static readonly HashSet<string> Pressables = new HashSet<string> { "Exit", "Exit house", "Exit location", "Leave", "Town View", "Back to Me",
             "Cinematic", "Close", "Close board", "All chores", "Today's list", "Get out of the car", "Destinations", "Park", "Phone",
             "Rooms", "Decorate", "Avatar" };
-        static readonly string[] PressableClasses = { "hudbtn", "tipcard", "altbtn", "phone-close" };
+        static readonly string[] PressableClasses = { "hudbtn", "altbtn", "phone-close" };
         readonly Dictionary<GameObject, (CanvasGroup group, bool added, float alpha, bool rays, bool interactable)> putAway =
             new Dictionary<GameObject, (CanvasGroup, bool, float, bool, bool)>();
         readonly Dictionary<VisualElement, StyleEnum<Visibility>> putAwayElements = new Dictionary<VisualElement, StyleEnum<Visibility>>();

@@ -509,7 +509,7 @@ namespace SidneyHarbor.Game
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -74), new Vector2(-24, -20));
             status = SidUI.Label(r, "", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperCenter);
             status.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(24, 96), new Vector2(-24, -84));
-            var chat = SidUI.Button(r, "Chat · T", SidNet.OpenChat, SidUI.Style.Secondary, 24, 220, 58);
+            var chat = SidUI.Button(r, "Chat", SidNet.OpenChat, SidUI.Style.Secondary, 24, 220, 58);
             ((RectTransform)chat.transform).At(new Vector2(0.5f, 0), new Vector2(-120, 24), new Vector2(220, 58));
             var b = SidUI.Button(r, "Wake up", () => wakeUp = true, SidUI.Style.Secondary, 24, 220, 58);
             ((RectTransform)b.transform).At(new Vector2(0.5f, 0), new Vector2(120, 24), new Vector2(220, 58));

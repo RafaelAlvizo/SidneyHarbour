@@ -90,7 +90,7 @@ namespace SidneyHarbor.Game
             cozyNote.resizeTextForBestFit = true; cozyNote.resizeTextMinSize = 13; cozyNote.resizeTextMaxSize = cozyNote.fontSize;
 
             // Done (where the minimap sits in play)
-            var done = SidUI.Button(root, "Done  ·  H", decor.Finish, SidUI.Style.Primary, 26, 230, 70);
+            var done = SidUI.Button(root, "Done", decor.Finish, SidUI.Style.Primary, 26, 230, 70);
             DoneButton = (RectTransform)done.transform;
             ((RectTransform)done.transform).At(new Vector2(1, 1), new Vector2(-40, -34), new Vector2(230, 70));
 
@@ -128,14 +128,15 @@ namespace SidneyHarbor.Game
                 tabs.Add(t);
             }
 
-            // which wall you're facing, and buttons to face the next one (the same as Q / E), at the tray's top right
+            // which wall you're facing, and buttons to face the next one (the same as Q / E, which they no longer name: SH-079),
+            // at the tray's top right
             var turn = SidUI.HStack(tr, 8, 0, TextAnchor.MiddleRight);
             turn.At(new Vector2(1, 1), new Vector2(-22, -15), new Vector2(ViewWidth - 8, 50));
-            SidUI.Button(turn, "Q  ·  Turn", () => decor.TurnView(-1), SidUI.Style.Secondary, 18, 128, 50);
+            SidUI.Button(turn, "◀  Turn", () => decor.TurnView(-1), SidUI.Style.Secondary, 18, 128, 50);
             facingText = SidUI.Label(turn, "", 18, SidUI.Heavy, SidUI.Sage, TextAnchor.MiddleCenter);
             facingText.rectTransform.Size(132, 50);
             facingText.resizeTextForBestFit = true; facingText.resizeTextMinSize = 13; facingText.resizeTextMaxSize = 18;
-            SidUI.Button(turn, "Turn  ·  E", () => decor.TurnView(1), SidUI.Style.Secondary, 18, 128, 50);
+            SidUI.Button(turn, "Turn  ▶", () => decor.TurnView(1), SidUI.Style.Secondary, 18, 128, 50);
             // in your garden: its size, from the tray's top row (a garden has only a few tabs).  Bigger is free back up to the
             // largest size ever bought, and asks first for a new one; smaller is always free (SidHomeGarden.ResizeFromDecorate)
             growButton = SidUI.Button(tr, "Bigger", () => SidHomeGarden.ResizeFromDecorate(1), SidUI.Style.Primary, 19, 250, 50);
@@ -212,9 +213,9 @@ namespace SidneyHarbor.Game
             // action bar while a piece is in hand (fixed above the tray, so it never runs away from the mouse)
             actionBar = SidUI.HStack(root, 12, 0, TextAnchor.MiddleCenter);
             actionBar.At(new Vector2(0.5f, 0), new Vector2(0, 318), new Vector2(720, 62));
-            SidUI.Button(actionBar, "Rotate  ·  R", decor.RotateHeld, SidUI.Style.Secondary, 21, 210, 58);
-            SidUI.Button(actionBar, "Put away  ·  Del", decor.PutAwayHeld, SidUI.Style.Secondary, 21, 230, 58);
-            SidUI.Button(actionBar, "Cancel  ·  Esc", decor.CancelHeld, SidUI.Style.Ghost, 21, 200, 58);
+            SidUI.Button(actionBar, "Rotate", decor.RotateHeld, SidUI.Style.Secondary, 21, 170, 58);
+            SidUI.Button(actionBar, "Put away", decor.PutAwayHeld, SidUI.Style.Secondary, 21, 190, 58);
+            SidUI.Button(actionBar, "Cancel", decor.CancelHeld, SidUI.Style.Ghost, 21, 170, 58);
             actionBar.gameObject.SetActive(false);
 
             // soft labels that follow the piece (never take the mouse)

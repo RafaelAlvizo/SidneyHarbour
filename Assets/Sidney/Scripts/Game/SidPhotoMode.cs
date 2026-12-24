@@ -583,12 +583,12 @@ namespace SidneyHarbor.Game
             bar = ((RectTransform)bp.transform).At(new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(1180, 104));
             var bfit = bp.gameObject.AddComponent<SidScreenFit>(); bfit.designSize = new Vector2(1180, 104);
             var line = SidUI.HStack(bar, 14, 0, TextAnchor.MiddleCenter); line.Fill(16);
-            SidUI.Button(line, "Leave  ·  Esc", Tap(Exit), SidUI.Style.Secondary, 23, 210, 64).name = "Button Leave photo mode";
-            gridButton = SidUI.Button(line, "Grid  ·  G", Tap(() => SetGrid(!grid)), SidUI.Style.Secondary, 23, 170, 64);
+            SidUI.Button(line, "Leave", Tap(Exit), SidUI.Style.Secondary, 23, 160, 64).name = "Button Leave photo mode";
+            gridButton = SidUI.Button(line, "Grid", Tap(() => SetGrid(!grid)), SidUI.Style.Secondary, 23, 140, 64);
             SidUI.SetChoice(gridButton, grid);
             lens = SidUI.Label(line, "Zoom 1.0×", 22, SidUI.Heavy, SidUI.InkSoft, TextAnchor.MiddleCenter, "Lens");
             lens.rectTransform.Size(150, 64);
-            var shoot = SidUI.Button(line, "Take photo  ·  Space", Tap(TakePhoto), SidUI.Style.Primary, 27, 360, 74);
+            var shoot = SidUI.Button(line, "Take photo", Tap(TakePhoto), SidUI.Style.Primary, 27, 280, 74);
             shoot.name = "Button Take photo";
             var dot = SidUI.Icon(shoot.targetGraphic.transform, SidUI.Ring, Color.white, 34);
             ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(22, 0), new Vector2(34, 34));
@@ -614,12 +614,15 @@ namespace SidneyHarbor.Game
             copyButton = SidUI.Button(buttons, "Copy path", null, SidUI.Style.Secondary, 19, 160, 46);
             card.gameObject.SetActive(false);
 
-            // the shutter flash, and the reminder of how to get the panels back
+            // the shutter flash, and the way to get the panels back: a button now (H still does it; it names no key, SH-079)
             flash = SidUI.Panel(ui, new Color(1, 1, 1, 0), null, "Flash"); flash.sprite = null; flash.raycastTarget = false; ((RectTransform)flash.transform).Fill();
             var chip = SidUI.Panel(ui, new Color(1, 0.985f, 0.955f, 0.75f), SidUI.Pill, "Show panels chip");
-            hiddenChip = ((RectTransform)chip.transform).At(new Vector2(0, 1), new Vector2(24, -20), new Vector2(250, 48));
-            var ck = SidUI.KeyBadge(hiddenChip, "H", 17); ((RectTransform)ck.transform).At(new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(34, 32));
-            SidUI.Label(hiddenChip, "Show photo panels", 18, SidUI.Bold, SidUI.Ink).rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(52, 0), new Vector2(-10, 0));
+            hiddenChip = ((RectTransform)chip.transform).At(new Vector2(0, 1), new Vector2(24, -20), new Vector2(210, 48));
+            SidUI.Label(hiddenChip, "Show photo panels", 18, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
+            var showPanels = chip.gameObject.AddComponent<Button>(); showPanels.targetGraphic = chip;
+            showPanels.navigation = new Navigation { mode = Navigation.Mode.None };
+            var show = Tap(() => SetPanelsHidden(false));
+            showPanels.onClick.AddListener(() => show());
             hiddenChip.gameObject.SetActive(false);
             SetPanelsHidden(false);
         }

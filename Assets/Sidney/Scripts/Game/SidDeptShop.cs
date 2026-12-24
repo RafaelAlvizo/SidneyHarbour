@@ -159,9 +159,7 @@ namespace SidneyHarbor.Game
             // ---- the selected item's details
             BuildDetail(page);
 
-            // ---- footer: Esc, where the catalog comes from, the Close button
-            var hint = SidUI.KeyHint(page, "Esc", "Close the shop", 19);
-            hint.At(new Vector2(0, 0), new Vector2(200, 38), new Vector2(300, 40));
+            // ---- footer: where the catalog comes from, the Close button (Esc closes too; the footer no longer says so: SH-079)
             statusText = SidUI.Label(page, SidDeptCatalog.SourceText, 19, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Catalog status");
             statusText.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(800, 36));
             closeButton = SidUI.Button(page, "Close", Close, SidUI.Style.Primary, 23, 200, 50);

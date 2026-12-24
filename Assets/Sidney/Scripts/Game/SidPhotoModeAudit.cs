@@ -305,7 +305,7 @@ namespace SidneyHarbor.Game
             Check(SidPauseScreen.Current != null && !SidPauseScreen.Current.Has("photo"), "the pause menu follows its design (no Photo mode button)");
             SidMenu.HidePause(); yield return Frames(3);
             SidPhone.Open("actions"); yield return Frames(3);
-            var phoneButton = FindButton("Button Photo mode  ·  K");
+            var phoneButton = FindButton("Button Photo mode");
             Check(phoneButton, "the phone's Actions has Photo mode");
             if (phoneButton) { phoneButton.onClick.Invoke(); yield return Frames(3); }
             Check(SidPhotoMode.Active && !SidPhone.IsOpen, "and it opens photo mode");

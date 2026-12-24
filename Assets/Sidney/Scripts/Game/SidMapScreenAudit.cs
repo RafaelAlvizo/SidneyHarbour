@@ -236,9 +236,9 @@ namespace SidneyHarbor.Game
             Expect(R("zoom-in"), "Zoom in", 1409, 737, 53, 53);
             Expect(R("zoom-out"), "Zoom out", 1409, 802, 53, 53);
             Expect(R("locate-me"), "Locate me", 1409, 883, 53, 53);
-            Expect(R("close-surface"), "Close", 1637, 991, 145.9f, 56, 5f);
+            Expect(R("close-surface"), "Close", 1663, 991, 94, 56, 5f);
             Check(Mathf.Abs(R("close-surface").center.x - 1710f) < 1.5f && Mathf.Abs(R("close-surface").yMin - 991f) < 1.5f, "Close is centred in the right gutter, 29 px from the bottom");
-            Expect(R("close-keycap"), "its ESC keycap", 1723, 999, 51.9f, 40, 5f);
+            Check(S.Element("close-keycap") == null && S.TextOf("close-text") == "Close", "Close shows its word alone, no keyboard key");
             Expect(R("mp-rule"), "the dashed rule under My Home", 102, 381, 216, 4);
             float[] leftTops = { 245, 425, 549, 673, 797 }, rightTops = { 241, 365, 489, 613, 737 };
             string[] left = { "home", "arcade", "bank", "dept", "book" }, right = { "library", "coffee", "stitchery", "market", "realty" };
@@ -286,7 +286,7 @@ namespace SidneyHarbor.Game
             Check(Near(C("loc-bank", "mp-loc__surface"), 254, 247, 238) && Near(C("loc-bank", "mp-loc__depth"), 45, 67, 97) && Near(S.Element("loc-bank-name").resolvedStyle.color, 45, 67, 97), "list pill: cream face, navy depth and words");
             Check(Near(C("pin-bank-disc", null), 36, 54, 78) && Near(S.Element("pin-bank-disc").resolvedStyle.borderTopColor, 255, 255, 255), "pin: dark navy disc, white rim");
             Check(Near(C("zoom-in", "mp-ibtn__surface"), 254, 247, 238) && Near(Q("zoom-in", "mp-ibtn__surface").resolvedStyle.borderTopColor, 45, 67, 97), "zoom buttons: cream face, navy outline");
-            Check(Near(C("close-surface", null), 255, 255, 255) && Near(C("close-keycap", null), 45, 67, 97), "Close: white face, navy keycap");
+            Check(Near(C("close-surface", null), 255, 255, 255), "Close: white face");
             Check(Near(C("mp-modal-card", null), 254, 247, 238) && Near(S.Element("mp-modal").Q(className: "mp-modal__depth").resolvedStyle.backgroundColor, 239, 172, 79), "pop-up: cream card, amber depth");
             Check(Near(C("modal-confirm", "mp-cbtn__surface"), 24, 109, 217) && Near(C("modal-cancel", "mp-cbtn__surface"), 254, 247, 238), "Confirm is blue, Maybe Later cream");
             Check(S.Element("loc-bank-name").resolvedStyle.unityFontDefinition.fontAsset != null || S.Element("loc-bank-name").resolvedStyle.unityFontDefinition.font != null, "the list is set in its own font (Sour Gummy)");

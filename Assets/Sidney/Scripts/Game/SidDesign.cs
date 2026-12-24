@@ -142,40 +142,32 @@ namespace SidneyHarbor.Game
             return (RectTransform)outer.transform;
         }
 
-        /// <summary>The Figma "Alternative Button": an action paired with its keyboard key.  A white face (Surface/Default)
-        /// raised on a 4 px navy depth (Border/Action), its label in Sour Gummy Medium 24 (Text/On-action-alt) and, on the
-        /// right, a 40 x 40 keycap (Text/Body, radius 12) with the key in Quicksand Bold 20.  The label and the "Key" are
-        /// children of the root itself (the HUD's prompt is found that way by the fixed room views and the checks).
-        /// <see cref="FitAlt"/> sizes it round its label.</summary>
-        public static Image AltButton(Transform parent, string name, string label, string key, out Text text, out Text keyText)
+        /// <summary>The Figma "Alternative Button": a white face (Surface/Default) raised on a 4 px navy depth
+        /// (Border/Action), its label in Sour Gummy Medium 24 (Text/On-action-alt), centred.  It shows no keyboard key
+        /// (SH-079: the keys still work, the buttons no longer name them).  The label is a child of the root itself (the
+        /// HUD's prompt is found that way by the fixed room views and the checks).  <see cref="FitAlt"/> sizes it round
+        /// its label.</summary>
+        public static Image AltButton(Transform parent, string name, string label, out Text text)
         {
             var root = SidUI.Panel(parent, SidPinUI.Ink, Rounded, name);
             var face = SidUI.Panel(root.transform, Color.white, Rounded, "Face"); face.raycastTarget = false;
             ((RectTransform)face.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 4), Vector2.zero);
-            text = SidUI.Label(root.transform, label, 24, PrimaryMedium, SidPinUI.Ink, TextAnchor.MiddleLeft);
+            text = SidUI.Label(root.transform, label, 24, PrimaryMedium, SidPinUI.Ink, TextAnchor.MiddleCenter);
             text.horizontalOverflow = HorizontalWrapMode.Overflow; text.verticalOverflow = VerticalWrapMode.Truncate;
-            var cap = SidUI.Panel(root.transform, SidPinUI.Ink, SidUI.Round, "Key"); cap.raycastTarget = false;
-            cap.pixelsPerUnitMultiplier = 16f / 12f;      // Border Radius/sm-md
-            keyText = SidUI.Label(cap.transform, key, 20, SecondaryBold, Color.white, TextAnchor.MiddleCenter);
-            keyText.rectTransform.Fill(2); keyText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            FitAlt(root.rectTransform, text, keyText);
+            FitAlt(root.rectTransform, text);
             return root;
         }
 
-        /// <summary>Sizes an <see cref="AltButton"/> round its label and key (padding 12 / 8, gap 12, max width 760); an
-        /// empty key hides the keycap.</summary>
-        public static void FitAlt(RectTransform root, Text text, Text keyText, float maxWidth = 760)
+        /// <summary>Sizes an <see cref="AltButton"/> round its label (padding 16 each side, max width 760).</summary>
+        public static void FitAlt(RectTransform root, Text text, float maxWidth = 760)
         {
-            var cap = keyText ? (RectTransform)keyText.transform.parent : null;
-            bool key = keyText && !string.IsNullOrEmpty(keyText.text);
-            float kw = key ? Mathf.Max(40, Mathf.Ceil(keyText.preferredWidth) + 20) : 0;
-            if (cap) { cap.gameObject.SetActive(key); cap.At(new Vector2(1, 0.5f), new Vector2(-8, 2), new Vector2(kw, 40)); }
+            const float pad = 16;
             text.fontSize = Mathf.RoundToInt(24 * SidUI.Scale);
-            float room = maxWidth - 12 - (key ? kw + 20 : 12);
+            float room = maxWidth - pad * 2;
             SidUI.OneLine(text, room, 40, 16);
             float tw = Mathf.Min(room, Mathf.Ceil(text.preferredWidth) + 2);
-            text.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 1), new Vector2(12, 4), new Vector2(12 + tw, 0));
-            root.sizeDelta = new Vector2(12 + tw + (key ? 12 + kw + 8 : 12), 60);
+            text.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(pad, 4), new Vector2(-pad, 0));
+            root.sizeDelta = new Vector2(tw + pad * 2, 60);
         }
 
         /// <summary>A small label card (the hover tip, a speech bubble): a navy stroke round the pins' paper, as the

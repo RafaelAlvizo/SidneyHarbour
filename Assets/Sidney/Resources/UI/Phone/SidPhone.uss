@@ -177,7 +177,9 @@
 .altbtn__face {
     flex-direction: row;
     align-items: center;
-    padding: 8px 8px 8px 12px;
+    justify-content: center;
+    height: 56px;
+    padding: 0 16px;
     border-radius: 20px;
     background-color: #ffffff;
     transition-property: translate;
@@ -186,17 +188,6 @@
 }
 .altbtn__label {
     height: 28px;
-    margin-right: 12px;
-    overflow: hidden;
-}
-.altbtn__key {
-    min-width: 40px;
-    height: 40px;
-    padding: 8px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background-color: var(--neutral-500);
     overflow: hidden;
 }
 .morph { height: 100%; }
@@ -205,8 +196,6 @@
     left: 0; top: 0;
 }
 .altbtn__label .morph__text { font-size: 24px; height: 28px; color: var(--neutral-500); -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Medium.ttf"); }
-.altbtn__key .morph__text { font-size: 20px; height: 24px; color: #ffffff; -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); }
-.altbtn__key .morph { height: 24px; }
 .altbtn:hover .altbtn__face { translate: 0 -4px; }
 .altbtn:hover .altbtn__lip { opacity: 1; }
 .altbtn:active .altbtn__face { translate: 0 -2px; transition-duration: 0.07s; transition-timing-function: ease-in-out; }
@@ -476,35 +465,6 @@
 .phone__nav-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; flex-direction: row; align-items: center; justify-content: center; }
 .phone__nav-back .ph-icon { margin-right: 12px; }
 
-/* the two cards beside the phone's home screen */
-.tipcard {
-    position: absolute;
-    left: 50%; margin-left: 417px;
-    width: 453px;
-    border-bottom-width: 6px;
-    border-color: var(--neutral-600);
-    border-radius: 40px;
-    background-color: var(--tertiary-50);
-    transform-origin: 100% 50%;
-}
-.tipcard--welcome { top: 50%; margin-top: -433px; padding: 24px 40px; }
-.tipcard__title { color: var(--neutral-700); height: 80px; margin-bottom: 16px; }
-.tipcard__text { height: 72px; margin-bottom: 32px; }
-.tipcard .btn--primary { margin-bottom: 8px; }
-.tipcard--key { bottom: 50%; margin-bottom: -489px; flex-direction: row; align-items: center; padding: 24px 40px 19px 40px; }
-.tipcard__keytext { height: 48px; }
-.tipcard__cap {
-    flex-shrink: 0;
-    width: 40px; height: 40px;
-    margin-right: 16px;
-    align-items: center;
-    justify-content: center;
-    border-bottom-width: 5px;
-    border-color: var(--neutral-400);
-    border-radius: 12px;
-    background-color: var(--neutral-500);
-}
-.tipcard__cap .ph-t { color: #ffffff; -unity-text-align: middle-center; }
 .phone__side-buttons {
     position: absolute;
     left: -17px; top: 279px;
@@ -1148,26 +1108,10 @@
 .quests__spacer { flex-grow: 1; }
 .quests__foot { flex-direction: row; align-items: center; flex-shrink: 0; height: 75px; margin-top: 16px; padding: 0 8px; }
 .quests__note { color: var(--neutral-400); }
-.quests__switch { margin-left: 4px; }
-.keycap {
-    flex-shrink: 0;
-    width: 40px; height: 40px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background-color: var(--neutral-500);
-    transition-property: translate, scale;
-    transition-duration: 0.42s;
-    transition-timing-function: ease-out-back;
-}
-.keycap .ph-t { color: #ffffff; -unity-text-align: middle-center; }
-.keycap--sm { width: 34px; height: 34px; border-radius: 10px; margin-right: 8px; }
-.keycap:hover { translate: 0 -2px; }
-.keycap:active, .keycap--down { translate: 0 2px; scale: 0.9 0.9; transition-duration: 0.07s; transition-timing-function: ease-in-out; }
 
 .qtabs {
     flex-direction: row;
-    margin: 0 16px;
+    margin: 0 16px 0 0;
     padding: 8px;
     border-width: 2px;
     border-color: var(--neutral-500);

@@ -17,7 +17,6 @@ namespace SidneyHarbor.Game
 
         VisualElement questsLayer, questsCard, questsPane, questsBar, questsPill, qList, qRows, qBonus;
         readonly List<(string id, VisualElement tab, Label count)> qTabs = new List<(string, VisualElement, Label)>();
-        VisualElement capQ, capE;
         Label qReset, qNote, qBonusCount, qBonusText;
         Btn qBonusButton;
         bool questsUp; string questTab = "home", questsSignature;
@@ -47,7 +46,6 @@ namespace SidneyHarbor.Game
 
             var body = E("quests__body", clip);
             questsBar = E("quests__bar", body);
-            capQ = Cap("Q", questsBar, () => StepQuestTab(-1));
             var tabs = E("qtabs", questsBar, "Quests tabs");
             questsPill = E("qtabs__pill", tabs);
             E("qtabs__pill-face", questsPill);
@@ -64,7 +62,6 @@ namespace SidneyHarbor.Game
                 qTabs.Add((id, tab, count));
             }
             tabs.RegisterCallback<GeometryChangedEvent>(_ => MoveQuestPill(false));
-            capE = Cap("E", questsBar, () => StepQuestTab(1));
             E("quests__spacer", questsBar);
             var reset = E("qreset", questsBar);
             Icon("clock", reset, "ph-icon--16");
@@ -88,23 +85,12 @@ namespace SidneyHarbor.Game
 
             var foot = E("quests__foot", body);
             qNote = T("", "t-p-lg quests__note", foot, "Quests note");
-            E("quests__spacer", foot);
-            SmallCap("E", foot); SmallCap("Q", foot);
-            T("Switch Tab", "t-p-lg-bold quests__switch", foot);
 
             motion.Set(questsLayer, opacity: 0);
             motion.Set(questsCard, y: 40, scale: 0.92f, opacity: 0);
             questsLayer.style.display = DisplayStyle.None;
         }
 
-        VisualElement Cap(string key, VisualElement parent, Action act)
-        {
-            var c = E("keycap", parent, "Quests key " + key);
-            T(key, "t-p-lg-bold", c);
-            Pressable(c, act);
-            return c;
-        }
-        static void SmallCap(string key, VisualElement parent) => T(key, "t-p-md-bold", E("keycap keycap--sm", parent));
         static VisualElement Coin(VisualElement parent, float size)
         {
             var c = E("ph-coin", parent);
@@ -330,17 +316,13 @@ namespace SidneyHarbor.Game
             if (!questsUp) return;
             if (!suspended && g && g.Mode == SidGame.GameMode.Phone)
             {
-                if (Input.GetKeyDown(KeyCode.Q)) { StepQuestTab(-1); Dip(capQ); }
-                else if (Input.GetKeyDown(KeyCode.E)) { StepQuestTab(1); Dip(capE); }
+                // (Q and E still step through the tabs; the card no longer shows the keys, SH-079)
+                if (Input.GetKeyDown(KeyCode.Q)) StepQuestTab(-1);
+                else if (Input.GetKeyDown(KeyCode.E)) StepQuestTab(1);
             }
             if (Time.unscaledTime < questsReadAt) return;
             questsReadAt = Time.unscaledTime + 0.5f;
             FillQuests(false);
-        }
-        static void Dip(VisualElement cap)
-        {
-            cap.AddToClassList("keycap--down");
-            cap.schedule.Execute(() => cap.RemoveFromClassList("keycap--down")).StartingIn(140);
         }
     }
 }

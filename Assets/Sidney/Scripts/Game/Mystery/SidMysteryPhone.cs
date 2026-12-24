@@ -55,7 +55,7 @@ namespace SidneyHarbor.Game
                     Card(col, "Evidence", ev, SidUI.Cream);
                 }
                 var a = SidUI.HStack(col, 12); ((RectTransform)a).Size(0, 70);
-                SidUI.Button(a, "Team chat · T", () => { SidPhone.Close(); MysChat.Open(); }, SidUI.Style.Primary, 22, 260, 64);
+                SidUI.Button(a, "Team chat", () => { SidPhone.Close(); MysChat.Open(); }, SidUI.Style.Primary, 22, 220, 64);
                 SidUI.Button(a, "Ping my spot on their maps", () => { if (SidPlayer.I) SidNetPlayer.MysteryPing(SidPlayer.I.transform.position); SidHUD.I?.Toast("Pinged!", SidUI.Lilac, 2); }, SidUI.Style.Secondary, 22, 420, 64);
                 SidUI.Button(a, "Leave the case", () => { SidMystery.Request(MysOp.Leave); SidPhone.Close(); }, SidUI.Style.Danger, 22, 280, 64);
             }

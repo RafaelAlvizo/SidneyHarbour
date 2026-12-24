@@ -19,9 +19,9 @@ namespace SidneyHarbor.Game
         RectTransform root, decorChip, bedChip;
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
-        Text prompt, hint, promptKey;
-        RectTransform promptKeyRT, promptFace;
-        string fittedPrompt, fittedKey;
+        Text prompt, hint;
+        RectTransform promptFace;
+        string fittedPrompt;
         Image promptCard, fade;
         /// <summary>The HUD's inset from the screen edges (the design's 60 px), and the top of the space under its quest card.</summary>
         public const float Inset = 80, UnderQuest = -146;
@@ -43,7 +43,7 @@ namespace SidneyHarbor.Game
             }
         }
         // minimap: the town turns under you (or stays north-up); markers that matter stay on the rim when out of view
-        RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone, mapKey; SidHudView viewTile; Texture2D mapTex;
+        RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone; SidHudView viewTile; Texture2D mapTex;
         CanvasGroup mapGroup; float mapK;
         const float MapSize = 240, HintLeft = 344;      // the design's minimap; the hint starts right of it
         SidRouteLine routeLine;    // the way to your destination, drawn on the turning map under every pin
@@ -68,13 +68,15 @@ namespace SidneyHarbor.Game
         void Build()
         {
             root = (RectTransform)transform; root.Fill();
-            // Update 2.0: "Decorate · H" while you're inside a home of yours (decorating had no visible way in)
+            // Update 2.0: "Decorate" while you're inside a home of yours (decorating had no visible way in).  SH-079: it
+            // names no key; a click on it does what H does
             var chip = SidUI.Panel(root, Paper, SidUI.Pill, "Decorate chip", true);
-            decorChip = ((RectTransform)chip.transform).At(new Vector2(0, 1), new Vector2(Inset, UnderQuest), new Vector2(214, 56));
-            var chipKey = SidUI.KeyBadge(decorChip, "H", 20);
-            ((RectTransform)chipKey.transform).At(new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(40, 38));
-            var chipText = SidUI.Label(decorChip, "Decorate", 24, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft);
-            chipText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(62, 0), new Vector2(-12, 0));
+            decorChip = ((RectTransform)chip.transform).At(new Vector2(0, 1), new Vector2(Inset, UnderQuest), new Vector2(160, 56));
+            var chipText = SidUI.Label(decorChip, "Decorate", 24, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter);
+            chipText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(12, 0), new Vector2(-12, 0));
+            var chipButton = chip.gameObject.AddComponent<Button>(); chipButton.targetGraphic = chip;
+            chipButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            chipButton.onClick.AddListener(() => { if (SidHome.CanDecorateHere) SidHome.Enter(); });
             decorChip.gameObject.SetActive(false);
             // online, while someone is already in bed: "In bed: 2 of 4 · 1 more for morning" (SidNetPlayerSleep)
             var bed = SidUI.Panel(root, Paper, SidUI.Pill, "Bed chip", true);
@@ -82,11 +84,11 @@ namespace SidneyHarbor.Game
             bedText = SidUI.Label(bedChip, "", 22, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
             bedText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(22, 0), new Vector2(-16, 0));
             bedChip.gameObject.SetActive(false);
-            // prompt (bottom-centre): the design's Alternative Button, the thing to do and its key ("Get in your boat  [E]")
-            promptCard = SidDesign.AltButton(root, "Prompt", "", "E", out prompt, out promptKey);
+            // prompt (bottom-centre): the design's Alternative Button, the thing to do ("Get in your boat"); it names no key
+            // (SH-079), though E still does it
+            promptCard = SidDesign.AltButton(root, "Prompt", "", out prompt);
             ((RectTransform)promptCard.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(520, 60));
             promptFace = (RectTransform)promptCard.transform.Find("Face");
-            promptKeyRT = (RectTransform)promptKey.transform.parent;
             // point and click (SidPov): the prompt is a button too, a click on it is the E key
             var promptButton = promptCard.gameObject.AddComponent<Button>(); promptButton.transition = Selectable.Transition.None;
             promptButton.onClick.AddListener(() =>
@@ -280,16 +282,12 @@ namespace SidneyHarbor.Game
         /// <summary>The "Go to Shore" button (the checks).</summary>
         public Button ShoreButton => shoreButton;
         SidInteractable displayedTarget;
-        string shownKey = "E";
-        /// <summary>The keycap on the prompt ("" hides it; wider keys, "Space", get a wider cap), and the prompt sized round
-        /// its words and key (the Alternative Button hugs its label).</summary>
-        void SetPromptKey(string k)
+        /// <summary>The prompt sized round its words (the Alternative Button hugs its label).</summary>
+        void FitPrompt()
         {
-            k = k ?? "";
-            if (k != shownKey) { shownKey = k; promptKey.text = k; }
-            if (fittedPrompt == prompt.text && fittedKey == k) return;
-            fittedPrompt = prompt.text; fittedKey = k;
-            SidDesign.FitAlt((RectTransform)promptCard.transform, prompt, promptKey);
+            if (fittedPrompt == prompt.text) return;
+            fittedPrompt = prompt.text;
+            SidDesign.FitAlt((RectTransform)promptCard.transform, prompt);
         }
         /// <summary>The prompt's face sinks onto its depth while it is pressed (the Alternative Button's third state).</summary>
         void PressPrompt()
@@ -345,9 +343,6 @@ namespace SidneyHarbor.Game
                 var h = SidUI.New("Heading", youArrow).gameObject.AddComponent<RawImage>(); h.texture = heading; h.raycastTarget = false;
                 h.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64, 64)); h.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             }
-            // the key that opens the Map screen, on the frame's bottom edge
-            mapKey = SidHudView.Keycap(mapRoot, "M");
-            mapKey.anchorMin = mapKey.anchorMax = new Vector2(0.5f, 0); mapKey.pivot = new Vector2(0.5f, 0); mapKey.anchoredPosition = new Vector2(0, -14);
         }
 
         /// <summary>A marker kept inside the minimap: where it is when it's in view, otherwise on the rim with a little
@@ -661,11 +656,10 @@ namespace SidneyHarbor.Game
             if (showPrompt && pointing && SidLocationPins.Covers(tgt)) showPrompt = false;
             bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || boatBeside) && game.Mode == SidGame.GameMode.Play);
             promptCard.gameObject.SetActive(promptShown && !SidLocationPins.Open && !SidVehicle.Inside && !cinematic && !SidTutorial.Active);
-            string keyText = "E";
-            if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
-            else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
+            if (showPrompt) prompt.text = tgt.Prompt;
+            else if (SidTaxi.RideText != null) prompt.text = SidTaxi.RideText;
             if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
-            else if (boatBeside) { prompt.text = "Get in your boat"; keyText = "E"; }
+            else if (boatBeside) prompt.text = "Get in your boat";
             // "Go to Shore": there while you swim and gone the frame you are out (under the boat's pill when that shows)
             bool shore = shown && swimming && game && game.Mode == SidGame.GameMode.Play && !cinematic;
             if (shoreButton.gameObject.activeSelf != shore) shoreButton.gameObject.SetActive(shore);
@@ -674,8 +668,8 @@ namespace SidneyHarbor.Game
                 bool going = SidPlayer.I.Shore.Active;
                 if (going != shoreGoing || shoreLabel.text.Length == 0) { shoreGoing = going; shoreLabel.text = going ? "Going to shore…" : "Go to Shore"; }
             }
-            // point and click: the prompt itself is the button, and E still works (its keycap says so)
-            SetPromptKey(keyText);
+            // point and click: the prompt itself is the button, and E still works
+            FitPrompt();
             if (promptCard.gameObject.activeSelf) PressPrompt();
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)

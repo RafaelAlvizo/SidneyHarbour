@@ -77,7 +77,7 @@ namespace SidneyHarbor.Game
         void BuildCorner()
         {
             cornerBox = E("corner-action", stage, "Corner action");
-            corner = AltButton(cornerBox, "Close", "ESC", () => CloseAll(true));
+            corner = AltButton(cornerBox, "Close", () => CloseAll(true));
             corner.root.name = "Button Corner Close";
             Reg("corner", () => { if (cornerShown) CloseAll(true); });
             motion.Set(cornerBox, y: 28, scale: 0.9f, opacity: 0);

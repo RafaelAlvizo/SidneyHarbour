@@ -54,7 +54,7 @@ namespace SidneyHarbor.Game
             return new SidLocationOptions(at, "Work as a " + role, title, ("Start a Shift", Start), ("View Job Details", Details)) { job = true };
         }
 
-        static SidLocationOptions Seats(Vector3 at, string title, IEnumerable<SidInteractable> seats, bool circle = false)
+        static SidLocationOptions Seats(Vector3 at, string title, IEnumerable<SidInteractable> seats)
         {
             void Sit()
             {
@@ -62,26 +62,7 @@ namespace SidneyHarbor.Game
                     .OrderBy(i => (i.seat.position - at).sqrMagnitude).FirstOrDefault();
                 if (seat) Use(seat); else Note("All the seats here are taken.");
             }
-            void People()
-            {
-                var names = SidNetPlayer.All.Where(p => p && p.IsSpawned && !p.IsOwner && (p.transform.position - at).sqrMagnitude < 16)
-                    .Select(p => p.PlayerName).ToArray();
-                Note(names.Length == 0 ? "You're the first one at the reading circle." : "At the reading circle · " + string.Join(", ", names));
-            }
-            return circle
-                ? new SidLocationOptions(at, "Join the Reading Circle", title, ("Take a Seat", Sit), ("See Who's Here", People))
-                : new SidLocationOptions(at, "Take a Seat", title, ("Sit Down", Sit), ("Invite a Friend", SidInviteView.OpenPicker));
-        }
-
-        static SidLocationOptions Books(Vector3 at, string label, string title, int first, bool collection = false)
-        {
-            void Details()
-            {
-                var books = SidJobCashier.Books;
-                Note(collection ? string.Join(" · ", books) : title + " · " + books[first] + " and " + books[first + 1] + ". Loans last two weeks.");
-            }
-            return new SidLocationOptions(at, label, title, ("Borrow a Book", () => SidJobCashier.OpenCounter("library")),
-                (collection ? "View Collection" : "View Book Details", Details));
+            return new SidLocationOptions(at, "Take a Seat", title, ("Sit Down", Sit), ("Invite a Friend", SidInviteView.OpenPicker));
         }
 
         static SidLocationOptions Car(Vector3 at, string model)
@@ -139,17 +120,11 @@ namespace SidneyHarbor.Game
                 var display = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Mystery && i.id == "display");
                 if (display) SidMystery.Use(display); else SidMystery.UseBoard();
             }
+            // the library's two actions (SH-079: the bookshelves, the reading circle and the author's display have none)
             return new List<SidLocationOptions>
             {
                 new SidLocationOptions(At(421,561), "Join the Mystery Club", "Mystery Club",
                     ("Inspect the Clue", Clue), ("View Club Board", () => SidMystery.UseBoard())),
-                Books(At(660,522), "Browse New Arrivals", "New Arrivals", 0),
-                Seats(At(958,423,.6f), "Reading Circle", seats.Where(i => i.label == "Armchair"), true),
-                new SidLocationOptions(At(960,616), "Explore Thea Dueck’s Books", "Thea Dueck",
-                    ("Explore the Books", SidLibrary.VisitTheaBooks), ("Meet the Author", SidLibrary.VisitAuthor),
-                    ("Crossword Puzzles", SidLibrary.VisitPuzzles)) { external = true },
-                Books(At(1293,531), "Browse Staff Picks", "Staff Picks", 2),
-                Books(At(1333,253,2), "Browse the Shelf", "Bookshelf", 4, true),
                 Job(At(1539,664), id, "Librarian", "Librarian Job")
             };
         }
