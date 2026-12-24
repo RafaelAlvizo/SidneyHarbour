@@ -37,8 +37,87 @@ namespace SidneyHarbor.Game
 
         void Release()
         {
-            if (SidTraffic.I) { SidTraffic.I.ReleaseJunction(held, this); SidTraffic.I.ReleaseJunction(queued, this); }
+            if (SidTraffic.I) { SidTraffic.I.ReleaseJunction(held, this); SidTraffic.I.ReleaseJunction(queued, this); SidTraffic.I.Passing.Remove(this); }
             held = queued = null;
+            passS0 = -1;
+        }
+
+        // ------------------------------------------------------------ going round something stopped in the lane (Dec 2026)
+        // A pass is a sideways offset of the route between passS0 and passS3 (route metres): easing out to passLat
+        // (negative = towards the other lane) by passS1, holding it to passS2, easing back by passS3.
+        float passS0 = -1, passS1, passS2, passS3, passLat, passTryAt, backDist = 2f, honkAt = -99, holdFor;
+        internal static int Passes { get; private set; }
+
+        float PassOffset(float s)
+        {
+            if (passS0 < 0 || s <= passS0 || s >= passS3) return 0;
+            if (s < passS1) return passLat * Mathf.SmoothStep(0, 1, (s - passS0) / (passS1 - passS0));
+            if (s < passS2) return passLat;
+            return passLat * (1 - Mathf.SmoothStep(0, 1, (s - passS2) / (passS3 - passS2)));
+        }
+
+        /// <summary>Plan a pass of the stopped car / thing ahead through the other lane (the same rules as town traffic:
+        /// the other lane free all the way, done well before the next junction and the parking bay).</summary>
+        bool TryPass(float s0, Collider solid)
+        {
+            var net = SidTraffic.I;
+            if (!net || !NearestEdge(car.transform.position, out var a, out var b, out _, out float dist) || dist > 4f) return false;
+            var nodes = SidCozyData.Nodes;
+            var dir = Flat(nodes[b] - nodes[a]).normalized;
+            if (Vector3.Dot(Flat(car.transform.forward).normalized, dir) < 0) { (a, b) = (b, a); dir = -dir; }
+            if (Vector3.Dot(Flat(car.transform.forward).normalized, dir) < .95f) return false;
+            var pa = Flat(nodes[a]); var right = Vector3.Cross(Vector3.up, dir);
+            float len = Vector3.Distance(nodes[a], nodes[b]);
+            float sEdge = Vector3.Dot(Flat(car.transform.position) - pa, dir);
+            // the route must run straight down this street for the whole pass
+            if (Vector3.Dot(Flat(PointAt(s0 + 30f) - PointAt(s0)).normalized, dir) < .97f && total - s0 > 30f) return false;
+            if (!net.PlanPass(car.transform, car.Footprint, halfWidth, halfLength, a, b, solid, out var plan)) return false;
+            float sOut = plan.end + halfLength + 2.5f, sBack = sOut + 7f;
+            float offset = s0 - sEdge;
+            float limit = len - (SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(b, dir, net.Adj)) + SidTraffic.CrosswalkWidth + halfLength + 4f);
+            if (sBack > limit || sBack + offset > total - 10f) return false;
+            if (crossing < crossings.Count && crossings[crossing].stop - (sBack + offset) < 3f) return false;
+            float room = plan.start - halfLength - .3f - sEdge;
+            if (room < 5f)
+            {
+                // too close to swing out: back up a car length first (a real car can't step sideways)
+                if (room > -.5f && Time.time >= retryAt && !car.ObstacleBehind(2.5f))
+                {
+                    backing = true; backStart = car.transform.position; backDist = Mathf.Clamp(5.6f - room, 1f, 4f);
+                    backUntil = Time.time + 1f + backDist * .9f; backSteer = 0;
+                }
+                return false;
+            }
+            if (!net.OncomingClear(a, b, sEdge - 4f, sBack + 8f, car.transform)) return false;
+            float lane = net.LaneFor(a, b), rampIn = Mathf.Clamp(room, 5f, 10f);
+            float Lat(float s)
+            {
+                if (s < sEdge + rampIn) return Mathf.Lerp(lane, plan.lateral, Mathf.SmoothStep(0, 1, (s - sEdge) / rampIn));
+                if (s < sOut) return plan.lateral;
+                if (s < sBack) return Mathf.Lerp(plan.lateral, lane, Mathf.SmoothStep(0, 1, (s - sOut) / (sBack - sOut)));
+                return lane;
+            }
+            var prev = Flat(car.transform.position);
+            for (float s = sEdge + 1.2f; s <= sBack; s += 1.2f)
+            {
+                var p = pa + dir * s + right * Lat(s);
+                float yaw = Quaternion.LookRotation(p - prev).eulerAngles.y;
+                p.y = car.transform.position.y;
+                if (!SidVehiclePlacement.PassPose(car.transform, car.Footprint, p, Quaternion.Euler(0, yaw, 0))) return false;
+                prev = Flat(p);
+            }
+            passS0 = s0; passS1 = s0 + rampIn; passS2 = sOut + offset; passS3 = sBack + offset; passLat = plan.lateral - lane;
+            net.Passing[this] = (a, b);
+            Passes++;
+            Debug = "Passing a stopped " + (car.ObstacleName ?? "obstacle");
+            return true;
+        }
+
+        void Toot()
+        {
+            if (Time.time - honkAt < 6f || !car) return;
+            honkAt = Time.time;
+            SidAudio.PlayAt("car_horn", car.transform.position, .35f);
         }
 
         bool exitOnArrival, localParking, namedStop;
@@ -498,11 +577,11 @@ namespace SidneyHarbor.Game
 
         void BackUp()
         {
-            if (Time.time >= backUntil || (car.transform.position - backStart).sqrMagnitude >= 4f ||
+            if (Time.time >= backUntil || (car.transform.position - backStart).sqrMagnitude >= backDist * backDist ||
                 car.ObstacleBehind(1.4f))
             {
                 car.HoldStill(); car.AutoControl(0, 0, true);
-                backing = false; waitedFor = 0; retryAt = Time.time + 4;
+                backing = false; waitedFor = 0; retryAt = Time.time + 4; backDist = 2f; passTryAt = 0;
                 seg = Mathf.Max(0, seg - 3);
                 return;
             }
@@ -566,19 +645,28 @@ namespace SidneyHarbor.Game
 
             // speed: slower round bends, gently into the stop, still for anything in the way
             float cruise = Mathf.Min(car.maxSpeed, crossing < crossings.Count ? crossings[crossing].limit : finalLimit);
-            float v = Mathf.Lerp(cruise, 3.5f, Mathf.InverseLerp(12f, 50f, Mathf.Abs(alpha * Mathf.Rad2Deg)));
+            // (Dec 2026: corners at a town pace, ~18-20 km/h, not a crawl)
+            float v = Mathf.Lerp(cruise, 4.6f, Mathf.InverseLerp(12f, 50f, Mathf.Abs(alpha * Mathf.Rad2Deg)));
             float bend = Vector3.Angle(PointAt(s0 + 4f) - PointAt(s0 + 1f), PointAt(s0 + 18f) - PointAt(s0 + 12f));
-            v = Mathf.Min(v, bend > 70f ? 3.2f : bend > 35f ? 4.5f : bend > 15f ? 7f : cruise);
+            v = Mathf.Min(v, bend > 70f ? 5f : bend > 35f ? 6.2f : bend > 15f ? 8.5f : cruise);
             if (remaining < 40f) v = Mathf.Min(v, Mathf.Sqrt(2f * 3.5f * Mathf.Max(0, remaining - 0.4f)) + 0.8f);
             // only what stands between the car and its stop matters: a parked car beyond the bay is none of its business
             float lookAhead = Mathf.Max(3.2f, speed * 1.2f + 2.4f);
             if (remaining < lookAhead + 1.5f) lookAhead = Mathf.Max(0.4f, remaining - 1.0f);
-            bool blocked = car.ObstacleAhead(lookAhead);
+            bool passing = passS0 >= 0 && s0 < passS3;
+            if (passS0 >= 0 && !passing) { passS0 = -1; if (SidTraffic.I) SidTraffic.I.Passing.Remove(this); }
+            // while going round something, look where the car is heading (the car being passed is beside it, not ahead)
+            var heading = Flat(target) - pos;
+            // (Dec 2026) look along the route, not straight ahead: round a bend (the roundabout) the straight look reached the
+            // pavement and stopped the car for people standing there, out of its way
+            var chord = Flat(PointAt(s0 + lookAhead + 1f)) - pos;
+            var lookDir = chord.sqrMagnitude > .25f ? chord.normalized : car.transform.forward;
+            bool blocked = passing && heading.sqrMagnitude > .01f ? car.ObstacleToward(heading.normalized, lookAhead) : car.ObstacleToward(lookDir, lookAhead);
             bool solid = blocked && car.ObstacleStatic;
             // A straight cast through a bend sees parked cars beyond the lane. Approach at
             // walking pace if the nearer sweep is clear, checking the new heading every frame.
             if (blocked && (solid || Mathf.Abs(steerIn) > .2f && !car.ObstacleName.StartsWith("person ")) &&
-                !car.ObstacleAhead(Mathf.Max(1.4f, speed * speed / 10f + .8f)))
+                !car.ObstacleToward(lookDir, Mathf.Max(1.4f, speed * speed / 10f + .8f)))
             {
                 v = Mathf.Min(v, 1.8f);
                 blocked = solid = false;
@@ -606,7 +694,28 @@ namespace SidneyHarbor.Game
                 tourHeld = true;
                 if ((tourWait += dt) > 1f) { SidTourTraffic.MakeWay(car.ObstaclePerson, car.transform); tourWait = 0; }
             }
+            // Not on the tour: someone standing in front gets a toot and steps aside; a stopped car, a waiting taxi or a
+            // box in the lane is driven round when the other lane is clear (as town traffic does).
+            holdFor = blocked && speed < .5f ? holdFor + dt : 0;
+            if (!tour && blocked && speed < .5f && holdFor > 1.2f)
+            {
+                if (car.ObstaclePerson)
+                {
+                    Toot();
+                    if (SidRoadPeople.Movable(car.ObstaclePerson)) SidRoadPeople.MakeWay(car.ObstaclePerson, car.transform);
+                }
+                else if (!passing && Time.time >= passTryAt && Mathf.Abs(steerIn) < .3f)
+                {
+                    passTryAt = Time.time + .8f;
+                    var other = car.ObstacleCar;
+                    bool standing = other ? other.Parked || !other.InQueue && other.NoProgressFor > 4f && other.Speed < .3f
+                        : car.ObstacleStatic && holdFor > 2f;
+                    if (standing && TryPass(s0, other ? null : car.ObstacleCollider)) { waitedFor = holdFor = 0; stuckFor = 0; }
+                    else if (standing && holdFor > 2.5f && !other) Toot();
+                }
+            }
             if (blocked) { v = 0; waitedFor += dt; } else waitedFor = 0;
+            if (passing) v = Mathf.Min(v, 6f);
             bool yielding = false; string waitReason = "";
             if (crossing < crossings.Count)
             {
@@ -623,7 +732,9 @@ namespace SidneyHarbor.Game
                     bool red = SidSignal.MustStop(junction.node, junction.dir, toLine, speed);
                     bool clear = !blocked && net.ExitClear(junction.node, junction.next, halfLength, halfWidth);
                     queued = junction.node;
-                    if (net.RequestJunction(junction.node, this, !red && clear && toLine < 7, junction.from, junction.next)) held = junction.node;
+                    // ask early enough to roll through a green instead of braking for the line first
+                    float admit = Mathf.Max(7f, speed * speed / (2 * 3.8f) + 4f);
+                    if (net.RequestJunction(junction.node, this, !red && clear && toLine < admit, junction.from, junction.next)) held = junction.node;
                     else
                     {
                         yielding = true;
@@ -722,7 +833,10 @@ namespace SidneyHarbor.Game
             if (s >= total) return path[path.Count - 1];
             int i = seg; while (i < path.Count - 2 && along[i + 1] < s) i++;
             float l = along[i + 1] - along[i];
-            return Vector3.Lerp(path[i], path[i + 1], l > 0.001f ? Mathf.Clamp01((s - along[i]) / l) : 0);
+            var p = Vector3.Lerp(path[i], path[i + 1], l > 0.001f ? Mathf.Clamp01((s - along[i]) / l) : 0);
+            float shift = PassOffset(s);
+            if (shift != 0 && l > 0.001f) p += Vector3.Cross(Vector3.up, Flat(path[i + 1] - path[i]).normalized) * shift;
+            return p;
         }
 
         /// <summary>Settle into the bay: straighten up in the bay's direction, then hand the car back.</summary>
@@ -898,16 +1012,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>A passer-by (not a player) in front of the tour car steps back beside it, about a metre clear.</summary>
-        internal static void MakeWay(Transform who, Transform car)
-        {
-            if (!who || !car || (SidPlayer.I && who == SidPlayer.I.transform) || who.GetComponent<SidNetPlayer>()) return;
-            if (!I) I = new GameObject("Tour traffic").AddComponent<SidTourTraffic>();
-            if (I.steps.Any(s => s.who == who)) return;
-            var side = car.right; side.y = 0;
-            float across = Vector3.Dot(who.position - car.position, side);
-            I.steps.Add(new Step { who = who, agent = who.GetComponent<UnityEngine.AI.NavMeshAgent>(), dir = side.normalized * (across < 0 ? -1 : 1),
-                left = Mathf.Max(.6f, 2.3f - Mathf.Abs(across)) });
-        }
+        internal static void MakeWay(Transform who, Transform car) => SidRoadPeople.MakeWay(who, car, force: true);
 
         void Update()
         {

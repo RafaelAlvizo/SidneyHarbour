@@ -449,6 +449,8 @@ namespace SidneyHarbor.Game
         public SidTrafficCar ObstacleCar;
         /// <summary>The person the last look ahead found (null: none, or something else).</summary>
         public Transform ObstaclePerson;
+        /// <summary>The solid the last look ahead hit (null: none, or a person / traffic car).</summary>
+        public Collider ObstacleCollider;
         /// <summary>A person, traffic car or solid thing within <paramref name="ahead"/> metres of the bumper, straight ahead.</summary>
         public bool ObstacleAhead(float ahead) => ObstacleAlong(transform.forward, ahead);
         /// <summary>The same, the way the car is turning (a bend: the kerb straight ahead is not in its way).</summary>
@@ -457,7 +459,7 @@ namespace SidneyHarbor.Game
         public bool ObstacleBehind(float behind) => ObstacleAlong(-transform.forward, behind);
         bool ObstacleAlong(Vector3 dir, float ahead)
         {
-            ObstacleName = null; ObstacleStatic = false; ObstacleCar = null; ObstaclePerson = null;
+            ObstacleName = null; ObstacleStatic = false; ObstacleCar = null; ObstaclePerson = null; ObstacleCollider = null;
             var who = PersonAhead(dir, ahead); if (who) { ObstacleName = "person " + who.name; ObstaclePerson = who; return true; }
             var other = CarAhead(dir, ahead); if (other) { ObstacleName = "traffic car " + other.name; ObstacleCar = other; return true; }
             var center = transform.position + transform.up * (halfExtents.y + 0.35f);
@@ -465,7 +467,7 @@ namespace SidneyHarbor.Game
             bool hit = Physics.BoxCast(center, new Vector3(halfExtents.x * 0.92f, halfExtents.y * 0.6f, 0.2f), dir, out var h, transform.rotation, ahead + halfExtents.z * 0.5f, Mask, QueryTriggerInteraction.Ignore)
                 && h.normal.y < 0.6f;
             if (box) box.enabled = true;
-            if (hit) { ObstacleStatic = true; ObstacleName = "solid " + h.collider.name + " (" + (h.collider.transform.parent ? h.collider.transform.parent.name : "-") + ") at " + h.distance.ToString("F1") + " m"; }
+            if (hit) { ObstacleStatic = true; ObstacleCollider = h.collider; ObstacleName = "solid " + h.collider.name + " (" + (h.collider.transform.parent ? h.collider.transform.parent.name : "-") + ") at " + h.distance.ToString("F1") + " m"; }
             return hit;
         }
         /// <summary>Stand still where it is (the trip ended or was cancelled).</summary>
@@ -567,7 +569,7 @@ namespace SidneyHarbor.Game
                         }
                     }
                 }
-                if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position); }
+                if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position, transform); }
                 if (Input.GetKeyDown(KeyCode.L)) ToggleHeadlights();
             }
             if (Autopilot && (!driving || SidCarCall.DrivingRoute(this))) { throttle = apThrottle; steerIn = apSteer; handbrake = apBrake; }
@@ -606,6 +608,8 @@ namespace SidneyHarbor.Game
                 var person = driving || Autopilot ? PersonAhead(dir, dist) : null;
                 if (person)
                 {
+                    // a townsperson in the way of a slowly moving car (forwards or backing up) steps aside, as anyone would
+                    if (driving && Mathf.Abs(speed) < 3.5f) SidRoadPeople.MakeWay(person, transform, force: true);
                     if (Time.time >= bump)
                     {
                         bool tumble = SidVehicleImpact.Bump(person, transform, dir, Mathf.Abs(speed), this);

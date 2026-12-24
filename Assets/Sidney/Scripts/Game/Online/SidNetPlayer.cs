@@ -59,7 +59,7 @@ namespace SidneyHarbor.Game
 
         static readonly int SpeedId = Animator.StringToHash("Speed"), GroundedId = Animator.StringToHash("Grounded"), ActNumId = Animator.StringToHash("ActId");
 
-        void Awake() { townCars = new NetworkList<TownCarFrame>(); netTransform = GetComponent<NetworkTransform>(); }
+        void Awake() { townCars = new NetworkList<TownCarFrame>(); signalOffsets = new NetworkList<float>(); netTransform = GetComponent<NetworkTransform>(); }
 
         public override void OnNetworkSpawn()
         {

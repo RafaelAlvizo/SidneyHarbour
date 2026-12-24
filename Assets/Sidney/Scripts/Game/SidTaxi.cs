@@ -123,7 +123,7 @@ namespace SidneyHarbor.Game
                 nextTry = timer + 1.5f;
                 return;
             }
-            car = cab; car.name = "Your taxi"; car.cruiseOverride = 9.5f;
+            car = cab; car.name = "Your taxi"; car.cruiseOverride = 11.5f;
             state = St.Coming; timer = 0; nextTry = 2;
             var pl = SidPlayer.I.transform.position;
             SidHUD.I?.Toast("Taxi called! It's coming from the " + Compass(pl, car.transform.position) + " — wait by the kerb.", SidUI.Gold, 5);
@@ -227,7 +227,7 @@ namespace SidneyHarbor.Game
             if (!Steer(fresh, pickA, pickB, pickT, OnPickup)) { Despawn(fresh); return; }
             Debug.Log("Taxi replaced after " + car.NoProgressFor.ToString("F0") + "s without progress: " + car.Describe() + ", blocker " + car.BlockedBy);
             var stuck = car; car = null; RetireCab(stuck);
-            car = fresh; car.name = "Your taxi"; car.cruiseOverride = 9.5f;
+            car = fresh; car.name = "Your taxi"; car.cruiseOverride = 11.5f;
             timer = 0; nextTry = 2;
         }
 
@@ -258,7 +258,7 @@ namespace SidneyHarbor.Game
             SidAudio.Play("car_door", 0.6f);
             pl.Ride(car.transform);
             car.Depart();
-            car.cruiseOverride = 10.5f;
+            car.cruiseOverride = 12.5f;
             state = St.Riding; timer = 0; boardFrame = Time.frameCount; lastCarPos = car.transform.position;
             if (SidCamera.I) { SidCamera.I.target = car.transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7.5f); SidCamera.I.yaw = car.transform.eulerAngles.y; SidCamera.I.pitch = 16; }
             SidHUD.I?.Toast("Off to " + dest.label + "! Press E any time to hop out early.", SidUI.Gold, 4);

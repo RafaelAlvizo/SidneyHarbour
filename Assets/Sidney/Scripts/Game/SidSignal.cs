@@ -14,20 +14,50 @@ namespace SidneyHarbor.Game
         public Renderer[] lamps;      // three per pole: red, amber, green
         public int[] poleAxis;        // 0 = traffic arriving along x, 1 = along z
         public Material redOn, amberOn, greenOn, redOff, amberOff, greenOff;
-        const float Green = 7f, Amber = 2f, AllRed = 1f;
-        static float Cycle => 2 * (Green + Amber + AllRed);
+        // Dec 2026 traffic pass, rev 3: the lights answer the traffic (like real junction sensors). A green lasts up to 6 s,
+        // so a queue has time to get going; but once it has run 3.5 s and nobody is coming its way while someone waits
+        // on the cross street, it ends early. So a red with nobody crossing is short (about 5 s at most), and only a
+        // junction busy both ways makes a driver wait the full 8 s.
+        internal const float Green = 6f, Amber = 1.3f, AllRed = .4f, MinGreen = 3.5f;
+        internal static float Cycle => 2 * (Green + Amber + AllRed);
         int shownA = -1, shownB = -1;
 
         void OnEnable() { if (!string.IsNullOrEmpty(node)) At[node] = this; }
         void OnDisable() { if (At.TryGetValue(node ?? "", out var s) && s == this) At.Remove(node); }
 
+        /// <summary>The lights' clock. Online every machine reads the session's shared clock, so the lights a guest sees
+        /// change together with the host's traffic (each machine's own Time.time differs).</summary>
+        internal static float Clock
+        {
+            get
+            {
+                var net = SidOnline.InSession ? SidOnline.Net : null;
+                return net ? (float)(net.ServerTime.Time % 100000.0) : Time.time;
+            }
+        }
+
         /// <summary>0 green, 1 amber, 2 red for traffic arriving along the given axis.</summary>
-        public int State(int axis) => StateAt(Time.time + offset, axis);
+        public int State(int axis) => StateAt(Clock + offset, axis);
         internal static int StateAt(float seconds, int axis)
         {
             float t = Mathf.Repeat(seconds, Cycle);
             if (axis == 1) t = Mathf.Repeat(t + Cycle / 2, Cycle);
             return t < Green ? 0 : t < Green + Amber ? 1 : 2;
+        }
+
+        /// <summary>Seconds of red left for traffic arriving along the given axis (0 while it is green or amber).</summary>
+        public float RedLeft(int axis)
+        {
+            float t = Mathf.Repeat(Clock + offset + (axis == 1 ? Cycle / 2 : 0), Cycle);
+            return t < Green + Amber ? 0 : Cycle - t;
+        }
+
+        /// <summary>The light for traffic arriving along inDir turned red less than 'within' seconds ago.</summary>
+        public static bool JustTurnedRed(string node, Vector3 inDir, float within)
+        {
+            if (!At.TryGetValue(node, out var s) || !s) return false;
+            int axis = Axis(inDir);
+            return s.State(axis) == 2 && Cycle - Green - Amber - s.RedLeft(axis) < within;
         }
 
         public static int Axis(Vector3 inDir) => Mathf.Abs(inDir.x) >= Mathf.Abs(inDir.z) ? 0 : 1;
@@ -48,11 +78,55 @@ namespace SidneyHarbor.Game
         internal static void Hurry(string node, Vector3 inDir, float within)
         {
             if (!At.TryGetValue(node, out var s) || !s) return;
-            float t = Mathf.Repeat(Time.time + s.offset + (Axis(inDir) == 1 ? Cycle / 2 : 0), Cycle);
+            float t = Mathf.Repeat(Clock + s.offset + (Axis(inDir) == 1 ? Cycle / 2 : 0), Cycle);
             if (t < Green - 1) return;
             if (t < Green + Amber) s.offset -= t - (Green - 4);             // back to four more seconds of green
             else if (Cycle - t > within) s.offset += Cycle - t - within;     // red: skip to its last moments
         }
+
+        float nextActuate;
+        /// <summary>The host's sensors: is anyone waiting on (or coming up to) each axis? A green with nobody coming whose
+        /// cross street has someone waiting ends once it has run its minimum (the clock jumps to its amber). Only this
+        /// junction's offset moves; online it is sent to the guests (SidNetPlayer.SyncSignals).</summary>
+        void Actuate()
+        {
+            if (Time.time < nextActuate || !SidTraffic.I || !SidCozyData.Nodes.TryGetValue(node ?? "", out var centre)) return;
+            nextActuate = Time.time + .25f;
+            float t = Mathf.Repeat(Clock + offset, Cycle);
+            int axis; float run;
+            if (t < Green) { axis = 0; run = t; }
+            else if (t >= Cycle / 2 && t < Cycle / 2 + Green) { axis = 1; run = t - Cycle / 2; }
+            else return;
+            if (run < MinGreen) return;
+            bool mine = false, other = false;
+            void Count(Vector3 p, Vector3 heading, float speed)
+            {
+                var to = centre - p; to.y = 0;
+                float d = to.magnitude;
+                if (d < 4 || d > 32 || Vector3.Dot(heading, to / d) < .7f) return;
+                // someone coming up to the line, or waiting at it
+                if (speed < .5f && d > 18) return;
+                if (Axis(to) == axis) mine = true; else other = true;
+            }
+            foreach (var c in SidTraffic.I.Cars)
+                if (c && c.isActiveAndEnabled && c.To == node && !c.Parked && c.OnStraight) Count(c.transform.position, c.transform.forward, c.Speed);
+            foreach (var v in SidTraffic.DrivenCars())
+                if (v && (v == SidVehicle.Driving || v.Autopilot || Mathf.Abs(v.Speed) > .5f)) Count(v.transform.position, v.transform.forward * Mathf.Sign(v.Speed + .01f), Mathf.Abs(v.Speed));
+            if (other && !mine) offset += Green - run;
+        }
+
+        /// <summary>Online: every junction's offset in a fixed order (the host's are the truth; guests take them).</summary>
+        static string[] order;
+        internal static string[] Order
+        {
+            get
+            {
+                if (order == null || order.Length != At.Count) { order = new List<string>(At.Keys).ToArray(); System.Array.Sort(order, System.StringComparer.Ordinal); }
+                return order;
+            }
+        }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOrder() => order = null;
 
         // The same junction legs and stripe dimensions as SidneyStreets.Crosswalks.
         // Include unsignalled junctions and leave room for a pedestrian's feet.
@@ -124,7 +198,8 @@ namespace SidneyHarbor.Game
                     float side = Vector3.Dot(delta, right);
                     float gap = Mathf.Abs(side) - SidTraffic.HalfWidth(pair.Key, other);
                     if (gap < -.08f || gap > .85f || Vector3.Dot(heading, right) * Mathf.Sign(side) > -.35f) continue;
-                    if (pair.Value.State(Axis(road)) != 2) return true;
+                    // walk on the traffic's red, but don't step off in its last moments (the cars' green is coming)
+                    if (pair.Value.State(Axis(road)) != 2 || pair.Value.RedLeft(Axis(road)) < 1.5f) return true;
                 }
             }
             return false;
@@ -132,6 +207,7 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
+            if (!SidOnline.InSession || SidOnline.IsHost) Actuate();
             int a = State(0), b = State(1);
             if (a == shownA && b == shownB) return;
             shownA = a; shownB = b;
