@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     // Keep the legacy Tutorial slot so older saves retain the same location IDs.
-    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, Job, HomeGarden, Tutorial, Visit, Mystery, Crab, Butterfly, Tv, Tea }
+    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, Job, HomeGarden, Tutorial, Visit, Mystery, Crab, Butterfly, Tv, Tea, Bookstore }
 
 
     /// <summary>Clock, day cycle, weather, layout data (points of interest), seats and the
@@ -30,6 +30,29 @@ namespace SidneyHarbor.Game
         internal static string CalendarDate(int day) => IsCalendarDay(day)
             ? CalendarEpoch.AddDays(day - CalendarDayOne).ToString("dddd, MMMM d", CultureInfo.InvariantCulture)
             : null;
+
+        // ---- the tutorial's town: the same sunny morning for every player, whatever the hour or the forecast
+        internal const float TourMinutes = 10 * 60 + 30;
+        float? beforeTour;
+        /// <summary>Summer's slides open: half past ten and sunny, until ReleaseFromTour (nothing is saved meanwhile).</summary>
+        internal void HoldForTour()
+        {
+            if (!beforeTour.HasValue) beforeTour = SidSave.State.minutes;
+            SidSave.State.minutes = TourMinutes;
+            RefreshSky();
+        }
+        internal void ReleaseFromTour()
+        {
+            if (!beforeTour.HasValue) return;
+            SidSave.State.minutes = beforeTour.Value; beforeTour = null;
+            RefreshSky();
+        }
+        void RefreshSky()
+        {
+            if (!weather) return;
+            weather.Snap(); weather.ApplyLight(SidSave.State.Hours % 24f);
+            cycleTimer = 0; lampTimer = 0; lampsSettled = true;
+        }
 
         internal void SyncSidneyClock()
         {
@@ -71,7 +94,7 @@ namespace SidneyHarbor.Game
         public bool HeavyRain => rain > 0.6f;
         public static readonly string[] WeatherNames = { "Automatic forecast", "Sunny", "Light rain", "Heavy rain" };
         /// <summary>The weather in force: the Harbour Office's override when there is one, otherwise this save's choice.</summary>
-        public int WeatherChoice => AdminWeather > 0 ? AdminWeather : SavedWeatherChoice;
+        public int WeatherChoice => SidSlideTour.Locked ? 1 : AdminWeather > 0 ? AdminWeather : SavedWeatherChoice;
         /// <summary>The player's own choice (pause menu → Weather), kept while an override is on.</summary>
         public int SavedWeatherChoice => Mathf.Clamp(SidSave.State.weatherChoice, 0, 3);
         /// <summary>The Harbour Office's weather for every player (1 sunny, 2 light rain, 3 heavy rain; 0 = none), set by
@@ -302,8 +325,9 @@ namespace SidneyHarbor.Game
         void Update()
         {
             var s = SidSave.State;
-            if (SidGame.I && SidGame.I.Started) SyncSidneyClock();
-            if (!SidNetPlayer.FollowTownClock() && !UsesSidneyTime && clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
+            bool tour = SidSlideTour.Locked;           // (Summer's slides: the clock stands at TourMinutes)
+            if (!tour && SidGame.I && SidGame.I.Started) SyncSidneyClock();
+            if (!tour && !SidNetPlayer.FollowTownClock() && !UsesSidneyTime && clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
             {
                 int day = s.day;
                 float minutes = s.minutes + Time.deltaTime * minutesPerSecond;

@@ -163,8 +163,10 @@ namespace SidneyHarbor.Game
             v.root = s.transform; v.store = s.store; v.room = s.store ? s.store.room : null;
             var a = Points(s, s.store).FirstOrDefault(i => i.kind == SidKind.Stitchery && i.id == "counter"); if (!a) return false;
             var p = Up(a.transform.position, -1f);
-            // the counter stands in the back wall's alcove: a line along it, clear of the display tables in front
-            Finish(v, a.transform, p + new Vector3(0, 0, -2.35f), 0, p + new Vector3(0, 0, 0.5f), Vector3.forward, Vector3.right);
+            // the counter stands sideways on the right, next to the exit (SidneyStitcheryRoom): the cashier behind it with
+            // their back to the right wall, the line in front of it towards the middle of the shop
+            var left = v.room ? v.room.transform.right : Vector3.right;              // (the left of the picture)
+            Finish(v, a.transform, p - left * 2.3f, Quaternion.LookRotation(left).eulerAngles.y, p, left, left);
             return v.located;
         }
         bool LocateDept(Venue v)
@@ -678,6 +680,11 @@ namespace SidneyHarbor.Game
             }
             if (SidJobs.Current == SidJob.Cashier && CurrentVenue != null) Shift(CurrentVenue);
         }
+
+        /// <summary>The townsperson at this shop's till, if one stands there now (the tutorial and the checks).</summary>
+        internal static SidJobActor Attendant(string venueId) { var v = I ? I.Get(venueId) : null; return v != null && v.npcCashier && v.npcCashier.Shown ? v.npcCashier : null; }
+        /// <summary>Bring the townsperson to the till at once (the tutorial's slides).</summary>
+        internal static void Attend(string venueId) { var v = I ? I.Get(venueId) : null; if (v != null) I.Keep(v); }
 
         /// <summary>Points, the townsperson cashier and the line of customers, for the shop you're in.</summary>
         void Keep(Venue v)

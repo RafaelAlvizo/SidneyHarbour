@@ -10,33 +10,41 @@ using UImage = UnityEngine.UI.Image;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Summer and her pop-up for the tutorial slides (SidSlideTour), after the approved dialogue design: Summer
-    /// at the lower left, a cream card with rounded corners beside her, her name on a green tab over its top edge, her
-    /// words in Sour Gummy, Previous slide (white) and Continue (blue) under them, a small blue arrow in the corner, and
-    /// Skip Tutorial at the bottom left of the screen.  On the ATM slide she stands in the middle, in front of the
-    /// machines, with the card centred under her.  Its own canvas sits over every game screen (the Map is 21) with a
-    /// clear sheet under the card that takes every click, so only the three buttons answer.</summary>
+    /// <summary>Summer and her dialogue box for the tutorial slides (SidSlideTour, Docs/SH-077.md): one low cream card with
+    /// Summer from the waist up set into its left edge (cut off by the card's own rounded corner, her head over its top),
+    /// her name on a green tab, two or three lines of what she says, and Skip Tutorial, Previous and Continue under them.
+    /// No title and no "n of 20".  A slide can have more than one line of dialogue: Continue and Previous go through them.
+    /// Its own canvas sits over every game screen (the Map is 21) with a clear sheet under the card that takes every
+    /// click, so only the three buttons answer.</summary>
     public sealed partial class SidSlideTour
     {
-        // the design's colours (Sidney Harbour variables): Surface/Page, Secondary/600, Primary/600, Text/Heading, Text/Caption, Primary/500
-        static readonly Color CardFill = SidUI.Hex("#FEF7EE"), TabFill = SidUI.Hex("#3E967E"), TitleInk = SidUI.Hex("#1357AE"),
-            WordsInk = SidUI.Hex("#1B283A"), CaptionInk = SidUI.Hex("#576981");
+        // the design's colours (Sidney Harbour variables): Surface/Page, Secondary/600, Text/Heading
+        internal static readonly Color CardFill = SidUI.Hex("#FEF7EE");
+        static readonly Color TabFill = SidUI.Hex("#3E967E"), WordsInk = SidUI.Hex("#1B283A");
         const int SortOrder = 60;
-        // (compact, so the slide's place stays in view: a corner of the screen, never its middle)
-        const float CardWidth = 640, CentreWidth = 780, ColumnWidth = 480, Pad = 36, Edge = 24, ButtonWidth = 196, ButtonGap = 12, ButtonHigh = 52,
-            WordsTop = 78, SummerWide = 330, SummerHigh = 495, SummerOverlap = 58,
-            // the welcome keeps the first design's size: the card drawn at 704 and shown 1.25 times (880 wide), Summer 460 x 690
-            WelcomeWidth = 704, WelcomeScale = 1.25f;
+        /// <summary>The most lines one dialogue may take.</summary>
+        internal const int MaxLines = 3;
+        // (low, so the slide's place stays in view over it)
+        const float CardWidth = 912, Pad = 32, Edge = 24, ButtonGap = 12, ButtonHigh = 50,
+            SkipWide = 172, PreviousWide = 158, NextWide = 188, WordsTop = 42,
+            // Summer: her picture is 1024 x 1536; what shows is its top half, from her hair to just under her jacket's button
+            BustCrop = .5f, BustScale = .37f, BustLeft = 46, WordsLeft = 312,
+            // beside the Phone there is less room: a narrower card and a smaller Summer
+            NarrowWidth = 640, NarrowBust = .29f, NarrowLeft = 40, NarrowWords = 236,
+            WelcomeScale = 1.25f;
 
         GameObject canvasGo;
         RectTransform card, row;
         CanvasGroup cardFade;
         RawImage summer;
-        Text title, progress, words;
+        RectTransform bust, tabRt;
+        Text words;
         UButton skip, previous, next;
         Text nextLabel;
         GameObject lastSelected;
         float shownAt, cardScale = 1;
+        bool waiting;
+        Pop? corner;             // (the corner a slide with something to keep clear settled on)
         static Sprite backArrow;
 
         // ---------------------------------------------------------------- building
@@ -56,54 +64,48 @@ namespace SidneyHarbor.Game
             var shield = sheet.gameObject.AddComponent<UImage>();
             shield.color = new Color(0, 0, 0, 0); shield.raycastTarget = true;
 
-            // Summer (never mirrored: the name on her jacket would read backwards)
-            var s = SidUI.New("Summer", rootRt);
-            summer = s.gameObject.AddComponent<RawImage>();
-            summer.raycastTarget = false;
-
-            // the card
+            // the card, its shadow behind it (SidUI.Panel's own shadow is drawn over the face and greys it)
             card = SidUI.New("Pop-up", rootRt);
             cardFade = card.gameObject.AddComponent<CanvasGroup>();
-            var face = SidUI.Panel(card, CardFill, SidUI.RoundLg, "Card", true);
+            var shade = SidUI.New("Shadow", card); shade.Place(Vector2.zero, Vector2.one, new Vector2(-26, -34), new Vector2(26, 18));
+            var soft = shade.gameObject.AddComponent<UImage>(); soft.sprite = SidUI.Soft; soft.type = UImage.Type.Sliced; soft.color = new Color(0, 0, 0, .3f); soft.raycastTarget = false;
+            var face = SidUI.Panel(card, CardFill, SidUI.RoundLg, "Card");
             ((RectTransform)face.transform).Fill();
             face.raycastTarget = true;
 
+            // Summer from the waist up, standing in the card: a window with the card's own rounded corner at the lower left
+            // (taller than she is and wider than her picture, so its other corners cut nothing).  Never mirrored: the name
+            // on her jacket would read backwards
+            bust = SidUI.New("Summer window", card);
+            bust.anchorMin = bust.anchorMax = bust.pivot = Vector2.zero; bust.anchoredPosition = Vector2.zero;
+            var hole = bust.gameObject.AddComponent<UImage>(); hole.sprite = SidUI.RoundLg; hole.type = UImage.Type.Sliced; hole.raycastTarget = false;
+            bust.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var s = SidUI.New("Summer", bust);
+            s.anchorMin = s.anchorMax = s.pivot = Vector2.zero;
+            summer = s.gameObject.AddComponent<RawImage>();
+            summer.raycastTarget = false; summer.uvRect = new Rect(0, 1 - BustCrop, 1, BustCrop);
+
             var tab = SidUI.Panel(card, TabFill, SidUI.Round, "Name tab");
-            var tabRt = tab.rectTransform;
+            tabRt = tab.rectTransform;
             tabRt.anchorMin = tabRt.anchorMax = new Vector2(0, 1); tabRt.pivot = new Vector2(0, 0);
-            tabRt.anchoredPosition = new Vector2(Pad - 6, -12); tabRt.sizeDelta = new Vector2(126, 42);
+            tabRt.sizeDelta = new Vector2(126, 42);
             var tabText = SidDesign.Label(tab.transform, SidSummer.Name, SidDesign.Type.GeneralBold, Color.white, TextAnchor.MiddleCenter, "Name");
             tabText.rectTransform.Fill(); tabText.lineSpacing = 1; tabText.fontSize = 22; tabText.resizeTextMaxSize = 22;
 
-            title = SidUI.Label(card, "", 26, SidDesign.PrimarySemiBold, TitleInk, TextAnchor.MiddleLeft, "Title");
-            title.horizontalOverflow = HorizontalWrapMode.Wrap; title.verticalOverflow = VerticalWrapMode.Truncate;
-            title.resizeTextForBestFit = true; title.resizeTextMinSize = 18; title.resizeTextMaxSize = 26;    // (a long title in the narrow column)
-            var tr = title.rectTransform; tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(0, 1);
-            tr.anchoredPosition = new Vector2(Pad, -38); tr.sizeDelta = new Vector2(CardWidth - Pad * 2 - 100, 34);
-
-            progress = SidUI.Label(card, "", 17, SidDesign.SecondaryBold, CaptionInk, TextAnchor.MiddleRight, "Progress");
-            var pr = progress.rectTransform; pr.anchorMin = pr.anchorMax = pr.pivot = new Vector2(1, 1);
-            pr.anchoredPosition = new Vector2(-Pad + 6, -38); pr.sizeDelta = new Vector2(100, 34);
-
-            words = SidUI.Label(card, "", 22, SidDesign.PrimaryMedium, WordsInk, TextAnchor.UpperLeft, "Words");
+            words = SidUI.Label(card, "", 23, SidDesign.PrimaryMedium, WordsInk, TextAnchor.UpperLeft, "Words");
             words.lineSpacing = 1.1f;
             var wr = words.rectTransform; wr.anchorMin = wr.anchorMax = wr.pivot = new Vector2(0, 1);
 
-            // Previous slide and Continue, left to right under her words
+            // Skip Tutorial, Previous and Continue, left to right under her words
             row = SidUI.New("Buttons", card);
             row.anchorMin = row.anchorMax = row.pivot = new Vector2(0, 0);
-            row.anchoredPosition = new Vector2(Pad, 24); row.sizeDelta = new Vector2(ButtonWidth * 2 + ButtonGap, ButtonHigh);
-            previous = SidDesign.Button(row, "Previous slide", Previous, SidDesign.ButtonKind.Secondary, ButtonWidth, BackArrow, false, "Previous slide", ButtonHigh, SidDesign.Type.LargeBodyBold);
-            Size(previous, 19);
-            next = SidDesign.Button(row, "Continue", Next, SidDesign.ButtonKind.Primary, ButtonWidth, null, false, "Continue", ButtonHigh, SidDesign.Type.LargeBodyBold);
-            nextLabel = Size(next, 19);
-
-            // Skip Tutorial, at the bottom left of the screen on every slide
-            skip = SidDesign.Button(rootRt, "Skip Tutorial", Skip, SidDesign.ButtonKind.Secondary, 190, null, false, "Skip Tutorial", ButtonHigh, SidDesign.Type.LargeBodyBold);
-            Size(skip, 19);
-            var sk = (RectTransform)skip.transform;
-            sk.anchorMin = sk.anchorMax = sk.pivot = Vector2.zero; sk.anchoredPosition = new Vector2(Edge + 12, Edge); sk.sizeDelta = new Vector2(190, ButtonHigh);
-            skip.transform.SetAsLastSibling();
+            row.sizeDelta = new Vector2(SkipWide + PreviousWide + NextWide + ButtonGap * 2, ButtonHigh);
+            skip = SidDesign.Button(row, "Skip Tutorial", Skip, SidDesign.ButtonKind.Secondary, SkipWide, null, false, "Skip Tutorial", ButtonHigh, SidDesign.Type.LargeBodyBold);
+            Size(skip, 18);
+            previous = SidDesign.Button(row, "Previous", Previous, SidDesign.ButtonKind.Secondary, PreviousWide, BackArrow, false, "Previous", ButtonHigh, SidDesign.Type.LargeBodyBold);
+            Size(previous, 18);
+            next = SidDesign.Button(row, "Continue", Next, SidDesign.ButtonKind.Primary, NextWide, null, false, "Continue", ButtonHigh, SidDesign.Type.LargeBodyBold);
+            nextLabel = Size(next, 18);
         }
 
         /// <summary>The guide's buttons are Body Bold; on a slide over the live town they read better a little larger.</summary>
@@ -128,72 +130,75 @@ namespace SidneyHarbor.Game
         internal static UButton PreviousButton => I ? I.previous : null;
         internal static UButton NextButton => I ? I.next : null;
         internal static string NextText => I && I.nextLabel ? I.nextLabel.text : null;
-        internal static string TitleText => I && I.title ? I.title.text : null;
+        internal static string WordsText => I && I.words ? I.words.text : null;
+        /// <summary>How many lines the dialogue on screen takes, as drawn.</summary>
+        internal static int LinesShown
+        {
+            get
+            {
+                if (!I || !I.words) return 0;
+                var t = I.words; var g = new TextGenerator();
+                g.Populate(t.text, t.GetGenerationSettings(new Vector2(t.rectTransform.rect.width, 4000)));
+                return g.lineCount;
+            }
+        }
+        /// <summary>The card's face as it is on screen: the colour drawn, and that nothing dark lies over it.</summary>
+        internal static bool CardPlain
+        {
+            get
+            {
+                var face = I && I.card ? I.card.Find("Card") : null; var shade = I && I.card ? I.card.Find("Shadow") : null;
+                return face && face.GetComponent<UImage>().color == CardFill && face.childCount == 0 && shade && shade.GetSiblingIndex() < face.GetSiblingIndex();
+            }
+        }
         internal static RectTransform CardRect => I ? I.card : null;
         internal static RectTransform SummerRect => I && I.summer ? I.summer.rectTransform : null;
 
         // ---------------------------------------------------------------- a slide
         static readonly Regex Bold = new Regex(@"\*\*(.+?)\*\*");
-        /// <summary>Summer's words as the card shows them: **bold** to rich text, a short gap between paragraphs.</summary>
-        internal static string Words(Slide s) => string.Join("\n<size=12> </size>\n", System.Array.ConvertAll(s.speech, p => Bold.Replace(p, "<b>$1</b>")));
+        /// <summary>One line of Summer's dialogue as the card shows it: **bold** to rich text.</summary>
+        internal static string Words(Slide s, int line) => Bold.Replace((s.bare != null && KitchenBare() ? s.bare : s.speech)[line], "<b>$1</b>");
 
-        void Present(Slide s, int i)
+        void Present(Slide s, int i, int line)
         {
             if (!canvasGo) Build();
-            bool first = i == 0, last = i == Count - 1, centre = s.pop == Pop.Centre;
-            title.text = s.title;
-            progress.text = (i + 1) + " of " + Count;
-            words.text = Words(s);
-            float width = centre ? CentreWidth : s.pop == Pop.Column ? ColumnWidth : s.pop == Pop.Welcome ? WelcomeWidth : CardWidth, inner = width - Pad * 2;
+            bool first = i == 0 && line == 0, last = i == Count - 1 && line == s.speech.Length - 1, narrow = s.pop == Pop.Narrow;
+            words.text = Words(s, line);
+            float width = narrow ? NarrowWidth : CardWidth, left = narrow ? NarrowWords : WordsLeft, inner = width - left - Pad;
             cardScale = s.pop == Pop.Welcome ? WelcomeScale : 1;
-            title.rectTransform.sizeDelta = new Vector2(inner - 100, 34);
-            float textHigh = SidUI.TextHeight(words, inner);
+            // (the same height whether the slide's lines are long or short, so the buttons stay put from line to line)
+            float textHigh = 0;
+            for (int k = 0; k < s.speech.Length; k++) { words.text = Words(s, k); textHigh = Mathf.Max(textHigh, SidUI.TextHeight(words, inner)); }
+            words.text = Words(s, line);
             var wr = words.rectTransform;
-            wr.anchoredPosition = new Vector2(Pad, -WordsTop); wr.sizeDelta = new Vector2(inner, textHigh);
-            float high = WordsTop + textHigh + 20 + ButtonHigh + 24;
+            wr.anchoredPosition = new Vector2(left, -WordsTop); wr.sizeDelta = new Vector2(inner, textHigh);
+            // in the narrow card the buttons take the whole width under Summer's words and are a little smaller
+            float buttons = narrow ? (inner - ButtonGap * 2) / (SkipWide + PreviousWide + NextWide) : 1;
+            float high = WordsTop + textHigh + 18 + ButtonHigh + 22;
             card.sizeDelta = new Vector2(width, high);
+            row.anchoredPosition = new Vector2(left, 22);
+            tabRt.anchoredPosition = new Vector2(left - 6, -14);
 
-            // Summer beside her card, in the slide's corner; in the middle (in front of the ATMs) with the card over her
-            // feet; or at the foot of the right-hand column with the card above her (the Map's own list is there)
+            float scale = narrow ? NarrowBust : BustScale;
             summer.texture = SidSummer.Picture(s.pose);
             var sr = summer.rectTransform;
-            sr.sizeDelta = new Vector2(SummerWide, SummerHigh);
-            switch (s.pop)
-            {
-                case Pop.Centre:
-                    Place(card, new Vector2(.5f, 0), new Vector2(0, Edge));
-                    sr.sizeDelta = new Vector2(480, 720);
-                    Place(sr, new Vector2(.5f, 0), new Vector2(0, Mathf.Min(high - 280, 200)));
-                    break;
-                case Pop.Welcome:       // (as first designed: Summer at the lower left of the middle, the card beside her)
-                    sr.sizeDelta = new Vector2(460, 690);
-                    Place(sr, Vector2.zero, new Vector2(196, -64));
-                    Place(card, Vector2.zero, new Vector2(560, 28));
-                    break;
-                case Pop.BottomRight:
-                    Place(card, new Vector2(1, 0), new Vector2(-Edge - 12, Edge));
-                    Place(sr, new Vector2(1, 0), new Vector2(-(Edge + 12 + width - SummerOverlap), -36));
-                    break;
-                case Pop.Wall:          // (between the order card and the kettle, over the shelf of jars)
-                    Place(sr, Vector2.zero, new Vector2(Edge - 18, -36));
-                    Place(card, new Vector2(0, 1), new Vector2(396, -204));
-                    break;
-                case Pop.Column:
-                    Place(sr, new Vector2(1, 0), new Vector2(-(Edge + 60), -36));
-                    Place(card, new Vector2(1, 0), new Vector2(-Edge, SummerHigh - 36 + 14));
-                    break;
-                default:
-                    Place(sr, Vector2.zero, new Vector2(Edge - 18, -36));
-                    Place(card, Vector2.zero, new Vector2(Edge - 18 + SummerWide - SummerOverlap, Edge));
-                    break;
-            }
+            sr.sizeDelta = new Vector2(1024, 1536 * BustCrop) * scale;
+            sr.anchoredPosition = new Vector2(-(narrow ? NarrowLeft : BustLeft), 0);
+            bust.sizeDelta = sr.sizeDelta + new Vector2(60, 60);
+
+            PlaceCard(corner ?? s.pop);
 
             previous.gameObject.SetActive(!first);
-            ((RectTransform)previous.transform).anchorMin = ((RectTransform)previous.transform).anchorMax = ((RectTransform)previous.transform).pivot = Vector2.zero;
-            ((RectTransform)previous.transform).anchoredPosition = Vector2.zero;
-            var nr = (RectTransform)next.transform;
-            nr.anchorMin = nr.anchorMax = nr.pivot = Vector2.zero;
-            nr.anchoredPosition = new Vector2(first ? 0 : ButtonWidth + ButtonGap, 0);
+            float x = 0;
+            foreach (var (b, wide) in new[] { (skip, SkipWide), (previous, PreviousWide), (next, NextWide) })
+            {
+                if (!b.gameObject.activeSelf) continue;
+                var rt = (RectTransform)b.transform;
+                rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+                rt.anchoredPosition = new Vector2(x, 0); rt.sizeDelta = new Vector2(wide * buttons, ButtonHigh);
+                x += wide * buttons + ButtonGap;
+                Size(b, narrow ? 15 : 18);
+            }
             nextLabel.text = last ? "Finish Tutorial" : "Continue";
             next.name = last ? "Button Finish Tutorial" : "Button Continue";
 
@@ -202,9 +207,51 @@ namespace SidneyHarbor.Game
             if (!first) Link(previous, skip, next);
             Link(next, first ? skip : previous, null);
 
-            shownAt = Time.unscaledTime;
-            cardFade.alpha = 0;
             Refocus();
+        }
+
+        /// <summary>The card at its place on the screen.</summary>
+        void PlaceCard(Pop pop)
+        {
+            const float over = 1536 * BustCrop * BustScale;          // (her head stands over the top of the card)
+            switch (pop)
+            {
+                case Pop.Centre: case Pop.Welcome: Place(card, new Vector2(.5f, 0), new Vector2(0, pop == Pop.Welcome ? 40 : Edge)); break;
+                case Pop.BottomRight: Place(card, new Vector2(1, 0), new Vector2(-Edge - 12, Edge)); break;
+                case Pop.TopLeft: Place(card, new Vector2(0, 1), new Vector2(Edge + 12, -(Edge + over - card.sizeDelta.y))); break;
+                case Pop.TopRight: Place(card, Vector2.one, new Vector2(-Edge - 12, -(Edge + over - card.sizeDelta.y))); break;
+                case Pop.Wall: Place(card, new Vector2(0, 1), new Vector2(396, -262)); break;      // (on the coffee bar's wall, between the order card and the jars)
+                default: Place(card, Vector2.zero, new Vector2(Edge + 12, Edge)); break;
+            }
+        }
+
+        /// <summary>A slide that keeps something in view (Slide.clear): the card goes to the corner of the screen where it
+        /// covers the least of <paramref name="keep"/> (screen pixels), the lower corners first.</summary>
+        void PlaceClear(List<Rect> keep)
+        {
+            float best = float.MaxValue; var at = Pop.BottomLeft;
+            foreach (var pop in new[] { Pop.BottomLeft, Pop.BottomRight, Pop.TopLeft, Pop.TopRight })
+            {
+                PlaceCard(pop);
+                float covered = keep.Sum(k => Overlap(BoxOnScreen(), k));
+                if (covered < best - 1) { best = covered; at = pop; }
+            }
+            corner = at;
+            PlaceCard(at);
+        }
+
+        internal static float Overlap(Rect a, Rect b) =>
+            Mathf.Max(0, Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin)) * Mathf.Max(0, Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin));
+
+        /// <summary>The dialogue box with Summer's head over it, in screen pixels, at its full size (it grows in as it appears).</summary>
+        internal static Rect BoxOnScreen()
+        {
+            if (!I || !I.card) return default;
+            var c = I.card; var was = c.localScale; c.localScale = Vector3.one * I.cardScale;
+            var w = new Vector3[4]; c.GetWorldCorners(w); var box = Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+            I.summer.rectTransform.GetWorldCorners(w); box.yMax = Mathf.Max(box.yMax, w[2].y);
+            c.localScale = was;
+            return box;
         }
 
         /// <summary>Anchors and pivots a box at one corner (or edge middle) of the screen, at an offset from it.</summary>
@@ -233,6 +280,8 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (!running || !card) return;
+            // (a card that looks for its corner waits until the slide's place is up)
+            if (waiting) { if (staged) { waiting = false; shownAt = Time.unscaledTime; } else { cardFade.alpha = 0; return; } }
             float t = Mathf.Clamp01((Time.unscaledTime - shownAt) / .22f);
             float ease = 1 - (1 - t) * (1 - t);
             cardFade.alpha = ease;
@@ -251,7 +300,9 @@ namespace SidneyHarbor.Game
         static readonly HashSet<string> Pressables = new HashSet<string> { "Exit", "Exit house", "Exit location", "Leave", "Town View", "Back to Me",
             "Cinematic", "Close", "Close board", "All chores", "Today's list", "Get out of the car", "Destinations", "Park", "Phone",
             "Rooms", "Decorate", "Avatar" };
-        static readonly string[] PressableClasses = { "hudbtn", "tipcard", "altbtn", "phone-close" };
+        const string PhoneClose = "phone-close";          // ("Close Phone", under the Phone's screen)
+        static readonly string[] PressableClasses = { "hudbtn", "tipcard", "altbtn", PhoneClose };
+        readonly HashSet<VisualElement> closeShown = new HashSet<VisualElement>();
         readonly Dictionary<GameObject, (CanvasGroup group, bool added, float alpha, bool rays, bool interactable)> putAway =
             new Dictionary<GameObject, (CanvasGroup, bool, float, bool, bool)>();
         readonly Dictionary<VisualElement, StyleEnum<Visibility>> putAwayElements = new Dictionary<VisualElement, StyleEnum<Visibility>>();
@@ -261,6 +312,7 @@ namespace SidneyHarbor.Game
         int chromeFor = -2;
 
         string[] Shows => index >= 0 && index < Count ? Slides[index].shows : null;
+        Slide Now => index >= 0 && index < Count ? Slides[index] : null;
         bool PinsShown => index >= 0 && index < Count && Slides[index].pins;
         const string PinsLayer = "Location pins";
 
@@ -329,8 +381,8 @@ namespace SidneyHarbor.Game
                 showing.Clear();
                 if (SidHUD.I)
                     foreach (Transform c in SidHUD.I.transform)
-                        if (!HudKeeps.Contains(c.name)) Sort(c.gameObject, shows);
-                if (index >= 0 && index < Count && Slides[index].home) KeepHomePin();
+                        if (!HudKeeps.Contains(c.name) && !(Now != null && Now.town && c.name == SidTownOverview.PinsName)) Sort(c.gameObject, shows);
+                if (Now != null && Now.home) KeepHomePin();
                 if (SidLocationHud.I && SidLocationHud.I.Root) Sort(SidLocationHud.I.Root.gameObject, shows);
                 foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 {
@@ -345,12 +397,16 @@ namespace SidneyHarbor.Game
                         }
                     }
                 }
+                closeShown.Clear();
                 foreach (var doc in FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
                 {
                     var root = doc ? doc.rootVisualElement : null;
                     if (root == null) continue;
                     foreach (var cls in PressableClasses) root.Query(className: cls).ForEach(PutAway);
                     root.Query<UnityEngine.UIElements.Button>("close-button").ForEach(e => PutAway(e));
+                    // (the Phone's own Close button, on the slide that names it)
+                    if (Now != null && Now.close)
+                        root.Query(className: PhoneClose).ForEach(e => closeShown.Add(e));
                 }
             }
             foreach (var kv in putAway)
@@ -362,7 +418,11 @@ namespace SidneyHarbor.Game
                 else { g.alpha = 0; g.blocksRaycasts = false; g.interactable = false; }
             }
             foreach (var e in putAwayElements.Keys)
-                if (e != null && e.style.visibility != Visibility.Hidden) e.style.visibility = Visibility.Hidden;
+            {
+                if (e == null) continue;
+                if (closeShown.Contains(e)) e.style.visibility = putAwayElements[e];
+                else if (e.style.visibility != Visibility.Hidden) e.style.visibility = Visibility.Hidden;
+            }
         }
 
         /// <summary>Town view's "Your house" pin stays (with what holds it); the other pins beside it are put away.</summary>
@@ -387,6 +447,25 @@ namespace SidneyHarbor.Game
             float alpha = 1;
             foreach (var g in home.GetComponentsInParent<CanvasGroup>()) { alpha *= g.alpha; if (g.ignoreParentGroups) break; }
             return alpha > .5f;
+        }
+
+        /// <summary>For the audit: the Phone's own Close button can be seen (the slide that names it).</summary>
+        internal static bool PhoneCloseSeen() => I && I.closeShown.Any(e => e.resolvedStyle.visibility == Visibility.Visible &&
+            e.resolvedStyle.opacity > .5f && e.worldBound.width > 1 && string.Concat(e.Query<TextElement>().ToList().Select(t => t.text)).Contains("Close"));
+
+        /// <summary>For the audit: how many Town view pins can be seen, and how many of those the dialogue box covers.</summary>
+        internal static (int seen, int covered, float size) TownPinsSeen()
+        {
+            int seen = 0, covered = 0; float size = 0; var box = BoxOnScreen(); var w = new Vector3[4];
+            foreach (var pin in SidTownOverview.Pins)
+            {
+                if (!pin || !pin.gameObject.activeInHierarchy) continue;
+                float alpha = 1; foreach (var g in pin.GetComponentsInParent<CanvasGroup>()) { alpha *= g.alpha; if (g.ignoreParentGroups) break; }
+                if (alpha < .5f) continue;
+                pin.GetWorldCorners(w); seen++; size = Mathf.Max(size, (w[2].y - w[0].y) * 1080 / Screen.height);
+                if (box.Contains((w[0] + w[2]) / 2)) covered++;
+            }
+            return (seen, covered, size);
         }
 
         void PutAway(GameObject go)
@@ -469,7 +548,7 @@ namespace SidneyHarbor.Game
                 if (root == null) continue;
                 foreach (var cls in PressableClasses)
                     foreach (var e in root.Query(className: cls).ToList())
-                        if (e.resolvedStyle.display != DisplayStyle.None && e.resolvedStyle.visibility == Visibility.Visible && e.resolvedStyle.opacity > .01f && e.worldBound.width > 1)
+                        if (!I.closeShown.Contains(e) && e.resolvedStyle.display != DisplayStyle.None && e.resolvedStyle.visibility == Visibility.Visible && e.resolvedStyle.opacity > .01f && e.worldBound.width > 1)
                             return "." + cls;
             }
             return null;

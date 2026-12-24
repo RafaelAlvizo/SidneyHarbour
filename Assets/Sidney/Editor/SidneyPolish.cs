@@ -168,11 +168,24 @@ namespace SidneyHarbor.EditorTools
                         Tri(a, a + 1, b); Tri(a + 1, b + 1, b);
                     }
             }
+            readonly Dictionary<int, Vector2> uv = new Dictionary<int, Vector2>();
+            /// <summary>A picture (a part of the material's texture) on a rectangle: seen from the front, <paramref name="right"/>
+            /// and <paramref name="up"/> run from its middle to its right and top edges.</summary>
+            public void Picture(Vector3 centre, Vector3 right, Vector3 up, Rect part)
+            {
+                int i = v.Count; var normal = Vector3.Cross(up, right).normalized;
+                foreach (var (x, y) in new[] { (-1, -1), (-1, 1), (1, 1), (1, -1) })
+                {
+                    uv[v.Count] = new Vector2(x < 0 ? part.xMin : part.xMax, y < 0 ? part.yMin : part.yMax);
+                    v.Add(centre + right * x + up * y); n.Add(normal); c.Add(Color.white);
+                }
+                Tri(i, i + 1, i + 2); Tri(i, i + 2, i + 3);
+            }
             public Mesh Build(string name)
             {
                 var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
                 m.SetVertices(v); m.SetNormals(n); m.SetColors(c); m.SetTriangles(t, 0);
-                m.SetUVs(0, v.Select(p => new Vector2(p.x, p.z)).ToList());
+                m.SetUVs(0, v.Select((p, i) => uv.TryGetValue(i, out var at) ? at : new Vector2(p.x, p.z)).ToList());
                 m.RecalculateBounds();
                 return m;
             }
@@ -780,9 +793,14 @@ namespace SidneyHarbor.EditorTools
                 float counterZ = -room.hd + 0.95f;
                 Furnish(roomRoot, room, fn, counterZ, p);
                 FinishRoom(roomRoot, room, fn);
-                var keeper = Spot(roomRoot, "Keeper", room.L(0, 0.02f, counterZ), room.Yaw(0));
+                // (the Bookstore's counter stands sideways at the front on the left: SidneyBookstoreRefit)
+                bool books = fn == SidBookstore.StoreId;
+                var turn = books ? BookCounterTurn(room) : Quaternion.identity;
+                var behind = books ? BookCounter(room) + turn * Vector3.back * BookKeeper : new Vector3(0, 0, counterZ);
+                var before = books ? BookCounter(room) + turn * Vector3.forward * BookCustomer : behind + new Vector3(0, 0, 1.5f);
+                var keeper = Spot(roomRoot, "Keeper", room.L(behind.x, 0.02f, behind.z), room.Yaw(turn.eulerAngles.y));
                 var counter = counters.FirstOrDefault(i => i.id == fn);
-                if (counter) { counter.transform.SetParent(roomRoot, true); counter.transform.position = room.L(0, 1.0f, counterZ + 1.5f); counter.radius = 2.4f; }
+                if (counter) { counter.transform.SetParent(roomRoot, true); counter.transform.position = room.L(before.x, 1.0f, before.z); counter.radius = 2.4f; }
                 Entrance(store, front, fwd, label, null, Color.white, Color.white, SidStore.Kind.Shop, arrive, out var outside);
                 Door(roomRoot, room.L(room.doorX, 1.0f, room.hd - 0.35f), "Back out to the street", "Leave", outside, false, 1.8f);
                 var st = store.gameObject.AddComponent<SidStore>(); st.id = fn; st.label = label; st.kind = SidStore.Kind.Shop; st.outside = outside;
@@ -1121,9 +1139,12 @@ namespace SidneyHarbor.EditorTools
             Color wood = H("#A9774C"), dark = H("#6E4A30"), cream = H("#F3EBDD");
             // the counter (keeper stands behind it at the poi), with a register
             bool food = fn == "cafe" || fn == "market";
-            Counter(mb, new Vector3(0, 0, zCounter), Mathf.Min(2.8f, hw * 2 - 1.4f), food ? H("#7FA88A") : wood, food ? H("#F4F1EA") : H("#E8D8BF"), q);
-            Register(mb, new Vector3(0.75f, 1.0f, zCounter + 0.05f), back);
-            Wall(parent, r.frame, new Vector3(0, 0.5f, zCounter), new Vector3(Mathf.Min(2.9f, hw * 2 - 1.3f), 1.0f, 0.7f), "Counter");
+            bool sideways = fn == SidBookstore.StoreId;
+            var till = sideways ? BookCounter(r) : new Vector3(0, 0, zCounter); var turned = sideways ? BookCounterTurn(r) : q;
+            float across = Mathf.Min(2.9f, hw * 2 - 1.3f);
+            Counter(mb, till, Mathf.Min(2.8f, hw * 2 - 1.4f), food ? H("#7FA88A") : wood, food ? H("#F4F1EA") : H("#E8D8BF"), turned);
+            Register(mb, till + turned * new Vector3(0.75f, 1.0f, 0.05f), turned * back);
+            Wall(parent, r.frame, till + Vector3.up * 0.5f, sideways ? new Vector3(BookCounterDeep, 1.0f, across) : new Vector3(across, 1.0f, 0.7f), "Counter");
             // wall units along both sides, from behind the counter to the window
             float wallLen = zFront - (zCounter + 1.0f);
             float wallMid = (zFront + zCounter + 1.0f) / 2;
@@ -1142,7 +1163,8 @@ namespace SidneyHarbor.EditorTools
             {
                 case "books":
                 {
-                    // the library: wall-to-wall books, reading tables with green lamps, armchairs and a globe
+                    // the Bookstore: wall-to-wall books, Thea Dueck's collection on two tables, and a globe (no seats)
+                    var show = new MB(); var fronts = new MB(); int shown = 0;
                     SideUnits((m, at, len, room) => Books(Quaternion.LookRotation(Vector3.Cross(Vector3.up, at.x < 0 ? Vector3.forward : Vector3.back)))(m, at, len, room), dark, 2.6f, 5);
                     Shelving(mb, new Vector3(-hw * 0.55f, 0, backZ), hw * 0.8f, 2.6f, 0.4f, dark, Books(q), 5);
                     Shelving(mb, new Vector3(hw * 0.55f, 0, backZ), hw * 0.8f, 2.6f, 0.4f, dark, Books(q), 5);
@@ -1151,22 +1173,11 @@ namespace SidneyHarbor.EditorTools
                         var tc = new Vector3(far * 0.6f, 0, z);
                         mb.Box(tc + new Vector3(0, 0.74f, 0), new Vector3(1.0f, 0.05f, 1.8f), wood);
                         foreach (var lx in new[] { -0.42f, 0.42f }) foreach (var lz in new[] { -0.8f, 0.8f }) mb.Box(tc + new Vector3(lx, 0.37f, lz), new Vector3(0.06f, 0.72f, 0.06f), dark);
-                        foreach (var lz in new[] { -0.45f, 0.45f })
-                        {
-                            mb.Cyl(tc + new Vector3(0, 0.765f, lz), 0.07f, 0.02f, H("#C9A24A"), 10);
-                            mb.Cyl(tc + new Vector3(0, 0.78f, lz), 0.012f, 0.3f, H("#C9A24A"), 6);
-                            mb.Cyl(tc + new Vector3(0, 1.05f, lz), 0.16f, 0.12f, H("#2F6B4A"), 12, null, 0.06f);
-                        }
-                        mb.Box(tc + new Vector3(0.15f, 0.785f, -0.1f), new Vector3(0.28f, 0.02f, 0.2f), H("#F4EBDB"), Quaternion.Euler(0, 15, 0));
+                        TheaDisplay(show, fronts, tc, shown++);
                         Wall(parent, r.frame, tc + new Vector3(0, 0.4f, 0), new Vector3(1.0f, 0.8f, 1.8f), "Table");
-                        foreach (var sx in new[] { -1f, 1f })
-                        {
-                            var ch = Put("furn_chair", parent, r.L(far * 0.6f + sx * 0.85f, 0, z), r.Yaw(sx > 0 ? -90 : 90));
-                            if (ch) Seat(ch.transform, Vector3.zero, 0, "Chair");
-                        }
                     }
-                    var arm = Put("furn_armchair", parent, r.L(-far * (hw - 1.4f), 0, zCounter + 2.0f), r.Yaw(far > 0 ? 70 : -70));
-                    if (arm) Seat(arm.transform, new Vector3(0, 0, 0.05f), 0, "Armchair");
+                    Emit(show, BookDisplay, parent, r.frame);
+                    Emit(fronts, BookCovers, parent, r.frame, TheaCovers(), false);
                     Put("furn_floor_lamp", parent, r.L(-far * (hw - 0.9f), 0, zCounter + 1.2f), r.Yaw(0));
                     // globe on a stand
                     var gl = new Vector3(far * (hw - 1.2f), 0, zCounter + 1.1f);
