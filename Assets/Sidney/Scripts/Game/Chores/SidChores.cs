@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
     {
         public const int PerDay = 5;
         /// <summary>Paid on top when the last of today's chores is ticked off.</summary>
-        public const int AllDoneBonus = 25;
+        public const int AllDoneBonus = SidEconomy.ChoresAllDoneBonus;
         public static event Action Changed;
 
         static SidState S => SidSave.State;
@@ -176,7 +176,7 @@ namespace SidneyHarbor.Game
     public static class SidHomeTasks
     {
         public const string Tea = "tea", Dishes = "dishes", Picnic = "picnic";
-        public static int Reward(string id) => id == Tea ? 10 : id == Dishes ? 15 : id == Picnic ? 12 : 0;
+        public static int Reward(string id) => id == Tea ? SidEconomy.TeaPay : id == Dishes ? SidEconomy.DishesPay : id == Picnic ? SidEconomy.PicnicPay : 0;
         static SidState S => SidSave.State;
 
         static void Ensure()

@@ -167,7 +167,7 @@ namespace SidneyHarbor.Game
         IEnumerator Blocked()
         {
             Time.timeScale = 3;
-            int prior = SidTaxi.Rescues;
+            int prior = SidTaxi.Rescues, priorPasses = SidTrafficCar.Overtakes + SidTrafficCar.Detours;
             SidTaxi.Request("plaza");
             yield return Until(() => SidTaxi.Coming || !SidTaxi.Busy, 15);
             var cab = Cab;
@@ -185,7 +185,11 @@ namespace SidneyHarbor.Game
             }
             yield return Until(() => !SidTaxi.Coming, 200);
             if (barrier) Destroy(barrier);
-            Check(barrier != null && SidTaxi.Rescues > prior && SidTaxi.Waiting, "a taxi blocked on its way is replaced and still picks the player up (" + (SidTaxi.Rescues - prior) + " replaced)");
+            // Dec 2026: a cab now drives round a block in its lane when the other lane is free (as any driver would);
+            // a cab that cannot get by is still replaced. Either way the player is picked up.
+            int replaced = SidTaxi.Rescues - prior, passes = SidTrafficCar.Overtakes + SidTrafficCar.Detours - priorPasses;
+            Check(barrier != null && (replaced > 0 || passes > 0) && SidTaxi.Waiting,
+                "a taxi blocked on its way drives round the block or is replaced, and still picks the player up (" + passes + " passes, " + replaced + " replaced)");
             if (!SidTaxi.Waiting) Problem("blocked " + (Cab ? Cab.Describe() : "no cab"));
             SidTaxi.Cancel(); yield return null;
             Check(!SidTaxi.Busy && OnCall == 0, "cancel clears every taxi");

@@ -87,8 +87,8 @@ namespace SidneyHarbor.Game
             var match = queue.FirstOrDefault(o => o.recipe.OrderBy(x => x).SequenceEqual(cup.OrderBy(x => x)));
             if (match != null)
             {
-                int tip = Mathf.RoundToInt(3 * match.patience / match.max);
-                int pay = 5 + tip; earned += pay; served++;
+                int tip = Mathf.RoundToInt(SidEconomy.TipGood * match.patience / match.max);
+                int pay = SidEconomy.TillPay + tip; earned += pay; served++;
                 SidAudio.Play("coin", 0.6f, true);
                 Destroy(match.card.gameObject); queue.Remove(match);
             }

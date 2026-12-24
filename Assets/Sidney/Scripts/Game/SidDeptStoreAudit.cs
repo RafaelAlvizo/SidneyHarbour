@@ -173,11 +173,12 @@ namespace SidneyHarbor.Game
                 Check(SidDeptCatalog.CatalogSource == SidDeptCatalog.Source.Live, "the catalog is read from the (stand-in) Firebase records (" + SidDeptCatalog.CatalogSource + ", " + SidDeptCatalogSync.Problem + ")");
             }
             var defs = SidDeptItems.All;
-            Check(SidDeptCatalog.Sections.All(s => s.items.Count == defs.Count(d => d.section == s.id)) && SidDeptCatalog.Sections.Sum(s => s.items.Count) == defs.Count,
-                "every item appears in its own section (" + string.Join(", ", SidDeptCatalog.Sections.Select(s => s.id + " " + s.items.Count)) + ")");
+            // (SH-076: the game's own classic pieces and planters, sold at their built-in prices, are left out of the Firebase checks)
+            Check(SidDeptCatalog.Sections.All(s => s.items.Count(i => !i.classic) == defs.Count(d => d.section == s.id)) && SidDeptCatalog.Sections.Sum(s => s.items.Count(i => !i.classic)) == defs.Count,
+                "every item appears in its own section (" + string.Join(", ", SidDeptCatalog.Sections.Select(s => s.id + " " + s.items.Count(i => !i.classic))) + ")");
             Check(SidDeptCatalog.Sections.SelectMany(s => s.items).All(i => SidDeptCatalog.Sections.Count(s => s.items.Any(x => x.id == i.id)) == 1 && i.section == SidDeptCatalog.Sections.First(s => s.items.Contains(i)).id),
                 "no item is in two sections");
-            Check(SidDeptCatalog.Sections.SelectMany(s => s.items).All(i => !i.HasPrice && !i.price.HasValue && !i.Purchasable), "no item has a price (all null) and none can be bought before a price is set");
+            Check(SidDeptCatalog.Sections.SelectMany(s => s.items).Where(i => !i.classic).All(i => !i.HasPrice && !i.price.HasValue && !i.Purchasable), "no item has a price (all null) and none can be bought before a price is set");
 
             // ---- the five sections, walked in turn from the door
             var points = SidDepartmentStore.I.ShopPoints.Where(i => SidRoom.Of(i.transform) == store.room).ToList();
@@ -224,8 +225,8 @@ namespace SidneyHarbor.Game
                 else
                 {
                     Check(shop.EmptyShown == null && shop.CardCount == sec.items.Count && shop.CardItems.All(i => i.section == sec.id), sec.name + ": all " + sec.items.Count + " of its items are shown, and only its own (" + shop.CardCount + " cards)");
-                    Check(shop.CardItems.All(i => shop.CardHasPicture(i.id)), sec.name + ": every card shows its item's preview picture");
-                    Check(shop.CardItems.All(i => shop.CardPriceShown(i.id) == "Price coming soon"), sec.name + ": every card says \"Price coming soon\" (no placeholder prices)");
+                    Check(shop.CardItems.Where(i => !i.classic).All(i => shop.CardHasPicture(i.id)), sec.name + ": every card shows its item's preview picture");
+                    Check(shop.CardItems.Where(i => !i.classic).All(i => shop.CardPriceShown(i.id) == "Price coming soon"), sec.name + ": every card says \"Price coming soon\" (no placeholder prices)");
                     Check(shop.Selected != null && shop.BuyButton && !shop.BuyButton.interactable && shop.DetailPriceShown == "Price coming soon", sec.name + ": the selected item (" + (shop.Selected != null ? shop.Selected.name : "none") + ") cannot be bought");
                 }
                 var rootRt = (RectTransform)shop.Root.transform; var c = new Vector3[4]; rootRt.GetWorldCorners(c);
@@ -316,9 +317,9 @@ namespace SidneyHarbor.Game
         IEnumerator AdminChanges()
         {
             var furn = SidDeptCatalog.Get(SidDeptCatalog.Furniture); var gard = SidDeptCatalog.Get(SidDeptCatalog.Gardening);
-            var seats = furn.items.Where(i => i.category == "Seating").ToList();
+            var seats = furn.items.Where(i => !i.classic && i.category == "Seating").ToList();
             if (seats.Count < 4 || gard.items.Count < 2) { Check(false, "enough seating and garden items for the catalog-change test"); yield break; }
-            string priced = seats[0].id, off = seats[1].id, zero = seats[2].id, text = seats[3].id, removed = gard.items[0].id;
+            string priced = seats[0].id, off = seats[1].id, zero = seats[2].id, text = seats[3].id, removed = gard.items.First(i => !i.classic).id;
             WriteCatalog(r =>
             {
                 ((Dictionary<string, object>)r[priced])["price"] = 120.0;
@@ -332,11 +333,11 @@ namespace SidneyHarbor.Game
             var pi = SidDeptCatalog.Item(priced);
             Check(pi != null && pi.HasPrice && pi.price == 120 && pi.Purchasable, "a price set in Firebase reaches the game (" + (pi != null ? pi.PriceText : "missing") + ")");
             Check(SidDeptCatalog.Item(off) == null, "an item switched off (active false) leaves the shop");
-            Check(SidDeptCatalog.Item(removed) == null && gard.items.Count == SidDeptItems.All.Count(d => d.section == SidDeptCatalog.Gardening) - 1, "a removed record takes only that item out of the shop");
+            Check(SidDeptCatalog.Item(removed) == null && gard.items.Count(i => !i.classic) == SidDeptItems.All.Count(d => d.section == SidDeptCatalog.Gardening) - 1, "a removed record takes only that item out of the shop");
             Check(SidDeptCatalog.Item(zero) != null && !SidDeptCatalog.Item(zero).HasPrice && SidDeptCatalog.Item(text) != null && !SidDeptCatalog.Item(text).HasPrice,
                 "a price of 0 or a non-number counts as no price");
             Check(SidDeptCatalog.Item("dept_not_in_this_game") == null && SidDeptCatalog.Notes.Any(n => n.StartsWith("dept_not_in_this_game")), "a record without a model in this game is skipped");
-            Check(SidDeptCatalog.Sections.SelectMany(s => s.items).Count(i => i.HasPrice) == 1, "the other items are not affected (one priced item in the whole store)");
+            Check(SidDeptCatalog.Sections.SelectMany(s => s.items).Count(i => i.HasPrice && !i.classic) == 1, "the other items are not affected (one priced item in the whole store)");
 
             var shop = SidDeptShop.Open(SidDeptCatalog.Furniture);
             yield return null; yield return null;

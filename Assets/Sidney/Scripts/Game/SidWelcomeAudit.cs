@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Opt-in (-sidneyWelcomeAudit &lt;dir&gt; -sidneySaveDir &lt;dir&gt;) checks of the Welcome Mail and its one-time 100-coin gift,
+    /// <summary>Opt-in (-sidneyWelcomeAudit &lt;dir&gt; -sidneySaveDir &lt;dir&gt;) checks of the Welcome Mail and its one-time welcome gift (SidAccount.WelcomeCoins),
     /// with the database answered by a copy of the rules for rewards/&lt;uid&gt;/welcome (write once, own account, accounts made after
     /// the cutoff): a new account, repeated opening, two sessions, a new sign-in on another computer, another town, an existing
     /// account, a failed request and a dropped connection.  Also checks the neighbours (the fisherman at the fishing port) after
@@ -18,7 +18,7 @@ namespace SidneyHarbor.Game
         // the pretend server
         readonly Dictionary<string, Dictionary<string, object>> server = new Dictionary<string, Dictionary<string, object>>();
         readonly Dictionary<string, long> createdAt = new Dictionary<string, long>();
-        string mode = "ok";                   // ok | down | dropAfterWrite
+        string mode = "ok";                   // ok | down | dropAfterWrite | norules | oldrules
         int puts;
         readonly Dictionary<string, long> marks = new Dictionary<string, long>();
 
@@ -55,11 +55,12 @@ namespace SidneyHarbor.Game
             if (method == "GET")
                 return new SidFirebase.Reply { status = 200, text = server.TryGetValue(path, out var v) ? "{\"at\":" + v["at"] + ",\"coins\":" + v["coins"] + "}" : "null" };
             puts++;
+            int coins = body is Dictionary<string, object> d && d.TryGetValue("coins", out var c) && c is int ci ? ci : -1;
             bool allowed = !server.ContainsKey(path)                                                              // write once
                 && createdAt.TryGetValue(uid, out var made) && made >= SidAccount.WelcomeCutoffMs                  // accounts made after the cutoff
-                && body is Dictionary<string, object> d && d.TryGetValue("coins", out var c) && (int)c == 100;
+                && (coins == SidAccount.WelcomeCoins && mode != "oldrules" || coins == SidAccount.WelcomeCoinsBeforeRescale);   // the rules accept both; "oldrules" = before the rescale
             if (!allowed) return new SidFirebase.Reply { status = 401, error = "PERMISSION_DENIED", message = "Permission denied" };
-            server[path] = new Dictionary<string, object> { { "at", SidFirebase.ServerNow }, { "coins", 100 } };
+            server[path] = new Dictionary<string, object> { { "at", SidFirebase.ServerNow }, { "coins", coins } };
             if (mode == "dropAfterWrite") return new SidFirebase.Reply { error = "NETWORK", message = "dropped" };      // it landed, the answer didn't
             return new SidFirebase.Reply { status = 200, text = "{}" };
         }
@@ -103,15 +104,15 @@ namespace SidneyHarbor.Game
             Check(SidAccount.WelcomeLetterDue && SidAccount.WelcomeNewAccount && !SidAccount.WelcomeClaimed, "a new account has the Welcome Mail waiting");
             yield return Open();
             Check(SidGame.I.Mode == SidGame.GameMode.Window, "opening the mailbox opens the Welcome Mail");
-            Check(Coins == start + 100, "the reward is exactly 100 coins (" + start + " -> " + Coins + ")");
+            Check(Coins == start + SidAccount.WelcomeCoins, "the reward is exactly " + SidAccount.WelcomeCoins + " coins (" + start + " -> " + Coins + ")");
             string text = LetterText();
-            Check(text.Contains("100 coins") && text.Contains("Welcome"), "the letter tells the player about the 100-coin reward");
+            Check(text.Contains(SidAccount.WelcomeCoins + " coins") && text.Contains("Welcome"), "the letter tells the player about the " + SidAccount.WelcomeCoins + "-coin reward");
             Check(SidAccount.WelcomeClaimed && !SidAccount.WelcomeUnpaid && server.ContainsKey("rewards/newbie/welcome"), "the claim is recorded on the account (server) and the payment is settled");
             Close();
 
             // ---- opening it again, and again
             for (int i = 0; i < 5; i++) { yield return Open(); Close(); }
-            Check(Coins == start + 100, "reopening the mail five times pays nothing more (" + Coins + ")");
+            Check(Coins == start + SidAccount.WelcomeCoins, "reopening the mail five times pays nothing more (" + Coins + ")");
             Check(puts == 1, "only one write reached the server (" + puts + ")");
             yield return Open(); Check(LetterText().Contains("already in your purse"), "a re-read letter says the gift was already collected"); Close();
 
@@ -137,9 +138,9 @@ namespace SidneyHarbor.Game
             Check(Coins == vet, "an existing account gets no coins from its mailbox");
             res = SidAccount.WelcomeResult.Granted; { bool got = false; SidAccount.ClaimWelcome((r, m) => { res = r; got = true; }); yield return Until(() => got, 5); }
             Check(res == SidAccount.WelcomeResult.NotEligible && Coins == vet, "and a direct claim is refused for it (" + res + ")");
-            Check(Db("PUT", "rewards/veteran/welcome", new Dictionary<string, object> { { "coins", 100 } }).error == "PERMISSION_DENIED", "the server rules refuse the existing account's write too");
-            Check(Db("PUT", "rewards/newbie/welcome", new Dictionary<string, object> { { "coins", 100 } }).error == "PERMISSION_DENIED", "and a second write for a new account");
-            Check(Db("PUT", "rewards/other/welcome", new Dictionary<string, object> { { "coins", 100 } }).error == "PERMISSION_DENIED", "and an account the database does not know");
+            Check(Db("PUT", "rewards/veteran/welcome", new Dictionary<string, object> { { "coins", SidAccount.WelcomeCoins } }).error == "PERMISSION_DENIED", "the server rules refuse the existing account's write too");
+            Check(Db("PUT", "rewards/newbie/welcome", new Dictionary<string, object> { { "coins", SidAccount.WelcomeCoins } }).error == "PERMISSION_DENIED", "and a second write for a new account");
+            Check(Db("PUT", "rewards/other/welcome", new Dictionary<string, object> { { "coins", SidAccount.WelcomeCoins } }).error == "PERMISSION_DENIED", "and an account the database does not know");
 
             // ---- the request fails: nothing is paid, and it is delivered once when it works
             SignIn("late", newer, newer); mode = "down";
@@ -147,16 +148,16 @@ namespace SidneyHarbor.Game
             Check(Coins == late && SidGame.I.Mode == SidGame.GameMode.Window && LetterText().Contains("couldn't deliver"), "no connection: no coins, the letter explains it is held (" + Coins + ")");
             Close(); mode = "ok";
             yield return Open(); Close();
-            Check(Coins == late + 100, "once the connection is back the gift is delivered (" + late + " -> " + Coins + ")");
+            Check(Coins == late + SidAccount.WelcomeCoins, "once the connection is back the gift is delivered (" + late + " -> " + Coins + ")");
             yield return Open(); Close();
-            Check(Coins == late + 100, "and not again");
+            Check(Coins == late + SidAccount.WelcomeCoins, "and not again");
 
             // ---- the answer is lost after the server wrote the gift: still exactly once
             SignIn("flaky", newer, newer); mode = "dropAfterWrite";
             int flaky = Coins; yield return Open(); Close(); mode = "ok";
-            Check(Coins == flaky + 100, "a dropped answer after the write still pays once (" + flaky + " -> " + Coins + ")");
+            Check(Coins == flaky + SidAccount.WelcomeCoins, "a dropped answer after the write still pays once (" + flaky + " -> " + Coins + ")");
             yield return Open(); Close();
-            Check(Coins == flaky + 100, "and never twice");
+            Check(Coins == flaky + SidAccount.WelcomeCoins, "and never twice");
 
             // ---- the game closed after the server paid but before the coins were saved
             SignIn("crash", newer, newer);
@@ -164,19 +165,28 @@ namespace SidneyHarbor.Game
             int crash = Coins;
             Check(res == SidAccount.WelcomeResult.Granted && SidAccount.WelcomeUnpaid, "the server pays before the coins are saved");
             yield return Open(); Close();
-            Check(Coins == crash + 100 && !SidAccount.WelcomeUnpaid, "the unsaved payment is made good once, when the mail is opened (" + crash + " -> " + Coins + ")");
+            Check(Coins == crash + SidAccount.WelcomeCoins && !SidAccount.WelcomeUnpaid, "the unsaved payment is made good once, when the mail is opened (" + crash + " -> " + Coins + ")");
             yield return Open(); Close();
-            Check(Coins == crash + 100, "and only once");
+            Check(Coins == crash + SidAccount.WelcomeCoins, "and only once");
 
             // ---- the rewards rules are not published yet: the claim is kept on the account itself, still once
             SignIn("plain", newer, newer); mode = "norules";
             int plain = Coins; yield return Open(); Close();
-            Check(Coins == plain + 100 && marks.ContainsKey("users/plain/stats/welcomeAt"), "without the rewards rules the gift is still paid and recorded on the account (" + plain + " -> " + Coins + ")");
+            Check(Coins == plain + SidAccount.WelcomeCoins && marks.ContainsKey("users/plain/stats/welcomeAt"), "without the rewards rules the gift is still paid and recorded on the account (" + plain + " -> " + Coins + ")");
             for (int i = 0; i < 3; i++) { yield return Open(); Close(); }
-            Check(Coins == plain + 100, "and reopening pays nothing more");
+            Check(Coins == plain + SidAccount.WelcomeCoins, "and reopening pays nothing more");
             SidAccount.TestSignIn("plain", newer, newer);           // another computer: no local memory
             yield return Open(); Close();
-            Check(Coins == plain + 100, "another computer is told it was claimed (" + Coins + ")");
+            Check(Coins == plain + SidAccount.WelcomeCoins, "another computer is told it was claimed (" + Coins + ")");
+            mode = "ok";
+
+            // ---- the rules published before the economy rescale (they only accept 100): the gift still arrives, in full, once
+            SignIn("oldrules", newer, newer); mode = "oldrules";
+            int old = Coins; yield return Open(); Close();
+            Check(Coins == old + SidAccount.WelcomeCoins && server.TryGetValue("rewards/oldrules/welcome", out var rec) && (int)rec["coins"] == SidAccount.WelcomeCoinsBeforeRescale,
+                "with the older rules the claim is written as before and the full " + SidAccount.WelcomeCoins + " coins are paid (" + old + " -> " + Coins + ")");
+            for (int i = 0; i < 3; i++) { yield return Open(); Close(); }
+            Check(Coins == old + SidAccount.WelcomeCoins, "and reopening pays nothing more");
             mode = "ok";
 
             // ---- the neighbours stay, the fisherman at the port first

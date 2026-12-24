@@ -50,7 +50,7 @@ namespace SidneyHarbor.Game
                 : store == SidLibrary.StoreId
                 ? "Run the front desk: stamp due dates and lend books, put returns on the cart by colour, and suggest a good read (Rowan shows you how). Quick, happy visits earn a bonus. Earn "
                 : "Work at the counter. Press E to greet a customer, process each request and finish the sale. Earn ") +
-                SidJobs.PayFor(SidJob.Cashier) + " coins per customer. End the shift from Jobs on your phone.", "Start a Shift", Start, "Close", null);
+                SidJobs.CounterPay(store) + " coins per customer. End the shift from Jobs on your phone.", "Start a Shift", Start, "Close", null);
             return new SidLocationOptions(at, "Work as a " + role, title, ("Start a Shift", Start), ("View Job Details", Details)) { job = true };
         }
 

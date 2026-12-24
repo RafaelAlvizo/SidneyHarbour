@@ -76,7 +76,7 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ pay
-        [Serializable] class PayTable { public int taxi = 20, delivery = 20, cashier = 10; }
+        [Serializable] class PayTable { public int taxi = SidEconomy.TaxiPay, delivery = SidEconomy.DeliveryPay, cashier = SidEconomy.OrderPay; }
         static PayTable table;
         /// <summary>The most one task may pay, whatever the settings say.</summary>
         public const int MaxPay = 1000;
@@ -85,7 +85,8 @@ namespace SidneyHarbor.Game
         public static string Title(SidJob j) => j == SidJob.Taxi ? "Taxi driver" : j == SidJob.Delivery ? "Delivery worker" : j == SidJob.Cashier ? "Store cashier" : "";
 
         /// <summary>Coins for one finished task: the Harbour Office's live value when it sets one (sidneyHarbor/live/jobs), else
-        /// Resources/sidney_jobs.json, else 20 a ride, 20 a delivery and 10 a checkout.</summary>
+        /// Resources/sidney_jobs.json, else SidEconomy's (150 a ride, 120 a delivery and 45 a department store checkout; the other counters pay their share of
+        /// the cashier pay: <see cref="CounterPay"/>).</summary>
         public static int PayFor(SidJob job)
         {
             if (job == SidJob.None) return 0;
@@ -104,6 +105,13 @@ namespace SidneyHarbor.Game
             int v = job == SidJob.Taxi ? table.taxi : job == SidJob.Delivery ? table.delivery : table.cashier;
             return Mathf.Clamp(v, 0, MaxPay);
         }
+        /// <summary>Coins for one customer at a counter (a venue id): the cashier pay times the counter's share
+        /// (SidEconomy.CounterShare: the checkout all of it, the coffee bar, the library desk and the E tills less).</summary>
+        public static int CounterPay(string venueId) => Mathf.Clamp(Mathf.RoundToInt(PayFor(SidJob.Cashier) * SidEconomy.CounterShare(venueId)), 0, MaxPay);
+        /// <summary>"150 coins per ride"; the cashier job names the range of its counters ("15-45 coins per customer").</summary>
+        public static string PayText(SidJob job) => job == SidJob.Cashier
+            ? CounterPay("") + "-" + CounterPay(SidDepartmentStore.StoreId) + " coins per customer"
+            : PayFor(job) + " coins " + (job == SidJob.Taxi ? "per ride" : job == SidJob.Delivery ? "per delivery" : "per task");
 
         static readonly HashSet<string> paid = new HashSet<string>();
         static readonly string RunId = Guid.NewGuid().ToString("N").Substring(0, 8);
@@ -114,12 +122,12 @@ namespace SidneyHarbor.Game
 
         /// <summary>Pay one finished task into the purse, once: a task id that was paid before pays nothing.  Returns the coins
         /// paid.  <paramref name="what"/> names the task on the toast ("Ride to the marina").</summary>
-        public static int Award(SidJob job, string task, string what, bool toast = true)
+        public static int Award(SidJob job, string task, string what, bool toast = true, string venue = null)
         {
             var s = SidSave.State; var g = SidGame.I;
             if (job == SidJob.None || string.IsNullOrEmpty(task) || s == null || !(g && g.Started)) return 0;
             if (!paid.Add(Key(job) + ":" + task)) { Debug.LogWarning("jobs: task " + task + " was already paid"); return 0; }
-            int pay = PayFor(job);
+            int pay = job == SidJob.Cashier && venue != null ? CounterPay(venue) : PayFor(job);
             s.coins += pay; s.jobEarned += pay;
             if (job == SidJob.Taxi) s.jobRides++; else if (job == SidJob.Delivery) s.jobDeliveries++; else s.jobCheckouts++;
             ShiftEarned += pay; ShiftTasks++; Paid++;
@@ -208,10 +216,10 @@ namespace SidneyHarbor.Game
             return g;
         }
 
-        /// <summary>The shift's heading on the goal card: "Taxi driver · 40 coins this shift".</summary>
+        /// <summary>The shift's heading on the goal card: "Taxi driver · 300 coins this shift".</summary>
         static string ShiftTitle(SidJob job) => job == SidJob.Cashier && I && I.cashier && I.cashier.CurrentVenue?.id == SidLibrary.StoreId
             ? "Librarian" : Title(job);
-        internal static string Heading(SidJob job) => ShiftTitle(job) + (ShiftEarned > 0 ? " · " + ShiftEarned + " coins this shift" : " · " + PayFor(job) + " coins a task");
+        internal static string Heading(SidJob job) => ShiftTitle(job) + (ShiftEarned > 0 ? " · " + ShiftEarned + " coins this shift" : " · " + (job == SidJob.Cashier ? PayText(job) : PayFor(job) + " coins a task"));
 
         Vector3? guided; string guidedLabel; bool routeMine;
         /// <summary>Directions on the minimap to the shift's next stop (null: none).  A route is only planned again when the stop
@@ -381,7 +389,7 @@ namespace SidneyHarbor.Game
             var r = (RectTransform)panel.transform; r.Flex(1, 1);
             var stack = SidUI.VStack(r, 10, 22, TextAnchor.UpperLeft, true); stack.Fill();
             var t = SidUI.Label(stack, Title(job), 30, SidUI.Title, Current == job ? SidUI.SageDark : SidUI.Ink, TextAnchor.UpperLeft); t.rectTransform.Size(0, 40);
-            var p = SidUI.Label(stack, PayFor(job) + " coins " + (job == SidJob.Taxi ? "per ride" : job == SidJob.Delivery ? "per delivery" : "per customer"), 22, SidUI.Heavy, SidUI.Gold, TextAnchor.UpperLeft);
+            var p = SidUI.Label(stack, PayText(job), 22, SidUI.Heavy, SidUI.Gold, TextAnchor.UpperLeft);
             p.rectTransform.Size(0, 32);
             return stack;
         }

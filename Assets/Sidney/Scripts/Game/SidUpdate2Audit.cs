@@ -129,7 +129,7 @@ namespace SidneyHarbor.Game
             Game.NewGame("Update Two", new SidLook { modelId = SidLooks.DefaultModel });
             yield return Until(() => InPlay && Game.Started, 30);
             Check(InPlay, "new game reaches play");
-            var world = SidWorld.I; world.clockRunning = false; SidSave.State.minutes = 11 * 60; SidSave.State.coins = 5000;
+            var world = SidWorld.I; world.clockRunning = false; SidSave.State.minutes = 11 * 60; SidSave.State.coins = 50000;
             if (SidWeather.I) SidWeather.I.TestSetWeather(1, true);
             yield return Wait(1);
             yield return Section("housing", Housing());

@@ -71,11 +71,11 @@ namespace SidneyHarbor.Game
         // the store's own little things, drawn for the checkout (no shelf model): key, name, short label, section, price
         static readonly (string key, string name, string label, string section, int price)[] Drawn =
         {
-            ("soap", "Dish soap", "Dish soap", "cleaning", 4), ("towels", "Tea towels", "Tea towels", "cleaning", 5),
-            ("brush", "Scrub brush", "Scrub brush", "cleaning", 3), ("bulbs", "Light bulbs", "Light bulbs", "appliances", 6),
-            ("soil", "Potting soil", "Potting soil", "gardening", 8), ("mister", "Plant mister", "Plant mister", "gardening", 5),
-            ("seeds", "Seed packets", "Seed packets", "gardening", 2), ("honey", "Jar of honey", "Honey", "grocery", 6),
-            ("tea", "Box of tea", "Box of tea", "grocery", 4), ("biscuits", "Biscuit tin", "Biscuit tin", "grocery", 5),
+            ("soap", "Dish soap", "Dish soap", "cleaning", 40), ("towels", "Tea towels", "Tea towels", "cleaning", 50),
+            ("brush", "Scrub brush", "Scrub brush", "cleaning", 30), ("bulbs", "Light bulbs", "Light bulbs", "appliances", 60),
+            ("soil", "Potting soil", "Potting soil", "gardening", 80), ("mister", "Plant mister", "Plant mister", "gardening", 50),
+            ("seeds", "Seed packets", "Seed packets", "gardening", 20), ("honey", "Jar of honey", "Honey", "grocery", 60),
+            ("tea", "Box of tea", "Box of tea", "grocery", 40), ("biscuits", "Biscuit tin", "Biscuit tin", "grocery", 50),
         };
         // store items light enough to carry home in the bag; fragile ones are wrapped first.  Everything else is furniture.
         static readonly HashSet<string> SmallIds = new HashSet<string>
@@ -126,7 +126,7 @@ namespace SidneyHarbor.Game
             var c = SidDeptCatalog.Item(id);
             if (c != null && c.HasPrice) return c.price.Value;
             int h = 0; foreach (char ch in id) h = h * 31 + ch; h &= 0x7fffffff;
-            return kind == Kind.Big ? 60 + (h % 37) * 5 : kind == Kind.Fragile ? 14 + h % 17 : 12 + h % 15;
+            return 10 * (kind == Kind.Big ? 60 + (h % 37) * 5 : kind == Kind.Fragile ? 14 + h % 17 : 12 + h % 15);
         }
 
         public static Goods FindGoods(string name)
@@ -174,13 +174,13 @@ namespace SidneyHarbor.Game
             public int Total => items.Sum(i => i.price);
         }
 
-        public static readonly int[] Notes = { 5, 10, 20, 50, 100 };
+        public static readonly int[] Notes = { 50, 100, 200, 500, 1000 };   // Economy Consistency: ten times the old money, like the prices
         /// <summary>How a customer pays: card, or cash for a small total (the smallest note that covers it, often one up).</summary>
         public static void ChoosePayment(Ticket t, System.Random rng)
         {
             t.cash = false; t.note = 0;
             if (t.prepaid || t.Total <= 0) return;
-            t.cash = t.Total <= 40 && rng.NextDouble() < 0.55;
+            t.cash = t.Total <= 400 && rng.NextDouble() < 0.55;
             if (!t.cash) return;
             int i = Array.FindIndex(Notes, v => v >= t.Total);
             if (i < 0) { t.cash = false; return; }
@@ -234,7 +234,9 @@ namespace SidneyHarbor.Game
 
         Thing scanner, tissue, stamp, reader, note, bag, receipt, crate, dish;
         readonly Thing[] cash = new Thing[5];
-        static readonly int[] TillValues = { 1, 2, 5, 10, 20 };
+        static readonly int[] TillValues = { 10, 20, 50, 100, 200 };
+        /// <summary>The till's two smallest values are coins, the rest notes.</summary>
+        static bool IsCoin(int v) => v <= 20;
         RectTransform drawerRt, beltStripes, customerRt, bubbleRt, waitNote, coachRt, ticketRt, handRt, nameRt, queueRt, moodRt, changeRt;
         RectTransform bagBack, bagFront, crateBack, crateFront, laser;
         Text bubbleT, nameT, queueT, coachT, waitT, moodT, screenTop, screenBig, readerT, changeT, noteT;
@@ -434,17 +436,17 @@ namespace SidneyHarbor.Game
                 Image top = null;
                 for (int k = 0; k < 3; k++)
                 {
-                    if (v <= 2)
-                        top = ArcUI.Img(g, SidCheckoutArt.Get(v == 1 ? "coin_silver" : "coin"), Color.white, 24 + k * 12 - (k == 1 ? 6 : 0), 22 - k * 8 + (k == 2 ? 14 : 0), 60, 60, false);
+                    if (IsCoin(v))
+                        top = ArcUI.Img(g, SidCheckoutArt.Get(v == 10 ? "coin_silver" : "coin"), Color.white, 24 + k * 12 - (k == 1 ? 6 : 0), 22 - k * 8 + (k == 2 ? 14 : 0), 60, 60, false);
                     else
                         top = ArcUI.Img(g, SidCheckoutArt.Get("note"), NoteTint(v), 5 + k * 2, 26 - k * 7, 110, 62, false);
                 }
-                ArcUI.Txt(g, v.ToString(), v <= 2 ? 28 : 30, ArcUI.Display, SidUI.Hex("#3E3A33"), TextAnchor.MiddleCenter, v <= 2 ? 38 : 10, v <= 2 ? 22 : 12, v <= 2 ? 60 : 110, 62, "Value");
+                ArcUI.Fit(ArcUI.Txt(g, v.ToString(), IsCoin(v) ? 26 : 30, ArcUI.Display, SidUI.Hex("#3E3A33"), TextAnchor.MiddleCenter, IsCoin(v) ? 38 : 10, IsCoin(v) ? 22 : 12, IsCoin(v) ? 60 : 110, 62, "Value"), 14);
                 cash[i] = new Thing { name = "Till " + v, rt = g, img = top, size = new Vector2(120, 100), hit = Rect.MinMaxRect(-62, -48, 62, 48), home = at, pos = at, glow = glow };
             }
         }
 
-        static Color NoteTint(int v) => v == 5 ? SidUI.Hex("#BCD9F2") : v == 10 ? SidUI.Hex("#F6C9BE") : v == 20 ? SidUI.Hex("#C9E6BE") : v == 50 ? SidUI.Hex("#F6DE9F") : SidUI.Hex("#DCCBF0");
+        static Color NoteTint(int v) => v == 50 ? SidUI.Hex("#BCD9F2") : v == 100 ? SidUI.Hex("#F6C9BE") : v == 200 ? SidUI.Hex("#C9E6BE") : v == 500 ? SidUI.Hex("#F6DE9F") : SidUI.Hex("#DCCBF0");
 
         Thing Make(string name, string art, float cx, float cy, float w, float h, Rect hit)
         {
@@ -1208,7 +1210,7 @@ namespace SidneyHarbor.Game
             SidAudio.Play("coin", 0.45f, true);
             // a coin (or a note) flies to the dish
             var from = DrawerStage(cash[i].pos);
-            var img = ArcUI.Img(scene, v <= 2 ? SidCheckoutArt.Get(v == 1 ? "coin_silver" : "coin") : SidCheckoutArt.Get("note"), v <= 2 ? Color.white : NoteTint(v), 0, 0, v <= 2 ? 40 : 70, v <= 2 ? 40 : 40, false);
+            var img = ArcUI.Img(scene, IsCoin(v) ? SidCheckoutArt.Get(v == 10 ? "coin_silver" : "coin") : SidCheckoutArt.Get("note"), IsCoin(v) ? Color.white : NoteTint(v), 0, 0, IsCoin(v) ? 40 : 70, 40, false);
             img.raycastTarget = false;
             int n = dishCoins.Count;
             var to = DishAt + new Vector2(-34 + (n % 5) * 17, -6 - (n / 5) * 6);

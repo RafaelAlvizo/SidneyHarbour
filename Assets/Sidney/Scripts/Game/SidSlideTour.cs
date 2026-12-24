@@ -63,7 +63,7 @@ namespace SidneyHarbor.Game
                 "**Welcome to the bank!** Each day you visit Sidney Harbour, stop by to pick up your daily reward.",
                 "See the **ATMs** on the right? In the game, click one to open the daily bonus screen." } },
             new Slide { stop = Stop.Atms, pose = SidSummer.Pose.Present, pop = Pop.Centre, speech = new[] {
-                "Select **Collect** at the ATM for **10 coins a day** on days one through four, and **50 coins** on the fifth day in a row. Miss a day and it starts over.",
+                "Select **Collect** at the ATM for **" + SidEconomy.BankDaily + " coins a day** on days one through four, and **" + SidEconomy.BankRunDay + " coins** on the fifth day in a row. Miss a day and it starts over.",
                 "Earn more with chores or a job as a **barista**, **Library clerk**, or **Department Store cashier**. Spend your coins on things for your home." } },
             new Slide { stop = Stop.Bookstore, pose = SidSummer.Pose.Notepad, keep = () => SidBookstore.I ? SidBookstore.I.Showpieces : Enumerable.Empty<Vector3[]>(), speech = new[] {
                 "Fancy a cozy mystery? **Thea Dueck’s collection** is on the tables at the **Sidney Bookstore**. Hover over the books and click to visit her official website.",

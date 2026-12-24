@@ -465,15 +465,19 @@ namespace SidneyHarbor.Game
         /// <summary>How far into the session the catch has moved (0 at the start, 1 by about four minutes or a dozen
         /// catches).  Common fish only at first; uncommon ones join in, then rare ones, then the prize fish; always at
         /// random within that, so the next fish is never certain.</summary>
-        float Progression => Mathf.Clamp01((Time.time - sessionStart) / 240f + catches.Count * .045f);
+        float Progression => ProgressionAt(Time.time - sessionStart, catches.Count);
+        /// <summary>How far a session has come (0 to 1): its time and its catches.  Rarer fish turn up as it grows.</summary>
+        internal static float ProgressionAt(float seconds, int caught) => Mathf.Clamp01(seconds / 240f + caught * .045f);
+        /// <summary>How likely a tier is at a session's progression (before each species' own weight).</summary>
+        internal static float TierWeight(SidFishArt.Tier t, float p) => t == SidFishArt.Tier.Common ? Mathf.Lerp(1, .32f, p)
+            : t == SidFishArt.Tier.Uncommon ? .38f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.08f, .5f, p))
+            : t == SidFishArt.Tier.Rare ? .2f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.3f, .8f, p))
+            : .12f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1f, p));
 
         string PickSpecies(bool ambient)
         {
             float p = Progression + (ambient ? .1f : 0);
-            float Weight(SidFishArt.Tier t) => t == SidFishArt.Tier.Common ? Mathf.Lerp(1, .32f, p)
-                : t == SidFishArt.Tier.Uncommon ? .38f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.08f, .5f, p))
-                : t == SidFishArt.Tier.Rare ? .2f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.3f, .8f, p))
-                : .12f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1f, p));
+            float Weight(SidFishArt.Tier t) => TierWeight(t, p);
             float h = SidSave.State != null ? SidSave.State.Hours % 24 : 12;
             var pool = SidFishArt.Species.Select(s => (s.id, w: Weight(s.tier) * s.weight / 100f
                 * (s.id == "fish_salmon" && (h < 8 || h > 18) ? 1.6f : 1f))).Where(x => x.w > 0).ToList();

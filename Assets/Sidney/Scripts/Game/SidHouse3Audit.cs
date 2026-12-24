@@ -74,7 +74,7 @@ namespace SidneyHarbor.Game
             if (!Playing) yield break;
             SidWorld.I.clockRunning = false;
             SidSave.State.minutes = 660;
-            SidSave.State.coins += 1500;                  // (House 3 costs more than a new life's welcome deed covers)
+            SidSave.State.coins += 80000;                 // (House 3, 77,000 coins, costs more than a new life's welcome deed covers)
             yield return new WaitForSecondsRealtime(1);
         }
         IEnumerator Shot(string name, Vector3? from = null, Vector3? at = null)

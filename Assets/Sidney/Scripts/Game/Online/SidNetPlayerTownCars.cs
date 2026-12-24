@@ -18,6 +18,8 @@ namespace SidneyHarbor.Game
                 && position.Equals(other.position) && rotation.Equals(other.rotation);
         }
         NetworkList<TownCarFrame> townCars;
+        /// <summary>Dec 2026: the host's traffic-light offsets (its lights answer its traffic), in SidSignal.Order.</summary>
+        NetworkList<float> signalOffsets;
         float nextTrafficSync;
         readonly List<ulong> vanished = new List<ulong>();
         readonly Dictionary<ulong, SidTownCar> proxyCars = new Dictionary<ulong, SidTownCar>();
@@ -43,8 +45,10 @@ namespace SidneyHarbor.Game
                     if (index == townCars.Count) townCars.Add(frame);
                     else if (!townCars[index].Equals(frame)) townCars[index] = frame;
                 }
+                SyncSignals(true);
                 return;
             }
+            SyncSignals(false);
             vanished.Clear();
             vanished.AddRange(proxyCars.Keys);
             foreach (var frame in townCars)
@@ -66,6 +70,26 @@ namespace SidneyHarbor.Game
                 if (proxyCars[id]) Destroy(proxyCars[id].gameObject);
                 proxyCars.Remove(id);
             }
+        }
+
+        /// <summary>Host: publish each junction's light offset. Guest: take the host's, so both see the same lights.</summary>
+        void SyncSignals(bool host)
+        {
+            var order = SidSignal.Order;
+            if (host)
+            {
+                for (int i = 0; i < order.Length; i++)
+                {
+                    float value = SidSignal.At.TryGetValue(order[i], out var s) && s ? s.offset : 0;
+                    if (i >= signalOffsets.Count) signalOffsets.Add(value);
+                    else if (Mathf.Abs(signalOffsets[i] - value) > .01f) signalOffsets[i] = value;
+                }
+                while (signalOffsets.Count > order.Length) signalOffsets.RemoveAt(signalOffsets.Count - 1);
+                return;
+            }
+            if (signalOffsets.Count != order.Length) return;
+            for (int i = 0; i < order.Length; i++)
+                if (SidSignal.At.TryGetValue(order[i], out var s) && s) s.offset = signalOffsets[i];
         }
 
         void ClearTownCars()
