@@ -1,0 +1,10 @@
+removed 79 furnishings
+Stitchery walls: Assets/Sidney/Town/Generated/Stitchery/9_Stitcherywalls.asset
+Stitchery woodwork: Assets/Sidney/Town/Generated/Stitchery/10_Stitcherywoodwork.asset
+Stitchery counter: Assets/Sidney/Town/Generated/Stitchery/11_Stitcherycounter.asset
+Stitchery rugs: Assets/Sidney/Town/Generated/Stitchery/12_Stitcheryrugs.asset
+Stitchery merchandise: Assets/Sidney/Town/Generated/Stitchery/13_Stitcherymerchandise.asset
+Stitchery decor: Assets/Sidney/Town/Generated/Stitchery/14_Stitcherydecor.asset
+Stitchery lamp glow: Assets/Sidney/Town/Generated/Stitchery/15_Stitcherylampglow.asset
+room: seats 4, points fabric, thread, hoops, counter, craft, display, lights 11
+OK, scene saved

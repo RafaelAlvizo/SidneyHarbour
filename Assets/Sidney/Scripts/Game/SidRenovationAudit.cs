@@ -216,9 +216,9 @@ namespace SidneyHarbor.Game
             Check(Housing.Mine != null && Housing.Owned.type == first.id, "the house stands");
             int freeLots = Housing.plots.Count(p => Housing.IsFree(p.id));
             Check(freeLots == 0 && s.neighborhoodPopulated, "every other lot has a neighbour now (free lots: " + freeLots + ")");
-            s.coins = 5050;
+            s.coins = 353500;
             int neighbours = s.neighbors.Count, pieces = Housing.Owned.items.Count;
-            Info("coins 5050, neighbours " + neighbours + ", furniture " + pieces);
+            Info("coins 353500, neighbours " + neighbours + ", furniture " + pieces);
             Check(Housing.CanRenovate && Housing.RenovationTypes(lot).Count(t => t != Housing.Mine.type) > 0, "other houses can go up on your lot (" + string.Join("/", Housing.RenovationTypes(lot).Select(t => t.id)) + ")");
 
             // ---- the ways in: your mailbox's flyer and Harbour Homes Realty
@@ -236,14 +236,14 @@ namespace SidneyHarbor.Game
             Check(Housing.Mine.root && !Housing.Mine.root.activeSelf, "your house steps aside while the preview stands in its place");
             Check(claim && claim.TestSelect(first.id) && !claim.TestConfirm(), "your own house isn't for sale to you");
             if (claim) { claim.Abort(); yield return Until(() => !SidHousingClaim.IsOpen && Playing, 3); }
-            Check(Housing.Mine.root && Housing.Mine.root.activeSelf && Housing.Owned.type == first.id && s.coins == 5050, "cancel: your house is back, nothing paid");
+            Check(Housing.Mine.root && Housing.Mine.root.activeSelf && Housing.Owned.type == first.id && s.coins == 353500, "cancel: your house is back, nothing paid");
 
             // ---- buy a dearer house: pay the difference, keep the furniture, the neighbours stay
             var dearer = Housing.RenovationTypes(lot).Where(t => t.lots < 2 && t.Cost > first.Cost && t.interior == first.interior).OrderBy(t => t.Cost).FirstOrDefault()
                 ?? Housing.RenovationTypes(lot).Where(t => t.lots < 2 && t.Cost > first.Cost).OrderBy(t => t.Cost).FirstOrDefault();
             Check(dearer != null, "a dearer house fits (" + dearer?.label + ")");
             if (dearer == null) { Finish(); yield break; }
-            int expect = 5050 - (dearer.Cost - first.Cost);
+            int expect = 353500 - (dearer.Cost - first.Cost);
             yield return Renovate(dearer);
             Check(Housing.Owned.type == dearer.id && Housing.Mine != null && Housing.Mine.type == dearer && Housing.Mine.plot == lot, "bought: a " + dearer.label + " stands on " + lot.label);
             Check(s.coins == expect, "paid only the difference (" + s.coins + " coins left, expected " + expect + ")");

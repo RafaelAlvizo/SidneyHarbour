@@ -281,7 +281,7 @@ namespace SidneyHarbor.Game
 
             // ---- the garden's size: bigger for coins the first time, smaller and bigger again for free; the lot never changes
             var bedLocal = g.data.decor.Find(d => d.uid == bed).LocalPos;
-            int coins = s.coins + 5000; s.coins = coins;
+            int coins = s.coins + 50000; s.coins = coins;
             Stand(g, new Vector3(0, 0, 3), 0);
             Check(SidDecor.TestBegin(), "decorate mode, where the garden's size is changed");
             yield return new WaitForSecondsRealtime(1.0f);
@@ -294,14 +294,14 @@ namespace SidneyHarbor.Game
             if (yes) yes.onClick.Invoke();
             yield return Until(() => g.data.level == 1, 5);
             yield return new WaitForSecondsRealtime(0.5f);
-            Check(g.data.level == 1 && g.data.unlocked == 1 && s.coins == coins - 250 && SidDecor.Active, "grew to the Cottage garden for 250 coins, still decorating");
+            Check(g.data.level == 1 && g.data.unlocked == 1 && s.coins == coins - 2500 && SidDecor.Active, "grew to the Cottage garden for 2,500 coins, still decorating");
             SidHomeGarden.ResizeFromDecorate(-1);
             yield return new WaitForSecondsRealtime(0.6f);
-            Check(!SidWindows.HasOpen && g.data.level == 0 && s.coins == coins - 250, "\"Smaller\" back to the Starter garden: free, no question");
+            Check(!SidWindows.HasOpen && g.data.level == 0 && s.coins == coins - 2500, "\"Smaller\" back to the Starter garden: free, no question");
             Check(g.space.BuiltLevel == 0 && g.space.Layout.rooms[0].width < 11, "the lawn is the small one again");
             SidHomeGarden.ResizeFromDecorate(1);
             yield return new WaitForSecondsRealtime(0.6f);
-            Check(!SidWindows.HasOpen && g.data.level == 1 && s.coins == coins - 250, "\"Bigger\" back to a size already bought: free, no question");
+            Check(!SidWindows.HasOpen && g.data.level == 1 && s.coins == coins - 2500, "\"Bigger\" back to a size already bought: free, no question");
             // something placed on the extra lawn keeps the garden from shrinking under it
             var edge = SidDecor.TestPlace("dept_gar_bird_bath", new Vector3(6.4f, 0, 11.6f), 0);
             Check(edge != null, "a bird bath out in the Cottage garden's extra lawn (" + (edge ?? SidDecor.LastTestError) + ")");
@@ -316,12 +316,12 @@ namespace SidneyHarbor.Game
             for (int k = 1; k <= SidGardenRules.MaxLevel; k++) SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", k.ToString());
             yield return new WaitForSecondsRealtime(0.8f);
             Check(g.data.level == SidGardenRules.MaxLevel && g.space.BuiltLevel == SidGardenRules.MaxLevel, "grew one size at a time to the " + SidGardenRules.At(g.data.level).name);
-            Check(s.coins == coins - (250 + 500 + 900 + 1400), "each size was paid for once (" + (coins - s.coins) + " coins in all)");
+            Check(s.coins == coins - (2500 + 5000 + 9000 + 14000), "each size was paid for once (" + (coins - s.coins) + " coins in all)");
             var room = g.space.Layout.rooms[0];
             Check(room.width > 26 && room.height > 20, "the lawn is the Grand garden's (" + room.width.ToString("0.0") + " × " + room.height.ToString("0.0") + " m)");
             for (int k = SidGardenRules.MaxLevel - 1; k >= 0; k--) SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", k.ToString());
             for (int k = 1; k <= SidGardenRules.MaxLevel; k++) SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", k.ToString());
-            Check(g.data.level == SidGardenRules.MaxLevel && g.data.unlocked == SidGardenRules.MaxLevel && s.coins == coins - 3050, "all the way down and up again: free");
+            Check(g.data.level == SidGardenRules.MaxLevel && g.data.unlocked == SidGardenRules.MaxLevel && s.coins == coins - 30500, "all the way down and up again: free");
             Check(g.data.decor.Find(d => d.uid == bed).LocalPos == bedLocal && SidGardenRules.Plant(g.data, bed).crop == "bush_rose", "everything placed stays exactly where it was");
             Check(lot.center == lotCentre && lot.size == lotSize && lot.yaw == lotYaw, "the residential lot is exactly the same size and place");
             SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", (SidGardenRules.MaxLevel + 1).ToString());

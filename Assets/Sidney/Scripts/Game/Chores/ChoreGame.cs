@@ -189,6 +189,6 @@ namespace SidneyHarbor.Game
         public Color color;
         public Func<ChoreGame> make;
         /// <summary>Coins it pays when it is ticked off today's list (once a day; practice pays nothing).  SH-068.</summary>
-        public int coins = 20;
+        public int coins = SidEconomy.ChoreDefault;
     }
 }

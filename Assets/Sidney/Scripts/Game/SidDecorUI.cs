@@ -6,17 +6,22 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Decorate mode's screen (Update 2.0), built once and reused: a header where the clock usually sits
     /// (which home, its cozy stars), "Done", a small controls card that changes with what you're doing, the
-    /// bottom tray (room tabs, a pooled tile per piece with what you own or what it costs, paint swatches), an
-    /// action bar while a piece is in hand, and soft labels that follow the piece (why it doesn't fit, what you're
-    /// pointing at).  The labels never take the mouse, so they can't steal a click from the room.</summary>
+    /// bottom tray (room tabs, a pooled tile per piece you own, paint swatches), an action bar while a piece is in
+    /// hand, and soft labels that follow the piece (why it doesn't fit, what you're pointing at).  The labels never
+    /// take the mouse, so they can't steal a click from the room.
+    /// SH-076: the tray is the home's inventory, not a shop.  It shows only what the player owns: the pieces waiting in
+    /// the bag ("Place") and the ones already set out in this home ("In your home"); nothing is sold here.  A card by the
+    /// purse points to the Department Store for more furniture (Directions starts a route there).</summary>
     public class SidDecorUI
     {
         public static readonly string[] Groups = { "garden", "beds", "seating", "tables", "storage", "lighting", "plants", "wall", "rugs", "kitchen_bath", "misc", "paint" };
         static readonly string[] GroupNames = { "Planters", "Beds", "Seating", "Tables", "Storage", "Lighting", "Plants", "Wall decor", "Rugs", "Kitchen & bath", "Misc", "Paint" };
-        static readonly Color Card = new Color(1, 0.985f, 0.955f, 0.95f), Muted = SidUI.Hex("#C9B8A6"), CreamLip = new Color(0.88f, 0.8f, 0.7f, 1);
+        static readonly Color Card = new Color(1, 0.985f, 0.955f, 0.95f), CreamLip = new Color(0.88f, 0.8f, 0.7f, 1);
 
         class Tab { public string group; public Image lip, face, dot; public Text label; public GameObject go; }
         class Tile { public SidItem item; public GameObject go; public Image tag; public Text tagText; }
+        /// <summary>How many of each piece are set out in this home (or garden), counted on each Refresh.</summary>
+        readonly Dictionary<string, int> placedHere = new Dictionary<string, int>();
         class Swatch { public bool walls; public Color c; public GameObject go; public Image ring; }
         class Row { public GameObject go; public Image cap; public Text keys, text; }
 
@@ -29,8 +34,12 @@ namespace SidneyHarbor.Game
         Button growButton, shrinkButton; Text growText;
         /// <summary>The coins in the player's purse, in the tray's bottom-right corner.</summary>
         Text coinsText; int coinsShown = -1;
-        /// <summary>Room at the tray's right for the purse (reference pixels).</summary>
-        const float PurseWidth = 200;
+        /// <summary>Room at the tray's right for the purse and the Department Store card above it (reference pixels).</summary>
+        const float PurseWidth = 270;
+        /// <summary>SH-076: the "More furniture?" card above the purse: where to buy more, and directions there.</summary>
+        Button storeButton; Text storeTitle, storeLine;
+        internal Button StoreButton => storeButton;
+        internal string StoreLine => (storeTitle ? storeTitle.text : "") + " · " + (storeLine ? storeLine.text : "");
         internal string CoinsLine => coinsText ? coinsText.text : "";
         readonly List<Tab> tabs = new List<Tab>();
         readonly List<Tile> tiles = new List<Tile>();
@@ -47,6 +56,12 @@ namespace SidneyHarbor.Game
         internal RectTransform TabOf(string g) { foreach (var t in tabs) if (t.group == g && t.go && t.go.activeInHierarchy) return (RectTransform)t.go.transform; return null; }
         internal RectTransform TileOf(string id) { foreach (var t in tiles) if (t.item.id == id && t.go && t.go.activeInHierarchy) return (RectTransform)t.go.transform; return null; }
         internal RectTransform DoneButton { get; private set; }
+        // ---- automated checks (SidHomeInventoryAudit)
+        /// <summary>The pieces the tray shows on this tab, in order.</summary>
+        internal List<string> ShownIds { get { var l = new List<string>(); foreach (var t in order) if (t.go && t.go.activeSelf) l.Add(t.item.id); return l; } }
+        /// <summary>A shown tile's tag ("Place ×2", "In your home"), or null when it isn't on this tab.</summary>
+        internal string TagOf(string id) { foreach (var t in tiles) if (t.item.id == id && t.go && t.go.activeSelf) return t.tagText.text; return null; }
+        internal string EmptyNote => emptyNote && emptyNote.gameObject.activeSelf ? emptyNote.text : null;
         public string Group => group;
 
         // ------------------------------------------------------------ the part of the screen left for the room
@@ -164,6 +179,21 @@ namespace SidneyHarbor.Game
             coinsText.raycastTarget = false;
             coinsText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(56, 0), new Vector2(-10, 0));
             coinsText.resizeTextForBestFit = true; coinsText.resizeTextMinSize = 14; coinsText.resizeTextMaxSize = 20;
+            // SH-076: more furniture is bought at the Department Store, not here: a card above the purse says so
+            var cardLip = SidUI.Panel(tr, CreamLip, SidUI.RoundLg, "Department Store card");
+            ((RectTransform)cardLip.transform).At(new Vector2(1, 0), new Vector2(-22, 90), new Vector2(PurseWidth - 14, 116));
+            var card = SidUI.Panel(cardLip.transform, SidUI.Cream, SidUI.RoundLg, "Face");
+            ((RectTransform)card.transform).Place(Vector2.zero, Vector2.one, new Vector2(2, 5), new Vector2(-2, -2));
+            storeTitle = SidUI.Label(card.transform, "More furniture?", 19, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Store card title");
+            storeTitle.raycastTarget = false;
+            storeTitle.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -32), new Vector2(-10, -8));
+            storeLine = SidUI.Label(card.transform, "Shop at the Department Store", 15, SidUI.Bold, SidUI.InkSoft, TextAnchor.UpperLeft, "Store card line");
+            storeLine.raycastTarget = false;
+            storeLine.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -56), new Vector2(-10, -32));
+            storeLine.resizeTextForBestFit = true; storeLine.resizeTextMinSize = 11; storeLine.resizeTextMaxSize = 15;
+            storeButton = SidUI.Button(card.transform, "Directions", StoreDirections, SidUI.Style.Primary, 17, PurseWidth - 42, 44);
+            storeButton.name = "Button Department Store directions";
+            ((RectTransform)storeButton.transform).At(new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(PurseWidth - 42, 44));
             content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f);
             content.offsetMin = content.offsetMax = Vector2.zero;
             var h = content.gameObject.AddComponent<HorizontalLayoutGroup>(); h.spacing = 12; h.padding = new RectOffset(4, 4, 4, 4);
@@ -272,39 +302,58 @@ namespace SidneyHarbor.Game
             Refresh();
         }
 
-        static int Discount()
-        {
-            var keeper = SidCast.ForShop("furniture");
-            return keeper != null && SidSave.State.Friend(keeper.id).Hearts >= 4 ? 10 : 0;
-        }
-        /// <summary>What a piece costs here: the same friend price Woods &amp; Co. gives you.</summary>
-        public static int Price(SidItem it) => Mathf.RoundToInt(it.price * (100 - Discount()) / 100f);
-        public static string KeeperName => SidCast.ForShop("furniture")?.id;
+        /// <summary>How many of a piece are set out in this home (counted by the last Refresh).</summary>
+        public int PlacedHere(string id) => id != null && placedHere.TryGetValue(id, out var n) ? n : 0;
 
-        /// <summary>Counts, prices, what's visible on this tab, the paint marks and the cozy stars.</summary>
+        /// <summary>SH-076: the Department Store card's button: a route to the store's door, shown on the minimap once you head
+        /// out (decorating goes on).</summary>
+        void StoreDirections()
+        {
+            var store = SidStore.Get(SidDepartmentStore.StoreId);
+            if (!store) { SidHUD.I?.Toast("The " + SidDepartmentStore.VenueName + " is on Beacon Avenue.", SidUI.Sea, 4); return; }
+            if (!RoutingToStore) SidRoute.Start(store.DoorPosition, SidDepartmentStore.VenueName);
+            SidAudio.Play("paper", 0.4f, true);
+            SidHUD.I?.Toast("Route to the Department Store set: follow the blue line on your minimap when you head out.", SidUI.Sea, 4.5f);
+            StoreCard();
+        }
+        static bool RoutingToStore => SidRoute.Active && SidRoute.Label == SidDepartmentStore.VenueName;
+        void StoreCard()
+        {
+            if (!storeButton) return;
+            bool g = Garden;
+            storeTitle.text = g ? "More for your garden?" : "More furniture?";
+            storeLine.text = g ? "Planters & more: Department Store" : "Shop at the Department Store";
+            SidUI.SetLabel(storeButton, RoutingToStore ? "Route set  ✓" : "Directions");
+        }
+
+        /// <summary>What you own on this tab (in the bag, set out here), the paint marks and the cozy stars.</summary>
         public void Refresh()
         {
             if (!root) return;
             var s = SidSave.State; bool paint = group == "paint";
             Purse();
+            StoreCard();
+            placedHere.Clear();
+            if (home != null && home.items != null)
+                foreach (var p in home.items)
+                    if (p != null && !string.IsNullOrEmpty(p.item)) placedHere[p.item] = PlacedHere(p.item) + 1;
             order.Clear();
-            int disc = Discount();
             foreach (var t in tiles)
             {
-                int owned = s.Count(t.item.id);
-                bool show = !paint && t.item.group == group && (owned > 0 || t.item.price > 0) && Fits(t.item);
+                int inBag = s.Count(t.item.id), here = PlacedHere(t.item.id);
+                bool show = !paint && t.item.group == group && (inBag > 0 || here > 0) && Fits(t.item);
                 t.go.SetActive(show);
                 if (!show) continue;
                 order.Add(t);
-                int price = Mathf.RoundToInt(t.item.price * (100 - disc) / 100f);
-                if (owned > 0) { t.tag.color = SidUI.Sage; t.tagText.text = owned > 1 ? "Place  ×" + owned : "Place"; }
-                else { t.tag.color = s.coins >= price ? SidUI.Gold : Muted; t.tagText.text = price + " coins"; }
+                if (inBag > 0) { t.tag.color = SidUI.Sage; t.tagText.color = Color.white; t.tagText.text = inBag > 1 ? "Place  ×" + inBag : "Place"; }
+                else { t.tag.color = CreamLip; t.tagText.color = SidUI.Ink; t.tagText.text = here > 1 ? "In home  ×" + here : "In your home"; }
             }
-            // what you own first, then by price
+            // what's waiting in the bag first, then what's already out, each by name
             order.Sort((a, b) =>
             {
                 int oa = s.Count(a.item.id) > 0 ? 0 : 1, ob = s.Count(b.item.id) > 0 ? 0 : 1;
-                return oa != ob ? oa - ob : a.item.price != b.item.price ? a.item.price - b.item.price : string.CompareOrdinal(a.item.id, b.item.id);
+                return oa != ob ? oa - ob : string.Compare(a.item.name, b.item.name, System.StringComparison.OrdinalIgnoreCase) != 0
+                    ? string.Compare(a.item.name, b.item.name, System.StringComparison.OrdinalIgnoreCase) : string.CompareOrdinal(a.item.id, b.item.id);
             });
             for (int i = 0; i < order.Count; i++) order[i].go.transform.SetSiblingIndex(i);
             foreach (var h in paintHeads) h.SetActive(paint);
@@ -317,9 +366,9 @@ namespace SidneyHarbor.Game
             }
             if (paint) { paintHeads[0].transform.SetSiblingIndex(order.Count); int k = order.Count + 1; foreach (var sw in swatches) { if (!sw.walls) continue; sw.go.transform.SetSiblingIndex(k++); } paintHeads[1].transform.SetSiblingIndex(k++); foreach (var sw in swatches) if (!sw.walls) sw.go.transform.SetSiblingIndex(k++); }
             emptyNote.gameObject.SetActive(!paint && order.Count == 0);
-            if (!paint && order.Count == 0) emptyNote.text = group == "kitchen_bath"
-                ? "Your kitchen pieces are all in place. Click one in the room to move it."
-                : "Everything for this tab is already in your home. Click a piece in the room to move it.";
+            if (!paint && order.Count == 0) emptyNote.text = Garden
+                ? "Nothing for this tab yet. Planters and garden pieces are sold at the Department Store's Gardening section."
+                : "You don't own anything for this tab yet. Find more furniture at the Department Store on Beacon Avenue.";
             foreach (var t in tabs)
             {
                 bool any = false;

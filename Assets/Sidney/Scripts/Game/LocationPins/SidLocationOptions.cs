@@ -50,7 +50,7 @@ namespace SidneyHarbor.Game
                 : store == SidLibrary.StoreId
                 ? "Run the front desk: stamp due dates and lend books, put returns on the cart by colour, and suggest a good read (Rowan shows you how). Quick, happy visits earn a bonus. Earn "
                 : "Work at the counter. Press E to greet a customer, process each request and finish the sale. Earn ") +
-                SidJobs.PayFor(SidJob.Cashier) + " coins per customer. End the shift from Jobs on your phone.", "Start a Shift", Start, "Close", null);
+                SidJobs.CounterPay(store) + " coins per customer. End the shift from Jobs on your phone.", "Start a Shift", Start, "Close", null);
             return new SidLocationOptions(at, "Work as a " + role, title, ("Start a Shift", Start), ("View Job Details", Details)) { job = true };
         }
 
@@ -83,7 +83,9 @@ namespace SidneyHarbor.Game
             switch (id)
             {
                 case "cafe": SidCoffeeShopView.I.Pose(aspect, out eye, out rot); break;
-                case "library": SidLibraryView.I.Pose(aspect, out eye, out rot); break;
+                case "library":
+                    if (!SidLibraryView.I) return null;          // (the checks switch the view off)
+                    SidLibraryView.I.Pose(aspect, out eye, out rot); break;
                 case "dealership":
                     var motors = SidSaanichMotorsView.I;
                     motors.Pose(aspect, out eye, out rot); floor = motors.Frame.position.y; break;
@@ -120,7 +122,7 @@ namespace SidneyHarbor.Game
                 var display = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Mystery && i.id == "display");
                 if (display) SidMystery.Use(display); else SidMystery.UseBoard();
             }
-            // the library's two actions (SH-079: the bookshelves, the reading circle and the author's display have none)
+            // the library's two actions (SH-079: the bookshelves and the reading circle have none)
             return new List<SidLocationOptions>
             {
                 new SidLocationOptions(At(421,561), "Join the Mystery Club", "Mystery Club",
@@ -133,7 +135,7 @@ namespace SidneyHarbor.Game
         // additional explicit hit area, with the same menu/link after confirmation.
         internal static bool Available(SidInteractable it) =>
             it.kind == SidKind.Stitchery && it.id == SidStitchery.DesignsPoint ||
-            it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId || it.Available;
+            it.kind == SidKind.Shop && it.id == SidRestaurant.StoreId || SidBookstore.IsBooks(it) || it.Available;
 
         /// <summary>Used through its pin alone (SH-070): the fishing spots, whose "Go Fishing" pin replaced the old
         /// "Click · Fish" card and hover bubble.  (The automated runs' classic keyboard camera has no pins: E there.)</summary>
@@ -254,6 +256,13 @@ namespace SidneyHarbor.Game
                 string title = string.IsNullOrEmpty(it.label) ? it.verb : it.label;
                 string verb = string.IsNullOrEmpty(it.verb) ? "Use" : it.verb;
                 string label = verb + (title == verb ? "" : " " + title);
+                if (SidBookstore.IsBooks(it))
+                {
+                    pins.Add(new SidLocationOptions(it.transform.position + Vector3.up * .55f, "Explore Thea Dueck’s Books", "Thea Dueck",
+                        ("Explore the Books", SidBookstore.VisitTheaBooks), ("Meet the Author", SidBookstore.VisitAuthor),
+                        ("Crossword Puzzles", SidBookstore.VisitPuzzles)) { target = it, external = true });
+                    continue;
+                }
                 bool link = it.kind == SidKind.Stitchery && it.id == SidStitchery.DesignsPoint;
                 if (it.kind == SidKind.Arcade) { label = "Play an Arcade Game"; verb = "Choose a Game"; }
                 if (it.kind == SidKind.DepartmentStore) { label = "Shop " + title; verb = "Browse " + title; }
@@ -279,7 +288,7 @@ namespace SidneyHarbor.Game
                 else if (it.kind == SidKind.Shop && it.id == "books")
                 {
                     pin.label = "Buy Thea Dueck’s Books";
-                    pin.choices = new (string, Action)[] { ("Buy Thea’s Books Online", SidLibrary.BuyTheaBooks),
+                    pin.choices = new (string, Action)[] { ("Buy Thea’s Books Online", SidBookstore.BuyTheaBooks),
                         ("Browse Shop", () => Use(it)), ("View Inventory", () => SidPhone.Open("inventory")) };
                 }
                 else if (it.kind == SidKind.Shop && it.id == "market")

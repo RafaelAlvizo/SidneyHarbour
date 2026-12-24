@@ -332,6 +332,8 @@ Evidence: `sidney_plots.json`; `SidHousing.cs` lines 193–203, 618; `SidHousePo
 
 ## 6. Progression and economy
 
+> **Out of date since Economy Consistency (December 2026):** every reward and price below was rebalanced. A new life starts with 1,000 coins and house prices are 25,000 to 77,000. The current numbers are in [ECONOMY.md](ECONOMY.md).
+
 There is one currency: **coins**, stored on the save. A new life starts with **150**. There is no level number. Progression is day count, story flags, friendship hearts, collection counters, and cozy stars.
 
 | Source | What the player receives |

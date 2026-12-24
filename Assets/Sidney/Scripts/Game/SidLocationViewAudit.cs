@@ -154,17 +154,17 @@ namespace SidneyHarbor.Game
                 if (store.id == "books" || store.id == "library" || store.id == "stitchery")
                 {
                     var links = new List<string>();
-                    var library = SidLibrary.OpenLink;
+                    var library = SidBookstore.OpenLink;
                     var stitchery = SidStitchery.WebsiteOpener;
                     try
                     {
-                        SidLibrary.OpenLink = SidStitchery.WebsiteOpener = links.Add;
+                        SidBookstore.OpenLink = SidStitchery.WebsiteOpener = links.Add;
                         foreach (var option in pins.Where(p => p.Shown).Select(p => p.data))
                             foreach (var choice in option.choices)
                                 if (option.external || choice.label == "Buy Thea’s Books Online") choice.run();
                     }
-                    finally { SidLibrary.OpenLink = library; SidStitchery.WebsiteOpener = stitchery; }
-                    if (store.id == "books") Check(store.label == "Sidney Bookstore" && links.SequenceEqual(new[] { SidLibrary.BookshopUrl }), "bookstore purchase link");
+                    finally { SidBookstore.OpenLink = library; SidStitchery.WebsiteOpener = stitchery; }
+                    if (store.id == "books") Check(store.label == "Sidney Bookstore" && links.OrderBy(l => l).SequenceEqual(new[] { SidBookstore.BookshopUrl, SidBookstore.TheaBooksUrl, SidBookstore.AuthorUrl, SidBookstore.PuzzlesUrl }.OrderBy(l => l)) && !store.room.GetComponentsInChildren<SidInteractable>(true).Any(i => i.seat), "bookstore purchase and reader links, no seats");
                     if (store.id == "library") Check(links.Count == 0 && pins.All(p => !p.data.external) && pins.Select(p => p.data.label).OrderBy(l => l).SequenceEqual(new[] { "Join the Mystery Club", "Work as a Librarian" }),
                         "the library has its two actions, the Mystery Club and the librarian's job, and no website link (" + string.Join(", ", pins.Select(p => p.data.label)) + ")");
                     if (store.id == "stitchery") Check(links.Contains("https://victoriasampler.com/") && links.Contains(SidStitchery.CoursesUrl), "Stitchery courses and sampler links");
@@ -172,12 +172,33 @@ namespace SidneyHarbor.Game
                 if (expected != 0) Check(pins.Count(p => p.data.job) == 1 && pins.All(p => p.Shown), store.id + " has one shift and all pins in view");
                 foreach (var pin in pins.Where(p => p.Shown).ToArray())
                 {
+                    if (store.id == "house" && pin.data.choices.Length == 1)
+                    {
+                        // (at home a pin with one thing to do does it on the first click, with no card)
+                        pin.button.onClick.Invoke();
+                        // (the player walks up to it first)
+                        yield return WaitFor(() => SidChoreBoard.IsOpen || SidWindows.HasOpen || !game.CanUseGameplayInput, 12);
+                        yield return new WaitForSecondsRealtime(.6f);
+                        Check(hud.Selected == null && !hud.Sheet && (SidChoreBoard.IsOpen || SidWindows.HasOpen || !game.CanUseGameplayInput), store.id + " opens " + pin.data.title + " straight away");
+                        if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit(); else SidWindows.Escape();
+                        yield return WaitFor(() => game.CanUseGameplayInput, 5);
+                        Check(game.CanUseGameplayInput, "dismissed " + pin.data.title);
+                        continue;
+                    }
                     pin.button.onClick.Invoke();
                     yield return null;
                     Check(hud.Selected == pin && hud.Sheet && hud.Sheet.GetComponentsInChildren<Button>().Length == pin.data.choices.Length + 1 &&
                         pins.All(p => p == pin || !p.button.interactable), store.id + " opens " + pin.data.title);
                     if (!hud.Sheet) continue;
-                    if (store.id == "library" && pin.data.job)
+                    if (store.id == "books" && pin.data.external)
+                    {
+                        string opened = null;
+                        var old = SidBookstore.OpenLink;
+                        try { SidBookstore.OpenLink = url => opened = url; hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke(); }
+                        finally { SidBookstore.OpenLink = old; }
+                        Check(opened == SidBookstore.TheaBooksUrl, "author link uses the bookstore URL");
+                    }
+                    else if (store.id == "library" && pin.data.job)
                     {
                         hud.Sheet.GetComponentInChildren<Button>().onClick.Invoke();
                         yield return new WaitForSecondsRealtime(.8f);

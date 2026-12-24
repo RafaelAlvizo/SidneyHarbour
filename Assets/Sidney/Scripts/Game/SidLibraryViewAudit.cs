@@ -11,8 +11,7 @@ namespace SidneyHarbor.Game
     /// <summary>Opt-in check of the Sidney Library's fixed view (-sidneyLibraryViewAudit &lt;folder&gt; -sidneySaveDir &lt;folder&gt;
     /// -sidneyClickMove; folders without spaces), in the real game: going in through the street door puts the camera in
     /// its fixed place with the whole room in the picture; it cannot be turned, zoomed or moved; the room is shown open;
-    /// the bookshelves, the reading circle and the middle bookcase are furniture with nothing to use and no sign
-    /// (SH-079); the desk, the notice board, a seat and the floor play as before; the Exit button goes back to Beacon
+    /// none of its shelves is a link (Thea Dueck's books are in the Bookstore: SidBookstoreAudit); the bookshelves and the reading circle have nothing to use (SH-079); the desk, the board, a seat and the floor play as before; the Exit button goes back to Beacon
     /// Avenue and the Follow camera, the HUD, the room and the collision are as they were.  Writes checks.txt and
     /// pictures (drawn into a 1600 x 900 texture) and quits with 0 when everything passed.</summary>
     public sealed class SidLibraryViewAudit : MonoBehaviour
@@ -36,7 +35,7 @@ namespace SidneyHarbor.Game
             Application.logMessageReceived += Log;
             StartCoroutine(Run()); StartCoroutine(Watchdog());
         }
-        void OnDestroy() { Application.logMessageReceived -= Log; SidPlayer.TestInput = Vector3.zero; SidLibrary.OpenLink = null; }
+        void OnDestroy() { Application.logMessageReceived -= Log; SidPlayer.TestInput = Vector3.zero; SidBookstore.OpenLink = null; }
         void Log(string m, string s, LogType t) { if (t == LogType.Error || t == LogType.Exception) { errors++; Write("ERROR " + m + " " + (s ?? "").Split('\n')[0]); } }
         void Write(string line) { lines.Add(line); try { File.WriteAllLines(Path.Combine(folder, "checks.txt"), lines); } catch (IOException) { } }
         void Check(bool ok, string label) { if (!ok) failures++; Write((ok ? "PASS " : "FAIL ") + label); }
@@ -96,12 +95,12 @@ namespace SidneyHarbor.Game
             yield return null; yield return null;
             Pl.Click.TestPointer = null;
         }
-        /// <summary>What the pointer would use at a spot in the world.</summary>
-        IEnumerator HoverAt(Vector3 world, Action<SidInteractable> got)
+        /// <summary>What the pointer would use at a spot in the world (and whether the link's card is showing meanwhile).</summary>
+        IEnumerator HoverAt(Vector3 world, Action<SidInteractable, bool> got)
         {
             Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(world);
             yield return null; yield return null; yield return null;
-            got(Pl.Click.Hover);
+            got(Pl.Click.Hover, SidBookstore.I && SidBookstore.I.PreviewShown);
             Pl.Click.TestPointer = null;
             yield return null;
         }
@@ -110,7 +109,7 @@ namespace SidneyHarbor.Game
         {
             yield return new WaitForSecondsRealtime(5);
             var opened = new List<string>();
-            SidLibrary.OpenLink = url => opened.Add(url);          // (no browser opens while the checks run)
+            SidBookstore.OpenLink = url => opened.Add(url);          // (no browser opens while the checks run)
             SidGame.I.NewGame("Library view check", new SidLook());
             yield return new WaitForSecondsRealtime(7);
             yield return Until(() => SidGame.I.Mode == SidGame.GameMode.Play, 30);
@@ -130,13 +129,11 @@ namespace SidneyHarbor.Game
             var streetDoor = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target && SidRoom.Of(i.target) == store.room && !SidRoom.Of(i.transform));
             Check(streetDoor && view.ExitDoor, "the street door into the library, and the room's door back out");
             if (!streetDoor || !view.ExitDoor) { Finish(); yield break; }
-            // ---- SH-079: the bookshelves, the reading circle and the middle bookcase are furniture, with nothing to use
+            // ---- SH-079: the bookshelves and the reading circle are furniture, with nothing to use; no author's sign
             var points = room.GetComponentsInChildren<SidInteractable>(true).Where(i => i.kind == SidKind.Library).ToList();
-            Check(points.All(i => i.id != "shelf"), "no bookshelf has an interaction point (" + points.Count(i => i.id == "shelf") + " left)");
+            Check(points.All(i => i.id != "shelf") && !room.Find("Thea's Books sign"), "no bookshelf has an interaction point, and no author's sign (" + points.Count(i => i.id == "shelf") + " shelf points left)");
             var circle = room.GetComponentsInChildren<SidLibraryZone>(true).Where(z => z.kind == SidLibraryZone.Kind.Reading).SelectMany(z => z.points).Where(i => i).ToList();
             Check(circle.All(i => i.occupied), "the reading circle's armchairs offer no seat (" + circle.Count(i => !i.occupied) + " free seat points left)");
-            Check(!room.GetComponentsInChildren<TextMesh>(true).Any(m => m.text.Contains("Thea") || m.text.Contains("collection")) && !room.Find("Thea's Books sign"),
-                "no sign stands on the middle bookcase");
 
             // ---- how the camera was before this view: in and out with the view switched off (what leaving must give back)
             var libraryCamera = SidCamera.FixedViews.FirstOrDefault(callback => ReferenceEquals(callback.Target, view));
@@ -155,8 +152,8 @@ namespace SidneyHarbor.Game
             Info("leaving before this view: camera " + F(baseOffset.magnitude) + " m from the player, looking down " + F(basePitch) + " degrees");
             view.enabled = true;
             yield return null; yield return null;
-            int buttonsBefore = hudRoot.GetComponentsInChildren<Button>(true).Length;
-            var turns = new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.Select(n => hudRoot.Find(n)).Where(t => t).Select(t => t.GetComponent<CanvasGroup>()).ToArray();
+            int buttonsBefore = hudRoot.GetComponentsInChildren<Button>(true).Count(b => !b.GetComponentInParent<SidLocationHud>(true));
+            var turns = new[] { "View controls/Button Turn left", "View controls/Button Turn right" }.Select(n => hudRoot.Find(n)).Where(t => t).ToArray();
 
             // ---- on Beacon Avenue, the Follow camera as it is everywhere
             game.PlaceAt(new SidSpawn { pos = store.outside.position, yaw = store.outside.eulerAngles.y + 180 });
@@ -222,7 +219,7 @@ namespace SidneyHarbor.Game
             Check(room.InverseTransformPoint(Pl.transform.position).z < room.InverseTransformPoint(stood).z - 0.5f, "the up key walks into the picture (towards the back of the room)");
             Check(Mathf.Abs(Cam.yaw - yaw1) < 0.01f && Mathf.Abs(Cam.pitch - pitch1) < 0.01f && Mathf.Abs(Cam.distance - dist1) < 0.01f && Mathf.Abs(SidSave.Settings.viewZoom - zoom1) < 0.0001f,
                 "the Follow orbit is untouched meanwhile (heading, angle, distance, zoom)");
-            Check(turns.All(t => t.alpha < 0.01f && !t.blocksRaycasts && !t.interactable), "the HUD's turn arrows step aside (nothing to turn)");
+            Check(turns.All(t => !t.gameObject.activeInHierarchy), "the HUD's turn arrows step aside (nothing to turn)");
             var hints = hudRoot.Cast<Transform>().Select(c => c.GetComponent<Text>()).Where(t => t).Select(t => t.text).ToList();
             Check(hints.Contains(SidLibraryView.Hint) && !hints.Any(t => t.Contains("turns the view")), "the HUD's hint line speaks of this room (no turning or zooming the view)");
 
@@ -235,7 +232,7 @@ namespace SidneyHarbor.Game
                 return cs.All(c => c.x >= hc[0].x - 0.5f && c.x <= hc[2].x + 0.5f && c.y >= hc[0].y - 0.5f && c.y <= hc[2].y + 0.5f);
             }
             Check(exit && exit.gameObject.activeInHierarchy && exit.interactable && exit.GetComponentInChildren<Text>().text == "Exit" && OnScreen((RectTransform)exit.transform), "an Exit button is on the HUD, on screen");
-            int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Length;
+            int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Count(b => !b.GetComponentInParent<SidLocationHud>(true));
             Check(buttonsNow == buttonsBefore + 1, "Exit is the only button added (" + buttonsBefore + " HUD buttons before, " + buttonsNow + " now): no button for the books");
             Check(townView && !townView.gameObject.activeInHierarchy, "the \"Town view\" button is not shown in the library");
             // of the buttons at the edges of the picture (the view's own row), Exit is the only one left
@@ -243,30 +240,32 @@ namespace SidneyHarbor.Game
             var rowShown = row ? row.GetComponentsInChildren<Button>(false).Where(b => { var g = b.GetComponent<CanvasGroup>(); return !g || g.alpha > 0.01f; }).Select(b => b.name).ToList() : new List<string>();
             Check(row && rowShown.Count == 0, "none of the HUD's view buttons is shown: Exit is the only one (" + (rowShown.Count == 0 ? "none" : string.Join(", ", rowShown)) + ")");
 
-            // ---- the bookcases answer no pointer and no click (the middle one was the author's display, with a link)
             var uses = new List<SidInteractable>();
             SidGame.Handlers.TryGetValue(SidKind.Library, out var libraryHandler);
             SidGame.Handlers[SidKind.Library] = it => { uses.Add(it); libraryHandler?.Invoke(it); };
+
+            // ---- the bookcases answer no pointer and no click (SH-079); the desk, the board, a seat and the floor play as before
+            opened.Clear(); uses.Clear();
             {
                 var spots = new[] { new Vector3(0, 1.36f, 1.0f), new Vector3(0, 0.6f, 2.65f), new Vector3(-3.5f, 1.3f, 1.0f), new Vector3(3.5f, 1.3f, 1.0f), new Vector3(5.2f, 1.2f, -4.6f), new Vector3(-5.1f, 1.2f, -4.6f) };
                 int quiet = 0;
                 foreach (var p in spots)
                 {
-                    SidInteractable got = boardPt; yield return HoverAt(room.TransformPoint(p), g => got = g);
+                    SidInteractable got = boardPt; yield return HoverAt(room.TransformPoint(p), (g, c) => got = g);
                     if (!got || got.kind != SidKind.Library || got.id == "seat") quiet++;
                 }
                 Check(quiet == spots.Length, "pointing at the bookcases names nothing to use (" + quiet + " of " + spots.Length + " points)");
-                opened.Clear(); uses.Clear();
+                game.PlaceAt(new SidSpawn { pos = L(1.75f, 0.05f, 3.6f), yaw = room.eulerAngles.y + 180, room = store.room, interior = true });
+                yield return new WaitForSecondsRealtime(0.4f);
                 yield return ClickAt(room.TransformPoint(new Vector3(0, 1.36f, 1.3f)));
                 yield return new WaitForSecondsRealtime(3f);
                 Check(uses.Count == 0 && opened.Count == 0, "a click on the middle bookcase uses nothing and opens no link (" + uses.Count + " used, " + opened.Count + " opened)");
-                yield return Shot("the-middle-bookcase", true, room.TransformPoint(new Vector3(0, 1.36f, 1.3f)));
             }
             {
                 var it = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "desk");
-                SidInteractable got = null;
-                if (it) yield return HoverAt(it.transform.position, g => got = g);
-                Check(it && got == it, "the desk is still clicked as before (" + (got ? got.Prompt : "nothing") + ")");
+                SidInteractable got = null; bool card = true;
+                if (it) yield return HoverAt(it.transform.position, (g, c) => { got = g; card = c; });
+                Check(it && got == it && !card, "the desk is still clicked as before (" + (got ? got.Prompt : "nothing") + ")");
             }
 
             // ---- the notice board (the Mystery Club's board): on the east wall now, where this picture shows it
@@ -284,7 +283,7 @@ namespace SidneyHarbor.Game
                 var bb = boardArea.box; int on = 0, asked = 0;
                 foreach (float sy in new[] { -0.8f, 0f, 0.8f }) foreach (float sz in new[] { -0.8f, 0f, 0.8f })
                 {
-                    SidInteractable got = null; yield return HoverAt(room.TransformPoint(bb.center + new Vector3(-bb.extents.x, sy * bb.extents.y, sz * bb.extents.z)), g => got = g);
+                    SidInteractable got = null; yield return HoverAt(room.TransformPoint(bb.center + new Vector3(-bb.extents.x, sy * bb.extents.y, sz * bb.extents.z)), (g, c) => got = g);
                     asked++; if (got == boardPt) on++;
                 }
                 Check(on == asked, "pointing anywhere on the board names it (" + on + " of " + asked + " points: \"" + boardPt.Prompt + "\")");
@@ -303,7 +302,7 @@ namespace SidneyHarbor.Game
             var seat = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "seat" && !i.occupied);
             if (seat)
             {
-                SidInteractable got = null; yield return HoverAt(seat.transform.position, g => got = g);
+                SidInteractable got = null; yield return HoverAt(seat.transform.position, (g, c) => got = g);
                 Check(got == seat, "a seat is still clicked as before (" + (got ? got.Prompt : "nothing") + ")");
             }
             if (libraryHandler != null) SidGame.Handlers[SidKind.Library] = libraryHandler; else SidGame.Handlers.Remove(SidKind.Library);
@@ -320,7 +319,7 @@ namespace SidneyHarbor.Game
             {
                 // the door stands in the wall that is not drawn: a click where it is walks to the floor there and does not leave
                 var doorAt = view.ExitDoor.transform.position;
-                SidInteractable got = view.ExitDoor; yield return HoverAt(doorAt, g => got = g);
+                SidInteractable got = view.ExitDoor; yield return HoverAt(doorAt, (g, c) => got = g);
                 Check(got != view.ExitDoor, "the door in the open front wall is not clicked through the air (Exit leaves)");
             }
             yield return Shot("walked-about", true);
@@ -348,7 +347,7 @@ namespace SidneyHarbor.Game
             Finish();
         }
 
-        IEnumerator CheckRestored(string when, SidLibraryView view, MeshRenderer[] partR, Transform[] opens, Renderer[] windowViews, CanvasGroup[] turns,
+        IEnumerator CheckRestored(string when, SidLibraryView view, MeshRenderer[] partR, Transform[] opens, Renderer[] windowViews, Transform[] turns,
             CameraClearFlags clear0, Color bg0, bool occ0, Transform room)
         {
             Check(!view.Active && SidClickMove.Areas == null && Cam.mode == SidCamera.CamMode.Follow && Cam.target == Pl.transform, when + ": the fixed view is off and the camera follows the player");
@@ -363,7 +362,7 @@ namespace SidneyHarbor.Game
             Check(partR.All(r => r && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) && opens.All(o => o && !o.gameObject.activeSelf) && windowViews.All(r => !r.forceRenderingOff)
                 && !room.GetComponentsInChildren<Renderer>(true).Any(r => r.forceRenderingOff), when + ": the room is whole again (ceiling, front wall, windows, notice board)");
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
-            Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable && !t.gameObject.activeInHierarchy), when + ": the turn arrows are the HUD's again (shown in Town view only)");
+            Check(turns.All(t => t && !t.gameObject.activeInHierarchy), when + ": the turn arrows are the HUD's again (shown in Town view only)");
             var townView = SidHUD.I.transform.Find(SidLibraryView.TownViewButton);
             Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponent<Button>().interactable && townView.GetComponentInChildren<Text>().text == SidHudView.TownWords, when + ": the \"Town view\" button is back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");

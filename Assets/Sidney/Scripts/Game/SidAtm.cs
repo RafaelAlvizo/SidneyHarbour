@@ -366,13 +366,13 @@ namespace SidneyHarbor.Game
 
             Caption(col, "Amount");
             var bar = SidUI.HStack(col, 10); bar.Size(0, 58);
-            var amount = Field(bar, "e.g. 25", 6, out var amountBox);
+            var amount = Field(bar, "e.g. 250", 6, out var amountBox);
             ((RectTransform)amountBox.transform).Size(0, 56).Flex(1);
             amount.contentType = InputField.ContentType.IntegerNumber;
             amount.text = amountText;
             amount.onValueChanged.AddListener(t => { amountText = t; sendNote = ""; RefreshSendButton(); });
             amount.onEndEdit.AddListener(_ => { if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) AskSend(); });
-            foreach (var q in new[] { 10, 50, 100, 500 })
+            foreach (var q in SidEconomy.TransferPicks)
             {
                 int qq = q;
                 var chip = SidUI.Button(bar, qq.ToString(CultureInfo.InvariantCulture), () => { amount.text = qq.ToString(CultureInfo.InvariantCulture); }, SidUI.Style.Secondary, 20, 68, 54);

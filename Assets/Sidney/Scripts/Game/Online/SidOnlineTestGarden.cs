@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
             var h2 = hs.Type("house2"); var me = SidPlayer.I.transform.position;
             var lot = hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).Where(p => h2 != null && hs.TypesFor(p).Contains(h2) && p.Takes(h2))
                 .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
-            SidSave.State.coins += 1500;
+            SidSave.State.coins += 15000 + (h2 != null ? h2.Cost : 0);
             Check(lot != null && hs.TestClaim(lot.id, "house2"), "asked the host for " + lot?.id + " (House 2)");
             yield return Until(() => SidHouseSecurity.Own != null && !hs.Building && SidHomeGarden.Own != null, 30); Check(waited, "our House 2 and its garden stand on " + lot?.id);
             var g = SidHomeGarden.Own;
@@ -185,7 +185,7 @@ namespace SidneyHarbor.Game
             var t = hs.Type("house3"); var me = SidPlayer.I.transform.position;
             var lot = hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).Where(p => t != null && hs.TypesFor(p).Contains(t) && p.Takes(t))
                 .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
-            s.coins += 6000;
+            s.coins += 60000 + (t != null ? t.Cost : 0);
             Check(lot != null && hs.TestClaim(lot.id, "house3"), "House 3 on " + lot?.id);
             yield return Until(() => SidHouseSecurity.Own != null && !hs.Building && SidHomeGarden.Own != null && SidHomeGarden.Own.SharedId != null, 30);
             var g = SidHomeGarden.Own;

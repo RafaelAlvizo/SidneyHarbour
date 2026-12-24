@@ -351,7 +351,7 @@ namespace SidneyHarbor.Game
             buy.interactable = false;
             if (fn == "books")
             {
-                var books = SidUI.Button(dr, "Buy Thea’s Books Online", SidLibrary.BuyTheaBooks, SidUI.Style.Secondary, 21, 296, 60);
+                var books = SidUI.Button(dr, "Buy Thea’s Books Online", SidBookstore.BuyTheaBooks, SidUI.Style.Secondary, 21, 296, 60);
                 ((RectTransform)books.transform).At(new Vector2(.5f, 0), new Vector2(0, 108), new Vector2(296, 60));
                 dDesc.rectTransform.offsetMin = new Vector2(24, 180);
             }
@@ -465,7 +465,7 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State;
             if (s.Flag("pc_" + t.id)) { SidHUD.I.Toast(t.label + " — lovely as ever.", SidUI.Sea); return; }
-            s.SetFlag("pc_" + t.id); s.coins += 10;
+            s.SetFlag("pc_" + t.id); s.coins += SidEconomy.Postcard;
             var facts = new Dictionary<string, string> {
                 { "bandshell", "Beacon Park's bandshell hosts free summer concerts. On warm evenings half the town brings lawn chairs." },
                 { "cove", "Sidney's little beach is perfect for beachcombing. Look for sea glass after a storm." },

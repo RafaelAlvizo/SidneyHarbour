@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The Sidney Library seen from one fixed camera.  While the player is inside the library:
+    /// <summary>The Sidney Library seen from one fixed camera (<see cref="SidLibrary"/>).  While the player is inside the library:
     /// <list type="bullet">
     /// <item>the camera stands still in front of the room and above it, looking in over the front wall like a doll's
     /// house: the whole room in one picture.  The player cannot turn, zoom or move it
@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
     /// room's own meshes, cut by SidneyLibraryOpenRoom), the things on the front wall with them, and a dark backdrop
     /// lies round the room.  Nothing in the room moves or changes;</item>
     /// <item>the notice board (the Mystery Club's board) hangs on the east wall, where this picture shows it, and is
-    /// clicked on itself (<see cref="SidClickMove.Areas"/>);</item>
+    /// clicked on itself too;</item>
     /// <item>an Exit button on the HUD goes back out to Beacon Avenue through the room's own door.</item>
     /// </list>
     /// Lives on the venue's store root next to <see cref="SidLibrary"/>, which adds it.  Only point and click play gets
@@ -98,7 +98,7 @@ namespace SidneyHarbor.Game
             // the picture ends just behind the room (other rooms stand under the town too, some of them beyond this one)
             if (presented && cam) cam.farClipPlane = Reach();
             if (!presented || !holder) return;
-            // (the HUD shows and hides its own children; this one is ours)
+            // (the HUD shows and hides its own children; these are ours)
             bool play = SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play;
             if (exitButton && exitButton.gameObject.activeSelf != play) exitButton.gameObject.SetActive(play);
         }
@@ -194,7 +194,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Once per room: its shell and the open copies of it, the things on the front wall and under the
-        /// ceiling, the notice board's click area.</summary>
+        /// ceiling, the board that is clicked and its area.</summary>
         void Prepare()
         {
             var room = Room;
@@ -266,7 +266,6 @@ namespace SidneyHarbor.Game
         readonly List<Area> areas = new List<Area>();
         /// <summary>The click areas (room space), for the checks.</summary>
         public IReadOnlyList<Area> Areas => areas;
-
         void FindThings(Transform room)
         {
             areas.Clear();
@@ -275,8 +274,9 @@ namespace SidneyHarbor.Game
             var board = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "board");
             var b = SidLibrary.BoardCentre;
             if (board) areas.Add(new Area { action = Board, use = board, box = new Bounds(new Vector3(b.x - 0.1f, b.y + 0.27f, b.z), new Vector3(0.2f, 1.58f, 1.7f)) });
+            // (the bookcases are furniture: they have no click area, SH-079)
         }
-        /// <summary>The notice board's click area.</summary>
+        /// <summary>The notice board's click area (the board the room already had).</summary>
         public const string Board = "Notice board";
 
         /// <summary>The thing the pointer is on: the nearest of the areas its ray goes through.</summary>
@@ -351,7 +351,7 @@ namespace SidneyHarbor.Game
         SidInteractable exitDoor;
 
         /// <summary>The HUD's one-line hint, for this room (the town's speaks of turning and zooming the view).</summary>
-        public const string Hint = "Click to walk · Exit to leave · M map · B actions · Esc menu";
+        public const string Hint = "Click to walk · Click pins to interact · Exit to leave · M map · B actions · Esc menu";
         Text hint;
 
         /// <summary>The HUD's two turn arrows turn the Follow camera; here there is nothing to turn, so they step aside,

@@ -204,7 +204,7 @@ namespace SidneyHarbor.Game
             yield return WaitFor(() => SidRoom.Current == store.room, 6);
             yield return new WaitForSecondsRealtime(1f);
             Check(SidRoom.Current == store.room, "walked into the Sidney Library");
-            int coins0 = s.coins, checkouts0 = s.jobCheckouts, pay = SidJobs.PayFor(SidJob.Cashier);
+            int coins0 = s.coins, checkouts0 = s.jobCheckouts, pay = SidJobs.CounterPay(SidLibrary.StoreId);
             Check(SidJobs.Start(SidJob.Cashier, SidLibrary.StoreId), "the librarian shift starts");
             yield return WaitFor(() => SidLibraryDesk.IsOpen, 6);
             var b = SidLibraryDesk.Current;

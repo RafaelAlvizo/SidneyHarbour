@@ -319,15 +319,15 @@ namespace SidneyHarbor.Game
             var s = SidSave.State; var inv = System.Globalization.CultureInfo.InvariantCulture;
             // the bonus rules on their own
             var b = SidBankAccount.BonusFor(0, 0, 100);
-            Check(b.ready && b.day == 1 && b.coins == 10 && !b.broken, "bonus: never collected -> day 1, 10 coins");
+            Check(b.ready && b.day == 1 && b.coins == SidBankAccount.DailyCoins && !b.broken, "bonus: never collected -> day 1, " + SidBankAccount.DailyCoins + " coins");
             b = SidBankAccount.BonusFor(99, 3, 100);
-            Check(b.ready && b.day == 4 && b.coins == 10 && b.filled == 3, "bonus: the day after day 3 -> day 4, 10 coins");
+            Check(b.ready && b.day == 4 && b.coins == SidBankAccount.DailyCoins && b.filled == 3, "bonus: the day after day 3 -> day 4, " + SidBankAccount.DailyCoins + " coins");
             b = SidBankAccount.BonusFor(99, 4, 100);
-            Check(b.ready && b.day == 5 && b.coins == 50, "bonus: the fifth day in a row pays 50");
+            Check(b.ready && b.day == 5 && b.coins == SidBankAccount.RunCoins, "bonus: the fifth day in a row pays " + SidBankAccount.RunCoins);
             b = SidBankAccount.BonusFor(100, 0, 100);
             Check(!b.ready && b.filled == 5 && b.coins == 0, "bonus: after day 5 is collected nothing more today (run complete)");
             b = SidBankAccount.BonusFor(97, 3, 100);
-            Check(b.ready && b.day == 1 && b.broken && b.coins == 10, "bonus: a missed day starts the run again at day 1");
+            Check(b.ready && b.day == 1 && b.broken && b.coins == SidBankAccount.DailyCoins, "bonus: a missed day starts the run again at day 1");
             b = SidBankAccount.BonusFor(100, 2, 100);
             Check(!b.ready && b.filled == 2, "bonus: collected today -> waits for tomorrow");
 
@@ -342,8 +342,9 @@ namespace SidneyHarbor.Game
             Check(!atm.TransferFormShown, "transfers stay closed without an account (automated run)");
             yield return Capture("40-atm", 0.3f);
 
-            // five days in a row: 10, 10, 10, 10, 50, then a new run
-            int[] pays = { 10, 10, 10, 10, 50, 10 };
+            // five days in a row: DailyCoins four times, then RunCoins, then a new run
+            int dc = SidBankAccount.DailyCoins, rc = SidBankAccount.RunCoins;
+            int[] pays = { dc, dc, dc, dc, rc, dc };
             bool runOk = true;
             for (int d = 0; d < pays.Length; d++)
             {
@@ -357,7 +358,7 @@ namespace SidneyHarbor.Game
                 if (d == 4) Check(s.bankStreak == 0, "after the fifth day the run resets");
                 if (d == 1) yield return Capture("41-atm-collected", 0.2f);
             }
-            Check(runOk, "Collect pays 10, 10, 10, 10, 50, then 10 for a new run, once a day, and the balance follows");
+            Check(runOk, "Collect pays " + dc + " four days, " + rc + " on the fifth, then " + dc + " for a new run, once a day, and the balance follows");
             SidBankAccount.TestToday = 20000 + pays.Length + 1; atm.RefreshAll();          // a day skipped
             Check(SidBankAccount.TodaysBonus.ready && SidBankAccount.TodaysBonus.day == 1, "skipping a day starts again at day 1");
 

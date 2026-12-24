@@ -234,6 +234,83 @@ namespace SidneyHarbor.Game
             yield return null;
         }
 
+        /// <summary>The player sits in their car heading east on Beacon Avenue and picks a stop back west: the route turns
+        /// round the roundabout at the end, and the car drives the whole lap and on without stopping or being recovered.</summary>
+        IEnumerator RoundaboutLap(SidPlayer player, SidVehicle car)
+        {
+            var net = SidTraffic.I;
+            if (SidVehicle.Driving == car) { car.Exit(); yield return new WaitForSecondsRealtime(.5f); }
+            for (int run = 0; run < 3; run++)
+            {
+                // on the last stretch of Beacon before the roundabout, heading east, clear of other cars
+                Vector3 start = default;
+                for (float u = run == 0 ? .6f : .12f; u < .75f; u += .06f)
+                {
+                    start = net.LanePosition("-62.75,0", "-32,0", u);
+                    start.y = SidVehiclePlacement.Ground(start, out float h) ? h : start.y;
+                    car.HoldStill();
+                    car.transform.SetPositionAndRotation(start, Quaternion.Euler(0, 90, 0)); Physics.SyncTransforms();
+                    if (!car.ObstacleAhead(8) && SidVehiclePlacement.VehiclesClear(car.transform, car.Footprint, start, car.transform.rotation, .5f)) break;
+                }
+                player.Teleport(start + car.transform.right * 2.2f, 90); yield return new WaitForSecondsRealtime(.3f);
+                car.Enter(); yield return new WaitForSecondsRealtime(.6f);
+                var stop = net.LanePosition("-32,0", "-62.75,0", .55f);
+                // the third time a neighbour stands chatting on the pavement just outside the ring, where a look straight
+                // ahead from the bend lands (the screenshot): they are out of the car's way and must not stop it
+                SidNPC bystander = null; Vector3 keepAt = default;
+                if (run == 2)
+                {
+                    bystander = SidNPC.All.FirstOrDefault(n => n && n.isActiveAndEnabled && !n.atHome && !n.Knocked);
+                    if (bystander)
+                    {
+                        keepAt = bystander.transform.position;
+                        bystander.BeginTalk();
+                        if (bystander.agent) bystander.agent.enabled = false;
+                        float a = 335 * Mathf.Deg2Rad;
+                        var at = SidCozyData.Roundabout + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 12.6f;
+                        at.y = SidVehiclePlacement.Ground(at, out float gh) ? gh : at.y;
+                        bystander.transform.position = at;
+                        Info("roundabout 3: bystander " + bystander.name + " at " + at.ToString("F1"));
+                    }
+                    else Info("roundabout 3: no neighbour out to stand by the ring");
+                }
+                bool began = SidCarCall.DriveTo(car, stop);
+                Check(began && SidVehicle.Driving == car, "roundabout drive " + (run + 1) + ": the auto-drive starts (" + SidCarCall.Debug + ")");
+                if (!began) continue;
+                bool lapped = false, recovered = false, heldByBystander = false; float maxAngle = 0, still = 0, worstStill = 0; string stuckAt = "";
+                var rb = SidCozyData.Roundabout;
+                for (float t = 0; t < 70 && SidCarCall.Active; t += .25f)
+                {
+                    var p = car.transform.position; var r = p - rb; r.y = 0;
+                    if (r.magnitude < 16)
+                    {
+                        float a = Mathf.Atan2(r.z, r.x) * Mathf.Rad2Deg; if (a < 0) a += 360;
+                        if (a < 150) a += 360;                   // 200..520 as the lap is drawn
+                        maxAngle = Mathf.Max(maxAngle, a);
+                    }
+                    if (maxAngle > 470 && p.x < -36) lapped = true;
+                    if (SidCarCall.Debug != null && SidCarCall.Debug.StartsWith("Recovered")) recovered = true;
+                    if (bystander && SidCarCall.Debug != null && SidCarCall.Debug.Contains("BLOCKED by person " + bystander.name)) heldByBystander = true;
+                    still = Mathf.Abs(car.Speed) < .2f ? still + .25f : 0;
+                    if (still > worstStill) { worstStill = still; stuckAt = SidCarCall.Debug; }
+                    if (Mathf.Abs(t - Mathf.Round(t)) < .01f && Mathf.RoundToInt(t) % 3 == 0) Info("roundabout " + (run + 1) + " t=" + t.ToString("F0") + " " + SidCarCall.Debug);
+                    yield return new WaitForSecondsRealtime(.25f);
+                }
+                Check(lapped && !recovered && !heldByBystander, "roundabout drive " + (run + 1) + ": the car drives round the roundabout and back west on its own (lap to " +
+                    maxAngle.ToString("F0") + " deg" + (recovered ? ", recovered" : "") + (heldByBystander ? ", stopped for the neighbour on the pavement" : "") +
+                    (run == 2 ? ", a neighbour standing on the pavement by the ring" : "") + ")");
+                if (bystander)
+                {
+                    bystander.transform.position = keepAt;
+                    if (bystander.agent) SidNavMesh.PlaceAgent(bystander.agent, keepAt);
+                    bystander.EndTalk();
+                }
+                Info("roundabout drive " + (run + 1) + ": longest stop " + worstStill.ToString("F1") + " s at: " + stuckAt + " | outcome " + SidCarCall.Outcome + " " + SidCarCall.Debug);
+                if (SidCarCall.Active) SidCarCall.Cancel();
+                if (SidVehicle.Driving == car) { car.Exit(); yield return new WaitForSecondsRealtime(.5f); }
+            }
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(5);
@@ -277,6 +354,8 @@ namespace SidneyHarbor.Game
 
             // ---- the destination list
             yield return Destinations(player, car);
+            // ---- auto-driving round the Beacon roundabout (Dec 2026: the car stopped in the ring for no reason)
+            yield return RoundaboutLap(player, car);
             Check(errors == 0, "zero runtime errors");
             Finish();
         }

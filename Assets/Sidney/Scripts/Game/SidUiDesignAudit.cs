@@ -106,7 +106,7 @@ namespace SidneyHarbor.Game
             if (!Playing) yield break;
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 660;
             if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; }
-            SidSave.State.coins = Mathf.Max(SidSave.State.coins, 500);
+            SidSave.State.coins = Mathf.Max(SidSave.State.coins, 5000);
             SidSave.Settings.reduceMotion = true;
             yield return Until(() => SidHousing.I.Mine != null && !SidHousing.I.Building, 60);
             yield return new WaitForSecondsRealtime(1.5f);

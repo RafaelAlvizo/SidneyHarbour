@@ -326,7 +326,13 @@ namespace SidneyHarbor.Game
             public Vector3 position;
             public Quaternion rotation;
             public string label;
+            /// <summary>The vehicle root or the person (null for a LAN visitor known only by position).</summary>
+            public Transform who;
+            /// <summary>A person's walking velocity (zero for vehicles and anyone whose motion isn't known).</summary>
+            public Vector3 velocity;
+            public bool Person => label == PersonLabel;
         }
+        internal const string PersonLabel = "pedestrian";
 
         internal static void RoadUsersNear(Transform self, float reach, List<RoadUser> result)
         {
@@ -339,19 +345,25 @@ namespace SidneyHarbor.Game
                 if (!other || other == self || !other.gameObject.activeInHierarchy || pending.ContainsKey(other)) continue;
                 var point = other.position;
                 if ((point - centre).sqrMagnitude > range) continue;
-                result.Add(new RoadUser { body = Scaled(entry.Value, other), position = point, rotation = other.rotation, label = other.name });
+                result.Add(new RoadUser { body = Scaled(entry.Value, other), position = point, rotation = other.rotation, label = other.name, who = other });
             }
-            void Person(Vector3 p)
+            void Person(Vector3 p, Transform who, Vector3 velocity)
             {
                 if ((p - centre).sqrMagnitude <= range && Mathf.Abs(p.y - centre.y)<2.5f)
                     result.Add(new RoadUser { body = new Bounds(Vector3.up*.8f,new Vector3(.65f,1.6f,.65f)),
-                        position = p, rotation = Quaternion.identity, label = "pedestrian" });
+                        position = p, rotation = Quaternion.identity, label = PersonLabel, who = who, velocity = velocity });
             }
             var player = SidPlayer.I;
-            if (player && !player.InVehicle && !player.RidingIn) Person(player.transform.position);
-            foreach (var npc in SidNPC.All) if (npc && npc.isActiveAndEnabled && !npc.atHome) Person(npc.transform.position);
-            foreach (var walker in SidWalker.All) if (walker && walker.isActiveAndEnabled && walker.Visible) Person(walker.transform.position);
-            if (SidNet.I) foreach (var p in SidNet.RemotePositions) Person(p);
+            if (player && !player.InVehicle && !player.RidingIn)
+                Person(player.transform.position, player.transform, player.TryGetComponent<CharacterController>(out var cc) ? cc.velocity : Vector3.zero);
+            foreach (var npc in SidNPC.All)
+                if (npc && npc.isActiveAndEnabled && !npc.atHome) Person(npc.transform.position, npc.transform, npc.agent && npc.agent.enabled ? npc.agent.velocity : Vector3.zero);
+            foreach (var walker in SidWalker.All)
+                if (walker && walker.isActiveAndEnabled && walker.Visible) Person(walker.transform.position, walker.transform, walker.agent && walker.agent.enabled ? walker.agent.velocity : Vector3.zero);
+            foreach (var actor in SidJobActor.All) if (actor && actor.OnFoot) Person(actor.transform.position, actor.transform, Vector3.zero);
+            foreach (var peer in SidNetPlayer.All)
+                if (peer && !peer.IsOwner && peer.IsSpawned && peer.OnFoot) Person(peer.transform.position, peer.transform, Vector3.zero);
+            if (SidNet.I) foreach (var p in SidNet.RemotePositions) Person(p, null, Vector3.zero);
         }
 
         internal static bool Intersects(Bounds car, Vector3 position, Quaternion rotation, RoadUser other) =>
@@ -374,13 +386,45 @@ namespace SidneyHarbor.Game
                 // Two overlapping cars after a network correction can separate, but
                 // moving out of one must never give permission to enter another.
                 if (!allowSeparation || depth >= Penetration(shape, self.position, self.rotation, body, at, other.rotation, gap))
-                    return false;
+                { whyKind = "vehicle "; whyOther = other; return false; }
             }
             // Player/visitor bodies can be on Ignore Raycast or have no physical collider.
             var player = SidPlayer.I;
-            if (player && (!player.InVehicle || player.InVehicle.transform != self) && !player.RidingIn && PersonTouches(shape, p, q, player.transform.position)) return false;
+            if (player && (!player.InVehicle || player.InVehicle.transform != self) && !player.RidingIn && PersonTouches(shape, p, q, player.transform.position)) { whyKind = "player"; whyOther = null; return false; }
             if (SidNet.I) foreach (var at in SidNet.RemotePositions) if (PersonTouches(shape, p, q, at)) return false;
             return true;
+        }
+        /// <summary>A pose a MOVING car may drive through (going round something): all wheels on asphalt, the moving
+        /// clearance from other vehicles (smaller than the spawn clearance, as in real traffic) and no static solid.</summary>
+        internal static bool PassPose(Transform self, Bounds shape, Vector3 p, Quaternion q)
+        {
+            Ensure();
+            var b = Scaled(shape, self);
+            whyKind = "road"; whyOther = null;
+            if (!RoadSupport(b, p, q, out _, out float hi)) return false;
+            p.y = hi - b.min.y + .025f;
+            if (!VehiclesClear(self, shape, p, q, PassingClearance)) return false;
+            var center = p + q * b.center;
+            instance.probe.center = Vector3.zero; instance.probe.size = b.size + Vector3.one * .1f;
+            foreach (var collider in Physics.OverlapBox(center, b.extents + Vector3.one * .05f, q, ~(1 << 4), QueryTriggerInteraction.Ignore))
+            {
+                if (self && collider.transform.IsChildOf(self)) continue;
+                if (collider.GetComponentInParent<SidTrafficCar>() || collider.GetComponentInParent<SidVehicle>()) continue;
+                if (!Physics.ComputePenetration(instance.probe, center, q, collider, collider.transform.position, collider.transform.rotation, out var away, out var depth)) continue;
+                if (IsGround(collider) && away.y > .7f && depth < .2f) continue;
+                whyKind = ""; whyOther = collider.transform;
+                return false;
+            }
+            whyKind = ""; whyOther = null;
+            return true;
+        }
+        /// <summary>Why the last PassPose (or VehiclesClear) failed, for diagnostics: road, a vehicle or the solid in the
+        /// way. Kept as parts so the frame-by-frame checks build no strings.</summary>
+        static string whyKind = ""; static Transform whyOther;
+        internal static string PassPoseWhy
+        {
+            get => whyKind + (whyOther ? whyOther.name : "");
+            set { whyKind = value; whyOther = null; }
         }
         public static bool TryPose(Transform self, Bounds shape, Vector3 desired, float yaw, out Vector3 position, out Quaternion rotation, bool street = true)
         {

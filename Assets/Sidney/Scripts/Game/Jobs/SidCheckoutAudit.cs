@@ -207,7 +207,7 @@ namespace SidneyHarbor.Game
             yield return WaitFor(() => SidRoom.Current == store.room, 6);
             yield return new WaitForSecondsRealtime(1f);
             Check(SidRoom.Current == store.room, "walked into the Department Store");
-            int coins0 = s.coins, checkouts0 = s.jobCheckouts, pay = SidJobs.PayFor(SidJob.Cashier);
+            int coins0 = s.coins, checkouts0 = s.jobCheckouts, pay = SidJobs.CounterPay(SidDepartmentStore.StoreId);
             Check(SidJobs.Start(SidJob.Cashier, SidDepartmentStore.StoreId), "the cashier shift starts");
             yield return WaitFor(() => SidCheckout.IsOpen, 6);
             var b = SidCheckout.Current;
@@ -292,25 +292,25 @@ namespace SidneyHarbor.Game
 
             // ---- cash with change
             yield return NextCustomer(() => SidCheckout.Current);
-            b.TestOrder(new[] { "Seed packets", "Jar of honey", "Scrub brush" }, 20);
+            b.TestOrder(new[] { "Seed packets", "Jar of honey", "Scrub brush" }, 200);
             yield return WaitFor(() => !b.TestBusy, 4);
             int total = b.TestTicket.Total;
-            Check(total == 11, "seeds, honey and a scrub brush come to 11 (" + total + ")");
+            Check(total == 110, "seeds, honey and a scrub brush come to 110 (" + total + ")");
             yield return Serve(b, "cash", true, null, true);    // scans, then stops at the payment
             yield return WaitFor(() => b.TestAct == SidCheckout.Act.Note && !b.TestBusy, 6);
-            Check(b.TestAct == SidCheckout.Act.Note && b.TestCoach, "a cash customer: their 20 note lies in the dish, and Morgan explains");
+            Check(b.TestAct == SidCheckout.Act.Note && b.TestCoach, "a cash customer: their 200 note lies in the dish, and Morgan explains");
             yield return Capture("12-cash-note", 0.3f);
             yield return Drag(b, "note", "till", r => pr = r);
             yield return WaitFor(() => !b.TestBusy, 4);
-            Check(pr && b.TestAct == SidCheckout.Act.Change && b.TestDue == 9 && b.TestTill.Contains("9"), "the note goes in the till, which says the change: 9 (" + b.TestTill + ")");
+            Check(pr && b.TestAct == SidCheckout.Act.Change && b.TestDue == 90 && b.TestTill.Contains("90"), "the note goes in the till, which says the change: 90 (" + b.TestTill + ")");
             yield return Capture("13-change", 0.3f);
-            yield return Tap(b, "coin20", r => pr = r);
+            yield return Tap(b, "coin200", r => pr = r);
             Check(b.TestGiven == 0 && (b.TestToast ?? "").Contains("Too much"), "giving too much is refused (\"" + b.TestToast + "\")");
-            yield return Tap(b, "coin5", r => pr = r);
-            yield return Tap(b, "coin2", r => pr = r);
-            Check(b.TestGiven == 7 && b.TestAct == SidCheckout.Act.Change, "coins counted into the dish: 7 of 9");
+            yield return Tap(b, "coin50", r => pr = r);
+            yield return Tap(b, "coin20", r => pr = r);
+            Check(b.TestGiven == 70 && b.TestAct == SidCheckout.Act.Change, "coins counted into the dish: 70 of 90");
             yield return Capture("14-counting", 0.2f);
-            yield return Tap(b, "coin2", r => pr = r);
+            yield return Tap(b, "coin20", r => pr = r);
             yield return WaitFor(() => !b.TestBusy && b.TestPaid, 4);
             Check(b.TestPaid && b.TestAct == SidCheckout.Act.Hand, "the right change completes the payment by itself");
             yield return Serve(b, "cash", false, null);

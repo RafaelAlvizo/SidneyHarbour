@@ -58,17 +58,17 @@ namespace SidneyHarbor.Game
 
         public static readonly Drink Coffee = new Drink
         {
-            id = "coffee", name = "Cup of coffee", brief = "coffee", ask = "A cup of coffee, please!", price = 5, color = SidUI.Hex("#9A6440"), liquid = SidUI.Hex("#6B4128"),
+            id = "coffee", name = "Cup of coffee", brief = "coffee", ask = "A cup of coffee, please!", price = 50, color = SidUI.Hex("#9A6440"), liquid = SidUI.Hex("#6B4128"),
             steps = new[] { Step.Cup, Step.Brew, Step.Water, Step.Serve }
         };
         public static readonly Drink Latte = new Drink
         {
-            id = "latte", name = "Latte", brief = "latte", ask = "Could I get a latte?", price = 6, color = SidUI.Hex("#D9A066"), liquid = SidUI.Hex("#C7956A"),
+            id = "latte", name = "Latte", brief = "latte", ask = "Could I get a latte?", price = 60, color = SidUI.Hex("#D9A066"), liquid = SidUI.Hex("#C7956A"),
             steps = new[] { Step.Cup, Step.Brew, Step.Steam, Step.Pour, Step.Serve }
         };
         public static readonly Drink Mocha = new Drink
         {
-            id = "mocha", name = "Mocha", brief = "mocha", ask = "One mocha, please!", price = 6, color = SidUI.Hex("#B5654E"), liquid = SidUI.Hex("#5A3020"),
+            id = "mocha", name = "Mocha", brief = "mocha", ask = "One mocha, please!", price = 60, color = SidUI.Hex("#B5654E"), liquid = SidUI.Hex("#5A3020"),
             steps = new[] { Step.Cup, Step.Cocoa, Step.Brew, Step.Cream, Step.Serve }
         };
         /// <summary>A player's order with nothing to make in it (a loaf, a London fog): handed over in a bag.</summary>
@@ -80,9 +80,9 @@ namespace SidneyHarbor.Game
         {
             public string id, name, label, art; public int price; public Color color;
         }
-        public static readonly Pastry Scone = new Pastry { id = "scone", name = "Blueberry scone", label = "Scone", art = "pastry_scone", price = 4, color = SidUI.Hex("#6E78B8") };
-        public static readonly Pastry Croissant = new Pastry { id = "croissant", name = "Croissant", label = "Croissant", art = "pastry_croissant", price = 4, color = SidUI.Hex("#D99A45") };
-        public static readonly Pastry Bun = new Pastry { id = "bun", name = "Cinnamon bun", label = "Cinnamon bun", art = "pastry_bun", price = 5, color = SidUI.Hex("#B8743F") };
+        public static readonly Pastry Scone = new Pastry { id = "scone", name = "Blueberry scone", label = "Scone", art = "pastry_scone", price = 40, color = SidUI.Hex("#6E78B8") };
+        public static readonly Pastry Croissant = new Pastry { id = "croissant", name = "Croissant", label = "Croissant", art = "pastry_croissant", price = 40, color = SidUI.Hex("#D99A45") };
+        public static readonly Pastry Bun = new Pastry { id = "bun", name = "Cinnamon bun", label = "Cinnamon bun", art = "pastry_bun", price = 50, color = SidUI.Hex("#B8743F") };
         public static readonly Pastry[] Pastries = { Scone, Croissant, Bun };
 
         /// <summary>The drink an order line names ("Latte", "Cup of coffee"...), or null.</summary>
@@ -181,7 +181,7 @@ namespace SidneyHarbor.Game
 
         // ================================================================== how happy the customer is
         /// <summary>Coins a townsperson tips for a drink served with this many stars (on top of the job's pay).</summary>
-        public static int TipFor(int stars) => stars >= 3 ? 4 : stars == 2 ? 2 : 0;
+        public static int TipFor(int stars) => stars >= 3 ? SidEconomy.TipGreat : stars == 2 ? SidEconomy.TipGood : 0;
         /// <summary>Seconds of making (tips and menus don't count) before a customer starts to lose patience: a star goes
         /// then, another after twice as long.</summary>
         public static float PatienceFor(int steps) => 20 + 9 * steps;

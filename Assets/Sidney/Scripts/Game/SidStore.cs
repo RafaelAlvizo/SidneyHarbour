@@ -27,7 +27,10 @@ namespace SidneyHarbor.Game
         {
             if (!All.Contains(this)) { All.Add(this); Revision++; }
             if (room && !GetComponent<SidFixedRoomView>() && SidStoreRoomView.Supports(this))
-                gameObject.AddComponent<SidStoreRoomView>();
+            {
+                if (id == SidBookstore.StoreId) gameObject.AddComponent<SidBookstore>();
+                else gameObject.AddComponent<SidStoreRoomView>();
+            }
         }
         void OnDisable() { if (All.Remove(this)) Revision++; }
 

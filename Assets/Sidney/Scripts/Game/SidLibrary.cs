@@ -13,9 +13,9 @@ namespace SidneyHarbor.Game
     /// <item>"board": the community notice board.</item>
     /// </list>
     /// The room has two actions, each with its pin: the Mystery Club and the librarian's job at the desk
-    /// (SidLocationOptions).  Its bookshelves, the reading circle and the middle bookcase are furniture, with nothing to
-    /// use on them (SH-079: <see cref="Retire"/>).  The room is seen from one fixed camera, with an Exit button
-    /// (<see cref="SidLibraryView"/>).</summary>
+    /// (SidLocationOptions).  Its bookshelves and the reading circle are furniture, with nothing to use on them
+    /// (SH-079: <see cref="Retire"/>).  The room is seen from one fixed camera with an Exit button
+    /// (<see cref="SidLibraryView"/>).  (Thea Dueck's books and their link are in the Bookstore: <see cref="SidBookstore"/>.)</summary>
     public class SidLibrary : MonoBehaviour
     {
         public static SidLibrary I;
@@ -23,24 +23,6 @@ namespace SidneyHarbor.Game
         /// <summary>The library's name (the sign, the door, the map).</summary>
         public const string VenueName = "Sidney Library";
         public SidStore store;
-
-        // ---------------------------------------------------------------- the bookstore's link (Sidney Bookstore's pin and window)
-        internal const string BookshopUrl = "https://bookspace.com/theadueck";
-        /// <summary>The checks put a stand-in here, so no browser opens while they run.</summary>
-        public static System.Action<string> OpenLink;
-        /// <summary>The last address opened and how many were (the checks).</summary>
-        public static string LastLink; public static int LinksOpened;
-
-        internal static void BuyTheaBooks() => Visit(BookshopUrl, "Thea Dueck’s BookSpace shop");
-
-        static void Visit(string url, string label)
-        {
-            SidAudio.Play("paper", 0.4f);
-            LastLink = url; LinksOpened++;
-            SidHUD.I?.Toast("Opening " + label + " in your web browser.", SidUI.Gold, 5);
-            if (OpenLink != null) OpenLink(url);
-            else if (!SidAccount.Automated) Application.OpenURL(url);
-        }
 
         // ---------------------------------------------------------------- what the room no longer offers (SH-079)
         bool retired;

@@ -196,9 +196,14 @@ namespace SidneyHarbor.Game
         readonly SidRoomSeeThrough seenThrough = new SidRoomSeeThrough();
         Transform preparedRoom; bool warned;
 
+        static SidFixedRoomView showing;
         void Present(bool on)
         {
             if (on == presented) return;
+            // (straight from one room into another, as the tutorial goes: the first gives the camera back before this one
+            // takes it, whichever of them runs first)
+            if (on) { if (showing && showing != this) showing.Present(false); showing = this; }
+            else if (showing == this) showing = null;
             presented = on;
             if (on)
             {

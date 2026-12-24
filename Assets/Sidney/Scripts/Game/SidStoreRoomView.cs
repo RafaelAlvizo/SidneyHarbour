@@ -5,7 +5,7 @@ namespace SidneyHarbor.Game
     /// <summary>Shared fixed camera for shops and lobbies built with ClosedRoom, the bank
     /// and Grace's two storeys. Dedicated venue views keep their own art and click areas.</summary>
     [DefaultExecutionOrder(200)]
-    public sealed class SidStoreRoomView : SidFixedRoomView
+    public class SidStoreRoomView : SidFixedRoomView
     {
         SidStore store;
         public override SidStore Store => store ? store : (store = GetComponent<SidStore>());

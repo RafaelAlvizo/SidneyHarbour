@@ -92,7 +92,7 @@ namespace SidneyHarbor.Game
             return true;
         }
         /// <summary>Anything else taking over (a cutscene, sleep, the title screen) ends decorating cleanly; a window
-        /// opened from here (buying) comes back to it.</summary>
+        /// opened from here (a garden size question) comes back to it.</summary>
         void ModeChanged(SidGame.GameMode from, SidGame.GameMode to)
         {
             if (!Active || ending || to == SidGame.GameMode.Decorate || to == SidGame.GameMode.Window) return;
@@ -712,33 +712,19 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ the tray
-        /// <summary>A tile was clicked: something in the bag goes into your hands; otherwise offer to buy it (the
-        /// Woods &amp; Co. friend price, after a confirmation).</summary>
+        /// <summary>A tile was clicked: something in the bag goes into your hands.  SH-076: the tray is an inventory, never a
+        /// shop: a piece that is only out in the room already says where it is (more are bought at the Department Store).</summary>
         public void Choose(SidItem it)
         {
             if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate || it == null) return;
             var s = SidSave.State;
             if (s.Count(it.id) > 0) { StartNew(it.id); return; }
-            if (it.price <= 0) return;
-            int price = SidDecorUI.Price(it);
-            string name = SidDecorPlacement.Lower(it.name);
-            if (s.coins < price)
+            if (ui != null && ui.PlacedHere(it.id) > 0)
             {
-                SidHUD.I?.Toast("The " + name + " is " + price + " coins - you have " + s.coins + ".", SidUI.Coral, 3.5f);
-                SidAudio.Play("ui_error", 0.45f, true);
-                return;
+                SidAudio.Play("pop", 0.35f, true);
+                SidHUD.I?.Toast("Your " + SidDecorPlacement.Lower(it.name) + " is already out" + (ctx != null && ctx.garden ? " in the garden" : " in your home")
+                    + ": click it in the room to move it. For another one, visit the Department Store.", SidUI.Sea, 4.5f);
             }
-            string who = SidDecorUI.KeeperName;
-            string note = price + " coins" + (price < it.price && who != null ? " (friend price)" : "") + "  ·  you have " + s.coins + ".\nWoods & Co. brings it round, and it goes straight into your hands to place.";
-            SidWindows.Confirm("Buy the " + name + "?", note, "Buy & place", () =>
-            {
-                if (!Active || !SidSave.State.Spend(price, it.name, "Woods & Co.")) return;
-                SidSave.State.Add(it.id, 1);
-                SidAudio.Play("coin", 0.6f);
-                SidSave.Save();
-                ui.Refresh();
-                StartNew(it.id);
-            }, "Not now", null);
         }
 
         /// <summary>A paint swatch: walls or floor of this home.</summary>

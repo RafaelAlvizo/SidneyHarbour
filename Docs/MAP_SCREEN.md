@@ -73,7 +73,7 @@ markers), `SidMapView`, `SidMapMarkers` and the taxi are as they were.
   | Fresh Market | `market` |
   | Homes Realty | `realestate` |
 
-  Sidney Bookstore links to [Thea Dueck’s BookSpace shop](https://bookspace.com/theadueck). Farther along Beacon Avenue, Sidney Library offers librarian shifts and the Mystery Club. The Stitchery’s workshop table opens [The Victoria Sampler course catalog](https://victoriasampler.com/pages/course-catalog). Fresh Market shows **Coming soon** in the travel dialog. You can still visit it during the tour and in free play.
+  Sidney Bookstore shows Thea Dueck’s collection and links to [her website](https://www.theadueck.com/books), her crosswords and [her BookSpace shop](https://bookspace.com/theadueck). Farther along Beacon Avenue, Sidney Library offers librarian shifts and the Mystery Club. The Stitchery’s workshop table opens [The Victoria Sampler course catalog](https://victoriasampler.com/pages/course-catalog). Fresh Market shows **Coming soon** in the travel dialog. You can still visit it during the tour and in free play.
 
 * **The red marker is the player**, tracked every frame with the rule the HUD minimap and the phone map share
   (`SidMapMarkers.LocalMapPoint`: inside a shop you are drawn at its street door).

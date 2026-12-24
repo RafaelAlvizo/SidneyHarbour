@@ -72,13 +72,13 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ planters: garden furniture you grow things in
         public sealed class Planter { public string id, name, desc; public int price; public float w, d, h; public bool tree; }
-        /// <summary>The pieces that make a planting spot, placed anywhere on the lawn in decorate mode (bought from the tray
-        /// like any furniture).  A raised bed and a long border take seeds, bulbs and rose cuttings; a tree plot a sapling.</summary>
+        /// <summary>The pieces that make a planting spot, placed anywhere on the lawn in decorate mode (bought at the
+        /// Department Store's Gardening section since SH-076, SidDeptCatalog.Classic).  A raised bed and a long border take seeds, bulbs and rose cuttings; a tree plot a sapling.</summary>
         public static readonly Planter[] Planters =
         {
-            new Planter { id = "garden_bed", name = "Raised garden bed", desc = "A cedar bed of good soil for vegetables and flowers.", price = 40, w = 1.2f, d = 1.2f, h = 0.3f },
-            new Planter { id = "garden_border", name = "Long flower border", desc = "A long, low bed to edge a lawn or a path.", price = 55, w = 2.4f, d = 0.7f, h = 0.26f },
-            new Planter { id = "garden_tree_plot", name = "Fruit tree plot", desc = "A ring of stones round deep soil, for an apple or a pear tree.", price = 60, w = 1.7f, d = 1.7f, h = 0.12f, tree = true },
+            new Planter { id = "garden_bed", name = "Raised garden bed", desc = "A cedar bed of good soil for vegetables and flowers.", price = 400, w = 1.2f, d = 1.2f, h = 0.3f },
+            new Planter { id = "garden_border", name = "Long flower border", desc = "A long, low bed to edge a lawn or a path.", price = 550, w = 2.4f, d = 0.7f, h = 0.26f },
+            new Planter { id = "garden_tree_plot", name = "Fruit tree plot", desc = "A ring of stones round deep soil, for an apple or a pear tree.", price = 600, w = 1.7f, d = 1.7f, h = 0.12f, tree = true },
         };
         public static Planter PlanterOf(string item) { if (string.IsNullOrEmpty(item)) return null; foreach (var p in Planters) if (p.id == item) return p; return null; }
         public static bool IsPlanter(string item) => PlanterOf(item) != null;
@@ -103,10 +103,10 @@ namespace SidneyHarbor.Game
         public static readonly Level[] Levels =
         {
             new Level { w = 12, d = 10, price = 0, name = "Starter garden" },
-            new Level { w = 16, d = 13, price = 250, name = "Cottage garden" },
-            new Level { w = 20, d = 16, price = 500, name = "Kitchen garden" },
-            new Level { w = 24, d = 19, price = 900, name = "Orchard garden" },
-            new Level { w = 28, d = 22, price = 1400, name = "Grand garden" },
+            new Level { w = 16, d = 13, price = 2500, name = "Cottage garden" },
+            new Level { w = 20, d = 16, price = 5000, name = "Kitchen garden" },
+            new Level { w = 24, d = 19, price = 9000, name = "Orchard garden" },
+            new Level { w = 28, d = 22, price = 14000, name = "Grand garden" },
         };
         public static int MaxLevel => Levels.Length - 1;
         public static Level At(int level) => Levels[Mathf.Clamp(level, 0, MaxLevel)];
