@@ -9,9 +9,10 @@ namespace SidneyHarbor.Game
     /// bottom tray (room tabs, a pooled tile per piece you own, paint swatches), an action bar while a piece is in
     /// hand, and soft labels that follow the piece (why it doesn't fit, what you're pointing at).  The labels never
     /// take the mouse, so they can't steal a click from the room.
-    /// SH-076: the tray is the home's inventory, not a shop.  It shows only what the player owns: the pieces waiting in
-    /// the bag ("Place") and the ones already set out in this home ("In your home"); nothing is sold here.  A card by the
-    /// purse points to the Department Store for more furniture (Directions starts a route there).</summary>
+    /// SH-076: the tray is the home's inventory, not a shop.  Nothing is sold here; a card by the purse points to the
+    /// Department Store for more furniture (Directions starts a route there).
+    /// SH-088: it shows only the pieces waiting in the bag ("Place").  A piece is in one place at a time: set out in the
+    /// home (then it is in the room, not on the tray) or in the bag; putting it away brings its tile back.</summary>
     public class SidDecorUI
     {
         public static readonly string[] Groups = { "garden", "beds", "seating", "tables", "storage", "lighting", "plants", "wall", "rugs", "kitchen_bath", "misc", "paint" };
@@ -59,7 +60,7 @@ namespace SidneyHarbor.Game
         // ---- automated checks (SidHomeInventoryAudit)
         /// <summary>The pieces the tray shows on this tab, in order.</summary>
         internal List<string> ShownIds { get { var l = new List<string>(); foreach (var t in order) if (t.go && t.go.activeSelf) l.Add(t.item.id); return l; } }
-        /// <summary>A shown tile's tag ("Place ×2", "In your home"), or null when it isn't on this tab.</summary>
+        /// <summary>A shown tile's tag ("Place", "Place ×2"), or null when it isn't on this tab.</summary>
         internal string TagOf(string id) { foreach (var t in tiles) if (t.item.id == id && t.go && t.go.activeSelf) return t.tagText.text; return null; }
         internal string EmptyNote => emptyNote && emptyNote.gameObject.activeSelf ? emptyNote.text : null;
         public string Group => group;
@@ -326,7 +327,7 @@ namespace SidneyHarbor.Game
             SidUI.SetLabel(storeButton, RoutingToStore ? "Route set  ✓" : "Directions");
         }
 
-        /// <summary>What you own on this tab (in the bag, set out here), the paint marks and the cozy stars.</summary>
+        /// <summary>What waits in the bag on this tab, the paint marks and the cozy stars.</summary>
         public void Refresh()
         {
             if (!root) return;
@@ -340,13 +341,13 @@ namespace SidneyHarbor.Game
             order.Clear();
             foreach (var t in tiles)
             {
-                int inBag = s.Count(t.item.id), here = PlacedHere(t.item.id);
-                bool show = !paint && t.item.group == group && (inBag > 0 || here > 0) && Fits(t.item);
+                int inBag = s.Count(t.item.id);
+                // SH-088: only what waits in the bag.  What is set out in the home is in the room, never on the tray as well
+                bool show = !paint && t.item.group == group && inBag > 0 && Fits(t.item);
                 t.go.SetActive(show);
                 if (!show) continue;
                 order.Add(t);
-                if (inBag > 0) { t.tag.color = SidUI.Sage; t.tagText.color = Color.white; t.tagText.text = inBag > 1 ? "Place  ×" + inBag : "Place"; }
-                else { t.tag.color = CreamLip; t.tagText.color = SidUI.Ink; t.tagText.text = here > 1 ? "In home  ×" + here : "In your home"; }
+                t.tag.color = SidUI.Sage; t.tagText.color = Color.white; t.tagText.text = inBag > 1 ? "Place  ×" + inBag : "Place";
             }
             // what's waiting in the bag first, then what's already out, each by name
             order.Sort((a, b) =>
@@ -368,7 +369,7 @@ namespace SidneyHarbor.Game
             emptyNote.gameObject.SetActive(!paint && order.Count == 0);
             if (!paint && order.Count == 0) emptyNote.text = Garden
                 ? "Nothing for this tab yet. Planters and garden pieces are sold at the Department Store's Gardening section."
-                : "You don't own anything for this tab yet. Find more furniture at the Department Store on Beacon Avenue.";
+                : "Nothing in your bag for this tab. Find more furniture at the Department Store on Beacon Avenue.";
             foreach (var t in tabs)
             {
                 bool any = false;

@@ -33,6 +33,40 @@ namespace SidneyHarbor.Game
     public partial class SidOnline : MonoBehaviour
     {
         public static SidOnline I;
+
+        // ------------------------------------------------------------ SH-088: Play Together is closed for now
+        /// <summary>SH-088: Play Together (visiting other players' towns, opening yours to them, joining a friend, town
+        /// invitations) is switched off until further notice.  Nothing of it was removed: set this back to true and it all
+        /// works as before.  Single Player (<see cref="PlayPrivate"/>, a private town of your own) does not depend on it.</summary>
+        public static readonly bool PlayTogetherEnabled = false;
+        static bool? playTogetherForced;
+        /// <summary>May a multiplayer session start right now?  Off for players while <see cref="PlayTogetherEnabled"/> is
+        /// false.  The automated online tests keep the whole system exercised: -sidneyPlayTogether (and its own audit's
+        /// -sidneyPlayTogetherAudit), or any of the -sidneyOnline... quick starts they launch their copies with, switches it
+        /// on for that run only.</summary>
+        public static bool PlayTogetherAvailable
+        {
+            get
+            {
+                if (PlayTogetherEnabled) return true;
+                if (!playTogetherForced.HasValue)
+                    playTogetherForced = Environment.GetCommandLineArgs().Any(a => a.StartsWith("-sidneyPlayTogether", StringComparison.OrdinalIgnoreCase)
+                        || a.StartsWith("-sidneyOnline", StringComparison.OrdinalIgnoreCase));
+                return playTogetherForced.Value;
+            }
+        }
+        /// <summary>What a player is told wherever Play Together would have started.</summary>
+        public const string PlayTogetherClosedNote = "Play Together is taking a break for now. It will be back soon!";
+        /// <summary>Every way into a multiplayer session asks this first: true (with a word to the player in town) while Play
+        /// Together is closed.</summary>
+        static bool PlayTogetherClosed(string what)
+        {
+            if (PlayTogetherAvailable) return false;
+            Log("refused (" + what + "): Play Together is switched off for now");
+            if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast(PlayTogetherClosedNote, SidUI.Sea, 4);
+            return true;
+        }
+
         /// <summary>Players per private town (and per LAN game), host included.  8 suits a client-hosted town: the
         /// host's upload grows with players² (30 Hz movement + pose for each player to every other one, plus forwarded
         /// voice) and every machine draws an avatar, a car and a house interior per player.  Relay and Lobby would allow
@@ -324,6 +358,7 @@ namespace SidneyHarbor.Game
         public static void FindPublicTown()
         {
             Ensure();
+            if (PlayTogetherClosed("quick match")) return;
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             I.PlayPublic();
         }
@@ -332,6 +367,7 @@ namespace SidneyHarbor.Game
         public static void JoinByCode(string code)
         {
             Ensure();
+            if (PlayTogetherClosed("join a friend")) return;
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             SidHUD.I?.Toast("Joining your friend's town...", SidUI.Sea, 3);
             I.JoinRelay(code);
@@ -342,6 +378,7 @@ namespace SidneyHarbor.Game
         public static void JoinInvite(string code, string friendUid, string friendName)
         {
             Ensure();
+            if (PlayTogetherClosed("an invitation")) return;
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             var name = string.IsNullOrEmpty(friendName) ? "your friend" : friendName;
             if (!I.lobby) SidHUD.I?.Toast("Joining " + name + "'s town…", SidUI.Sea, 3);
@@ -363,8 +400,28 @@ namespace SidneyHarbor.Game
         void ShowProblem(string message, Problem why)
         {
             if (lobby) { Notify(message, why); return; }
-            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Menu) { ShowLobby(false); Notify(message, why); }
+            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Menu)
+            {
+                // (while Play Together is closed its window never opens: the title says it in a small window of its own)
+                if (!PlayTogetherAvailable) TitleNote(message);
+                else { ShowLobby(false); Notify(message, why); }
+            }
             else SidHUD.I?.Toast(message, SidUI.Coral, 6);
+        }
+
+        /// <summary>SH-088: a problem told on the title while Play Together is closed (a Single Player town that could not
+        /// open, or one that was lost): a plain window with the message and OK, where Play Together's toast used to say it.</summary>
+        static void TitleNote(string message)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            const string name = "Your town";
+            if (SidUI.RootRT == null || SidUI.RootRT.Find("Modal " + name)) return;         // (one at a time)
+            GameObject root = null;
+            var body = SidUI.Modal(name, out root, 760, 380, null, SidWindows.CloseTop);
+            SidWindows.Track(root);
+            var col = SidUI.VStack(body, 16, 0, TextAnchor.MiddleCenter); col.Fill();
+            SidUI.Label(col, message, 23, SidUI.Body, SidUI.Ink, TextAnchor.MiddleCenter, "Town note").rectTransform.Size(0, 150);
+            SidUI.Button(col, "OK", SidWindows.CloseTop, SidUI.Style.Primary, 23, 220, 62);
         }
 
         void CloseLobby()
@@ -456,7 +513,9 @@ namespace SidneyHarbor.Game
             string version = parts[0], route = parts.Length > 1 ? parts[1] : "", ticket = parts.Length > 2 ? parts[2] : "", sid = parts.Length > 3 ? parts[3] : "";
             string npcPlan = parts.Length > 4 ? parts[4] : "";
             res.CreatePlayerObject = true;
-            if (!self && version != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + version + " vs " + Protocol + "). Update both games."; }
+            // SH-088: while Play Together is closed a town is its owner's alone, whatever way a visitor found
+            if (!self && !PlayTogetherAvailable) { res.Approved = false; res.Reason = PlayTogetherClosedNote; }
+            else if (!self && version != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + version + " vs " + Protocol + "). Update both games."; }
             // every screen must show the same NPC house on the same lot: a player whose plot data plans them differently
             // (another build of the town) is told to update, like another protocol
             else if (!self && npcPlan != NpcPlan) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (its neighbours' houses differ from yours: " + npcPlan + " vs " + NpcPlan + "). Update both games."; }
@@ -582,6 +641,13 @@ namespace SidneyHarbor.Game
                 // a door, a wake-up or a sleep cut short may have left the screen dark
                 if (SidHUD.I) SidHUD.I.StartCoroutine(SidHUD.I.Fade(0, 0.3f));
                 yield return null; yield return null;      // the title builds itself first
+            }
+            if (!PlayTogetherAvailable)
+            {
+                // SH-088: no list of towns to choose from: the title says what happened, and Single Player opens the town again
+                Say(message + " Choose Single Player to open your town again.", why);
+                TitleNote(message + " Choose Single Player to open your town again.");
+                yield break;
             }
             ShowLobby(false);
             Say(message + " Choose a town to keep playing.", why);
@@ -758,6 +824,7 @@ namespace SidneyHarbor.Game
         /// <summary>Play private: open a town of our own that only people with its code can join.</summary>
         async void HostRelay(bool personal = false)
         {
+            if (!personal && PlayTogetherClosed("open a private town")) return;      // (Single Player's own town is not Play Together)
             if (busy || InSession || Refused()) return;
             personalTown = personal;
             busy = true;
@@ -786,6 +853,7 @@ namespace SidneyHarbor.Game
         /// <summary>Open a new public town without joining one that already has room. It shows up in other players' lists.</summary>
         async void HostPublic()
         {
+            if (PlayTogetherClosed("open your town")) return;
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
             if (!RelayAvailable) { const string no = "Online towns need this build linked to a Unity Cloud project with Relay enabled."; Say(no, Problem.Offline); ShowProblem(no, Problem.Offline); return; }
@@ -813,6 +881,7 @@ namespace SidneyHarbor.Game
         /// since the row was drawn is refused as that — never swapped for a different town.</summary>
         async void JoinListed(string id, string title)
         {
+            if (PlayTogetherClosed("visit a town")) return;
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
             if (string.IsNullOrEmpty(id)) return;
@@ -881,6 +950,7 @@ namespace SidneyHarbor.Game
         /// chosen row instead (<see cref="JoinListed"/>); this remains the quick match.</summary>
         async void PlayPublic()
         {
+            if (PlayTogetherClosed("quick match")) return;
             if (busy || InSession || Refused()) return;
             busy = true;
             try
@@ -936,6 +1006,7 @@ namespace SidneyHarbor.Game
         /// <paramref name="friend"/> the code came in that friend's invitation: the messages name them, not the code.</summary>
         async void JoinRelay(string typed, string friend = null)
         {
+            if (PlayTogetherClosed("join by code")) return;
             if (busy || InSession || Refused()) return;
             var c = new string((typed ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
             if (c.Length < 4)
@@ -1019,6 +1090,7 @@ namespace SidneyHarbor.Game
 
         void HostDirect(ushort port)
         {
+            if (PlayTogetherClosed("host on the network")) return;
             if (busy || InSession || Refused()) return;
             try
             {
@@ -1038,6 +1110,7 @@ namespace SidneyHarbor.Game
         /// is its name), or an address from -sidneyOnlineJoinLan / the tests.  Players never type an address.</summary>
         void JoinDirect(string address, string town = null)
         {
+            if (PlayTogetherClosed("join on the network")) return;
             if (busy || InSession) return;
             var text = (address ?? "").Trim();
             ushort port = DefaultPort; string host = text;

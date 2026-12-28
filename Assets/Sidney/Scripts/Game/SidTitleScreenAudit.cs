@@ -201,7 +201,8 @@ namespace SidneyHarbor.Game
                     calls.TryGetValue(n, out var count);
                     Check(pressed == can && count == (can ? 1 : 0), "pressing " + n + (can ? " calls its action once" : " (disabled or hidden) calls nothing") + " (" + count + ")");
                 }
-                if (!signedOut) Check(T.Enabled("single-player") && T.Enabled("multiplayer") && T.Visible("tutorial") && !T.Visible("play-hint"), "signed in: both play buttons are enabled");
+                if (!signedOut) Check(T.Enabled("single-player") && T.Enabled("multiplayer") == SidOnline.PlayTogetherAvailable && T.Visible("multiplayer") && T.Visible("tutorial") && !T.Visible("play-hint"),
+                    "signed in: Single Player is enabled, and Play Together " + (SidOnline.PlayTogetherAvailable ? "too" : "is there but greyed out (SH-088)"));
                 else Check(!T.Enabled("single-player") && !T.Enabled("multiplayer") && T.Visible("play-hint") && T.Enabled("settings") && T.Enabled("exit"), "signed out: the play buttons are disabled with a hint, Settings and Exit work");
                 yield break;
             }

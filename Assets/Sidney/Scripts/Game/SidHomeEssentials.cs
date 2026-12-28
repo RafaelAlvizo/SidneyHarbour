@@ -5,7 +5,8 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     /// <summary>SH-068: every home starts unfurnished except for three things it always has, a bed, a wardrobe (the
-    /// armario) and a TV.  They are ordinary furniture: decorating moves them, and a better one from the department store
+    /// armario) and a TV (SH-088: each in the room it belongs in, in every house model: the bed and the wardrobe in the
+    /// Bedroom, the TV in the Living room; <see cref="RoomFor"/>).  They are ordinary furniture: decorating moves them, and a better one from the department store
     /// can take their place, but the last one of each can't go back in the bag (SidHome.CanPutAway, the item's
     /// <see cref="SidItem.essential"/> role "bed" / "wardrobe" / "tv").  Everything else (the kitchen, seats, decor) is
     /// bought and placed by the player.
@@ -175,12 +176,86 @@ namespace SidneyHarbor.Game
             return spot;
         }
 
+        // ------------------------------------------------------------ SH-088: each essential has its room
+        /// <summary>The room a role belongs in, as a word of the room's name: the bed and the wardrobe in the Bedroom, the TV in
+        /// the Living room (the chore board hangs in the Living room too: SidChoreBoardSpot).  Null: no room of its own.</summary>
+        public static string RoomWord(string role) => role == Tv ? "living" : role == Bed || role == Wardrobe ? "bed" : null;
+        /// <summary>The room of this plan a role belongs in (by the plan's own room names, so it holds in every house model
+        /// whatever its layout), or -1 when the plan names no such room.</summary>
+        public static int RoomFor(SidInteriorLayout L, string role) => RoomNamed(L, RoomWord(role));
+        /// <summary>The plan's living room (-1: it names none).</summary>
+        public static int LivingRoom(SidInteriorLayout L) => RoomNamed(L, "living");
+        static int RoomNamed(SidInteriorLayout L, string word)
+        {
+            if (!L || string.IsNullOrEmpty(word) || L.rooms == null || L.roomNames == null) return -1;
+            for (int i = 0; i < L.rooms.Count && i < L.roomNames.Count; i++)
+                if (!string.IsNullOrEmpty(L.roomNames[i]) && L.roomNames[i].IndexOf(word, System.StringComparison.OrdinalIgnoreCase) >= 0) return i;
+            return -1;
+        }
+        static bool Within(Rect r, Vector2 p, float slack) => p.x >= r.xMin - slack && p.x <= r.xMax + slack && p.y >= r.yMin - slack && p.y <= r.yMax + slack;
+        /// <summary>A saved piece stands in this room (by its middle).  True when the plan has no such room.</summary>
+        public static bool CentreInRoom(SidInteriorLayout L, int room, SidPlaced p)
+            => !L || room < 0 || room >= L.rooms.Count || (p != null && Within(L.rooms[room], new Vector2(p.lx, p.lz), 0));
+        /// <summary>The corners of a piece's footprint on the floor at this pose (frame x/z).</summary>
+        static Vector2[] Footprint(Bounds box, Spot at)
+        {
+            var q = Quaternion.Euler(0, at.yaw, 0); var c = new Vector2[4];
+            for (int k = 0; k < 4; k++)
+            {
+                var l = at.pos + q * new Vector3((k & 1) == 0 ? box.min.x : box.max.x, 0, (k & 2) == 0 ? box.min.z : box.max.z);
+                c[k] = new Vector2(l.x, l.z);
+            }
+            return c;
+        }
+        /// <summary>The whole piece stands inside this room at this pose.  True when the plan has no such room.</summary>
+        public static bool InRoom(SidInteriorLayout L, int room, Bounds box, Spot at, float slack = 0.06f)
+        {
+            if (!L || room < 0 || room >= L.rooms.Count) return true;
+            foreach (var c in Footprint(box, at)) if (!Within(L.rooms[room], c, slack)) return false;
+            return true;
+        }
+
+        /// <summary>Where an essential goes in the room it belongs in (<paramref name="room"/>; -1: anywhere): the place this
+        /// kind of house keeps for it (<paramref name="prefer"/>: the starter list, the spot of the retired built-in TV) when
+        /// that is in the room and free; else a free stretch of that room's walls; else any free floor of the room.  Null
+        /// when the room has no place left.</summary>
+        public static Spot? RoomSpot(SidInteriorLayout L, int room, string item, List<SidPlaced> items, Spot? prefer, Vector2 arrive)
+        {
+            var box = SidHome.ModelBounds(item);
+            if (prefer.HasValue && (!L || InRoom(L, room, box, prefer.Value)) && Clear(item, prefer.Value, items)) return prefer;
+            if (!L) return null;
+            var wall = WallSpot(L, arrive, box, items, room, room >= 0);
+            return wall ?? FloorSpot(L, room, item, box, items);
+        }
+
+        /// <summary>Any free floor of a room for a piece (nearest the room's middle): inside the room, off the keep-clear areas
+        /// and clear of what stands there.</summary>
+        static Spot? FloorSpot(SidInteriorLayout L, int room, string item, Bounds box, List<SidPlaced> items)
+        {
+            if (room < 0 || room >= L.rooms.Count) return null;
+            var r = L.rooms[room]; Spot? best = null; float bestD = float.MaxValue;
+            for (float x = r.xMin + 0.2f; x <= r.xMax - 0.2f; x += 0.2f)
+                for (float z = r.yMin + 0.2f; z <= r.yMax - 0.2f; z += 0.2f)
+                    for (int y = 0; y < 4; y++)
+                    {
+                        var at = new Spot { pos = new Vector3(x, 0, z), yaw = y * 90 };
+                        float d = (new Vector2(x, z) - r.center).sqrMagnitude + y * 0.001f;
+                        if (d >= bestD || !InRoom(L, room, box, at, -0.03f)) continue;
+                        var f = Footprint(box, at);
+                        var foot = Rect.MinMaxRect(f.Min(p => p.x), f.Min(p => p.y), f.Max(p => p.x), f.Max(p => p.y));
+                        if (L.InKeepClear(foot) || !Clear(item, at, items)) continue;
+                        best = at; bestD = d;
+                    }
+            return best;
+        }
+
         // ------------------------------------------------------------ finding a place against a wall
         /// <summary>A place for a floor piece against a wall, facing into the room: clear of door and window openings up to its
         /// height, of keep-clear areas and of what already stands in the home.  The room you come into first, and a wall the
         /// view from the door looks at (the back and side walls, not the front wall the doll's-house view takes away).
-        /// Null when no wall has room.</summary>
-        public static Spot? WallSpot(SidInteriorLayout L, Vector2 arrive, Bounds box, List<SidPlaced> items, int preferRoom = -1)
+        /// Null when no wall has room.  <paramref name="onlyRoom"/> (SH-088): only walls of <paramref name="preferRoom"/>, with
+        /// the whole piece inside that room.</summary>
+        public static Spot? WallSpot(SidInteriorLayout L, Vector2 arrive, Bounds box, List<SidPlaced> items, int preferRoom = -1, bool onlyRoom = false)
         {
             if (!L) return null;
             float width = box.size.x, depth = box.size.z, height = box.max.y;
@@ -201,6 +276,7 @@ namespace SidneyHarbor.Game
                     var c = w.a + dir * s + inward * (-box.min.z + 0.03f);
                     var corners = new[] { c - dir * width / 2 + inward * (box.min.z - 0.02f), c + dir * width / 2 + inward * (box.min.z - 0.02f), c - dir * width / 2 + inward * box.max.z, c + dir * width / 2 + inward * box.max.z };
                     if (corners.Any(p => !L.InsideRooms(p, -0.04f))) continue;
+                    if (onlyRoom && entranceRoom >= 0 && entranceRoom < L.rooms.Count && corners.Any(p => !Within(L.rooms[entranceRoom], p, 0.06f))) continue;
                     var foot = Rect.MinMaxRect(corners.Min(p => p.x), corners.Min(p => p.y), corners.Max(p => p.x), corners.Max(p => p.y));
                     if (L.InKeepClear(foot)) continue;
                     // a way in: a body's width free in front of it
@@ -215,7 +291,7 @@ namespace SidneyHarbor.Game
                         }
                     if (blocked) continue;
                     float score = (RoomAt(L, c) == entranceRoom ? 0 : 8) + (inward.y > 0.5f ? 30 : inward.y < -0.5f ? 0 : 1.5f)
-                        + Mathf.Abs(s - len / 2) * 0.15f;
+                        + (onlyRoom && entranceRoom >= 0 && entranceRoom < L.rooms.Count ? Mathf.Abs(Vector2.Dot(c - L.rooms[entranceRoom].center, dir)) : Mathf.Abs(s - len / 2)) * 0.15f;
                     if (score < bestScore) { bestScore = score; best = new Spot { pos = new Vector3(c.x, 0, c.y), yaw = Mathf.Atan2(inward.x, inward.y) * Mathf.Rad2Deg }; }
                 }
             }

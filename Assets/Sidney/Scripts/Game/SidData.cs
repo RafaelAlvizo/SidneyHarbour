@@ -204,6 +204,9 @@ namespace SidneyHarbor.Game
         // Economy Consistency (additive): the coin economy this save is on (SidEconomy.Version; 0 = before the rescale, whose
         // coins SidEconomy.Migrate multiplies once).
         public int economy;
+        // SH-088 (additive): the furniture reset this save has had (SidHomeReset.Version; 0 = a save from before it, whose
+        // houses and furniture bag are emptied once, down to the bed, wardrobe, TV and chore board every house comes with).
+        public int homeReset;
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)
@@ -381,6 +384,8 @@ namespace SidneyHarbor.Game
         static string SavePath => Path.Combine(SaveDir, "sidney_save.json");
         static string SettingsPath => Path.Combine(Dir, "sidney_settings.json");
         public static bool HasSave => File.Exists(SavePath);
+        /// <summary>Checks: where the save is written (to stand in an older account's file).</summary>
+        internal static string SavePathForChecks => SavePath;
         /// <summary>The account's save, read only to describe it (the title's Play window; null when it can't be read).</summary>
         public static SidState PeekSave()
         {
@@ -518,6 +523,8 @@ namespace SidneyHarbor.Game
             }
             SidEconomy.Migrate(s);
             OnMigrate?.Invoke(s);
+            // SH-088, after every older step (they may still move furniture to the bag): once per save
+            SidHomeReset.Apply(s);
             if (s.schema < 3) s.schema = 3;
         }
         /// <summary>Did the last Save() reach the disk?  (The customisation screen says so when it did not.)</summary>
@@ -542,7 +549,7 @@ namespace SidneyHarbor.Game
         {
             if (look == null) look = new SidLook();
             look.appearanceVersion = 1;                       // a new life: its character is made in the customisation screen
-            State = new SidState { look = look, schema = 3, economy = SidEconomy.Version,
+            State = new SidState { look = look, schema = 3, economy = SidEconomy.Version, homeReset = SidHomeReset.Version,
                 neighborhoodVersion = SidNet.I && SidNet.I.Connected ? 0 : 1 };
             Settings.playerName = string.IsNullOrWhiteSpace(name) ? "Alex" : name.Trim();
             State.Add("fabric_cream", 1); State.Add("thread", 1); State.Add("seeds_sweetpea", 3); State.Add("seeds_lettuce", 3);

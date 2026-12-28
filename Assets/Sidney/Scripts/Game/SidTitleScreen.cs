@@ -138,6 +138,7 @@ namespace SidneyHarbor.Game
             // while a town is loading the title stays up (fading to black behind the game's own fade): only Exit still answers
             if (b != null) b.clicked += () =>
             {
+                if (b == multi && !SidOnline.PlayTogetherAvailable) return;      // SH-088 (a disabled button sends no click; this is the second lock)
                 if (SidTownLoading.Visible) return;
                 if (SidGame.I && SidGame.I.Starting && act != actions.quit) return;
                 SidAudio.Click(); act?.Invoke();
@@ -152,7 +153,12 @@ namespace SidneyHarbor.Game
             if (!bound) return;
             bool play = SidAccount.CanPlay, profile = play && !SidAccount.Automated;
             bool loading = SidOnline.Busy || (SidGame.I && SidGame.I.Starting);
-            single.SetEnabled(play && !loading); multi.SetEnabled(play && !loading);
+            single.SetEnabled(play && !loading);
+            // SH-088: Play Together is closed until further notice: its button stays where it is, greyed out, and answers nothing
+            bool together = SidOnline.PlayTogetherAvailable;
+            multi.SetEnabled(together && play && !loading);
+            multi.EnableInClassList("sh-button--unavailable", !together);
+            multi.focusable = together;
             tutorial.SetEnabled(play && !loading);
             login.text = profile ? SidAccount.Nametag + (SidAccount.Offline ? " (offline)" : "") : "Log In";
             Show(login, !SidAccount.Automated);

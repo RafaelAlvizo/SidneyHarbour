@@ -103,6 +103,8 @@ namespace SidneyHarbor.Game
                             if (copyFrame) copyFrame.gameObject.SetActive(i.frame == pFrame);
                         }
                     var frame = room.transform.Find(Path(p.room.transform, pFrame));
+                    // (SH-088: their cottage's own shape of the plan, whatever shape the lot's own frame was copied in)
+                    try { SidCottageShape.Apply(frame, type != null ? type.id : null); } catch (System.Exception e) { Debug.LogException(e); }
                     // (a kit cottage copied before its plan was first used here: one room per view, as in the owner's game)
                     try { SidCottageRooms.Ensure(frame); } catch (System.Exception e) { Debug.LogException(e); }
                     var arrive = room.transform.Find(Path(p.room.transform, pArrive));

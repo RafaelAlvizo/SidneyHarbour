@@ -374,7 +374,7 @@ namespace SidneyHarbor.Game
                 });
             }
             string code = f.code;
-            return ("Join", !string.IsNullOrEmpty(code) && !SidOnline.InSession, () =>
+            return ("Join", !string.IsNullOrEmpty(code) && !SidOnline.InSession && SidOnline.PlayTogetherAvailable, () =>
             {
                 CloseAll(true);
                 SidWindows.CloseAll();

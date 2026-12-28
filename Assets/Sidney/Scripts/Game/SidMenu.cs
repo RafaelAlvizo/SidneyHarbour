@@ -127,7 +127,7 @@ namespace SidneyHarbor.Game
         }
         /// <summary>Play Together (SH-044): the open towns to visit and Open Your Town, after its "How Play Together Works" page
         /// unless the player chose Never Show Again.</summary>
-        public static void PlayMultiplayer() => SidOnline.ShowPlayFromTitle();
+        public static void PlayMultiplayer() { if (SidOnline.PlayTogetherAvailable) SidOnline.ShowPlayFromTitle(); }      // (SH-088: closed for now; the title's button is greyed out)
 
         /// <summary>The title: the UI Toolkit buttons and lettering (SidTitleScreen), with the login screen (SidLoginScreen) or the uGUI account card over it.  The design is a 1920x1080 frame; the panel scales with the window.</summary>
         static void BuildMain(bool intro = false)
