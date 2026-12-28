@@ -89,6 +89,7 @@ namespace SidneyHarbor.Game
             var game = SidGame.I;
             game.NewGame("Coffee shop check", new SidLook());
             yield return new WaitForSecondsRealtime(6);
+            yield return SidBeaconAudit.Ready();
             var player = SidPlayer.I;
             quick = Environment.GetCommandLineArgs().Contains("-cafeQuick");
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 14 * 60;
@@ -96,7 +97,7 @@ namespace SidneyHarbor.Game
             Check(store && store.outside && store.room && store.label == SidCoffeeShop.VenueName, SidCoffeeShop.VenueName + " store exists with a street door and a room");
             if (!store) { Finish(); yield break; }
             Check(SidStore.All.Count(s => s && s.id == SidCoffeeShop.StoreId) == 1 && !SidStore.All.Any(s => s && s.label == "Beacon Bakery"), "Beacon Bakery is gone: the coffee shop took its place (one \"cafe\" store)");
-            Check(Mathf.Abs(store.outside.position.z) < 20 && store.outside.position.x < -105 && store.outside.position.x > -135, "it stands on Beacon Avenue, on the bakery's lot (" + store.outside.position.ToString("F1") + ")");
+            Check(SidMapMarkers.AtOwnStreet(store.outside.position, SidCoffeeShop.StoreId) && SidMapMarkers.ShopStreet(SidCoffeeShop.StoreId) == "Bevan Ave", "it stands on Bevan Avenue, by the pier (" + store.outside.position.ToString("F1") + ")");
             var kit = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "cozy_cafe_0");
             Check(kit && Vector3.ProjectOnPlane(kit.position - store.outside.position, Vector3.up).magnitude < 2.5f, "the coffee shop building (cozy_cafe_0) is behind the door");
             Check(store.keeperSpot && SidCast.ForShop(SidCoffeeShop.StoreId) != null, "Rosa still keeps the counter (keeper spot set)");
@@ -119,7 +120,7 @@ namespace SidneyHarbor.Game
                 signSeen = vp.z > 0 && vp.x > 0.05f && vp.x < 0.95f && vp.y > 0.05f && vp.y < 0.95f && !blocked && Vector3.Dot(sign.transform.forward, (from - to).normalized) < -0.5f;
                 if (blocked) results.Add("INFO sign view blocked by " + hit.collider.name);
             }
-            Check(sign && signSeen, "the Morning Tide sign faces the street and is in view from across Beacon Avenue");
+            Check(sign && signSeen, "the Morning Tide sign faces the street and is in view from across the street");
             Check(store.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Bistro table") == 2 && store.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Chalkboard A-frame")
                 && store.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Planter") == 2, "two bistro sets, the chalkboard and the hydrangea planters stand out front");
             yield return Capture("01-front-day", 0.8f);
@@ -135,6 +136,11 @@ namespace SidneyHarbor.Game
 
             // ---- going in
             SidCamera.I.mode = SidCamera.CamMode.Follow;
+            // the clock went back to the afternoon, so Rosa walks to work past this door: let anybody on the doorstep go by first
+            float clear = Time.realtimeSinceStartup + 40;
+            while (Time.realtimeSinceStartup < clear && SidNPC.All.Any(n => n && !n.atHome && !n.InsideStore && Vector3.Distance(n.transform.position, outside.position) < 12f)) yield return new WaitForSecondsRealtime(0.25f);
+            var onStep = SidNPC.All.Where(n => n && !n.atHome && !n.InsideStore && Vector3.Distance(n.transform.position, outside.position) < 2.5f).Select(n => n.person.id).ToList();
+            Check(onStep.Count == 0, "nobody stays standing on the doorstep" + (onStep.Count > 0 ? ": " + string.Join(", ", onStep) : ""));
             player.Teleport(outside.position, outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.4f);
             var door = player.Target;
@@ -277,7 +283,7 @@ namespace SidneyHarbor.Game
             var exit = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == store.outside && SidRoom.Of(i.transform) == store.room);
             Check(exit, "the room has a door back to the street");
             if (exit) { Inside(exit.transform.position - room.TransformDirection(Vector3.forward) * 1.2f - Vector3.up * 0.95f, room.eulerAngles.y); yield return null; game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
-            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back on Beacon Avenue");
+            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back in the street, at the door");
             SidSave.State.minutes = 20 * 60;
             player.Teleport(outside.position, outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.4f);

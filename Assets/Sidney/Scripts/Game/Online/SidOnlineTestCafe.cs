@@ -8,7 +8,7 @@ namespace SidneyHarbor.Game
     /// Morning Tide Coffee House together.  cafehost goes in through the street door, sits on the sofa and waits for the
     /// visitor; it must see the visitor inside the room and then seated at a table, and its own seat check must call
     /// that armchair busy.  cafeguest comes in after the host, finds the host's place on the sofa busy (it is not seated
-    /// there), sits in a tub armchair at a round table, then both go back out to Beacon Avenue.  Screenshots of each
+    /// there), sits in a tub armchair at a round table, then both go back out to the street.  Screenshots of each
     /// other in the room are taken on both sides.</summary>
     public partial class SidOnlineTest
     {
@@ -41,7 +41,7 @@ namespace SidneyHarbor.Game
             Check(exit, "the coffee shop's door back out");
             if (exit) SidGame.I.Interact(exit);
             yield return Until(() => !SidRoom.Current && !p.InInterior, 6);
-            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f, "back out on Beacon Avenue");
+            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f, "back out in the street at the door");
         }
 
         IEnumerator CafeHostRoutine()

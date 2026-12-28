@@ -46,6 +46,11 @@ namespace SidneyHarbor.Game
             return true;
         }
         internal static Dictionary<string, object> ResidentialPlan => Load() ? data.D("residentialStreets") : null;
+        /// <summary>How many neighbour homes the town data plans.</summary>
+        internal static int HomeCount => Load() && data.TryGetValue("homes", out var homes) && homes is List<object> list ? list.Count : 0;
+        /// <summary>Is this one of the planned neighbour homes (not one the residential streets add as the game starts)?</summary>
+        internal static bool IsPlannedHome(SidNeighbourHome home) => home && Load() && data.TryGetValue("homes", out var homes) && homes is List<object> list
+            && list.Any(o => o is Dictionary<string, object> d && (string)d["id"] == home.name);
         public static Place Get(string id) { Load(); return Places.FirstOrDefault(p => p.id == id); }
         static float F(object o) => o is double d ? (float)d : o is long l ? l : o is int i ? i : 0f;
 

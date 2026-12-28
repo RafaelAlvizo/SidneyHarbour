@@ -436,7 +436,7 @@ namespace SidneyHarbor.EditorTools
         static void Info(string what) => Lines.Add("INFO " + what);
 
         /// <summary>The streets of the town graph by name: Beacon Avenue's nodes lie on z = 0.</summary>
-        static string StreetOf(Vector3 p, out float distance)
+        internal static string StreetOf(Vector3 p, out float distance)
         {
             distance = float.MaxValue; string best = null;
             foreach (var (ea, eb) in SidCozyData.Edges)
@@ -464,7 +464,15 @@ namespace SidneyHarbor.EditorTools
         /// <summary>Where a shop's street door is: Beacon Avenue, or Beacon Wharf, the pier at the seaward end of Beacon
         /// Avenue past its roundabout (kept as part of the shopping street: the Fish Market and The Wharf Cafe, approved
         /// 26 Nov 2026).  Anything else is off Beacon Avenue.</summary>
-        static string District(Vector3 door, Vector3 roundabout)
+        /// <summary>ST-6: shops stand on Beacon Avenue or Beacon Wharf; one whose place in the data names another street stands there.</summary>
+        static bool InPlace(Vector3 at, string district, Dictionary<string, object> layout)
+        {
+            if (district == "Beacon Ave" || district == "Beacon Wharf") return true;
+            return layout.L("pois").OfType<Dictionary<string, object>>().Any(p => p.S("kind") == "shop" && p.S("street") != ""
+                && Vector2.Distance(new Vector2(at.x, at.z), new Vector2(p.V3("front").x, p.V3("front").z)) < 9f && district.StartsWith(p.S("street")));
+        }
+
+        internal static string District(Vector3 door, Vector3 roundabout)
         {
             // the distance to Beacon Avenue itself (a corner shop's door can lie nearer a cross street's centre line)
             float beacon = float.MaxValue;
@@ -548,9 +556,9 @@ namespace SidneyHarbor.EditorTools
             {
                 var f = t.forward; f.y = 0; f.Normalize();
                 var at = District(t.position + f * 3f, roundabout);
-                if (at != "Beacon Ave") off.Add(t.name + " at " + t.position.ToString("F1") + " on " + at);
+                if (!InPlace(t.position + f * 3f, at, layout)) off.Add(t.name + " at " + t.position.ToString("F1") + " on " + at);
             }
-            CheckLine(off.Count == 0, "every storefront building stands on Beacon Avenue: " + commercial.Count + " (shop, shop-row, mixed-use apartment and venue kits)" + (off.Count > 0 ? "; off it: " + off.Count + ": " + string.Join("; ", off.Take(12)) + (off.Count > 12 ? " ..." : "") : ""));
+            CheckLine(off.Count == 0, "every storefront building stands on Beacon Avenue or the street its place in the data names: " + commercial.Count + " (shop, shop-row, mixed-use apartment and venue kits)" + (off.Count > 0 ? "; off it: " + off.Count + ": " + string.Join("; ", off.Take(12)) + (off.Count > 12 ? " ..." : "") : ""));
             Info("storefront buildings by kind: " + string.Join(", ", commercial.GroupBy(t => t.name.StartsWith("cozy_shoprow") ? "shoprow" : t.name.StartsWith("cozy_shop") ? "shop" : t.name.StartsWith("cozy_apartment") ? "apartment" : "venue").OrderBy(g => g.Key).Select(g => g.Key + " " + g.Count())));
             // every store and shop counter: its street door
             var stores = Object.FindObjectsByType<SidStore>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(s => s.kind != SidStore.Kind.Home).OrderBy(s => s.id).ToList();
@@ -559,21 +567,21 @@ namespace SidneyHarbor.EditorTools
             {
                 var at = District(s.DoorPosition, roundabout);
                 Info("store " + s.id + " (" + s.label + ", " + s.kind + "): door " + s.DoorPosition.ToString("F1") + " on " + at);
-                if (at != "Beacon Ave" && at != "Beacon Wharf") offStores.Add(s.label + " on " + at);
+                if (!InPlace(s.DoorPosition, at, layout)) offStores.Add(s.label + " on " + at);
             }
-            CheckLine(offStores.Count == 0, "every store, counter and apartment lobby opens onto Beacon Avenue or Beacon Wharf: " + stores.Count + (offStores.Count > 0 ? "; off it: " + string.Join("; ", offStores) : ""));
+            CheckLine(offStores.Count == 0, "every store, counter and apartment lobby opens onto Beacon Avenue, Beacon Wharf or its own street: " + stores.Count + (offStores.Count > 0 ? "; off it: " + string.Join("; ", offStores) : ""));
             // every shop interaction at street level (rooms lie far below the town)
             var points = Object.FindObjectsByType<SidInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(i => i.transform.position.y > -5f && ShopKinds.Contains(i.kind)).ToList();
-            var offPoints = points.Where(i => { var at = District(i.transform.position, roundabout); return at != "Beacon Ave" && at != "Beacon Wharf"; }).Select(i => i.kind + " " + i.label + " at " + i.transform.position.ToString("F1")).ToList();
-            CheckLine(offPoints.Count == 0, "every shop prompt at street level is on Beacon Avenue or Beacon Wharf: " + points.Count + (offPoints.Count > 0 ? "; off it: " + string.Join("; ", offPoints) : ""));
+            var offPoints = points.Where(i => { var at = District(i.transform.position, roundabout); return !InPlace(i.transform.position, at, layout); }).Select(i => i.kind + " " + i.label + " at " + i.transform.position.ToString("F1")).ToList();
+            CheckLine(offPoints.Count == 0, "every shop prompt at street level is on Beacon Avenue, Beacon Wharf or its shop's street: " + points.Count + (offPoints.Count > 0 ? "; off it: " + string.Join("; ", offPoints) : ""));
             var doors = Object.FindObjectsByType<SidInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(i => i.kind == SidKind.Door && i.transform.position.y > -5f && i.transform.position.y < 4f).ToList();
-            var offDoors = doors.Where(i => i.verb == "Go inside" || i.verb == "Enter the lobby").Where(i => { var at = District(i.transform.position, roundabout); return at != "Beacon Ave" && at != "Beacon Wharf"; })
+            var offDoors = doors.Where(i => i.verb == "Go inside" || i.verb == "Enter the lobby").Where(i => { var at = District(i.transform.position, roundabout); return !InPlace(i.transform.position, at, layout); })
                 .Select(i => i.label + " at " + i.transform.position.ToString("F1")).ToList();
-            CheckLine(offDoors.Count == 0, "every shop and lobby street door is on Beacon Avenue: " + doors.Count(i => i.verb == "Go inside" || i.verb == "Enter the lobby") + (offDoors.Count > 0 ? "; off it: " + string.Join("; ", offDoors) : ""));
+            CheckLine(offDoors.Count == 0, "every shop and lobby street door is on Beacon Avenue or its shop's street: " + doors.Count(i => i.verb == "Go inside" || i.verb == "Enter the lobby") + (offDoors.Count > 0 ? "; off it: " + string.Join("; ", offDoors) : ""));
             // the map: shop POIs (markers, directions) and taxi places
             var pois = layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop").ToList();
-            var offPois = pois.Where(p => { var at = District(p.Has("door") ? p.V3("door") : p.V3("pos"), roundabout); return at != "Beacon Ave" && at != "Beacon Wharf"; }).Select(p => p.S("label")).ToList();
-            CheckLine(offPois.Count == 0, "every shop in the town data (map markers, directions) is on Beacon Avenue or Beacon Wharf: " + pois.Count + (offPois.Count > 0 ? "; off it: " + string.Join(", ", offPois) : ""));
+            var offPois = pois.Where(p => { var door = p.Has("door") ? p.V3("door") : p.V3("pos"); return !InPlace(door, District(door, roundabout), layout); }).Select(p => p.S("label")).ToList();
+            CheckLine(offPois.Count == 0, "every shop in the town data (map markers, directions) is on Beacon Avenue, Beacon Wharf or the street it names: " + pois.Count + (offPois.Count > 0 ? "; off it: " + string.Join(", ", offPois) : ""));
         }
 
         static void Homes(Transform town)
@@ -740,7 +748,7 @@ namespace SidneyHarbor.EditorTools
             Object.DestroyImmediate(camGo);
         }
 
-        static void Shot(Camera cam, string dir, string name, Vector3 at, Vector3 look, float fov, bool top = false)
+        internal static void Shot(Camera cam, string dir, string name, Vector3 at, Vector3 look, float fov, bool top = false)
         {
             cam.transform.position = at; cam.fieldOfView = fov;
             if (top) cam.transform.rotation = Quaternion.LookRotation(Vector3.down, Vector3.forward); else cam.transform.LookAt(look);

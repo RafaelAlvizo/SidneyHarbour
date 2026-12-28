@@ -29,7 +29,6 @@ namespace SidneyHarbor.EditorTools
     {
         const string ArcadeRootName = "Harbor Arcade";
         const string ArcadeStoreId = "arcade";
-        const string ArcadeStreet = "Beacon Avenue";
         const string ArcadeModels = "Assets/Sidney/Arcade/Models/";
         const string ArcadeMats = "Assets/Sidney/Arcade/Materials/";
         const string ArcadeGen = "Assets/Sidney/Town/Generated/Arcade";
@@ -243,7 +242,7 @@ namespace SidneyHarbor.EditorTools
                 // the room under the building, then the street front that leads into it
                 var room = ArcadeRoom(root, building.position - f * 5f, Quaternion.LookRotation(f).eulerAngles.y, out var arrive, out var roomRoot);
                 Front(root, building, meta, arrive, out var outside);
-                var exit = Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to " + ArcadeStreet, "Leave", outside, false, 1.8f);
+                var exit = Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to " + SidneyTownBuilder.ShopStreet("arcade"), "Leave", outside, false, 1.8f);
                 roomRoot.GetComponent<SidLocationView>().exit = exit;
                 var st = root.gameObject.AddComponent<SidStore>(); st.id = ArcadeStoreId; st.label = ArcadeRootName; st.kind = SidStore.Kind.Shop;
                 st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>();

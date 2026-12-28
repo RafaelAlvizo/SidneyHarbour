@@ -115,6 +115,7 @@ namespace SidneyHarbor.EditorTools
         static void Rules(Transform town, Dictionary<string, object> poi)
         {
             var front = poi.V3("front"); float yaw = poi.F("yaw") + 180f;
+            string street = SidneyTownBuilder.ShopStreet("arcade");       // (Beacon Avenue until SH-087; Fourth Street since)
             var kits = town.GetComponentsInChildren<Transform>(true).Where(t => t.parent && (t.parent.name == "Storybook buildings" || t.parent.name == "Cozy buildings")).ToList();
             var arcades = kits.Where(t => t.name.StartsWith("cozy_arcade_")).ToList();
             Check(arcades.Count == 1, "one Harbor Arcade building in the town (" + arcades.Count + ": " + string.Join(", ", arcades.Select(a => a.position.ToString("F1"))) + ")");
@@ -123,25 +124,25 @@ namespace SidneyHarbor.EditorTools
             var building = arcades.FirstOrDefault();
             if (!building) return;
             Check(Vector3.ProjectOnPlane(building.position - front, Vector3.up).magnitude < 0.05f && Mathf.Abs(Mathf.DeltaAngle(building.eulerAngles.y, yaw)) < 0.5f,
-                "the arcade stands on its Beacon Avenue lot: pivot " + building.position.ToString("F2") + " yaw " + building.eulerAngles.y.ToString("F0") + " (lot front " + front.ToString("F2") + ")");
+                "the arcade stands on its " + street + " lot: pivot " + building.position.ToString("F2") + " yaw " + building.eulerAngles.y.ToString("F0") + " (lot front " + front.ToString("F2") + ")");
             var store = stores.FirstOrDefault();
             if (store && store.outside)
             {
-                // the street in front: the nearest street-graph edge to the door spot must be Beacon Avenue (its nodes on z = 0)
-                var o = store.outside.position; float bestD = float.MaxValue; bool beacon = false;
+                // the street in front: the nearest street-graph edge to the door spot must be the arcade's
+                var o = store.outside.position; float bestD = float.MaxValue; string nearest = "";
                 foreach (var (ea, eb) in SidCozyData.Edges)
                 {
                     var a = SidCozyData.Nodes[ea]; var bb = SidCozyData.Nodes[eb];
                     var ab = bb - a; ab.y = 0; var ap = o - a; ap.y = 0;
                     float t = Mathf.Clamp01(Vector3.Dot(ap, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
                     float d = (ap - ab * t).magnitude;
-                    if (d < bestD) { bestD = d; beacon = Mathf.Abs(a.z) < 0.5f && Mathf.Abs(bb.z) < 0.5f; }
+                    if (d < bestD) { bestD = d; nearest = SidMapMarkers.FullStreet(SidneyNeighbourHomes.StreetOf(o, out _)); }
                 }
-                Check(beacon && bestD < 12f, "the door spot outside " + o.ToString("F2") + " is on Beacon Avenue (" + bestD.ToString("F1") + " m from its centre line)");
+                Check(nearest == street && bestD < 12f, "the door spot outside " + o.ToString("F2") + " is on " + street + " ("+ bestD.ToString("F1") + " m from its centre line)");
                 var marker = store.GetComponentsInChildren<SidDoorMarker>(true).FirstOrDefault();
                 Check(marker && Vector3.ProjectOnPlane(marker.transform.position - store.outside.position, Vector3.up).magnitude < 4f, "the door's map badge stands at the new door" + (marker ? " (" + marker.transform.position.ToString("F1") + ")" : ""));
                 var exit = store.room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Door && i.target == store.outside);
-                Check(exit && exit.label.Contains("Beacon Avenue"), "the room's way out leads back to the Beacon Avenue door (" + (exit ? exit.label : "none") + ")");
+                Check(exit && exit.label.Contains(street), "the room's way out leads back to the " + street + " door (" + (exit ? exit.label : "none") + ")");
                 var entry = store.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Door && i.target && SidRoom.Of(i.target) == store.room);
                 Check(entry && Vector3.ProjectOnPlane(entry.transform.position - front, Vector3.up).magnitude < 1.5f, "the street door into the arcade is at the new front" + (entry ? " (" + entry.transform.position.ToString("F1") + ")" : ""));
                 Check(store.room.GetComponentsInChildren<SidInteractable>(true).Count(i => i.kind == SidKind.Arcade) == 20, "20 machines in the room");
@@ -160,12 +161,12 @@ namespace SidneyHarbor.EditorTools
                         counts[c] = (counts.TryGetValue(c, out var k) ? k : 0) + 1;
                         if ((c == SidneySurface.Road || c == SidneySurface.Kerb || c == SidneySurface.Round) && first == "") first = "; first at " + p.ToString("F2");
                     }
-                int street = new[] { SidneySurface.Road, SidneySurface.Kerb, SidneySurface.Round }.Sum(c => counts.TryGetValue(c, out var k) ? k : 0);
-                Check(street == 0, "BLD-1 the arcade's footprint (" + w + " x " + d + " m) touches no road or kerb: " + n + " samples, " + string.Join(", ", counts.OrderBy(kv => kv.Key).Select(kv => ClassName(kv.Key) + " " + kv.Value)) + first);
+                int inStreet = new[] { SidneySurface.Road, SidneySurface.Kerb, SidneySurface.Round }.Sum(c => counts.TryGetValue(c, out var k) ? k : 0);
+                Check(inStreet == 0, "BLD-1 the arcade's footprint (" + w + " x " + d + " m) touches no road or kerb: " + n + " samples, " + string.Join(", ", counts.OrderBy(kv => kv.Key).Select(kv => ClassName(kv.Key) + " " + kv.Value)) + first);
                 // BLD-2: the door faces the street (road within 15 m straight out)
                 float roadAt = -1; var df = building.forward; df.y = 0; df.Normalize();
                 for (float s = 0; s <= 15f; s += 0.25f) if (SidneySurface.ClassAt(building.position + df * s) == SidneySurface.Road) { roadAt = s; break; }
-                Check(roadAt >= 0, "BLD-2 the arcade faces Beacon Avenue: road " + (roadAt >= 0 ? roadAt.ToString("F2") + " m" : "not found") + " straight out from the door");
+                Check(roadAt >= 0, "BLD-2 the arcade faces " + street + ": road " + (roadAt >= 0 ? roadAt.ToString("F2") + " m" : "not found") + " straight out from the door");
                 // the former lot, for its residential replacement
                 var fr = Quaternion.Euler(0, FormerYaw, 0); var fc = new Dictionary<byte, int>(); int fn = 0;
                 for (float x = -FormerW / 2 + 0.125f; x < FormerW / 2; x += 0.25f)

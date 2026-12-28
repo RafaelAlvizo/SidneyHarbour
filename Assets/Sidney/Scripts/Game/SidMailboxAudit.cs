@@ -55,7 +55,8 @@ namespace SidneyHarbor.Game
                         bool wasRead = SidSave.State.Flag("read_letter");
                         SidSave.State.flags.Remove("read_letter");
                         SidGame.I.Interact(home.mailbox);
-                        Check(SidGame.I.Mode == SidGame.GameMode.Window, "garden mailbox opens its window, pass " + pass);
+                        // a letter opens a window; the day's mail is only a message
+                        Check(SidAccount.WelcomeLetterDue || SidGame.I.Mode == SidGame.GameMode.Play && !SidWindows.HasOpen, "garden mailbox gives the day's mail and no window, pass " + pass);
                         SidWindows.CloseAll();
                         if (wasRead) SidSave.State.SetFlag("read_letter");
                         else SidSave.State.flags.Remove("read_letter");

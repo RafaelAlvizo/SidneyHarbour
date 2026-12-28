@@ -1,0 +1,71 @@
+PASS four places stand on a street of their own: Morning Tide Coffee House (Bevan Ave), Sidney Library (Sidney Ave), The Stitchery (Third St), Harbour Arcade (Fourth St)
+PASS Morning Tide Coffee House: its building stands on its lot (-53.30, 0.18, -69.80) facing 180
+PASS Morning Tide Coffee House: the street door and the spot outside it came along (-53.30, 0.26, -71.67)
+PASS Morning Tide Coffee House: its door is on Bevan Avenue (Bevan Ave (8 m))
+PASS Morning Tide Coffee House: the way out says "Back out to Bevan Avenue"
+PASS BLD-1 Morning Tide Coffee House: the building (13.6 x 19.3 m) keeps to its lot, off road and kerb (3942 samples, road 0, outside 0)
+PASS BLD-2 Morning Tide Coffee House faces its street: road 5.50 m from the door
+PASS Morning Tide Coffee House: no home's lot reaches into its lot
+PASS BLD-4 Morning Tide Coffee House: clear of every other building
+PASS CAR-2 Morning Tide Coffee House: no parked car within 9 m of the door
+PASS Morning Tide Coffee House: the walkers' navmesh reaches the door
+INFO Morning Tide Coffee House: room at (-53.3, -92.0, -63.8)
+PASS Sidney Library: its building stands on its lot (-193.25, 0.18, 70.80) facing 0
+PASS Sidney Library: the street door and the spot outside it came along (-193.25, 0.23, 72.67)
+PASS Sidney Library: its door is on Sidney Avenue (Sidney Ave (7 m))
+PASS Sidney Library: the way out says "Back out to Sidney Avenue"
+PASS BLD-1 Sidney Library: the building (10.6 x 18.9 m) keeps to its lot, off road and kerb (2982 samples, road 0, outside 0)
+PASS BLD-2 Sidney Library faces its street: road 4.50 m from the door
+PASS Sidney Library: no home's lot reaches into its lot
+PASS BLD-4 Sidney Library: clear of every other building
+PASS CAR-2 Sidney Library: no parked car within 9 m of the door
+PASS Sidney Library: the walkers' navmesh reaches the door
+INFO Sidney Library: room at (-193.3, -104.0, 64.8)
+PASS The Stitchery: its building stands on its lot (-226.00, 0.18, -46.00) facing 270
+PASS The Stitchery: the street door and the spot outside it came along (-227.90, 0.26, -46.00)
+PASS The Stitchery: its door is on Third Street (Third St (7 m))
+PASS The Stitchery: the way out says "Back out to Third Street"
+PASS BLD-1 The Stitchery: the building (9.3 x 18.5 m) keeps to its lot, off road and kerb (2664 samples, road 0, outside 0)
+PASS BLD-2 The Stitchery faces its street: road 4.50 m from the door
+PASS The Stitchery: no home's lot reaches into its lot
+PASS BLD-4 The Stitchery: clear of every other building
+PASS CAR-2 The Stitchery: no parked car within 9 m of the door
+PASS The Stitchery: the walkers' navmesh reaches the door
+INFO The Stitchery: room at (-220.0, -128.0, -46.0)
+PASS Harbour Arcade: its building stands on its lot (-315.50, 0.18, 46.00) facing 90
+PASS Harbour Arcade: the street door and the spot outside it came along (-313.73, 0.23, 46.00)
+PASS Harbour Arcade: its door is on Fourth Street (Fourth St (9 m))
+PASS Harbour Arcade: the way out says "Back out to Fourth Street"
+PASS BLD-1 Harbour Arcade: the building (11.7 x 12.0 m) keeps to its lot, off road and kerb (2021 samples, road 0, outside 0)
+PASS BLD-2 Harbour Arcade faces its street: road 5.75 m from the door
+PASS Harbour Arcade: no home's lot reaches into its lot
+PASS BLD-4 Harbour Arcade: clear of every other building
+PASS CAR-2 Harbour Arcade: no parked car within 9 m of the door
+PASS Harbour Arcade: the walkers' navmesh reaches the door
+INFO Harbour Arcade: room at (-320.5, -68.0, 46.0)
+PASS three small gardens on the lots left on Beacon Avenue: Tidewater Garden, Thimble Garden, Lantern Garden
+PASS Tidewater Garden: no building on it
+PASS Tidewater Garden: benches to sit on (6 seats)
+PASS Tidewater Garden: no shop door left behind
+PASS Thimble Garden: no building on it
+PASS Thimble Garden: benches to sit on (4 seats)
+PASS Thimble Garden: no shop door left behind
+PASS Lantern Garden: no building on it
+PASS Lantern Garden: benches to sit on (4 seats)
+PASS Lantern Garden: no shop door left behind
+INFO Harbour Arcade: door (-314, 0, 46), nearest other place 79 m, 46 m from Beacon Avenue
+INFO Sidney Harbour Department Store: door (-259, 0, -11), nearest other place 47 m, 11 m from Beacon Avenue
+INFO The Stitchery: door (-228, 0, -46), nearest other place 47 m, 46 m from Beacon Avenue
+INFO Sidney Library: door (-193, 0, 73), nearest other place 65 m, 73 m from Beacon Avenue
+INFO Saanich Motors: door (-175, 0, 11), nearest other place 30 m, 11 m from Beacon Avenue
+INFO Sidney Bookstore: door (-155, 0, -11), nearest other place 30 m, 11 m from Beacon Avenue
+INFO Needle & Thread: door (-123, 0, 11), nearest other place 11 m, 11 m from Beacon Avenue
+INFO Sidney Harbour Bank: door (-112, 0, 11), nearest other place 11 m, 11 m from Beacon Avenue
+INFO Fresh Market: door (-85, 0, -11), nearest other place 22 m, 11 m from Beacon Avenue
+INFO The Harbour Lights: door (-82, 0, 11), nearest other place 22 m, 11 m from Beacon Avenue
+INFO Harbour Homes Realty: door (-54, 0, 11), nearest other place 24 m, 11 m from Beacon Avenue
+INFO Morning Tide Coffee House: door (-53, 0, -72), nearest other place 62 m, 72 m from Beacon Avenue
+INFO Seaside Florist: door (-43, 0, -11), nearest other place 24 m, 11 m from Beacon Avenue
+INFO Fish Market: door (62, 0, 7), nearest other place 107 m, 7 m from Beacon Avenue
+PASS 10 places near the main street, 4 on other streets
+RESULT PASS failures=0

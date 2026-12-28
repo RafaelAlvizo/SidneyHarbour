@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
             var v = Arcade;
             Check(v && v.outside && v.room && v.label == "Harbour Arcade", "the Harbor Arcade is in this town");
             if (!v) yield break;
-            Check(SidMapMarkers.NearestStreet(v.DoorPosition, 15f) == "Beacon Ave", "its door is on Beacon Avenue (" + (SidMapMarkers.NearestStreet(v.DoorPosition, 15f) ?? "no street") + ", " + v.DoorPosition.ToString("F1") + ")");
+            Check(SidMapMarkers.NearestStreet(v.DoorPosition, 15f) == SidMapMarkers.ShopStreet("arcade"), "its door is on " + SidMapMarkers.ShopStreet("arcade") + " (" + (SidMapMarkers.NearestStreet(v.DoorPosition, 15f) ?? "no street") + ", " + v.DoorPosition.ToString("F1") + ")");
             Check(SidMapMarkers.Activities().Count(a => a.label.StartsWith("Harbour Arcade") && Vector3.Distance(a.pos, v.DoorPosition) < 0.01f) == 1, "the map's arcade marker is at that door");
             Event("arcade door at " + v.DoorPosition.ToString("F2"));
             SidPlayer.I.Teleport(v.outside.position, v.outside.eulerAngles.y + 180);
@@ -44,10 +44,10 @@ namespace SidneyHarbor.Game
             yield return null;
             if (p.IsSeated) p.Stand();
             var exit = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == v.outside && SidRoom.Of(i.transform) == v.room);
-            Check(exit && exit.label.Contains("Beacon Avenue"), "the arcade's door back out to Beacon Avenue (" + (exit ? exit.label : "none") + ")");
+            Check(exit && exit.label.Contains(SidMapMarkers.FullStreet(SidMapMarkers.ShopStreet("arcade"))), "the arcade's door back out to its street (" + (exit ? exit.label : "none") + ")");
             if (exit) SidGame.I.Interact(exit);
             yield return Until(() => !SidRoom.Current && !p.InInterior, 6);
-            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f && SidMapMarkers.NearestStreet(p.transform.position, 15f) == "Beacon Ave", "back out on Beacon Avenue at the arcade's door");
+            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f && SidMapMarkers.NearestStreet(p.transform.position, 15f) == SidMapMarkers.ShopStreet("arcade"), "back out in the street at the arcade's door");
         }
 
         /// <summary>Step up to a machine's stool as a player would and press E: it seats you and opens the minigame menu.</summary>

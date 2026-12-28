@@ -27,6 +27,13 @@ namespace SidneyHarbor.EditorTools
             return Layout = (Dictionary<string, object>)SidneyJson.Parse(ta.text);
         }
 
+        /// <summary>The street a shop stands on, for its way out: "Beacon Avenue" unless its place in the data names another (ST-6).</summary>
+        internal static string ShopStreet(string id)
+        {
+            var poi = (Layout ?? LoadLayout()).L("pois").OfType<Dictionary<string, object>>().FirstOrDefault(p => p.S("kind") == "shop" && p.S("id") == id);
+            return SidneyHarbor.Game.SidMapMarkers.FullStreet(poi?.S("street"));
+        }
+
         internal static GameObject Prefab(string path)
         {
             if (prefabCache.TryGetValue(path, out var p)) return p;

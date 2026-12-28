@@ -112,7 +112,7 @@ namespace SidneyHarbor.Game
             // zoom in on the busiest street and hover again, then pan away and back
             v.ZoomBy(2.6f); v.Focus(new Vector3(-100, 0, -13)); yield return new WaitForSecondsRealtime(0.4f);
             yield return Hover(v, "zoomed in (" + v.Zoom.ToString("F1") + "x)");
-            v.ZoomBy(1.6f); v.Focus(new Vector3(-35.7f, 0, -13)); yield return new WaitForSecondsRealtime(0.4f);
+            v.ZoomBy(1.6f); v.Focus(SidStore.Get(SidStitchery.StoreId).DoorPosition); yield return new WaitForSecondsRealtime(0.4f);
             yield return Hover(v, "zoomed on the Stitchery (" + v.Zoom.ToString("F1") + "x)");
             var stitch = SidStore.Get(SidStitchery.StoreId);
             if (stitch)

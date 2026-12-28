@@ -69,11 +69,14 @@ namespace SidneyHarbor.Game
             var lot = housing.Mine.plot.id;
             var design = housing.types.First(t => t.prefab && !housing.OwnsDesign(t) &&
                 SidHouseOffers.ForSale(t.id) && housing.Mine.plot.types.Contains(t.id) && !housing.Mine.plot.Pairs(t));
-            SidHouseCatalogue.Open(false);
+            SidPhone.Open("house");
+            yield return new WaitForSecondsRealtime(1.2f);
+            Note(SidPhoneScreen.Element("House " + housing.Starter.id) != null && SidPhoneScreen.Element("House " + design.id) == null, "the phone's My House shows only owned houses");
+            SidPhone.Close();
+            yield return new WaitForSecondsRealtime(1f);
+            SidWindows.Mailbox();
             yield return null;
-            Note(DesignTile(housing.Starter.label) && !DesignTile(design.label), "the personal catalogue shows only owned houses");
-            SidWindows.CloseTop();
-            yield return null;
+            Note(game.Mode == SidGame.GameMode.Play && !SidWindows.HasOpen && !Choice("My houses"), "the mailbox has the day's mail and no list of houses");
             SidShops.Realty();
             Note(!SidWindows.HasOpen, "deeds can only be purchased inside Realty");
 
@@ -152,12 +155,11 @@ namespace SidneyHarbor.Game
             var screen = SidCamera.I.cam.WorldToViewportPoint(player.transform.position + Vector3.up);
             Note(!player.InInterior && SidCamera.I.target == player.transform && screen.z > 0 &&
                 screen.x > 0 && screen.x < 1 && screen.y > 0 && screen.y < 1, "building exit frames the pedestrian on the street");
-            SidHouseCatalogue.Open(false);
-            yield return null;
-            DesignTile(design.label)?.onClick.Invoke();
-            var equip = Choice("Use this house");
-            Note(equip && equip.interactable, "the purchased house is available in My houses");
-            if (equip) equip.onClick.Invoke();
+            SidPhone.Open("house");
+            yield return new WaitForSecondsRealtime(1.2f);
+            Note(SidPhoneScreen.Press("house:pick:" + design.id), "the purchased house is available in the phone's My House");
+            yield return new WaitForSecondsRealtime(.3f);
+            SidPhoneScreen.Press("house:use");
             yield return WaitFor(() => housing.Owned.type == design.id && !housing.Building, 12);
             Note(housing.Owned.type == design.id && housing.Owned.plotId == lot && state.coins == 150, "switching houses preserves the lot and costs nothing");
         }
