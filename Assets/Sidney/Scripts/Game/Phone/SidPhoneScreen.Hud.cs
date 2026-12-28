@@ -24,6 +24,8 @@ namespace SidneyHarbor.Game
 
         /// <summary>The Phone tile's name in the panel (the tutorial keeps it in view on the slide about it).</summary>
         public const string PhoneTileName = "Phone button";
+        /// <summary>The Quest tile's name in the panel (likewise).</summary>
+        public const string QuestTileName = "Quest";
 
         /// <summary>Where a named piece of the HUD is on the screen, in screen pixels (y up), or null while the HUD is
         /// away or the piece is not drawn.  The tutorial draws its ring round the Phone button with it.</summary>
@@ -51,7 +53,7 @@ namespace SidneyHarbor.Game
 
             questTile = HudButton(hud, "blue", null, false, ClickQuest);
             quest = questTile.root;
-            quest.name = "Quest";
+            quest.name = QuestTileName;
             quest.AddToClassList("hudbtn--quest");
             var crop = E("quest__icon", questTile.face);
             E("quest__icon-pic", crop);

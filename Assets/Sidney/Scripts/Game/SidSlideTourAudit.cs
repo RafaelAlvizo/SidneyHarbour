@@ -88,7 +88,7 @@ namespace SidneyHarbor.Game
         {
             yield return Until(() => SidSlideTour.Index == i && SidSlideTour.Staged, 25);
             var s = SidSlideTour.Slides[i]; var stop = s.stop;
-            yield return new WaitForSecondsRealtime(stop == SidSlideTour.Stop.Drive ? 5f : stop == SidSlideTour.Stop.Map || stop == SidSlideTour.Stop.Phone || stop == SidSlideTour.Stop.Quests || stop == SidSlideTour.Stop.PhoneButton ? 2.2f : 1.6f);
+            yield return new WaitForSecondsRealtime(stop == SidSlideTour.Stop.Drive ? 5f : stop == SidSlideTour.Stop.Map || stop == SidSlideTour.Stop.Phone || stop == SidSlideTour.Stop.Quests || stop == SidSlideTour.Stop.PhoneButton || stop == SidSlideTour.Stop.MapButton || stop == SidSlideTour.Stop.QuestButton ? 2.2f : 1.6f);
             string n = "slide " + (i + 1) + " (" + stop + ")";
             Check(SidSlideTour.Index == i && SidSlideTour.Staged && (int)stop == i, n + ": on screen, in its place in the order");
             Check(SidSlideTour.Line == 0 && SidSlideTour.WordsText == SidSlideTour.Words(s, 0), n + ": its first dialogue");
@@ -154,6 +154,12 @@ namespace SidneyHarbor.Game
             }
             var pl = SidPlayer.I; var room = SidRoom.Current;
             bool In(string store) => room && room == SidStore.Get(store)?.room;
+            // (the slides out in front of the house: the street view from behind the player, not from over the porch looking down)
+            if (stop == SidSlideTour.Stop.MapButton || stop == SidSlideTour.Stop.QuestButton || stop == SidSlideTour.Stop.PhoneButton || stop == SidSlideTour.Stop.Doorstep)
+            {
+                var cam = SidCamera.I.transform; float down = Mathf.DeltaAngle(0, cam.eulerAngles.x), aside = Mathf.Abs(Mathf.DeltaAngle(cam.eulerAngles.y, pl.transform.eulerAngles.y));
+                Check(down < 45 && aside < 60, n + ": the view is from behind the player, towards the house (" + down.ToString("0") + " degrees down, " + aside.ToString("0") + " aside)");
+            }
             switch (stop)
             {
                 case SidSlideTour.Stop.Avatar: Check(SidCustomizer.IsOpen, n + ": the character screen is open"); break;
@@ -164,6 +170,7 @@ namespace SidneyHarbor.Game
                     Check(seen >= 8 && covered == 0 && size >= 40, n + ": its pins show, large (" + seen + " on screen, " + covered + " under the box, " + size.ToString("0") + " px)");
                     Check(!SidSlideTour.HomePinSeen(), n + ": without the player's own house pin");
                     Check(SidTownOverview.PinOnScreen(SidBank.StoreId).HasValue && s.speech[0].Contains("first stop is the **Bank**"), n + ": the Bank's pin is on screen as Summer names it");
+                    Check(!s.speech[0].Contains("Drag to pan") && s.speech[0].Contains("hold down the left mouse button and move your mouse"), n + ": moving the view is said in plain words (no \"Drag to pan\")");
                     Check(!SidTownOverview.Pins.Any(p => p && p.Find("Pin tag") is Transform tag && tag.gameObject.activeInHierarchy), n + ": only the pins, no names under them");
                     // (the same place and heading whoever plays: worked out from the town, not the player's house)
                     var cam = SidCamera.I.transform; SidCozyData.Load();
@@ -201,6 +208,18 @@ namespace SidneyHarbor.Game
                     }
                     Check(open, n + ": the markers are open, their names in view (" + string.Join(", ", pins.Select(p => p.rt.sizeDelta.x.ToString("0"))) + " wide)");
                     Check(clear, n + ": the markers are on screen, clear of the box");
+                    // ...and The Victoria Sampler, a link inside both, as a marker of its own under each
+                    var links = SidLocationHud.I.Pins.Links.Where(l => l.Shown && l.group.alpha > .5f).ToList();
+                    Check(links.Count == 2 && links.All(l => l.data.label == "The Victoria Sampler" && l.rt.sizeDelta.x >= 120), n + ": The Victoria Sampler shows as a marker under both (" + links.Count + ": " + string.Join(", ", links.Select(l => l.data.label + " " + l.rt.sizeDelta.x.ToString("0"))) + ")");
+                    bool under = links.Count == 2, linksClear = true;
+                    foreach (var l in links)
+                    {
+                        l.rt.GetWorldCorners(w); var r = Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+                        if (!pins.Any(p => Mathf.Abs(p.rt.position.x - l.rt.position.x) < 2 && p.rt.position.y > l.rt.position.y && p.rt.position.y - l.rt.position.y < 60 * Screen.height / 1080f)) under = false;
+                        if (box.Overlaps(r) || r.xMin < 0 || r.xMax > Screen.width || r.yMin < 0) linksClear = false;
+                    }
+                    Check(under, n + ": each right under its marker");
+                    Check(linksClear, n + ": on screen, clear of the box");
                     break;
                 }
                 case SidSlideTour.Stop.Coffee: Check(In(SidCoffeeShop.StoreId), n + ": inside Morning Tide Coffee"); Check(s.speech[1].Contains("a job as a barista to earn coins"), n + ": \"to earn coins\""); break;
@@ -217,10 +236,34 @@ namespace SidneyHarbor.Game
                     else Check(SidSlideTour.WordsText.Contains("Wash dishes") && SidSlideTour.KitchenFacing() > .7f, n + ": the kitchen from the front (facing " + SidSlideTour.KitchenFacing().ToString("0.00") + ")");
                     break;
                 case SidSlideTour.Stop.Chores: Check(SidChoreBoard.IsOpen, n + ": the Today’s chores board"); break;
-                case SidSlideTour.Stop.Map: Check(SidMapScreen.IsOpen, n + ": the Map"); break;
+                case SidSlideTour.Stop.MapButton:
+                {
+                    Check(!pl.InInterior && !SidMapScreen.IsOpen && SidGame.I.Mode == SidGame.GameMode.Play, n + ": outside, the Map still closed");
+                    var at = SidHUD.MinimapOnScreen();
+                    Check(at.HasValue && at.Value.center.x < Screen.width * .25f && at.Value.center.y < Screen.height * .35f, n + ": the minimap shows in the bottom left corner (" + at + ")");
+                    Check(at.HasValue && !box.Overlaps(at.Value), n + ": clear of the box");
+                    Check(new[] { "Menu button", SidPhoneScreen.QuestTileName, "Clock", SidPhoneScreen.PhoneTileName }.All(name => !SidPhoneScreen.OnScreen(name).HasValue || SidPhoneScreen.Element(name)?.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden), n + ": the rest of the HUD stays away");
+                    Check(i == (int)SidSlideTour.Stop.Map - 1, n + ": right before the Map");
+                    break;
+                }
+                case SidSlideTour.Stop.Map:
+                    Check(SidMapScreen.IsOpen, n + ": the Map");
+                    Check(SidSlideTour.Slides[i - 1].stop == SidSlideTour.Stop.MapButton, n + ": after the slide that shows where it is opened from");
+                    break;
+                case SidSlideTour.Stop.QuestButton:
+                {
+                    Check(!pl.InInterior && !SidPhone.IsOpen && SidGame.I.Mode == SidGame.GameMode.Play, n + ": outside, the Quests window still closed");
+                    var tile = SidPhoneScreen.Element(SidPhoneScreen.QuestTileName); var at = SidPhoneScreen.OnScreen(SidPhoneScreen.QuestTileName);
+                    Check(tile != null && tile.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Visible && at.HasValue, n + ": the HUD's Quest button shows");
+                    Check(at.HasValue && at.Value.center.x < Screen.width * .25f && at.Value.center.y > Screen.height * .75f, n + ": in the top left corner (" + at + ")");
+                    Check(new[] { "Menu button", "Clock", SidPhoneScreen.PhoneTileName }.All(name => SidPhoneScreen.Element(name)?.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden), n + ": the rest of the HUD stays away");
+                    Check(!SidHUD.MinimapOnScreen().HasValue, n + ": no minimap");
+                    Check(i == (int)SidSlideTour.Stop.Quests - 1, n + ": right before the Quests window");
+                    break;
+                }
                 case SidSlideTour.Stop.Quests:
                     Check(SidPhoneScreen.QuestsOpen && SidPhoneScreen.State == "quests" && SidPhoneScreen.QuestRows > 0, n + ": the Quests window, with its tasks (" + SidPhoneScreen.QuestRows + " in " + SidPhoneScreen.QuestList + ")");
-                    Check(i == (int)SidSlideTour.Stop.Map + 1 && i == (int)SidSlideTour.Stop.PhoneButton - 1, n + ": after the Map, before the Phone");
+                    Check(i > (int)SidSlideTour.Stop.Map && SidSlideTour.Slides[i - 1].stop == SidSlideTour.Stop.QuestButton && i == (int)SidSlideTour.Stop.PhoneButton - 1, n + ": after the Map and the slide that shows its button, before the Phone");
                     Check(SidPhoneScreen.Element("Button Close Quests")?.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden, n + ": the window's own X is put away");
                     break;
                 case SidSlideTour.Stop.PhoneButton:
@@ -230,6 +273,7 @@ namespace SidneyHarbor.Game
                     Check(tile != null && tile.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Visible && at.HasValue, n + ": the HUD's Phone button shows");
                     Check(at.HasValue && at.Value.center.x > Screen.width * .8f && at.Value.center.y < Screen.height * .2f, n + ": in the bottom right corner (" + at + ")");
                     Check(new[] { "Menu button", "Quest", "Clock" }.All(name => SidPhoneScreen.Element(name)?.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden), n + ": the rest of the HUD stays away");
+                    Check(!SidHUD.MinimapOnScreen().HasValue, n + ": no minimap");
                     break;
                 }
                 case SidSlideTour.Stop.Phone:
@@ -335,7 +379,7 @@ namespace SidneyHarbor.Game
             var title = SidTitleScreen.Current;
             Check(title != null && title.Visible("tutorial") && title.TextOf("tutorial") == "Play Tutorial", "Play Tutorial on the title screen");
             bool hadSave = SidSave.HasSave;
-            Check(SidSlideTour.Count == 22, "22 slides");
+            Check(SidSlideTour.Count == 24, "24 slides");
             yield return Shot("00-title");
 
             // ---- round one: every slide, Previous slide once, then Finish Tutorial

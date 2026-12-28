@@ -345,8 +345,20 @@ namespace SidneyHarbor.Game
             mark.anchoredPosition = r.center * k;
             bool calm = SidSave.Settings != null && SidSave.Settings.reduceMotion;
             float beat = calm ? 0 : Time.unscaledTime * .9f % 1f;
-            markRing.rectTransform.sizeDelta = Vector2.one * size;
-            markPulse.rectTransform.sizeDelta = Vector2.one * size * (1 + .55f * beat);
+            // a ring round a button or a pin; a rounded frame round something larger (the minimap)
+            Shape(markRing, s.markBox, .16f); Shape(markPulse, s.markBox, .1f);
+            if (s.markBox)
+            {
+                var frame = new Vector2(r.width, r.height) * k + Vector2.one * 24;
+                markRing.rectTransform.sizeDelta = frame;
+                markPulse.rectTransform.sizeDelta = frame + Vector2.one * 70 * beat;
+                size = frame.y;
+            }
+            else
+            {
+                markRing.rectTransform.sizeDelta = Vector2.one * size;
+                markPulse.rectTransform.sizeDelta = Vector2.one * size * (1 + .55f * beat);
+            }
             markPulse.color = new Color(MarkBlue.r, MarkBlue.g, MarkBlue.b, calm ? 0 : 1 - beat);
             bool named = !string.IsNullOrEmpty(s.markName);
             if (markTag.gameObject.activeSelf != named) markTag.gameObject.SetActive(named);
@@ -356,6 +368,27 @@ namespace SidneyHarbor.Game
             markTag.pivot = new Vector2(.5f, above ? 0 : 1);
             markTag.anchoredPosition = new Vector2(0, (size * .5f + 8) * (above ? 1 : -1));
             markTag.sizeDelta = new Vector2(Mathf.Ceil(markText.preferredWidth) + 36, 40);
+        }
+
+        /// <summary>The mark's picture: a ring, or the same ring sliced into a rounded frame (its corners the ring's
+        /// quarters, its sides the ring's thickness).</summary>
+        static void Shape(UImage image, bool box, float thickness)
+        {
+            var want = box ? Frame(thickness) : ChoreArt.Ring(thickness);
+            if (image.sprite == want) return;
+            image.sprite = want;
+            image.type = box ? UImage.Type.Sliced : UImage.Type.Simple;
+            image.fillCenter = false;
+            image.pixelsPerUnitMultiplier = 1.7f;          // (corners of about 56 px, round the minimap's own)
+        }
+        static readonly Dictionary<float, Sprite> frames = new Dictionary<float, Sprite>();
+        static Sprite Frame(float thickness)
+        {
+            if (frames.TryGetValue(thickness, out var made) && made) return made;
+            var ring = ChoreArt.Ring(thickness * .75f); var rect = ring.rect; float half = Mathf.Floor(rect.width * .5f) - 1;
+            made = Sprite.Create(ring.texture, rect, Vector2.one * .5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * half);
+            made.name = "Tour frame";
+            return frames[thickness] = made;
         }
 
         /// <summary>For the audit: the ring is drawn, and where it is on the screen (pixels).</summary>
@@ -465,7 +498,11 @@ namespace SidneyHarbor.Game
                 showing.Clear();
                 if (SidHUD.I)
                     foreach (Transform c in SidHUD.I.transform)
+                    {
+                        // (the minimap, on the slide that shows where the Map is: there as the game draws it)
+                        if (Now != null && Now.minimap && c == SidHUD.I.MinimapRect) { Release(c.gameObject); continue; }
                         if (!HudKeeps.Contains(c.name) && !(Now != null && Now.town && c.name == SidTownOverview.PinsName)) Sort(c.gameObject, shows);
+                    }
                 if (Now != null && Now.home) KeepHomePin();
                 if (SidLocationHud.I && SidLocationHud.I.Root) Sort(SidLocationHud.I.Root.gameObject, shows);
                 foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
@@ -492,7 +529,7 @@ namespace SidneyHarbor.Game
                     // (the Phone's own Close button, on the slide that names it)
                     if (Now != null && Now.close)
                         root.Query(className: PhoneClose).ForEach(e => closeShown.Add(e));
-                    // (the HUD tile this slide is about: the Phone button)
+                    // (the HUD tile this slide is about: the Quest button, the Phone button)
                     if (Now?.tile != null && root.Q(Now.tile) is VisualElement shownTile) closeShown.Add(shownTile);
                 }
             }
@@ -561,6 +598,18 @@ namespace SidneyHarbor.Game
             var g = go.GetComponent<CanvasGroup>(); bool added = !g;
             if (added) g = go.AddComponent<CanvasGroup>();
             putAway[go] = (g, added, g.alpha, g.blocksRaycasts, g.interactable);
+        }
+
+        /// <summary>Hands one put-away piece back to the game, to draw as it does (its own fade is the game's to set).</summary>
+        void Release(GameObject go)
+        {
+            if (!go || !putAway.TryGetValue(go, out var was)) return;
+            if (was.group)
+            {
+                if (was.added) Destroy(was.group);
+                else { was.group.blocksRaycasts = was.rays; was.group.interactable = was.interactable; }
+            }
+            putAway.Remove(go);
         }
 
         void PutAway(VisualElement e)

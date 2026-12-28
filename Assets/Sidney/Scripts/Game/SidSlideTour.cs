@@ -6,7 +6,7 @@ using UnityEngine.AI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md, Docs/SH-085.md): Summer's 22-stop tutorial, played over the live town.
+    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md, Docs/SH-085.md): Summer's 24-stop tutorial, played over the live town.
     /// Each slide puts the player and the camera where the slide is (the bank, the Bookstore, the Arcade, the Stitchery, the café, Town view, the
     /// house and its rooms, the chore board, the Map, the Quests window, the Phone, a drive) and opens the game's own screen there; nothing
     /// can be touched but Summer's three buttons: Continue (Finish Tutorial on the last slide), Previous slide and Skip
@@ -21,7 +21,7 @@ namespace SidneyHarbor.Game
         internal enum Pop { BottomLeft, BottomRight, TopLeft, TopRight, Centre, Wall, Narrow, Welcome }
 
         /// <summary>The stops, in order (Slides has one for each).</summary>
-        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Stitchery, Coffee, Barista, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, Map, Quests, PhoneButton, Phone, Drive, Goodbye }
+        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Stitchery, Coffee, Barista, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, MapButton, Map, QuestButton, Quests, PhoneButton, Phone, Drive, Goodbye }
 
         internal sealed class Slide
         {
@@ -42,6 +42,10 @@ namespace SidneyHarbor.Game
             /// while it is not on screen), and that name.</summary>
             public System.Func<Rect?> mark;
             public string markName;
+            /// <summary>The mark is a rounded frame round the thing (the minimap), not a ring.</summary>
+            public bool markBox;
+            /// <summary>The HUD's minimap stays in view, as the game draws it (the slide that shows where the Map is).</summary>
+            public bool minimap;
             /// <summary>The game's own buttons Summer names on this slide: they stay in view here (and still can't be
             /// pressed), and are hidden on every other slide.  By label, or by name for the arrows (which have none).</summary>
             public string[] shows;
@@ -53,6 +57,9 @@ namespace SidneyHarbor.Game
             /// <summary>SH-085: of the blue location pins, only these stay (null: all of them), opened as they are under the
             /// pointer, so their names can be read.</summary>
             public System.Func<SidLocationOptions, bool> pinsOnly;
+            /// <summary>A link among the choices a blue pin opens (by its name there): on this slide it is drawn as a
+            /// marker of its own under each pin that leads to it, so it can be seen where it is found.</summary>
+            public string pinLink;
             /// <summary>Town view's red "Your house" pin stays in view (the other Town view pins are put away).</summary>
             public bool home;
             /// <summary>Town view's location pins stay in view, drawn large, over the same part of town for every player.</summary>
@@ -76,7 +83,7 @@ namespace SidneyHarbor.Game
                 mark = () => SidTownOverview.PinOnScreen(SidBank.StoreId), markName = "Bank",
                 shows = new[] { "Button Turn left", "Button Turn right" }, speech = new[] {
                 "Here’s Sidney from above! **Town view** is the fastest way to get around. In the game, click a pin like this one to teleport straight there.\n" +
-                "Drag to pan, use the side arrows to turn, or scroll to zoom. See those pins downtown? Our first stop is the **Bank**." } },
+                "To look around, hold down the left mouse button and move your mouse. Use the side arrows to turn the view, and scroll to zoom in or out. See those pins downtown? Our first stop is the **Bank**." } },
             new Slide { stop = Stop.Bank, pose = SidSummer.Pose.Present, speech = new[] {
                 "**Welcome to the bank!** Each day you visit Sidney Harbour, stop by to pick up your daily reward.",
                 "See the **ATMs** on the right? In the game, click one to open the daily bonus screen." } },
@@ -89,7 +96,7 @@ namespace SidneyHarbor.Game
             new Slide { stop = Stop.Arcade, pose = SidSummer.Pose.Clap, speech = new[] {
                 "Time to play! Sit down at any machine in the **Harbour Arcade** to start a game. Go and explore!" } },
             // (the blue markers of the hoop display and the workshop table: where her designs, her free patterns and The Victoria Sampler are)
-            new Slide { stop = Stop.Stitchery, pose = SidSummer.Pose.Present, pins = true,
+            new Slide { stop = Stop.Stitchery, pose = SidSummer.Pose.Present, pins = true, pinLink = "The Victoria Sampler",
                 pinsOnly = p => p.target && p.target.kind == SidKind.Stitchery && (p.target.id == SidStitchery.DesignsPoint || p.target.id == "craft"), speech = new[] {
                 "Love needlework? At **The Stitchery**, look for the framed hoops on the wall. That’s where you’ll find **Thea Dueck’s designs** and her **free patterns**.",
                 "You’ll find **The Victoria Sampler** there too, and at the workshop table, along with needlework courses." } },
@@ -114,9 +121,16 @@ namespace SidneyHarbor.Game
                 bare = new[] { "Use the **Rooms** button to go straight to any room. To set up your kitchen, pick up a **stove**, **sink**, and **fridge** at the **Department Store**." } },
             new Slide { stop = Stop.Bedroom, pose = SidSummer.Pose.Thumbs, shows = new[] { "Avatar" }, keep = () => Bed() ? new[] { SidBookstore.Corners(Bed().transform, Bed().bounds) } : Enumerable.Empty<Vector3[]>(), speech = new[] {
                 "That bed looks inviting! Click it and choose **Sleep** when you’re ready to rest. Use **Avatar** to change your outfit." } },
+            // (out in the street, the minimap alone in its corner: where the Map is opened from)
+            new Slide { stop = Stop.MapButton, pose = SidSummer.Pose.Thumbs, pop = Pop.BottomRight, minimap = true,
+                mark = SidHUD.MinimapOnScreen, markName = "Map", markBox = true, speech = new[] {
+                "Need to find your way? Look for the small **Map** in the bottom left corner of your screen. Click it, or press **M**, to open the full map." } },
             new Slide { stop = Stop.Map, pose = SidSummer.Pose.Point, speech = new[] {
                 "The red pin on the **Sidney Harbour Map** shows where you are. Use **+** or **−** to zoom, or the location button to centre the map on yourself.",
                 "When you’re playing, choose a map icon or a name from either list to visit places like the Library or the Department Store." } },
+            new Slide { stop = Stop.QuestButton, pose = SidSummer.Pose.Point, tile = SidPhoneScreen.QuestTileName,
+                mark = () => SidPhoneScreen.OnScreen(SidPhoneScreen.QuestTileName), markName = "Quest", speech = new[] {
+                "Looking for something to do? Find the **Quest** button in the top left corner of your screen. Click it to see your tasks for the day." } },
             new Slide { stop = Stop.Quests, pose = SidSummer.Pose.Notepad, speech = new[] {
                 "**Quests** are your to-do list! **Home Tasks** are your daily chores, and **Town Tasks** take you out to places like the bank and the arcade.",
                 "Every task pays coins, and both lists are new each day. To open them, click the **Quest** button at the top left of your screen." } },
@@ -161,6 +175,16 @@ namespace SidneyHarbor.Game
         internal static bool OpensPins => I && I.running && I.Now?.pinsOnly != null;
         /// <summary>SH-085: the HUD's tiles are up on this slide (one of them stays in view: the Phone button).</summary>
         internal static bool ShowsHud => I && I.running && !I.closing && I.staged && I.Now?.tile != null;
+        /// <summary>The minimap is up on this slide whatever the player's own setting for it (it shows where the Map is).</summary>
+        internal static bool ShowsMinimap => I && I.running && !I.closing && I.Now != null && I.Now.minimap;
+        /// <summary>The link this slide draws as a marker under this blue pin (one of the pin's own choices), or null.</summary>
+        internal static string LinkUnder(SidLocationOptions pin)
+        {
+            string link = I && I.running ? I.Now?.pinLink : null;
+            if (link == null || pin?.choices == null) return null;
+            foreach (var c in pin.choices) if (c.label == link) return link;
+            return null;
+        }
 
         bool running, closing, staged;
         // furniture put away for the ATMs' picture (it stood between the camera and the machines)
@@ -347,6 +371,21 @@ namespace SidneyHarbor.Game
             pl.InInterior = false;
             at.room = null; at.interior = false;
             g.PlaceAt(at);
+        }
+
+        /// <summary>Out in front of the house with the street view behind the player, facing the door.  Straight out of
+        /// a room the camera still takes the player for indoors for a frame or two; when it finds otherwise it starts
+        /// to come round to meet the player (SidCamera: stepping out of a home), which from the doorstep ends over the
+        /// porch, looking straight down.  So from indoors the view is set behind the player again once that has begun.</summary>
+        IEnumerator FrontOfHouse()
+        {
+            var pl = SidPlayer.I; bool indoors = pl && (pl.InInterior || pl.Indoors || SidRoom.Current);
+            var at = HouseFront();
+            Street(at);
+            if (!indoors) yield break;
+            for (int f = 0; f < 12 && pl && pl.Indoors; f++) yield return null;
+            yield return null; yield return null;
+            if (SidCamera.I) SidCamera.I.StandBehind(at.yaw);
         }
 
         /// <summary>Just inside a building's front door, in its own room view.</summary>
@@ -547,7 +586,7 @@ namespace SidneyHarbor.Game
                     yield return TownView(Home?.outside ? Home.outside.position : (Vector3?)null, 1f, true);
                     break;
                 case Stop.Doorstep:         // the doorstep
-                    Street(HouseFront());
+                    yield return FrontOfHouse();
                     break;
                 case Stop.Living:
                     if (!InHouse("living", "lounge", "family", "sitting")) Street(HouseFront());
@@ -578,6 +617,10 @@ namespace SidneyHarbor.Game
                     if (at >= 0 && SidHomeRooms.Current(ctx) != at) SidHomeRooms.Visit(ctx, at);
                     break;
                 }
+                case Stop.MapButton:        // out in front of the house, the minimap in its corner
+                case Stop.QuestButton:        // ...and the HUD's Quest button in its own
+                    yield return FrontOfHouse();
+                    break;
                 case Stop.Map:        // the Map
                     Street(HouseFront());
                     yield return null;
@@ -589,7 +632,7 @@ namespace SidneyHarbor.Game
                     SidPhone.Open("quests");
                     break;
                 case Stop.PhoneButton:        // out in front of the house, the HUD's Phone button in its corner
-                    Street(HouseFront());
+                    yield return FrontOfHouse();
                     break;
                 case Stop.Phone:        // the Phone, out in front of the house
                     Street(HouseFront());
