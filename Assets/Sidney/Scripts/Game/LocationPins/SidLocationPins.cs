@@ -10,6 +10,10 @@ namespace SidneyHarbor.Game
     internal sealed class SidLocationPins : MonoBehaviour
     {
         internal readonly List<Pin> pins = new List<Pin>();
+        /// <summary>The tutorial: a link among a pin's choices, drawn as a marker of its own under that pin
+        /// (SidSlideTour.LinkUnder): "The Victoria Sampler" under the two Stitchery pins that lead to it.</summary>
+        readonly Dictionary<Pin, Pin> links = new Dictionary<Pin, Pin>();
+        internal IEnumerable<Pin> Links => links.Values.Where(l => l.visible);
         internal Pin Selected { get; private set; }
         internal RectTransform Sheet { get; private set; }
         internal static bool Open => SidLocationHud.I && SidLocationHud.I.Pins && SidLocationHud.I.Pins.Selected != null;
@@ -118,6 +122,7 @@ namespace SidneyHarbor.Game
             layer = SidUI.New("Location pins", transform).Fill();
             layer.SetAsFirstSibling();
             pins.Clear();
+            links.Clear();
             built = true;
             outdoor = outside;
             exit = null;
@@ -190,7 +195,8 @@ namespace SidneyHarbor.Game
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out var p);
                 pin.visible = screen.z > 0 && Mathf.Abs(p.x) < half.x - 22 && p.y > -half.y + 28 && p.y < half.y - 54 &&
                     (ReferenceEquals(target, null) || target && target.isActiveAndEnabled && !target.occupied && SidLocationOptions.Available(target));
-                if (pin.visible) pin.visible = Place(i, ref p, half.y);
+                // (the tutorial's Stitchery slide keeps only the pins Summer talks about)
+                if (pin.visible) pin.visible = SidSlideTour.KeepsPin(pin.data) && Place(i, ref p, half.y);
                 if (pin == Selected && !pin.visible) Close();
                 pin.position = p;
                 if (pin.visible && Selected == null && (pin.button.Over || target && view && view.HasMarker(target) && pl.Click.Hover == target))
@@ -209,7 +215,7 @@ namespace SidneyHarbor.Game
                 if (!pin.visible) alpha = 0;
                 pin.group.alpha = alpha;
                 pin.group.blocksRaycasts = pin.button.interactable = show && alpha > .8f;
-                pin.hover = pin == hover;
+                pin.hover = pin == hover || SidSlideTour.OpensPins;          // (the tutorial shows them open, their names in view)
                 pin.Draw(active, reduce ? 1 : Time.unscaledDeltaTime);
                 if (alpha <= 0) continue;
                 float k = reduce || active ? 1 : show ? Spring(t, 7, 21) : alpha;
@@ -224,6 +230,7 @@ namespace SidneyHarbor.Game
                 pin.rt.anchoredPosition = new Vector2(Mathf.Clamp(pin.position.x, -margin, margin), pin.position.y + 26 * (1 - k) + hop);
                 pin.rt.localScale = Vector3.one * (.3f + .7f * k);
             }
+            DrawLinks(reduce);
 
             if (banner)
             {
@@ -245,6 +252,25 @@ namespace SidneyHarbor.Game
                 Sheet.localScale = Vector3.one * (.94f + .06f * k);
                 sheetGroup.alpha = reduce ? 1 : Mathf.Clamp01(t / .16f);
                 sheetGroup.blocksRaycasts = sheetGroup.alpha > .8f;
+            }
+        }
+
+        /// <summary>The tutorial's slide about a shop's links: under each pin that leads to the link Summer names, that
+        /// link as a marker of its own, open, moving with its pin.  Only drawn: it cannot be pressed.</summary>
+        void DrawLinks(bool reduce)
+        {
+            foreach (var pin in pins)
+            {
+                string name = pin.visible && pin.group.alpha > 0 ? SidSlideTour.LinkUnder(pin.data) : null;
+                links.TryGetValue(pin, out var link);
+                if (name == null) { if (link != null) { link.visible = false; link.group.alpha = 0; } continue; }
+                if (link == null) links[pin] = link = new Pin(layer, new SidLocationOptions(pin.data.point, name, name), null);
+                link.visible = link.hover = true;
+                link.Draw(false, reduce ? 1 : Time.unscaledDeltaTime);
+                link.group.alpha = pin.group.alpha;
+                link.rt.localScale = pin.rt.localScale;
+                link.rt.anchoredPosition = pin.rt.anchoredPosition + Vector2.down * 46 * pin.rt.localScale.y;      // (its top edge over the pin's tail)
+                link.position = link.rt.anchoredPosition;
             }
         }
 

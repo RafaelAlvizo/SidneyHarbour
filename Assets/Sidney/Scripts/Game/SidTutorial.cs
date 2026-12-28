@@ -37,7 +37,7 @@ namespace SidneyHarbor.Game
         internal const string Avenue = "Beacon Avenue", Wharf = "Beacon Wharf", StoreName = "Department Store";
         internal static bool TownAllowed => Active && I.Current >= Step.Town;
         /// <summary>Summer stands where the minimap is.  It comes back, with the way drawn on it, while the player walks a leg.</summary>
-        internal static bool HidesMinimap => SidSlideTour.Locked || Active && !(I.walkTo.HasValue && !I.expanded);
+        internal static bool HidesMinimap => SidSlideTour.Locked && !SidSlideTour.ShowsMinimap || Active && !(I.walkTo.HasValue && !I.expanded);
         static bool pending, skippedEarly;
         /// <summary>Skip was chosen on the character screen, before the town: the tour does not start.</summary>
         internal static bool SkippedEarly => skippedEarly;

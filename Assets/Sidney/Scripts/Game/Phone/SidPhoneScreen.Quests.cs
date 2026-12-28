@@ -314,7 +314,7 @@ namespace SidneyHarbor.Game
         void UpdateQuests(SidGame g)
         {
             if (!questsUp) return;
-            if (!suspended && g && g.Mode == SidGame.GameMode.Phone)
+            if (!suspended && g && g.Mode == SidGame.GameMode.Phone && !SidSlideTour.Locked)          // (the tutorial only shows this window)
             {
                 // (Q and E still step through the tabs; the card no longer shows the keys, SH-079)
                 if (Input.GetKeyDown(KeyCode.Q)) StepQuestTab(-1);

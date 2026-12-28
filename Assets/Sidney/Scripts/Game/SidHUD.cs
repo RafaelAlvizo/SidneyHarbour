@@ -596,6 +596,15 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Windows hide the HUD.  (The minimap is left to LateUpdate: it slides away and back like the design's HUD pieces.)</summary>
+        /// <summary>The tutorial: where the minimap is on the screen (screen pixels; this is an overlay canvas), or null
+        /// while it is away.  Summer's slide about the Map puts a frame round it.</summary>
+        internal static Rect? MinimapOnScreen()
+        {
+            if (!I || !I.mapRoot || !I.mapRoot.gameObject.activeInHierarchy || I.mapGroup.alpha < .5f) return null;
+            var w = new Vector3[4]; I.mapRoot.GetWorldCorners(w);
+            return Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+        }
+
         /// <summary>The minimap's click: the Map screen, under the same rule as the M key (in town, playing, nothing else open).</summary>
         public void OpenMapFromMinimap()
         {
@@ -710,7 +719,7 @@ namespace SidneyHarbor.Game
         void UpdateMinimap(Camera cam)
         {
             // (not in a location's fixed view, nor anywhere inside a shop: the room fills the screen, and the street map has nothing to show in it)
-            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !tour && !SidLocationView.On && !InLocal;
+            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && (SidSave.Settings.showMinimap || SidSlideTour.ShowsMinimap) && !decorating && !tour && !SidLocationView.On && !InLocal;
             // it leaves toward its corner (x -48, y +16, scale 0.94, fading: 0.18 s ease-in) and comes back from it, as the design's HUD does
             float dt = Time.unscaledDeltaTime;
             // a window, the pause menu or a scene taking over covers the screen at once: the map goes with it, no slide

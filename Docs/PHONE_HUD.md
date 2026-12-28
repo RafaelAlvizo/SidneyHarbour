@@ -109,7 +109,7 @@ It starts a new game and checks the HUD (places, sizes, the pointer), the Quests
 phone screen, Back / Close / Esc, the banners and that the HUD comes back. Then it shows the prototype's people and bag
 (`SidPhoneScreen.Demo`) for the screens that need friends and items. It writes `checks.txt` and a 1920 x 1080 picture of every screen.
 
-While **Play Tutorial** (SH-072) runs, the HUD tiles stay away and nothing counts towards the Town Tasks.
+While **Play Tutorial** (SH-072) runs, the HUD tiles stay away and nothing counts towards the Town Tasks. Three slides (SH-085) bring a piece of the HUD up to show where it is: the minimap (for the Map), the **Quest** button and the **Phone** button, each alone, and none of them can be pressed there.
 
 The page behind Add Friends is blurred with UI Toolkit's own filter, whose shader (`Hidden/UIR/GaussianBlur`) must stay in the project's
 Always Included Shaders: the editor always has it, a built game only then.

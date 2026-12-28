@@ -236,6 +236,13 @@ namespace SidneyHarbor.Game
         }
 
         public void Snap() { snapped = false; }
+        /// <summary>The tutorial: the view straight behind the player at this heading, as a teleport to the street leaves
+        /// it, and any turn the camera had begun by itself called off (stepping out of a home it comes round to meet
+        /// you, which from the doorstep puts it over the porch, looking straight down).</summary>
+        internal void StandBehind(float heading, float atPitch = 14)
+        {
+            yaw = heading; pitch = atPitch; turnLeft = 0; autoTurning = false; wasHome = false; liftNow = 0; snapped = false;
+        }
         public void Shot(Vector3 pos, Vector3 look, float fov = 50) { mode = CamMode.Shot; shotPos = pos; shotLook = look; shotFov = fov; }
 
         void LateUpdate()

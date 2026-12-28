@@ -119,7 +119,7 @@ namespace SidneyHarbor.Game
                 text.color = active ? Color.white : Ink;
                 text.canvasRenderer.SetAlpha(Mathf.SmoothStep(0, 1, expanded));
                 if (tag) tag.alpha = expanded;
-                edge.rectTransform.offsetMax = button.Down ? Vector2.down * 2 : Vector2.zero;
+                edge.rectTransform.offsetMax = button && button.Down ? Vector2.down * 2 : Vector2.zero;      // (a pin that is only drawn has no button)
             }
         }
 
