@@ -607,7 +607,7 @@ namespace SidneyHarbor.Game
         void ShowMissing()
         {
             CloseModal();
-            string need = (haveBread < 1 ? "a loaf of bread (Morning Tide Coffee House or the Fresh Market on Beacon Ave)" : "")
+            string need = (haveBread < 1 ? "a loaf of bread (Morning Tide Coffee House on " + SidMapMarkers.ShopStreet("cafe") + " or the Fresh Market on Beacon Ave)" : "")
                 + (haveBread < 1 && haveLettuce + haveTomato < 1 ? " and " : "")
                 + (haveLettuce + haveTomato < 1 ? "a lettuce or a tomato (the Fresh Market, or grow them in your garden)" : "");
             var card = ArcUI.Dialog(stage, "Picnic time", "Missing ingredients", "To pack a picnic you need " + need + ". You have " + haveBread + " bread, "

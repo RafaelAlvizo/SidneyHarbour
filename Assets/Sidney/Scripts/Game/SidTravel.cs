@@ -29,13 +29,13 @@ namespace SidneyHarbor.Game
         static readonly (string id, Color c, string blurb)[] Info =
         {
             ("home", SidUI.Hex("#E8907A"), "The corner lot and the community garden"),
-            ("beacon", SidUI.Hex("#6FAE8C"), "Bakery, market, sewing and furniture shops"),
+            ("beacon", SidUI.Hex("#6FAE8C"), "Market, bank, flowers and furniture shops"),
             ("plaza", SidUI.Hex("#E2B04A"), "The roundabout and the wharf"),
             ("park", SidUI.Hex("#7FB8E0"), "Lawns, flowers and the bandshell"),
             ("wharf", SidUI.Hex("#5FA7B5"), "Fish market and boats on Beacon Wharf"),
-            ("pier", SidUI.Hex("#4F86B0"), "Quiet fishing off the long pier"),
+            ("pier", SidUI.Hex("#4F86B0"), "Quiet fishing off the long pier, and the Coffee House beside it"),
             ("marina", SidUI.Hex("#9C7BD6"), "The harbour promenade and Grace's House"),
-            ("library", SidUI.Hex("#C98F5E"), "Books, reading corners and the Mystery Club"),
+            ("library", SidUI.Hex("#C98F5E"), "Books for a quiet evening, close to the Library"),
         };
 
         public static void Open(string fromStand = null)

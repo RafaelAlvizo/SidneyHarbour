@@ -8,7 +8,7 @@ namespace SidneyHarbor.Game
     /// the Stitchery together.  libhost goes in through the street door, sits in a free chair and waits for the visitor;
     /// it must see the visitor inside the room and then seated, and its own seat check must call the visitor's chair
     /// busy.  libguest comes in after the host, finds the host's chair busy (it is not seated there), sits in a free
-    /// chair of its own, then both go back out to Beacon Avenue.  Screenshots of each other in the room are taken on
+    /// chair of its own, then both go back out to the street.  Screenshots of each other in the room are taken on
     /// both sides.</summary>
     public partial class SidOnlineTest
     {
@@ -41,7 +41,7 @@ namespace SidneyHarbor.Game
             Check(exit, "the shop's door back out");
             if (exit) SidGame.I.Interact(exit);
             yield return Until(() => !SidRoom.Current && !p.InInterior, 6);
-            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f, "back out on Beacon Avenue");
+            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f, "back out in the street at the door");
         }
 
         /// <summary>Walk up to a seat as a player would (E reaches 0.9 m): sitting is a short step, not a jump across the room.</summary>

@@ -14,7 +14,7 @@ namespace SidneyHarbor.EditorTools
     {
         const string Scene = "Assets/Sidney/Scenes/Sidney.unity";
         const string Reports = "Reports/Sidney/TownOverhaul";
-        static string[] BeaconBuildings() => new[] { "Storybook buildings", "Cozy buildings" }
+        internal static string[] BeaconBuildings() => new[] { "Storybook buildings", "Cozy buildings" }
             .Select(GameObject.Find).Where(g => g)
             .SelectMany(g => g.transform.Cast<Transform>())
             .Where(t => Mathf.Abs(t.position.z) < 55)

@@ -682,7 +682,7 @@ namespace SidneyHarbor.Game
                 float d = (S.PinInView(live[i].id) - S.PinInView(live[j].id)).magnitude;
                 if (d < nearest) { nearest = d; pair = live[i].id + " / " + live[j].id; }
             }
-            Check(nearest >= 76f, "no pin covers another on Beacon Avenue (closest: " + pair + ", " + F(nearest) + " px)");
+            Check(nearest >= 76f, "no pin covers another (closest: " + pair + ", " + F(nearest) + " px)");
 
             // M and Esc close it; the phone's map is still there
             Check(SidWindows.Escape(), "Esc is taken by the map");

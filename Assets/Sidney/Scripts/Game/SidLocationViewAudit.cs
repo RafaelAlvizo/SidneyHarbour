@@ -240,18 +240,13 @@ namespace SidneyHarbor.Game
                 SidPhone.Open();
                 yield return new WaitForSecondsRealtime(.6f);
                 Check(SidPhoneKit.Tex("img-house") && SidPhoneScreen.Press("app:my-house"), "My House opens from the phone");
+                yield return new WaitForSecondsRealtime(.6f);
+                bool listed = SidPhoneScreen.Press("house:pick:" + candidate.id);
+                Check(listed && SidPhoneScreen.State == "app:house", "a second owned model appears in the phone's list");
+                if (!listed) yield break;
                 yield return null;
-                var catalogue = FindAnyObjectByType<SidHouseCatalogue>();
-                Button Action(string label) => catalogue ? catalogue.GetComponentsInChildren<Button>()
-                    .FirstOrDefault(b => b.GetComponentInChildren<Text>() && b.GetComponentInChildren<Text>().text.StartsWith(label)) : null;
-                var tile = Action(candidate.label + "\n");
-                Check(tile, "a second owned model appears");
-                if (!tile) yield break;
-                tile.onClick.Invoke();
-                var use = Action("Use this house");
-                Check(use && use.interactable, "the owned model fits");
-                if (!use) yield break;
-                use.onClick.Invoke();
+                Check(SidPhoneScreen.TextOf("House use text") == "Use This House", "the owned model fits");
+                SidPhoneScreen.Press("house:use");
                 yield return WaitFor(() => !housing.Building, 12);
                 var rebuilt = housing.Mine;
                 Check(rebuilt.type == candidate && SidSave.State.coins == coins && !SidRoom.Current, "phone switches homes without charging again and returns outside");

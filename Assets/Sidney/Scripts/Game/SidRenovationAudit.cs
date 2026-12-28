@@ -9,8 +9,8 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in checks for buying a house once you have one (-sidneyRenovationAudit folder, with an isolated
     /// -sidneySaveDir).  The bug: after your first home every other lot of your town has a neighbour, so a player with
-    /// thousands of coins could never buy any of the houses on offer.  Now Harbour Homes Realty and the flyer in your
-    /// mailbox open the house chooser on your own lot: a dearer house goes up for the difference, a two-lot house buys
+    /// thousands of coins could never buy any of the houses on offer.  Now Harbour Homes Realty
+    /// opens the house chooser on your own lot: a dearer house goes up for the difference, a two-lot house buys
     /// out the neighbour next door, a smaller one is free, and the furniture stays.  Also checks the Harbour Office's
     /// house offers (SidHouseOffers): hidden houses leave the chooser, withdrawn ones can't be bought.</summary>
     public sealed class SidRenovationAudit : MonoBehaviour
@@ -221,10 +221,9 @@ namespace SidneyHarbor.Game
             Info("coins 353500, neighbours " + neighbours + ", furniture " + pieces);
             Check(Housing.CanRenovate && Housing.RenovationTypes(lot).Count(t => t != Housing.Mine.type) > 0, "other houses can go up on your lot (" + string.Join("/", Housing.RenovationTypes(lot).Select(t => t.id)) + ")");
 
-            // ---- the ways in: your mailbox's flyer and Harbour Homes Realty
+            // ---- the way in is Harbour Homes Realty; the mailbox has mail only (your houses are in the phone)
             SidWindows.Mailbox();
-            Check(Game.Mode == SidGame.GameMode.Window, "your mailbox has a Harbour Homes Realty flyer with Browse houses");
-            yield return CloseWindow();
+            Check(Game.Mode == SidGame.GameMode.Play && !SidWindows.HasOpen, "your mailbox offers no houses");
             SidShops.Realty();
             Check(Game.Mode == SidGame.GameMode.Window, "Harbour Homes Realty offers to show you the houses");
             yield return CloseWindow();
