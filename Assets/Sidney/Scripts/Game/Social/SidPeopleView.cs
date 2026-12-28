@@ -202,7 +202,7 @@ namespace SidneyHarbor.Game
                     if (invited != null) Small(row, "Take back", () => SidInvites.Withdraw(who.uid), SidUI.Style.Secondary, 160);
                     else Small(row, "Invite", () => SidInvites.Send(new[] { who }), SidUI.Style.Primary, 130).interactable = SidInvites.Room > 0;
                 }
-                if (!canInvite && f.online && !string.IsNullOrEmpty(f.code) && !here)
+                if (!canInvite && f.online && !string.IsNullOrEmpty(f.code) && !here && SidOnline.PlayTogetherAvailable)
                 {
                     var join = Small(row, "Join", () => { SidWindows.CloseAll(); SidOnline.JoinByCode(who.code); }, SidUI.Style.Primary, 120);
                     join.interactable = !SidOnline.InSession;

@@ -616,7 +616,12 @@ namespace SidneyHarbor.Game
             var f = held; var pose = target; var h = hold; string id = f.item;
             Lift(f, false);
             SidHome.SetPose(f, pose);
-            if (h == Hold.New) SidHome.Adopt(f);
+            if (h == Hold.New && !SidHome.Adopt(f))
+            {
+                // SH-088: the bag ran out meanwhile (it never should): nothing was set out
+                Release(); Physics.SyncTransforms(); ui.Refresh();
+                return;
+            }
             for (int i = 0; i < carried.Count; i++)
             {
                 var c = carried[i]; if (!c) continue; var r = carriedRel[i];

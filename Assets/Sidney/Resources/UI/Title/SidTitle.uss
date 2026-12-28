@@ -121,6 +121,16 @@
     border-bottom-width: 6px;
 }
 
+/* SH-088: Play Together is closed for now: plainly grey (darker than a button that is only waiting for the sign-in) */
+.sh-button--unavailable, .sh-button--unavailable:disabled, .sh-button--unavailable:hover, .sh-button--unavailable:active, .sh-button--unavailable:focus {
+    background-color: rgb(204, 205, 207);
+    color: rgb(126, 129, 135);
+    border-color: rgb(141, 144, 150);
+    translate: 0 0;
+    border-bottom-width: 6px;
+    opacity: 0.92;
+}
+
 .sh-button--wide { width: 400px; }
 .sh-button--half { width: 194px; margin-bottom: 0; }
 .sh-button--tutorial { margin-top: 22px; margin-bottom: 0; }   /* where the "Play tutorial" link stood */

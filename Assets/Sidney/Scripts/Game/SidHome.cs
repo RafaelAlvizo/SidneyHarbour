@@ -232,13 +232,20 @@ namespace SidneyHarbor.Game
             var pl = NewPlaced(ctx, item, local, yaw, mount);
             return I.Spawn(ctx, pl);
         }
-        /// <summary>The piece in hand was placed: into the save, out of the bag.</summary>
-        public static void Adopt(SidFurniture f)
+        /// <summary>The piece in hand was placed: into the save, out of the bag.  SH-088: the two always go together (a piece is
+        /// in the home or in the bag, never both and never neither): with none left in the bag nothing is set out (false, and
+        /// the loose piece is taken away), and a piece that is already this home's is not counted twice.</summary>
+        public static bool Adopt(SidFurniture f)
         {
-            if (!f || f.home == null || f.placed == null) return;
-            if (!f.home.items.Contains(f.placed)) f.home.items.Add(f.placed);
-            if (SidSave.State.Count(f.item) > 0) { SidSave.State.Add(f.item, -1); SidHouseSecurity.BagChange(f.home, f.item, -1); }
+            if (!f || f.home == null || f.placed == null) return false;
+            if (!f.home.items.Contains(f.placed))
+            {
+                if (SidSave.State.Count(f.item) < 1) { Debug.LogWarning("decor: no " + f.item + " left in the bag; nothing set out"); Despawn(f); return false; }
+                f.home.items.Add(f.placed);
+                SidSave.State.Add(f.item, -1); SidHouseSecurity.BagChange(f.home, f.item, -1);
+            }
             SidDecorReach.Invalidate();
+            return true;
         }
         /// <summary>Commit a pose (frame space): the save entry, the legacy world pose and the transform.</summary>
         public static void SetPose(SidFurniture f, SidPose p)
