@@ -313,6 +313,8 @@ namespace SidneyHarbor.Game
             yield return Frames(2); SidWindows.Escape(); yield return Rest(); yield return Wait(0.4f);
             Check(State == "closed", "Esc closes the inventory page");
 
+            yield return MyHouse(g);
+
             // ---- the designed screens with the prototype's people and bag
             SidPhoneScreen.Demo = true;
             yield return Wait(0.3f);
@@ -420,6 +422,53 @@ namespace SidneyHarbor.Game
 
         /// <summary>Town View's tile and its "Back to Me ESC" pill, with real pointer events: the white face rests on its edge, rises
         /// under the pointer, sinks when pressed, and a click goes back.</summary>
+        /// <summary>My House (SH-087): the houses you own, choosing one, and where to buy another.</summary>
+        IEnumerator MyHouse(SidGame g)
+        {
+            var hs = SidHousing.I;
+            if (hs.Mine == null) { hs.TestClaim(hs.PlotIds.First(), ""); yield return Until(() => hs.Mine != null && !hs.Building, 15); yield return Wait(1f); }
+            Check(hs.Mine != null, "a home to manage");
+            if (hs.Mine == null) yield break;
+            var had = SidSave.State.ownedHouseDesigns.ToList();
+            SidPhone.Open(); yield return Rest();
+            Press("app:my-house"); yield return Rest(); yield return Wait(0.8f);
+            Check(State == "app:house" && !SidWindows.HasOpen, "My House opens in the phone (" + State + ")");
+            string first = hs.Owned.type;
+            Check(SidPhoneScreen.Element("House " + first) != null && Txt("House tag " + first) == "Current home", "your home is listed as the current one (" + Txt("House tag " + first) + ")");
+            Check(Txt("House use text") == "Your Current Home", "its button says it is your home (" + Txt("House use text") + ")");
+            Check(Txt("New house title") == "Want a new house?" && Txt("New house text").Contains("Buy one at Harbour Homes Realty"), "a new house: the phone says to buy it at the real estate place (" + Txt("New house text") + ")");
+            foreach (var n in new[] { "House list", "Button Use House", "New house card", "Button Realty Directions" }) Check(Shown(n) && Inside(R(n)), n + " is on screen (" + F(R(n)) + ")");
+            Check(R("House list").yMax <= R("Button Use House").yMin + 1 && R("Button Use House").yMax <= R("New house card").yMin + 1, "nothing overlaps");
+            yield return Shot("20-my-house-one");
+            var other = hs.types.FirstOrDefault(t => t != null && t.prefab && !hs.OwnsDesign(t) && hs.Mine.plot.types.Contains(t.id) && hs.Mine.plot.Takes(t) && !hs.Mine.plot.Pairs(t));
+            Check(other != null && !Press("house:pick:" + other.id), "a house you have not bought is not offered" + (other != null ? " (" + other.label + ")" : ""));
+            if (other != null)
+            {
+                // bought at the realty: the list takes it in by itself
+                SidSave.State.ownedHouseDesigns.Add(other.id); int coins = SidSave.State.coins;
+                yield return Wait(1f);
+                Check(Txt("House tag " + other.id) == "Owned", "a house just bought joins the list (" + Txt("House tag " + other.id) + ")");
+                Press("house:pick:" + other.id); yield return Wait(0.3f);
+                Check(Txt("House use text") == "Use This House", "choosing it offers it (" + Txt("House use text") + ")");
+                yield return Shot("21-my-house-two");
+                Press("house:use"); yield return Wait(0.6f);
+                Check(State == "closed", "using it puts the phone away");
+                yield return Until(() => !hs.Building && hs.Mine != null && hs.Mine.type == other, 20);
+                Check(hs.Mine != null && hs.Mine.type == other && hs.Owned.type == other.id && SidSave.State.coins == coins, "the chosen house stands on your lot, and costs nothing again (" + hs.Owned.type + ")");
+                yield return Wait(1f);
+                SidPhone.Open("house"); yield return Rest(); yield return Wait(0.8f);
+                Check(State == "app:house" && Txt("House tag " + other.id) == "Current home" && Txt("House tag " + first) == "Owned", "the phone shows it as your home now, the first one still yours");
+                yield return Shot("22-my-house-switched");
+            }
+            Check(Press("house:realty"), "Get Directions"); yield return Rest(); yield return Wait(0.6f);
+            var realty = SidStore.Get("realestate");
+            Check(SidRoute.Active && SidRoute.Destination.HasValue && realty && Vector3.Distance(SidRoute.Destination.Value, realty.DoorPosition) < 1f, "directions lead to Harbour Homes Realty's door");
+            Check(State == "closed" || State == "home" || State.StartsWith("app:"), "(phone after directions: " + State + ")");
+            SidRoute.End(); SidSave.State.ownedHouseDesigns.Clear(); SidSave.State.ownedHouseDesigns.AddRange(had.Union(new[] { hs.Owned.type }));
+            if (State != "closed") SidPhone.Close();
+            yield return Rest(); yield return Wait(0.6f);
+        }
+
         IEnumerator TownViewButton(SidGame g)
         {
             var view = SidHUD.I.viewButton; var go = view.gameObject;

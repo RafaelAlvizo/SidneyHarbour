@@ -63,6 +63,33 @@ namespace SidneyHarbor.Game
             SidCamera.I.transform.position = pos; SidCamera.I.transform.LookAt(look); SidCamera.I.cam.fieldOfView = fov;
         }
 
+        /// <summary>Wait until a new game has really begun: its loading picture gone, the player free to act and left where they are.</summary>
+        internal static IEnumerator Ready()
+        {
+            float until = Time.realtimeSinceStartup + 60, still = 0; var at = Vector3.one * 9999;
+            while (Time.realtimeSinceStartup < until && still < 2f)
+            {
+                var p = SidPlayer.I; bool free = p && SidGame.I && SidGame.I.CanUseGameplayInput && !SidTownLoading.Visible && (p.transform.position - at).magnitude < 0.05f;
+                still = free ? still + Time.unscaledDeltaTime : 0; if (p) at = p.transform.position;
+                yield return null;
+            }
+        }
+
+        /// <summary>A thing with a prompt that belongs to a home's lot (a parked car, a pet or a person passing is not).</summary>
+        internal static bool OfALot(SidInteractable i) => i && i.transform.position.y > -5f && i.kind != SidKind.Npc && i.kind != SidKind.Vehicle && i.kind != SidKind.Pet
+            && !i.GetComponentInParent<SidNetPlayer>() && !i.GetComponentInParent<SidPlayer>();
+
+        /// <summary>What stands in the way of a walk that got stuck (for the report).</summary>
+        internal static string InTheWay(SidPlayer p, Vector3 to)
+        {
+            var from = p.transform.position; var d = Vector3.ProjectOnPlane(to - from, Vector3.up);
+            var ahead = Physics.CapsuleCastAll(from + Vector3.up * 0.45f, from + Vector3.up * 1.1f, 0.28f, d.normalized, 0.6f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance).Select(h => h.collider);
+            var low = Physics.OverlapSphere(from + Vector3.up * 0.3f + d.normalized * 0.4f, 0.3f, ~0, QueryTriggerInteraction.Ignore);
+            var hits = ahead.Concat(low).Distinct().Where(c => !c.transform.IsChildOf(p.transform)).Take(6)
+                .Select(c => (c.transform.parent ? c.transform.parent.name + "/" : "") + c.name + " " + c.bounds.center.ToString("F1") + " top " + c.bounds.max.y.ToString("F2"));
+            return "stuck at " + from.ToString("F2") + ", " + d.magnitude.ToString("F2") + " m to go; in the way: " + string.Join(", ", hits);
+        }
+
         static IEnumerator Walk(SidPlayer p, Vector3 to, float seconds, Action<bool> done, float speed = 2.3f)
         {
             float t = 0;
@@ -71,12 +98,15 @@ namespace SidneyHarbor.Game
                 var d = Vector3.ProjectOnPlane(to - p.transform.position, Vector3.up);
                 if (d.magnitude < 0.35f) { done(true); yield break; }
                 p.transform.rotation = Quaternion.LookRotation(d.normalized);
-                p.Navigation.Move(d.normalized, speed, -2f, Time.deltaTime, true);
+                p.Navigation.Move(d.normalized, speed, -2f, Time.deltaTime, false);     // outdoors: the step a player really takes there
                 t += Time.deltaTime;
                 yield return null;
             }
             done(Vector3.ProjectOnPlane(to - p.transform.position, Vector3.up).magnitude < 0.35f);
         }
+
+        /// <summary>Where a shop may stand (TOWN_RULES ST-6): Beacon Avenue or Beacon Wharf, or the street its place in the data names.</summary>
+        public static bool InPlace(Vector3 p) => OnBeacon(p) || SidMapMarkers.AtOwnStreet(p);
 
         /// <summary>Beacon Avenue, or Beacon Wharf (the pier at its seaward end, past the roundabout: the Fish Market).</summary>
         /// (A corner shop's door can lie nearer a cross street's centre line, so this measures to Beacon Avenue itself: the
@@ -99,21 +129,29 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(5);
             SidGame.I.NewGame("Beacon check", new SidLook());
             yield return new WaitForSecondsRealtime(6);
+            yield return Ready();
             var player = SidPlayer.I;
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 13 * 60;
 
-            // ---- the shops: Beacon Avenue only
+            // ---- the shops: Beacon Avenue, or the street their place in the data names (SH-087)
             var stores = SidStore.All.Where(s => s && s.kind != SidStore.Kind.Home && s.kind != SidStore.Kind.Residence).OrderBy(s => s.id).ToList();      // (homes are no shops: ST-6)
             foreach (var s in stores) Info("store " + s.id + " (" + s.label + ", " + s.kind + ") door " + s.DoorPosition.ToString("F1") + " on " + (OnBeacon(s.DoorPosition) ? (s.DoorPosition.x > -18f ? "Beacon Wharf" : "Beacon Ave") : SidMapMarkers.NearestStreet(s.DoorPosition, 30f) ?? "?"));
-            var off = stores.Where(s => !OnBeacon(s.DoorPosition)).Select(s => s.label).ToList();
-            Check(stores.Count > 0 && off.Count == 0, "every store (" + stores.Count + ": shops, counters, apartment lobbies) opens onto Beacon Avenue or Beacon Wharf" + (off.Count > 0 ? "; off it: " + string.Join(", ", off) : ""));
+            var off = stores.Where(s => !InPlace(s.DoorPosition)).Select(s => s.label).ToList();
+            Check(stores.Count > 0 && off.Count == 0, "every store (" + stores.Count + ": shops, counters, apartment lobbies) opens onto Beacon Avenue, Beacon Wharf or its own street" + (off.Count > 0 ? "; off it: " + string.Join(", ", off) : ""));
+            foreach (var (id, street) in new[] { ("library", "Sidney Ave"), ("cafe", "Bevan Ave"), ("stitchery", "Third St"), ("arcade", "Fourth St") })
+                Check(SidStore.Get(id) && SidMapMarkers.ShopStreet(id) == street && SidMapMarkers.AtOwnStreet(SidStore.Get(id).DoorPosition, id), "'" + id + "' has its door on " + street);
+            var places = stores.Where(s => s.kind != SidStore.Kind.Apartment).ToList();
+            int main = places.Count(s => OnBeacon(s.DoorPosition));
+            Check(main >= 6 && places.Count - main == 4, "places near the main street: " + main + ", on other streets: " + (places.Count - main));
+            float apart = float.MaxValue; foreach (var a in places.Where(s => !OnBeacon(s.DoorPosition))) foreach (var b in places) if (a != b) apart = Mathf.Min(apart, Vector3.Distance(a.DoorPosition, b.DoorPosition));
+            Check(apart > 30f, "the places off Beacon Avenue stand on their own (the nearest other place is " + apart.ToString("F0") + " m away)");
             foreach (var id in new[] { "books", "cafe", "library", "supplies", "bank", "market", "flowers", "stitchery", "dept", "arcade", "restaurant", "realestate", "dealership", "fishmarket" })
                 Check(SidStore.Get(id), "the store '" + id + "' is still in the town" + (SidStore.Get(id) ? " (" + SidStore.Get(id).label + ")" : ""));
-            Check(stores.Count(s => s.kind == SidStore.Kind.Apartment) == 4, "the four Beacon Avenue apartment blocks keep their lobbies (" + string.Join(", ", stores.Where(s => s.kind == SidStore.Kind.Apartment).Select(s => s.label)) + ")");
+            Check(stores.Count(s => s.kind == SidStore.Kind.Apartment) == 3, "the three Beacon Avenue apartment blocks keep their lobbies (" + string.Join(", ", stores.Where(s => s.kind == SidStore.Kind.Apartment).Select(s => s.label)) + ")");
             var shopKinds = new HashSet<SidKind> { SidKind.Shop, SidKind.Market, SidKind.Florist, SidKind.Cafe, SidKind.Arcade, SidKind.Restaurant, SidKind.CoffeeShop, SidKind.Library, SidKind.Bank, SidKind.Stitchery, SidKind.DepartmentStore };
             var prompts = SidInteractable.All.Where(i => i && i.transform.position.y > -5f && (shopKinds.Contains(i.kind) || (i.kind == SidKind.Door && (i.verb == "Go inside" || i.verb == "Enter the lobby")))).ToList();
-            var offPrompts = prompts.Where(i => !OnBeacon(i.transform.position)).Select(i => i.label + " " + i.transform.position.ToString("F1")).ToList();
-            Check(offPrompts.Count == 0, "every shop prompt and shop door in the street (" + prompts.Count + ") is on Beacon Avenue or Beacon Wharf" + (offPrompts.Count > 0 ? "; off it: " + string.Join("; ", offPrompts) : ""));
+            var offPrompts = prompts.Where(i => !InPlace(i.transform.position)).Select(i => i.label + " " + i.transform.position.ToString("F1")).ToList();
+            Check(offPrompts.Count == 0, "every shop prompt and shop door in the street (" + prompts.Count + ") is on Beacon Avenue, Beacon Wharf or its shop's street" + (offPrompts.Count > 0 ? "; off it: " + string.Join("; ", offPrompts) : ""));
             var town = GameObject.Find("Sidney (town)")?.transform;
             var storefronts = town ? town.GetComponentsInChildren<Transform>(false).Where(t => t.parent && (t.parent.name == "Storybook buildings" || t.parent.name == "Cozy buildings")
                 && (t.name.StartsWith("cozy_shop") || t.name.StartsWith("cozy_apartment"))).ToList() : new List<Transform>();
@@ -121,8 +159,8 @@ namespace SidneyHarbor.Game
             Check(storefronts.Count > 0 && offFronts.Count == 0, "every storefront building (" + storefronts.Count + ") stands on Beacon Avenue" + (offFronts.Count > 0 ? "; off it: " + string.Join("; ", offFronts.Take(10)) : ""));
             // the map: markers and activities at the stores' doors, and a walking route to each
             var acts = SidMapMarkers.Activities();
-            var offActs = acts.Where(a => stores.Any(s => Vector3.Distance(s.DoorPosition, a.pos) < 0.5f) && !OnBeacon(a.pos)).Select(a => a.label).ToList();
-            Check(offActs.Count == 0, "the map's shop activities sit at Beacon Avenue doors (" + string.Join(", ", acts.Where(a => stores.Any(s => Vector3.Distance(s.DoorPosition, a.pos) < 0.5f)).Select(a => a.label)) + ")");
+            var offActs = acts.Where(a => stores.Any(s => Vector3.Distance(s.DoorPosition, a.pos) < 0.5f) && !InPlace(a.pos)).Select(a => a.label).ToList();
+            Check(offActs.Count == 0, "the map's shop activities sit at the shops' doors (" + string.Join(", ", acts.Where(a => stores.Any(s => Vector3.Distance(s.DoorPosition, a.pos) < 0.5f)).Select(a => a.label)) + ")");
             var from = SidCozyData.Get("beacon")?.stand ?? new Vector3(-101f, 0, -11f);
             var path = new NavMeshPath(); var noRoute = new List<string>();
             NavMesh.SamplePosition(from, out var fromHit, 4f, NavMesh.AllAreas);
@@ -134,9 +172,9 @@ namespace SidneyHarbor.Game
             Check(noRoute.Count == 0, "a walking route leads from the Beacon Avenue taxi stand to every shop's door" + (noRoute.Count > 0 ? "; none to: " + string.Join(", ", noRoute) : ""));
 
             // ---- the homes
-            var homes = FindObjectsByType<SidNeighbourHome>(FindObjectsInactive.Exclude).OrderBy(h => h.street).ThenBy(h => h.lotCenter.x).ThenBy(h => h.lotCenter.y).ToList();
-            Check(homes.Count == 64, "64 neighbour homes stand on the old storefront lots (" + homes.Count + ": " + string.Join(", ", homes.GroupBy(h => h.street).Select(g => g.Key + " " + g.Count())) + ")");
-            var withPrompt = homes.Where(h => SidInteractable.All.Any(i => i && i.transform.position.y > -5f && i.kind != SidKind.Npc && !i.GetComponentInParent<SidNetPlayer>() && !i.GetComponentInParent<SidPlayer>() && h.Contains(i.transform.position, -0.3f))).Select(h => h.name + " " + h.transform.position.ToString("F0")).ToList();
+            var homes = FindObjectsByType<SidNeighbourHome>(FindObjectsInactive.Exclude).Where(SidCozyData.IsPlannedHome).OrderBy(h => h.street).ThenBy(h => h.lotCenter.x).ThenBy(h => h.lotCenter.y).ToList();
+            Check(homes.Count == SidCozyData.HomeCount && homes.Count > 0, "a neighbour home stands on each of the " + SidCozyData.HomeCount + " planned lots (" + homes.Count + ": " + string.Join(", ", homes.GroupBy(h => h.street).Select(g => g.Key + " " + g.Count())) + ")");
+            var withPrompt = homes.Where(h => SidInteractable.All.Any(i => OfALot(i) && h.Contains(i.transform.position, -0.3f))).Select(h => h.name + " " + h.transform.position.ToString("F0") + " " + string.Join("+", SidInteractable.All.Where(i => OfALot(i) && h.Contains(i.transform.position, -0.3f)).Select(i => i.kind + ":" + i.id + ":" + i.label + " under " + (i.transform.parent ? i.transform.parent.name : "-")))).ToList();
             Check(withPrompt.Count == 0, "no home has a shop prompt, door prompt or any other interaction on its lot" + (withPrompt.Count > 0 ? ": " + string.Join("; ", withPrompt.Take(6)) : ""));
             var former = new Vector3(-108.1f, 0f, -49.75f);
             var formerHome = homes.FirstOrDefault(h => h.Contains(former));
@@ -161,6 +199,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(0.6f);
                 bool reached = false;
                 yield return Walk(player, h.gate - f * 0.8f, 6f, x => reached = x);
+                if (!reached) { results.Add("INFO " + InTheWay(player, h.gate - f * 0.8f)); CameraAt(h.gate + f * 6f + Vector3.up * 3f + r * 3f, h.gate + Vector3.up * 0.5f, 55); yield return Capture("90-stuck-" + h.street.Replace(' ', '-').ToLowerInvariant(), 0.5f); SidCamera.I.mode = SidCamera.CamMode.Follow; }
                 Check(reached, tag + ": in from the pavement through the gate");
                 bool steps = false;
                 yield return Walk(player, h.steps + f * 0.3f, 10f, x => steps = x);
@@ -192,6 +231,25 @@ namespace SidneyHarbor.Game
             CameraAt(new Vector3(-215, 6, 92), new Vector3(-200, 3, 66), 55); yield return Capture("10-sidney-ave-homes", 0.8f);
             CameraAt(new Vector3(-12, 3.5f, -60), new Vector3(-30, 2.5f, -110), 55); yield return Capture("11-waterfront-homes", 0.8f);
             CameraAt(new Vector3(-120, 5, 0), new Vector3(-150, 3, -14), 60); yield return Capture("12-beacon-ave-shops", 0.8f);
+            foreach (var poi in SidWorld.I.Pois("shop").Where(p => p.Has("street")))
+            {
+                var f = Quaternion.Euler(0, poi.F("yaw") + 180, 0) * Vector3.forward; var at = poi.V3("front");
+                CameraAt(at + f * 13f + Vector3.Cross(Vector3.up, f) * 9f + Vector3.up * 3f, at + Vector3.up * 3f, 60); yield return Capture("14-" + poi.S("id") + "-street", 0.8f);
+            }
+            foreach (var g in SidWorld.I.layout.L("parks").OfType<Dictionary<string, object>>().Where(p => p.S("id").StartsWith("beacon-garden")))
+            {
+                var c = SidneyJson.ToV2(g.L("center")); var size = SidneyJson.ToV2(g.L("size")); var area = new Rect(c - size / 2, size);
+                var seat = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Seat && i.seat && Mathf.Abs(i.seat.position.y) < 2 && area.Contains(new Vector2(i.seat.position.x, i.seat.position.z)));
+                Check(seat, g.S("name") + " has a bench to sit on");
+                // walk in from the avenue to its middle
+                float way = Mathf.Sign(c.y); var gate = new Vector3(c.x, 0, way * 11f);
+                var paths = g.L("lawns").OfType<Dictionary<string, object>>().Select(l => Rect.MinMaxRect(SidneyJson.ToV2(l.L("c")).x - SidneyJson.ToV2(l.L("s")).x / 2, 0, SidneyJson.ToV2(l.L("c")).x + SidneyJson.ToV2(l.L("s")).x / 2, 1)).ToList();
+                float free = area.xMin; while (free < area.xMax && paths.Any(l => free > l.xMin - 1.2f && free < l.xMax + 1.2f)) free += 0.1f;
+                gate.x = free; gate.y = SidCozyData.Ground(gate, 0.2f) + 0.1f; player.Teleport(gate, way > 0 ? 0 : 180); yield return new WaitForSecondsRealtime(0.5f);
+                bool inside = false; yield return Walk(player, new Vector3(free, 0, c.y), 10f, x => inside = x);
+                Check(inside, "you can walk into " + g.S("name") + " from Beacon Avenue");
+                CameraAt(new Vector3(c.x, 4.5f, 0), new Vector3(c.x, 1, c.y), 62); yield return Capture("15-" + g.S("id"), 0.8f);
+            }
             SidSave.State.minutes = 21 * 60; yield return new WaitForSecondsRealtime(1.5f);
             CameraAt(new Vector3(-215, 6, 92), new Vector3(-200, 3, 66), 55); yield return Capture("13-sidney-ave-homes-night", 1.2f);
             Finish();

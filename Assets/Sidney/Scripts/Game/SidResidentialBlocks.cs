@@ -161,6 +161,13 @@ namespace SidneyHarbor.Game
             {
                 var size=Point(park,"size");envelopes.Add(Envelope(Point(park,"center"),Vector3.right,Vector3.forward,size.x,size.z));
             }
+            // a shop with a lot of its own off Beacon Avenue
+            var shops=SidWorld.I ? SidWorld.I.layout?.L("pois") : null;
+            if(shops!=null) foreach(var row in shops) if(row is Dictionary<string,object> shop && shop.D("lot") is Dictionary<string,object> ground)
+            {
+                var at=SidneyJson.ToV2(ground.L("c"));var size=SidneyJson.ToV2(ground.L("s"));var turn=Quaternion.Euler(0,ground.F("yaw"),0);
+                envelopes.Add(Envelope(new Vector3(at.x,0,at.y),turn*Vector3.right,turn*Vector3.forward,size.x,size.y));
+            }
             Physics.SyncTransforms();
             foreach (var district in districts)
             {

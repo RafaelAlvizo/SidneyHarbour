@@ -345,7 +345,7 @@ namespace SidneyHarbor.Game
             float Facing(SidStore s) => s.outside ? s.outside.eulerAngles.y : 0;
             if (flowers) yield return Trip(player, car, "Florist (Beacon Avenue)", flowers.DoorPosition, Facing(flowers), 30f, true);
             if (books) yield return Trip(player, car, "Sidney Bookstore (west end)", books.DoorPosition, Facing(books));
-            if (stitch) yield return Trip(player, car, "Stitchery (Beacon Avenue)", stitch.DoorPosition, Facing(stitch));
+            if (stitch) yield return Trip(player, car, "Stitchery (Third Street)", stitch.DoorPosition, Facing(stitch));
             // outside the player's own home, and with their back to the street (the nearest space is then behind them)
             var mine = housing.Mine;
             if (mine != null) yield return Trip(player, car, "Home (the front path)", mine.outside.position, mine.outside.eulerAngles.y, 30f, true);

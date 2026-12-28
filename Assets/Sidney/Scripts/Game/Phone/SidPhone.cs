@@ -15,7 +15,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Open the phone on <paramref name="which"/>: null / "home" for the apps; "inventory" (or "bag"), "friends", "requests",
-        /// "add-friends", "wallet", "car" on the new phone; "map", "journal", "jobs", "mystery", "actions" in the tabbed window.</summary>
+        /// "add-friends", "wallet", "car", "house" on the new phone; "map", "journal", "jobs", "mystery", "actions" in the tabbed window.</summary>
         public static void Open(string which = null)
         {
             if (Legacy(which))

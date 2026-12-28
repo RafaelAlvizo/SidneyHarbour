@@ -273,20 +273,12 @@ namespace SidneyHarbor.Game
             string gift = state == "paid" ? "To help you settle in, we've tucked " + SidAccount.WelcomeCoins + " coins into this envelope. They have just been added to your purse!"
                 : state == "kept" ? "Your welcome gift of " + SidAccount.WelcomeCoins + " coins is already in your purse. It is a one-time present, so there is nothing more in this envelope."
                 : "Your welcome gift of " + SidAccount.WelcomeCoins + " coins is waiting for you, but we couldn't deliver it just now." + (string.IsNullOrEmpty(problem) ? "" : " (" + problem + ")") + "\n\nOpen your mailbox again in a moment.";
-            Letter("Welcome to Sidney", "Dear " + name + ",\n\nWelcome to Sidney!\n\n" + gift + "\n\nSpend them at the shops on Beacon Avenue, and make your home cosy.\n\nWarmly,\nThe Harbour Office", "The Harbour Office", RegularMail);
+            Letter("Welcome to Sidney", "Dear " + name + ",\n\nWelcome to Sidney!\n\n" + gift + "\n\nSpend them at the shops around town, and make your home cosy.\n\nWarmly,\nThe Harbour Office", "The Harbour Office", RegularMail);
         }
 
-        static void RegularMail()
-        {
-            var s = SidSave.State;
-            string mail = s.day % 3 == 0 ? "Just a seed catalogue and a flyer for Sidney Days." : "No new mail today.";
-            if (SidHousing.I && SidHousing.I.CanRenovate)
-            {
-                Confirm("Your mailbox", mail, "My houses", () => SidHouseCatalogue.Open(false), "Close", null);
-                return;
-            }
-            SidHUD.I.Toast(mail, SidUI.Sea);
-        }
+        /// <summary>The day's mail, and nothing else: your houses are in the phone (My House).</summary>
+        static void RegularMail() =>
+            SidHUD.I.Toast(SidSave.State.day % 3 == 0 ? "Just a seed catalogue and a flyer for Sidney Days." : "No new mail today.", SidUI.Sea);
 
         public static void Letter(string title, string text, string from, Action onClose)
         {
