@@ -23,7 +23,7 @@ namespace SidneyHarbor.Game
     /// takes to change rooms; the walls, the collision and everything saved stay exactly as they were.</summary>
     public static class SidCottageRooms
     {
-        struct V { public Vector3 p, n; public Color c; public Vector2 uv; }
+        internal struct V { public Vector3 p, n; public Color c; public Vector2 uv; }
 
         // a plan's meshes are shared by every lot: each is cut once
         static readonly Dictionary<(Mesh, int), List<(int mask, Mesh mesh)>> cut = new Dictionary<(Mesh, int), List<(int, Mesh)>>();
@@ -53,6 +53,9 @@ namespace SidneyHarbor.Game
             if (SidPlotInterior.Kind(layout.houseType) != SidPlotInterior.Cottage) return null;
 
             int sign = Signature(layout);
+            // what is made here is written down, so the plan can be put back and cut again in another shape (SidCottageShape)
+            var made = frame.GetComponent<SidCottagePlanState>();
+            if (!made) made = frame.gameObject.AddComponent<SidCottagePlanState>();
             var pieces = new List<MeshRenderer>();
             foreach (Transform c in frame)
             {
@@ -80,11 +83,12 @@ namespace SidneyHarbor.Game
                 for (int i = 0; i < parts.Count; i++)
                 {
                     var r = mr;
-                    if (i == 0) mf.sharedMesh = parts[0].mesh;             // the piece itself keeps its first part (and its place in the layout's lists)
+                    if (i == 0) { made.viewFilters.Add(mf); made.viewMeshes.Add(mf.sharedMesh); mf.sharedMesh = parts[0].mesh; }       // the piece itself keeps its first part (and its place in the layout's lists)
                     else
                     {
                         var go = new GameObject(mr.name + " (" + Names(layout, parts[i].mask) + ")") { layer = mr.gameObject.layer };
                         go.transform.SetParent(frame, false);
+                        made.viewObjects.Add(go);
                         go.transform.localPosition = mr.transform.localPosition; go.transform.localRotation = mr.transform.localRotation; go.transform.localScale = mr.transform.localScale;
                         go.AddComponent<MeshFilter>().sharedMesh = parts[i].mesh;
                         r = go.AddComponent<MeshRenderer>();
@@ -93,7 +97,8 @@ namespace SidneyHarbor.Game
                         r.reflectionProbeUsage = mr.reflectionProbeUsage; r.lightProbeUsage = mr.lightProbeUsage;
                         r.enabled = mr.enabled;
                         // the dollhouse cut-away treats every part as it treats the piece: a ceiling, or a wall facing the same way
-                        if (ceiling >= 0) layout.ceilingRenderers.Add(r);
+                        if (ceiling >= 0) { layout.ceilingRenderers.Add(r); made.viewCeilings.Add(r); }
+                        if (wall >= 0) made.viewWalls.Add(r);
                         if (wall >= 0) { while (layout.wallRendererInward.Count < layout.wallRenderers.Count) layout.wallRendererInward.Add(Vector3.zero); layout.wallRenderers.Add(r); layout.wallRendererInward.Add(inward); }
                     }
                     renderers.Add(r); masks.Add(parts[i].mask);
@@ -108,6 +113,7 @@ namespace SidneyHarbor.Game
                 string room = i < layout.roomNames.Count ? layout.roomNames[i] : "Room " + (i + 1);
                 renderers.Add(Extra(frame, "Plinth " + room, PlinthMesh(sign, i, cell), toy)); masks.Add(1 << i);
                 renderers.Add(Extra(frame, "Backdrop " + room, GroundMesh(sign, i, cell), toy)); masks.Add(1 << i);
+                made.viewObjects.Add(renderers[renderers.Count - 2].gameObject); made.viewObjects.Add(renderers[renderers.Count - 1].gameObject);
             }
 
             view = frame.gameObject.AddComponent<SidRoomView>();
@@ -120,6 +126,37 @@ namespace SidneyHarbor.Game
             }
             if (view.isActiveAndEnabled) view.Refresh();
             return view;
+        }
+
+        /// <summary>Take the room-by-room view made here off a frame again: the plan's pieces get their whole meshes back, the
+        /// parts, plinths and backdrops go, and everything is drawn and lit as before.  The next Ensure makes it afresh (from
+        /// the plan as it is then: SidCottageShape changes the living room for one house type).  Nothing to do on a frame
+        /// without one, or whose view the installer built (Houses 1-3).</summary>
+        internal static void Undo(Transform frame)
+        {
+            if (!frame) return;
+            var made = frame.GetComponent<SidCottagePlanState>();
+            var view = frame.GetComponent<SidRoomView>();
+            var layout = frame.GetComponent<SidInteriorLayout>();
+            if (!made || !layout || SidPlotInterior.Kind(layout.houseType) != SidPlotInterior.Cottage) return;
+            if (view)
+            {
+                foreach (var r in view.renderers) if (r) r.forceRenderingOff = false;
+                foreach (var l in view.lights) if (l) l.enabled = true;
+                view.enabled = false;
+                Object.DestroyImmediate(view);           // (at once: the next Ensure must not find it)
+            }
+            for (int i = 0; i < made.viewFilters.Count && i < made.viewMeshes.Count; i++) if (made.viewFilters[i]) made.viewFilters[i].sharedMesh = made.viewMeshes[i];
+            foreach (var r in made.viewCeilings) layout.ceilingRenderers.Remove(r);
+            foreach (var r in made.viewWalls)
+            {
+                int at = layout.wallRenderers.IndexOf(r); if (at < 0) continue;
+                layout.wallRenderers.RemoveAt(at);
+                if (at < layout.wallRendererInward.Count) layout.wallRendererInward.RemoveAt(at);
+            }
+            // (out of the frame at once, so nothing takes them for pieces of the plan; destroyed at the end of the frame)
+            foreach (var go in made.viewObjects) if (go) { go.SetActive(false); go.transform.SetParent(null, false); Object.Destroy(go); }
+            made.viewFilters.Clear(); made.viewMeshes.Clear(); made.viewCeilings.Clear(); made.viewWalls.Clear(); made.viewObjects.Clear();
         }
 
         static Renderer Extra(Transform frame, string name, Mesh mesh, Material mat)
@@ -175,9 +212,17 @@ namespace SidneyHarbor.Game
         /// <summary>A room's slab: its rectangle out under the outer walls and to the middle of each partition.</summary>
         static Rect Cell(SidInteriorLayout l, Rect r)
         {
-            float hw = l.size.x / 2, hd = l.size.y / 2;
+            var o = Outer(l);
             float E(float edge, float outer, float way) => Mathf.Abs(edge - outer) < 0.01f ? edge + way * OuterWall : edge + way * Partition / 2;
-            return Rect.MinMaxRect(E(r.xMin, -hw, -1), E(r.yMin, -hd, -1), E(r.xMax, hw, 1), E(r.yMax, hd, 1));
+            return Rect.MinMaxRect(E(r.xMin, o.xMin, -1), E(r.yMin, o.yMin, -1), E(r.xMax, o.xMax, 1), E(r.yMax, o.yMax, 1));
+        }
+        /// <summary>The rooms taken together: the inside of the outer walls (as wide and deep as the plan's footprint in the
+        /// installed plan; a house type with a shallower living room, SidCottageShape, has its front wall further in).</summary>
+        static Rect Outer(SidInteriorLayout l)
+        {
+            var o = l.rooms[0];
+            foreach (var r in l.rooms) o = Rect.MinMaxRect(Mathf.Min(o.xMin, r.xMin), Mathf.Min(o.yMin, r.yMin), Mathf.Max(o.xMax, r.xMax), Mathf.Max(o.yMax, r.yMax));
+            return o;
         }
 
         // ------------------------------------------------------------ cutting a piece along the rooms' edges
@@ -197,14 +242,14 @@ namespace SidneyHarbor.Game
             }
             // the rooms' inner edges (an edge on the outside of the house cuts nothing)
             var xs = new List<float>(); var zs = new List<float>();
-            float hw = l.size.x / 2, hd = l.size.y / 2;
-            void Edge(List<float> list, float v, float outer)
+            var outer = Outer(l);
+            void Edge(List<float> list, float v, float lo, float hi)
             {
-                if (Mathf.Abs(Mathf.Abs(v) - outer) < 0.01f) return;
+                if (Mathf.Abs(v - lo) < 0.01f || Mathf.Abs(v - hi) < 0.01f) return;
                 foreach (float have2 in list) if (Mathf.Abs(have2 - v) < 0.001f) return;
                 list.Add(v);
             }
-            foreach (var r in l.rooms) { Edge(xs, r.xMin, hw); Edge(xs, r.xMax, hw); Edge(zs, r.yMin, hd); Edge(zs, r.yMax, hd); }
+            foreach (var r in l.rooms) { Edge(xs, r.xMin, outer.xMin, outer.xMax); Edge(xs, r.xMax, outer.xMin, outer.xMax); Edge(zs, r.yMin, outer.yMin, outer.yMax); Edge(zs, r.yMax, outer.yMin, outer.yMax); }
             foreach (float x in xs) tris = Slice(tris, 0, x);
             foreach (float z in zs) tris = Slice(tris, 2, z);
 
@@ -232,7 +277,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Every triangle that crosses the plane (axis 0: x = at, axis 2: z = at) cut in two or three along it.</summary>
-        static List<V> Slice(List<V> tris, int axis, float at)
+        internal static List<V> Slice(List<V> tris, int axis, float at)
         {
             var result = new List<V>(tris.Count + 16);
             var side = new float[3];

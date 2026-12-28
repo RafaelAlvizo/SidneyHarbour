@@ -340,7 +340,7 @@ namespace SidneyHarbor.EditorTools
             Log.Add("surface meshes " + meshes + " quads " + quads);
         }
 
-        static Material Mat(string name)
+        internal static Material Mat(string name)
         {
             // cozy toy palette: soft blue-grey road, pale stone kerbs, warm cream pavers (matches the references)
             string path = SidneyMaterials.Folder + "/" + name + ".mat";

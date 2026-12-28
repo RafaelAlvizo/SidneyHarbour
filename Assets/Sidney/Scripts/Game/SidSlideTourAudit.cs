@@ -112,7 +112,9 @@ namespace SidneyHarbor.Game
                 Check(missing.Count == 0, n + ": the buttons Summer names show (" + string.Join(", ", SidSlideTour.Slides[i].shows) + ")" + (missing.Count > 0 ? ": missing " + string.Join(", ", missing) : ""));
             }
             if (SidSlideTour.Slides[i].home) Check(SidSlideTour.HomePinSeen(), n + ": the red Your house pin shows");
-            Check(SidSlideTour.Slides[i].pins ? !SidSlideTour.HidesPins && SidSlideTour.PinsSeen() : SidSlideTour.HidesPins && !SidSlideTour.PinsSeen(),
+            // (SH-088: a house comes without a kitchen, so on the kitchen slide the markers are on but there is nothing to mark yet)
+            bool nothingToMark = SidSlideTour.Slides[i].stop == SidSlideTour.Stop.Kitchen && SidSlideTour.KitchenBare();
+            Check(SidSlideTour.Slides[i].pins ? !SidSlideTour.HidesPins && (SidSlideTour.PinsSeen() || nothingToMark) : SidSlideTour.HidesPins && !SidSlideTour.PinsSeen(),
                 n + (SidSlideTour.Slides[i].pins ? ": the blue markers show" : ": no blue markers"));
             var box = SidSlideTour.BoxOnScreen();
             Check(box.xMin >= 0 && box.yMin >= 0 && box.xMax <= Screen.width && box.yMax <= Screen.height + 1, n + ": the whole box, Summer's head too, is on screen (" + box + ")");

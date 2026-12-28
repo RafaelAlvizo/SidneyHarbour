@@ -80,6 +80,8 @@
   "types": [
     { "id": "primrose", "label": "Primrose Cottage", "prefab": "cozy_cottage_3", "interior": "cottage", "price": 25000, "swatch": "#F7EAD0",
       "desc": "Cream walls under a steep front gable", "dims": "8 × 8 m",
+      "_livingCut": "SH-088 (SidCottageShape): this cottage's living room is smaller than the shared cottage plan's. livingCut = [from, to], a strip of the living room floor (interior frame z, front to back) taken out at run time; the front wall, door and windows move back by its depth (1.8 m: the room is 3.74 m deep instead of 5.54 m). The kitchen, the bedroom and the doorway to the bedroom are not touched. Remove the line to give the room its full size back.",
+      "livingCut": [-1.15, 0.65],
       "doorLocal": [0.0, 0.08], "footprint": [9.3, 11.82],
       "porch": { "deck": [-1.32, 1.32, 0.03, 1.92, 0.5], "steps": [[-0.86, 0.86, 1.97, 2.24, 0.375], [-0.86, 0.86, 2.30, 2.57, 0.25], [-0.86, 0.86, 2.62, 2.88, 0.125]] },
       "body": [-4.0, 4.0, -8.0, 0.0, 4.1], "bounds": [-4.65, 4.65, -8.9, 2.92, 8.76] },

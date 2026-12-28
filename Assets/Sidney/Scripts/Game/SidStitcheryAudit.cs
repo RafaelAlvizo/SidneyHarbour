@@ -102,6 +102,7 @@ namespace SidneyHarbor.Game
             var game = SidGame.I;
             game.NewGame("Stitchery check", new SidLook());
             yield return new WaitForSecondsRealtime(6);
+            yield return SidBeaconAudit.Ready();
             var player = SidPlayer.I;
             quick = Environment.GetCommandLineArgs().Contains("-stitcheryQuick");
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 14 * 60;
@@ -121,8 +122,8 @@ namespace SidneyHarbor.Game
                 && traffic.ValidEdge(junctions[0], junctions[1]) && traffic.ValidEdge(junctions[1], junctions[2])
                 && traffic.Adj[junctions[1]].Count == 4, "ambient traffic runs and can use both blocks of Needle Street");
             var frontage = shopPoi.V3("front");
-            Check(frontage.z > 0 && Vector3.Distance(frontage, store.outside.position) < 2.5f,
-                "the street door opens onto Beacon Avenue at Needle Street (" + store.outside.position.ToString("F1") + ")");
+            Check(SidMapMarkers.AtOwnStreet(store.outside.position, SidStitchery.StoreId) && SidMapMarkers.ShopStreet(SidStitchery.StoreId) == "Third St" && Vector3.Distance(frontage, store.outside.position) < 2.5f,
+                "the street door opens onto Third Street (" + store.outside.position.ToString("F1") + ")");
             var all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var kit = all.FirstOrDefault(t => t.name == "cozy_stitchery_0");
             Check(kit && Vector3.ProjectOnPlane(kit.position - store.outside.position, Vector3.up).magnitude < 2.5f, "the shop building (cozy_stitchery_0) is behind the door");
@@ -134,8 +135,8 @@ namespace SidneyHarbor.Game
             foreach (var id in new[] { "supplies", "cafe", "library", "bank", "arcade", "restaurant", "books", "market", "flowers" })
                 Check(SidStore.Get(id) && SidStore.Get(id).outside && SidStore.Get(id).room, "neighbouring store \"" + id + "\" still has its door and room");
             var neighbour = SidStore.Get("restaurant");
-            Check(neighbour && neighbour.outside && Mathf.Abs(neighbour.outside.position.z - store.outside.position.z) < 3f && neighbour.outside.position.x < store.outside.position.x,
-                "The restaurant stands immediately west of The Stitchery (" + (neighbour ? Vector3.Distance(neighbour.outside.position, store.outside.position).ToString("F1") + " m between the doors" : "missing") + ")");
+            Check(neighbour && neighbour.outside && Vector3.Distance(neighbour.outside.position, store.outside.position) > 60f,
+                "The restaurant is no longer next door to The Stitchery (" + (neighbour ? Vector3.Distance(neighbour.outside.position, store.outside.position).ToString("F1") + " m between the doors" : "missing") + ")");
 
             var park = SidWorld.I.layout.L("parks").OfType<Dictionary<string, object>>().Single(p => p.S("id") == "stitchery-garden");
             var parkSize = SidneyJson.ToV2(park.L("size"));
@@ -149,6 +150,7 @@ namespace SidneyHarbor.Game
                 player.Teleport(seat.seat.position + seat.seat.forward, seat.seat.eulerAngles.y + 180);
                 game.Interact(seat);
                 yield return null;
+                if (player.SeatedOn != seat && seat.occupied) { results.Add("INFO a townsperson is sitting on the park bench at " + seat.seat.position.ToString("F1")); continue; }
                 Check(player.SeatedOn == seat, "sit on the park bench at " + seat.seat.position.ToString("F1"));
                 player.Stand();
                 Check(!player.IsSeated, "stand up from the park bench");
@@ -170,7 +172,7 @@ namespace SidneyHarbor.Game
                 signSeen = vp.z > 0 && vp.x > 0.05f && vp.x < 0.95f && vp.y > 0.05f && vp.y < 0.95f && !blocked;
                 if (blocked) results.Add("INFO sign view blocked by " + hit.collider.name);
             }
-            Check(sign && signSeen, "The Stitchery sign is in view from across Beacon Avenue");
+            Check(sign && signSeen, "The Stitchery sign is in view from across the street");
             Check(kit && kit.GetComponentsInChildren<TextMesh>(true).Select(t => t.text).OrderBy(t => t).SequenceEqual(new[] { "The Stitchery" }), "the sign reads \"The Stitchery\"");
             Check(store.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Chalkboard A-frame"), "the chalkboard stands out front");
             yield return Capture("01-front-day", 0.8f);
@@ -302,7 +304,7 @@ namespace SidneyHarbor.Game
             var exit = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == store.outside && SidRoom.Of(i.transform) == store.room);
             Check(exit, "the room has a door back to the street");
             if (exit) { Inside(exit.transform.position - room.TransformDirection(Vector3.forward) * 1.2f - Vector3.up * 0.95f, room.eulerAngles.y); yield return null; game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
-            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back on Beacon Avenue");
+            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back in the street, at the door");
             SidSave.State.minutes = 20 * 60;
             player.Teleport(outside.position, outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.4f);

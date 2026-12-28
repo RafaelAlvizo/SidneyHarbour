@@ -61,6 +61,7 @@ namespace SidneyHarbor.Game
         static void ShowLobby(bool intro)
         {
             Ensure();
+            if (PlayTogetherClosed("Play Together")) return;      // SH-088: the window itself stays shut
             if (I.lobby) return;
             if (!InSession) I.personalTown = false;
             I.freshPublic = null; I.publicListStale = false;
@@ -78,10 +79,10 @@ namespace SidneyHarbor.Game
         public static void RefreshTowns() { if (I) I.publicListStale = true; }
 
         /// <summary>Visit: join this listed town (checked against a fresh list first; a full or closed town is refused, never swapped).</summary>
-        public static void Visit(string id, string name) { Ensure(); I.JoinListed(id, name); }
+        public static void Visit(string id, string name) { Ensure(); if (PlayTogetherClosed("visit a town")) return; I.JoinListed(id, name); }
 
         /// <summary>Open Your Town ▸ Start Playing: open a new public town, listed for everyone, and step into it.</summary>
-        public static void OpenYourTown() { Ensure(); I.HostPublic(); }
+        public static void OpenYourTown() { Ensure(); if (PlayTogetherClosed("open your town")) return; I.HostPublic(); }
 
         /// <summary>Cancel / Back while a visit or an opening is under way: it stops at its next step; a town reached meanwhile is left again.</summary>
         public static void CancelAttempt() { if (I && I.busy) { I.cancelAttempt = true; Log("cancel requested"); } }

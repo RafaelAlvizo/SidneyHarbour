@@ -82,7 +82,7 @@ stands beside the home screen (the welcome card and the card about the P key wer
 | Friends | the Friends page: Online Friends (count, A-Z / Z-A), cards with Wave and Join / Invite; Friend Request with Accept and Decline |
 | Friends > Add Friends | a window over the page: search by username (results after a short pause, two letters or more), send a request, the green banner |
 | Call My Car | "Deliver your car to your current location?", where you are, Summon Car (the car drives off, the phone closes, the car is called) or why it cannot come |
-| My House | the catalogue of house models |
+| My House | the houses you own, with a picture each and the current one marked: pick another and **Use This House** builds it on your lot (it is already paid for). New houses are not sold here: the card under the list says to buy one at Harbour Homes Realty, and **Get Directions** marks the way (SH-087, `SidPhoneScreen.House.cs`) |
 | My Profile | opens the profile screen |
 | Help | the controls window |
 

@@ -33,6 +33,6 @@ namespace SidneyHarbor.Game
             }
         }
 
-        public static void Realty() => SidHouseCatalogue.Open(true);
+        public static void Realty() => SidHouseCatalogue.Open();
     }
 }

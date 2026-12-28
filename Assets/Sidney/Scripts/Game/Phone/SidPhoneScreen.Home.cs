@@ -8,8 +8,8 @@ using static SidneyHarbor.Game.SidPhoneKit;
 namespace SidneyHarbor.Game
 {
     /// <summary>The phone itself (src/screens/Phone.tsx and PhoneApps.tsx): the body that rises from below the screen, its status bar,
-    /// the home screen apps, its one button (Close Phone / Back), the two cards beside it, and the two apps that open inside it
-    /// (Call My Car, Wallet).</summary>
+    /// the home screen apps, its one button (Close Phone / Back), the two cards beside it, and the apps that open inside it
+    /// (Call My Car, Wallet; My House is in SidPhoneScreen.House.cs).</summary>
     public sealed partial class SidPhoneScreen
     {
         // the apps, in Figma order (SH-073: Quests has its own HUD button, Add Friends is on the Friends page)
@@ -181,6 +181,7 @@ namespace SidneyHarbor.Game
             if (!open) return;
             if (phoneApp == "car") UpdateCar();
             else if (phoneApp == "wallet") UpdateWallet();
+            else if (phoneApp == "house") UpdateHouse();
         }
 
         // ------------------------------------------------------------ the apps
@@ -192,16 +193,13 @@ namespace SidneyHarbor.Game
                 case "store":
                     // no shop inside the phone: a little "not here" shake, and where the shops are
                     Wobble(id);
-                    PhoneNote("blue", "store", "Shops are in town", "Visit the shops on Beacon Avenue to buy things.");
+                    PhoneNote("blue", "store", "Shops are in town", "Visit the shops around town to buy things. The Map shows where they are.");
                     break;
                 case "inventory": OpenPage("inventory"); break;
                 case "wallet": OpenApp("wallet"); break;
                 case "friends": OpenPage("friends"); break;
                 case "call-my-car": OpenApp("car"); break;
-                case "my-house":
-                    CloseAll(true);
-                    SidHouseCatalogue.Open(false);
-                    break;
+                case "my-house": OpenApp("house"); break;
                 case "my-profile":
                     CloseAll(true);
                     SidAccountUI.OpenProfile();
@@ -249,11 +247,11 @@ namespace SidneyHarbor.Game
             if (phoneApp != null) RemoveAppScreen(true);
             phoneApp = id;
             apps.AddToClassList("phone__apps--away");
-            int index = System.Array.FindIndex(Apps, a => a.id == (id == "car" ? "call-my-car" : id));
+            int index = System.Array.FindIndex(Apps, a => a.id == (id == "car" ? "call-my-car" : id == "house" ? "my-house" : id));
             appScreen = E("phone-app", phoneView, "App screen " + id);
             appScreen.pickingMode = PickingMode.Position;
             appScreen.style.transformOrigin = new TransformOrigin((index % 3) * 155.5f + 60, (index / 3) * 184 + 60);
-            var parts = id == "car" ? BuildCarApp(appScreen) : BuildWalletApp(appScreen);
+            var parts = id == "car" ? BuildCarApp(appScreen) : id == "house" ? BuildHouseApp(appScreen) : BuildWalletApp(appScreen);
             SetNav(true);
             motion.Set(appScreen, scale: 0.45f, opacity: 0);
             motion.To(appScreen, SidPhoneMotion.Pop, scale: 1, opacity: 1);
@@ -275,7 +273,7 @@ namespace SidneyHarbor.Game
         void RemoveAppScreen(bool now)
         {
             phoneApp = null; driving = false;
-            foreach (var k in controls.Keys.Where(k => k.StartsWith("car:") || k.StartsWith("wallet:")).ToList()) controls.Remove(k);
+            foreach (var k in controls.Keys.Where(k => k.StartsWith("car:") || k.StartsWith("wallet:") || k.StartsWith("house:")).ToList()) controls.Remove(k);
             var s = appScreen; appScreen = null;
             if (s == null) return;
             s.pickingMode = PickingMode.Ignore;

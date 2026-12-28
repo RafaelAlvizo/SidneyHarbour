@@ -124,6 +124,8 @@ namespace SidneyHarbor.EditorTools
             var parent = new GameObject("Pocket gardens").transform; parent.SetParent(cozy);
             var grass = Mat("M_Grass"); var curb = Mat("M_ConcreteSmooth");
             var parks = SidneyTownBuilder.Layout.L("parks") ?? new List<object>();
+            foreach (var park in parks.OfType<Dictionary<string, object>>().Where(p => p.B("pave"))) ParkPaving(parent, park);
+            Physics.SyncTransforms();
             var lawns = Data.L("grass").Concat(parks.OfType<Dictionary<string, object>>().SelectMany(park => park.L("lawns")));
             foreach (var o in lawns)
             {
@@ -139,6 +141,39 @@ namespace SidneyHarbor.EditorTools
                 UnityEngine.Object.DestroyImmediate(edge.GetComponent<Collider>());
                 Static(lawn); Static(edge);
             }
+        }
+
+        /// <summary>A small garden on a lot whose old building stood on ground the surface plan never paved ("pave" in the data): the
+        /// street's own paving there, level with the pavement round it.</summary>
+        static void ParkPaving(Transform parent, Dictionary<string, object> park)
+        {
+            if (!SidneySurface.Load()) { Log.Add("REVIEW " + park.S("name") + ": no surface plan, so no paving"); return; }
+            const float cell = 0.25f, top = 0.18f, round = 1.5f;
+            var c = SidneyJson.ToV2(park.L("center")); var s = SidneyJson.ToV2(park.L("size")) / 2 + Vector2.one * round;
+            float x0 = Mathf.Floor((c.x - s.x) / cell) * cell, z0 = Mathf.Floor((c.y - s.y) / cell) * cell; int nx = Mathf.CeilToInt(2 * s.x / cell), nz = Mathf.CeilToInt(2 * s.y / cell);
+            // the scanned plan: the finished one counts every park as paved, also where the ground mesh has none
+            bool Bare(int i, int j) => i < nx && SidneySurface.ScannedAt(new Vector3(x0 + (i + 0.5f) * cell, 0, z0 + (j + 0.5f) * cell)) == 0;
+            var v = new List<Vector3>(); var t = new List<int>();
+            for (int j = 0; j < nz; j++)
+                for (int i = 0; i < nx; i++)
+                {
+                    if (!Bare(i, j)) continue;
+                    int from = i; while (Bare(i, j)) i++;
+                    float a = x0 + from * cell, b = x0 + i * cell, z = z0 + j * cell; int k = v.Count;
+                    v.Add(new Vector3(a, top, z)); v.Add(new Vector3(a, top, z + cell)); v.Add(new Vector3(b, top, z + cell)); v.Add(new Vector3(b, top, z));
+                    t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                }
+            string path = "Assets/Sidney/Town/Generated/Paving_" + park.S("id") + ".asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path); bool made = mesh; if (!made) mesh = new Mesh { name = "Paving " + park.S("id") };
+            if (v.Count == 0) return;
+            mesh.Clear(); mesh.SetVertices(v); mesh.SetNormals(v.Select(_ => Vector3.up).ToList()); mesh.SetUVs(0, v.Select(p => new Vector2(p.x, p.z) * 0.25f).ToList());
+            mesh.SetColors(v.Select(_ => Color.white).ToList()); mesh.SetTriangles(t, 0); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            if (made) EditorUtility.SetDirty(mesh); else { Directory.CreateDirectory("Assets/Sidney/Town/Generated"); AssetDatabase.CreateAsset(mesh, path); }
+            var go = new GameObject("Ground garden paving"); go.transform.SetParent(parent);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = SidneySurface.Mat("M_StreetPave"); mr.shadowCastingMode = ShadowCastingMode.Off;
+            Static(go);
+            Log.Add(park.S("name") + ": paving over " + (v.Count / 4) + " strips");
         }
 
         // ------------------------------------------------------------ props (benches, trees, flower beds...)

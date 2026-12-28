@@ -141,7 +141,7 @@ namespace SidneyHarbor.EditorTools
                 var f = building.forward; f.y = 0; f.Normalize();
                 var room = CafeRoom(root, building.position - f * 6f, Quaternion.LookRotation(f).eulerAngles.y, out var arrive, out var roomRoot, out var keeper, out var machine);
                 CafeFront(root, building, meta, arrive, out var outside, out var patio);
-                var exit = Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to Beacon Avenue", "Leave", outside, false, 1.8f);
+                var exit = Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to " + SidneyTownBuilder.ShopStreet(SidCoffeeShop.StoreId), "Leave", outside, false, 1.8f);
                 foreach (var z in roomRoot.GetComponentsInChildren<SidCoffeeShopZone>(true).Where(z => z.kind == SidCoffeeShopZone.Kind.Entrance)) z.points = new[] { exit };
                 var st = root.gameObject.AddComponent<SidStore>(); st.id = SidCoffeeShop.StoreId; st.label = CafeRootName; st.kind = SidStore.Kind.Shop;
                 st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>(); st.keeperSpot = SidCast.ForShop(SidCoffeeShop.StoreId) != null ? keeper : null;

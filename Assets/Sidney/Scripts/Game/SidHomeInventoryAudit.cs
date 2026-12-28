@@ -7,8 +7,8 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in acceptance checks for SH-076 (-sidneyInventoryAudit folder, with an isolated -sidneySaveDir): the home's
-    /// decorate tray is an inventory, not a shop.  Every tab shows only pieces the player owns (in the bag: "Place"; already out
-    /// in this home: "In your home"), never a price; clicking a piece you don't own buys nothing and opens nothing; the tray's
+    /// decorate tray is an inventory, not a shop.  Every tab shows only pieces waiting in the player's bag ("Place"; SH-088: a
+    /// piece already out in the home is in the room, not on the tray), never a price; clicking a piece you don't own buys nothing and opens nothing; the tray's
     /// "More furniture?" card points to the Department Store and its Directions button starts a route there.  The pieces the
     /// tray used to sell (the classic range and the garden planters) are on the Department Store's shelves at their prices
     /// and can be bought there, and a piece bought there shows up in the tray to place.  Writes checks.txt and pictures to
@@ -157,7 +157,8 @@ namespace SidneyHarbor.Game
             if (bed != null)
             {
                 ui.SetGroup(SidCatalog.Get(bed).group); yield return null;
-                Check(ui.TagOf(bed) == "In your home", "the bed, already out in the room, reads \"In your home\" (" + ui.TagOf(bed) + ")");
+                // SH-088: a piece is in the home or in the bag, never both: what is set out is not on the tray
+                Check(ui.TagOf(bed) == null && !ui.ShownIds.Contains(bed), "the bed, already out in the room, is not on the tray");
                 yield return Shot("02-tray-in-your-home");
                 int coins0 = s.coins;
                 SidDecor.I.Choose(SidCatalog.Get(bed)); yield return null;

@@ -1,0 +1,10 @@
+Morning Tide Coffee House: (-53.30, 0.18, -69.80) -> (-53.30, 0.18, -69.80) facing 180; exit "Back out to Bevan Avenue"
+Sidney Library: (-193.25, 0.18, 70.80) -> (-193.25, 0.18, 70.80) facing 0; exit "Back out to Sidney Avenue"
+The Stitchery: (-226.00, 0.18, -46.00) -> (-226.00, 0.18, -46.00) facing 270; exit "Back out to Third Street"
+Harbour Arcade: (-315.50, 0.18, 46.00) -> (-315.50, 0.18, 46.00) facing 90; exit "Back out to Fourth Street"
+dressing: 0 out, 0 in, over 10 areas
+homes: 0 taken down, 0 built, 61 left as they were
+parking: parking: 64 validated curb bays; 33 excess parked cars deactivated; 0 occupied bay candidates skipped
+townsperson folk_2 (-53.3, 0.2, -72.0) -> (-53.3, 0.2, -72.0)
+map drawn again
+OK

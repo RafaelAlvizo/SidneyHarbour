@@ -1,0 +1,17 @@
+Sidney Library: front (-108.45, -12.55) -> (-193.25, 70.80), Sidney Ave, building facing 0
+Harbour Arcade: front (-189.80, 12.50) -> (-315.50, 46.00), Fourth St, building facing 90
+The Stitchery: front (-74.00, 12.60) -> (-226.00, -46.00), Third St, building facing 270
+Morning Tide Coffee House: front (-119.80, -12.55) -> (-53.30, -69.80), Bevan Ave, building facing 180
+Tidewater Garden: 22.6 x 17.1 m, 6 lawns, 18 pieces
+Thimble Garden: 8.1 x 17.1 m, 4 lawns, 10 pieces
+Lantern Garden: 10.5 x 17.1 m, 4 lawns, 10 pieces
+shop-houses taken out of sidney_cozy.json: 0
+home lots given to venues: 4
+Second St lot at [-181.5, 44.75]: 15.50 m wide beside a venue
+pocket garden at (-200.0, 46.0) 19.0 x 17.0 -> (-200.0, 44.8) 19.0 x 14.5
+pocket garden at (-200.0, -47.0) 19.0 x 15.0 -> (-198.8, -47.0) 16.5 x 15.0
+pocket garden dressing moved with its garden: 17; cozy dressing taken out: 0
+layout dressing taken out of home lots: 0
+homes: 61 (Bevan Ave 18, First St 4, Fourth St 3, Needle Street 3, Second St 4, Sidney Ave 16, Third St 3, Waterfront Walkway 10)
+designs: cozy_bungalow_0 1, cozy_npc_0 31, cozy_npc_1 29
+data changed

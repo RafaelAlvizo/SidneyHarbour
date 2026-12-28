@@ -8,13 +8,28 @@ namespace SidneyHarbor.Game
     /// <summary>Named places the neighbours use: shop counters, bench groups, walking areas.</summary>
     public static class SidSpots
     {
-        public static readonly Dictionary<string, Vector3> Anchors = new Dictionary<string, Vector3>
+        static readonly Dictionary<string, Vector3> anchors = new Dictionary<string, Vector3>
         {
             { "park", new Vector3(6, 0.3f, 48) }, { "wharf", new Vector3(40, 0.15f, 0) }, { "plaza", new Vector3(-8, 0.15f, -3) },
             { "beacon", new Vector3(-110, 0.15f, 7) }, { "cove", new Vector3(-9, 0f, -30) }, { "marina", new Vector3(-22, 0.15f, 150) },     // (the marina is open water since ticket 14J: the harbour promenade beside Grace's House)
             { "pier", new Vector3(150, 0.6f, -80) }, { "bandshell", new Vector3(4, 0.3f, 38) }, { "board", new Vector3(-6, 0.15f, -3.5f) },
-            { "promenade", new Vector3(-16, 0.15f, -60) }, { "market", new Vector3(-82, 0.15f, -12) }, { "cafe", new Vector3(-118, 0.15f, -10.5f) },
+            { "promenade", new Vector3(-16, 0.15f, -60) }, { "market", new Vector3(-82, 0.15f, -12) }, { "cafe", new Vector3(-118, 0.15f, -10.5f) },     // (the coffee house's door, from the town data: below)
         };
+        static SidWorld placedIn;
+        public static Dictionary<string, Vector3> Anchors
+        {
+            get
+            {
+                var w = SidWorld.I;
+                if (w && w != placedIn && w.layout != null)
+                {
+                    placedIn = w;
+                    var cafe = w.Poi("shop", "cafe");
+                    if (cafe != null && cafe.Has("door")) { var at = cafe.V3("door"); at.y = 0.15f; anchors["cafe"] = at; }
+                }
+                return anchors;
+            }
+        }
         public static List<Vector3> Area(string name)
         {
             var w = SidWorld.I; var pts = new List<Vector3>();

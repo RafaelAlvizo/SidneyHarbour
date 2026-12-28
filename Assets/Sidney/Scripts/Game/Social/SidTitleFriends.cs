@@ -102,6 +102,7 @@ namespace SidneyHarbor.Game
                 ((RectTransform)dot.transform).At(new Vector2(1, 0), new Vector2(2, -2), new Vector2(14, 14));
                 dot.gameObject.AddComponent<UnityEngine.UI.Outline>().effectColor = SidUI.Cream;
             }
+            joinable &= SidOnline.PlayTogetherAvailable;         // SH-088: no Join while Play Together is closed
             float right = joinable ? JoinWidth + 10 : 0;
             var name = SidUI.Label(r, f.name, 18, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft, "Friend name");
             name.supportRichText = false;

@@ -6,8 +6,9 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Hangs a chore board on a wall of every home that is yours (the starter cottage or your plot house; not a
     /// friend's house you are visiting).  The board is a cork board with paper notes that mirror today's list (ticked
-    /// notes get a green check), and walking up to it shows "E · Check · Chore board (2/5)".  It goes on the free stretch
-    /// of wall nearest the front door that the view from the door looks at (never the front wall, which the doll's-house
+    /// notes get a green check), and walking up to it shows "E · Check · Chore board (2/5)".  It always hangs in the living
+    /// room (SH-088, every house model), fixed to the wall: it is no furniture and decorating cannot move it.  It goes on the free stretch
+    /// of that room's walls nearest the front door that the view from the door looks at (never the front wall, which the doll's-house
     /// view takes away): clear of doors, windows, pictures and tall furniture.  The spot is then kept free
     /// (decorating can't hang a picture over it or park furniture in front of it).  Added by SidHome.</summary>
     public class SidChoreBoardSpot : MonoBehaviour
@@ -190,7 +191,8 @@ namespace SidneyHarbor.Game
         struct Spot { public int wall; public float along; public Vector2 point, inward, dir; public float score; }
 
         /// <summary>The best stretch of wall: free of openings, pictures and furniture, closest to the front door.</summary>
-        static Spot? Choose(SidHomeContext ctx, bool strict)
+        /// <paramref name="room"/> (SH-088): only walls of this room of the plan (the living room); -1: any room.
+        static Spot? Choose(SidHomeContext ctx, bool strict, int room)
         {
             var L = ctx.layout;
             var a3 = ctx.ToLocal(ctx.entrance.pos);
@@ -223,6 +225,7 @@ namespace SidneyHarbor.Game
                     var onWall = w.a + dir * s;
                     var front = onWall + w.inward * 0.45f;
                     if (!L.InsideRooms(front, 0.05f)) continue;
+                    if (room >= 0 && SidHomeEssentials.RoomAt(L, front) != room) continue;
                     if (strict && ctx.items != null)
                         foreach (var it in ctx.items)
                         {
@@ -259,7 +262,11 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------------ building it
         void Place(SidHomeContext ctx)
         {
-            var spot = Choose(ctx, true) ?? Choose(ctx, false);
+            // SH-088: always on a wall of the living room, in every house model (the plan's room of that name); only a plan
+            // that names no living room, or whose living room has no wall left at all, falls back to any wall
+            int living = SidHomeEssentials.LivingRoom(ctx.layout);
+            var spot = Choose(ctx, true, living) ?? Choose(ctx, false, living);
+            if (spot == null && living >= 0) { Debug.LogWarning("chores: no free wall in the living room of " + ctx.id + "; the board goes on another wall"); spot = Choose(ctx, true, -1) ?? Choose(ctx, false, -1); }
             if (spot == null) { Debug.LogWarning("chores: no free wall for the chore board in " + ctx.id); return; }
             var s = spot.Value;
             var L = ctx.layout;

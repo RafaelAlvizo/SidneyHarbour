@@ -84,7 +84,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ questions
         /// <summary>Invitations to us that can still be answered, newest first: from a friend you haven't blocked, not
         /// expired.</summary>
-        public static IEnumerable<Invite> Incoming => C == null ? Enumerable.Empty<Invite>()
+        public static IEnumerable<Invite> Incoming => C == null || !SidOnline.PlayTogetherAvailable ? Enumerable.Empty<Invite>()      // (SH-088: none are shown while Play Together is closed)
             : C.Invites.Values.Where(Usable).OrderByDescending(i => i.at).ToList();
         public static int IncomingCount => Incoming.Count();
         /// <summary>The newest invitation not put off with Later: the one the banner shows.</summary>
@@ -116,7 +116,8 @@ namespace SidneyHarbor.Game
         public static bool CanInvite(out string why)
         {
             why = null;
-            if (SidAccount.Automated || !SidAccount.SignedIn) why = "Sign in with an account to invite friends.";
+            if (!SidOnline.PlayTogetherAvailable) why = SidOnline.PlayTogetherClosedNote;        // SH-088
+            else if (SidAccount.Automated || !SidAccount.SignedIn) why = "Sign in with an account to invite friends.";
             else if (C == null) why = string.IsNullOrEmpty(SidFriends.Problem) ? "Friends are still loading..." : SidFriends.Problem;
             else if (!SidOnline.InSession) why = "Open or join an online town first (Play on the title screen), then invite friends to it.";
             else if (SidOnline.Kind != SidOnline.Link.Relay) why = "Invitations are for online towns.";
@@ -249,6 +250,7 @@ namespace SidneyHarbor.Game
         public static void Accept(Invite inv)
         {
             if (inv == null || C == null || AcceptingFrom != null) return;
+            if (!SidOnline.PlayTogetherAvailable) { SidHUD.I?.Toast(SidOnline.PlayTogetherClosedNote, SidUI.Sea, 4); return; }      // SH-088
             if (SidOnline.Busy) { SidHUD.I?.Toast("Still joining a town. Try again in a moment.", SidUI.Coral, 4); return; }
             I.StartCoroutine(I.AcceptRoutine(C, inv));
         }

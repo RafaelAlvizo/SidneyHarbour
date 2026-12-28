@@ -1660,6 +1660,8 @@ namespace SidneyHarbor.EditorTools
             var story = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Storybook buildings");
             var cozy = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Cozy buildings");
             var existingDoors = SidneyTownBuilder.Layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.Has("door")).Select(p => p.V3("door")).ToList();
+            // (and the doors of the shops that moved off the avenue, SH-087: the storefronts beside their old lots stay as they are)
+            existingDoors.AddRange(SidneyTownBuilder.Layout.L("colliders").OfType<Dictionary<string, object>>().Where(c => c.Has("shopDoor")).Select(c => c.V3("shopDoor")));
             var cands = new List<Transform>();
             foreach (var parent in new[] { story, cozy })
                 // a decorative storefront (SidDecorativeFacade: Beacon Avenue's smaller storefronts, Buildings Update 1.0) is

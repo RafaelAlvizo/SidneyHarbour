@@ -1069,6 +1069,9 @@ namespace SidneyHarbor.Game
             // the lot's interior plan for this kind of house (House 1 has its own rooms; the kit cottages share one)
             plot.UseInterior(type.interior);
             if (!plot.frame || !plot.arrive) return null;
+            // SH-088: a kit cottage with rooms of its own size (Primrose Cottage's smaller living room) reshapes the shared
+            // plan while it stands here; any other cottage gets the plan as installed
+            if (!resident) { try { SidCottageShape.Apply(plot.frame, type.id); } catch (Exception e) { Debug.LogException(e); } }
             // one room per view in every house: the kit cottages' shared plan gets the view Houses 1-3 were built with
             try { SidCottageRooms.Ensure(plot.frame); } catch (Exception e) { Debug.LogException(e); }
             SetBuildOnlyYard(plot, true);
@@ -1179,10 +1182,14 @@ namespace SidneyHarbor.Game
             // the home inside: starter furniture once, then whatever you've made of it (rearranged once if it was laid
             // out in another kind of house's rooms: moving between a cottage and House 1)
             string kind = plot.InteriorKind;
+            // SH-088: a kit cottage's own shape of the shared plan (Primrose Cottage's smaller living room) is a plan of its own
+            // to the furniture: a house rebuilt between the two has its pieces checked against the new walls and doorways
+            string shape = resident ? "" : SidCottageShape.ShapeOf(plot.frame);
+            string planId = shape.Length == 0 ? kind : kind + "/" + shape;
             if (!save.seeded) Seed(save, plot);
-            else if (SidPlotInterior.Kind(save.layout) != kind) Refit(save, plot, kind);
+            else if (SidPlotInterior.Kind(save.layout) != planId) Refit(save, plot, kind);
             if (!resident) EnsureEssentials(save, plot, kind);
-            save.layout = kind == SidPlotInterior.Cottage ? "" : kind;
+            save.layout = planId == SidPlotInterior.Cottage ? "" : planId;
             foreach (var it in save.items) if (it != null && it.local) SyncWorld(it, plot.frame);
             h.furniture = new GameObject("Furniture").transform;
             h.furniture.SetParent(plot.frame, false);
@@ -1247,16 +1254,22 @@ namespace SidneyHarbor.Game
             };
         }
 
+        /// <summary>SH-088: a new house comes with nothing but its bed and its wardrobe (EnsureEssentials adds the TV, and
+        /// SidChoreBoardSpot hangs the chore board), in every house model and in the tutorial's visit too: everything else is
+        /// bought at the Department Store.  A starter place that is not in the piece's own room in this plan is left out
+        /// (EnsureEssentials finds one that is).</summary>
         void Seed(SidHouse save, SidHousePlot plot)
         {
             save.items.Clear();
             string kind = plot.InteriorKind;
+            var layout = plot.frame ? plot.frame.GetComponent<SidInteriorLayout>() : null;
             foreach (var p in starter)
             {
-                // SH-068: a new house is unfurnished but for its bed and wardrobe (EnsureEssentials adds the TV)
                 if (p == null || p.spotOnly || SidCatalog.Get(p.item) == null || SidPlotInterior.Kind(p.interior) != kind) continue;
-                // (but the tutorial's visit, never saved, shows the starter home furnished: Summer tours its kitchen and bedroom)
-                if (string.IsNullOrEmpty(SidHomeEssentials.Role(p.item)) && !SidSlideTour.Busy) continue;
+                string role = SidHomeEssentials.Role(p.item);
+                if (string.IsNullOrEmpty(role) || save.items.Any(o => SidHomeEssentials.Role(o.item) == role)) continue;
+                var at = new SidHomeEssentials.Spot { pos = new Vector3(p.x, p.y, p.z), yaw = p.yaw };
+                if (!SidHomeEssentials.InRoom(layout, SidHomeEssentials.RoomFor(layout, role), SidHome.ModelBounds(p.item), at)) continue;
                 var pl = new SidPlaced
                 {
                     uid = Guid.NewGuid().ToString("N"), item = p.item, local = true, lx = p.x, ly = p.y, lz = p.z, lyaw = p.yaw,
@@ -1269,32 +1282,67 @@ namespace SidneyHarbor.Game
         }
         /// <summary>SH-068: a home always has a bed, a wardrobe and a TV.  One that has none of a kind (a new house has no TV
         /// yet; Houses 1-3 had theirs built into the wall; an old save may have put its dresser away) gets one: from the bag
-        /// when one waits there, else the plain one, at the place this kind of house keeps for it (the starter list, the
-        /// spot of the retired built-in TV) or else against a free stretch of wall.  With no room anywhere it waits in the
-        /// bag.  Returns what was brought in.</summary>
+        /// when one waits there, else the plain one.
+        /// SH-088: each stands in the room it belongs in, in every house model (SidHomeEssentials.RoomFor: the bed and the
+        /// wardrobe in the Bedroom, the TV in the Living room, by the plan's own room names): at the place this kind of house
+        /// keeps for it (the starter list, the spot of the retired built-in TV) when that is in the room and free, else
+        /// against a free stretch of that room's walls, else on any free floor of it.  A home whose only bed, wardrobe or
+        /// TV stands in another room (furniture that came along from a house with its rooms elsewhere used to keep its
+        /// place: a bed in the kitchen) has it moved to its room.  With no room anywhere a new one waits in the bag.
+        /// Returns what was brought in or moved.</summary>
         internal List<string> EnsureEssentials(SidHouse save, SidHousePlot plot, string kind)
         {
             var added = new List<string>();
             if (save == null || save.items == null || plot == null || !plot.frame) return added;
             var s = SidSave.State; var layout = plot.frame.GetComponent<SidInteriorLayout>();
             var arrive3 = plot.arrive ? plot.frame.InverseTransformPoint(plot.arrive.position) : Vector3.zero;
-            foreach (var role in SidHomeEssentials.Roles)
+            var arrive = new Vector2(arrive3.x, arrive3.z);
+            int bagged = 0;
+            // the place for a piece of this role in its room; the room is made free for it when it is full
+            SidHomeEssentials.Spot? Place(string role, string id, int room, SidPlaced moving)
             {
-                if (save.items.Any(p => p != null && SidHomeEssentials.Role(p.item) == role)) continue;
-                string id = s?.inventory?.FirstOrDefault(st => st != null && st.count > 0 && SidHomeEssentials.Role(st.id) == role)?.id;
-                bool fromBag = id != null;
-                if (id == null) id = SidHomeEssentials.DefaultItem(role);
-                var it = SidCatalog.Get(id); if (it == null) continue;
-                SidHomeEssentials.Spot? at = null;
-                if (role == SidHomeEssentials.Tv) at = SidHomeEssentials.RetireFixtures(plot.frame);
+                SidHomeEssentials.Spot? prefer = null;
+                if (role == SidHomeEssentials.Tv) prefer = SidHomeEssentials.RetireFixtures(plot.frame);
                 else
                 {
                     var st = starter.FirstOrDefault(p => p != null && SidPlotInterior.Kind(p.interior) == kind && p.item == id)
                         ?? starter.FirstOrDefault(p => p != null && SidPlotInterior.Kind(p.interior) == kind && SidHomeEssentials.Role(p.item) == role);
-                    if (st != null) at = new SidHomeEssentials.Spot { pos = new Vector3(st.x, st.y, st.z), yaw = st.yaw };
+                    if (st != null) prefer = new SidHomeEssentials.Spot { pos = new Vector3(st.x, st.y, st.z), yaw = st.yaw };
                 }
-                if (at.HasValue && !SidHomeEssentials.Clear(id, at.Value, save.items)) at = null;
-                if (!at.HasValue) at = SidHomeEssentials.WallSpot(layout, new Vector2(arrive3.x, arrive3.z), SidHome.ModelBounds(id), save.items);
+                var others = save.items.Where(p => p != null && p != moving).ToList();
+                var at = SidHomeEssentials.RoomSpot(layout, room, id, others, prefer, arrive);
+                if (at.HasValue || room < 0) return at;
+                // the room is full of other furniture: the essentials stay, what stands where this one goes waits in the bag
+                var keep = others.Where(p => !string.IsNullOrEmpty(SidHomeEssentials.Role(p.item))).ToList();
+                at = SidHomeEssentials.RoomSpot(layout, room, id, keep, prefer, arrive);
+                if (!at.HasValue) return null;
+                var inWay = others.Where(p => !keep.Contains(p) && !SidHomeEssentials.Clear(id, at.Value, new List<SidPlaced> { p })).ToList();
+                foreach (var p in inWay) bagged += ToBag(save, p);
+                return at;
+            }
+            foreach (var role in SidHomeEssentials.Roles)
+            {
+                int room = SidHomeEssentials.RoomFor(layout, role);
+                var have = save.items.Where(p => p != null && SidHomeEssentials.Role(p.item) == role).ToList();
+                if (have.Count > 0)
+                {
+                    if (room < 0 || have.Any(p => !p.local || SidHomeEssentials.CentreInRoom(layout, room, p))) continue;
+                    // none of them is in its room: the first one moves there (what stood on it waits in the bag)
+                    var move = have[0];
+                    var to = Place(role, move.item, room, move);
+                    if (!to.HasValue) { Debug.LogWarning("housing: no place in its room for the " + SidHomeEssentials.Noun(role) + " of the house on " + plot.id); continue; }
+                    foreach (var p in save.items.Where(p => p != null && p != move && OnTop(move, p)).ToList()) bagged += ToBag(save, p);
+                    move.lx = to.Value.pos.x; move.ly = 0; move.lz = to.Value.pos.z; move.lyaw = to.Value.yaw; move.mount = "floor";
+                    SyncWorld(move, plot.frame);
+                    added.Add(SidHomeEssentials.Noun(role));
+                    Debug.Log("housing: the " + SidHomeEssentials.Noun(role) + " of the house on " + plot.id + " moved to the " + SidHomeRoomName(layout, room));
+                    continue;
+                }
+                string id = s?.inventory?.FirstOrDefault(st => st != null && st.count > 0 && SidHomeEssentials.Role(st.id) == role)?.id;
+                bool fromBag = id != null;
+                if (id == null) id = SidHomeEssentials.DefaultItem(role);
+                var it = SidCatalog.Get(id); if (it == null) continue;
+                var at = Place(role, id, room, null);
                 if (!at.HasValue)
                 {
                     if (!fromBag) s?.Add(id, 1);
@@ -1310,10 +1358,23 @@ namespace SidneyHarbor.Game
                 SyncWorld(pl, plot.frame);
                 save.items.Add(pl);
                 added.Add(SidHomeEssentials.Noun(role));
-                Debug.Log("housing: the house on " + plot.id + " gets its " + SidHomeEssentials.Noun(role) + " (" + id + ")");
+                Debug.Log("housing: the house on " + plot.id + " gets its " + SidHomeEssentials.Noun(role) + " (" + id + ") in the " + SidHomeRoomName(layout, room));
             }
+            if (bagged > 0) Note((bagged == 1 ? "One piece of furniture" : bagged + " pieces of furniture") + " made way for your bed, wardrobe or TV and " + (bagged == 1 ? "waits" : "wait") + " in your bag.", SidUI.Sea);
             return added;
         }
+        static string SidHomeRoomName(SidInteriorLayout layout, int room)
+            => layout && room >= 0 && room < layout.roomNames.Count ? layout.roomNames[room] : "house";
+        /// <summary>A placed piece goes back to the bag (and whatever stood on it with it).  Returns how many went.</summary>
+        static int ToBag(SidHouse save, SidPlaced p)
+        {
+            if (p == null || !save.items.Remove(p)) return 0;
+            int n = 1; SidSave.State?.Add(p.item, 1);
+            foreach (var on in save.items.Where(o => o != null && OnTop(p, o)).ToList()) n += ToBag(save, on);
+            return n;
+        }
+        /// <summary>A piece standing on another's top (a lamp on a dresser; not the rug under it).</summary>
+        static bool OnTop(SidPlaced host, SidPlaced p) => p.local && (p.mount == "surface" || p.ly > 0.05f) && StandsOn(host, p);
 
         /// <summary>Furniture arranged in another kind of house's rooms (moving between a kit cottage and House 1, whose
         /// walls and doors are elsewhere): a piece that would now stand in a wall, a doorway or outside the rooms goes
@@ -1730,6 +1791,21 @@ namespace SidneyHarbor.Game
             if (pl && plot.Contains(pl.transform.position, 0.8f)) pl.Teleport(h.outside.position, plot.yaw + 180);
             SidGame.I?.SaveNow(false);
             return true;
+        }
+        /// <summary>Checks (SH-088): the player's house rebuilt as another model on a lot that takes it, straight away and
+        /// whatever the neighbourhood's rules (no window, no coins).  Its furniture comes along exactly as when a house is
+        /// rebuilt: Refit for a plan with its rooms elsewhere, then EnsureEssentials.</summary>
+        internal House TestModel(string plotId, string typeId)
+        {
+            var plot = Plot(plotId); var t = Type(typeId); var own = Owned; var s = SidSave.State;
+            if (plot == null || t == null || own == null || Building || session || !plot.frame || !plot.Takes(t) || !plot.types.Contains(t.id)) return null;
+            if (houses.TryGetValue(own.plotId ?? "", out var old) && !old.resident) Despawn(old);
+            var lots = new List<SidHousePlot> { plot };
+            if (plot.Pairs(t) && Plot(plot.partner) != null) lots.Add(Plot(plot.partner));
+            foreach (var p in lots) { s.neighbors.RemoveAll(n => n != null && n.plotId == p.id); ShowResident(p, false); }
+            ClearBuildingFootprints(plot, t);
+            own.plotId = plot.id; own.type = t.id; s.activeHome = plot.id;
+            return Spawn(own, false);
         }
         /// <summary>Walk in through the front door of your house (the real door: fade, room, camera).
         /// (Both start SidGame's door transition, which takes about a second; poll InsideHouse.)</summary>

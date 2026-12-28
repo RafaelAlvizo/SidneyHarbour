@@ -96,6 +96,7 @@ namespace SidneyHarbor.Game
             var game = SidGame.I;
             game.NewGame("Arcade check", new SidLook());
             yield return new WaitForSecondsRealtime(6);
+            yield return SidBeaconAudit.Ready();
             var player = SidPlayer.I;
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 14 * 60;
             var store = SidStore.Get("arcade");
@@ -104,11 +105,11 @@ namespace SidneyHarbor.Game
             Check(SidStore.All.Count(s => s && s.id == "cafe") == 1, "the town's coffee shop (" + SidCoffeeShop.VenueName + ") is still there");
             Check(SidGame.Handlers.ContainsKey(SidKind.Arcade), "arcade interaction handler registered");
 
-            // ---- where it is: Beacon Avenue (moved from First Street, Nov 2026), the map and the directions lead there
+            // ---- where it is: Fourth Street (on Beacon Avenue until SH-087, on First Street before that), the map and the directions lead there
             var poi = SidWorld.I.Poi("shop", "arcade");
             var doorAt = store.DoorPosition;
             Check(SidStore.All.Count(s => s && s.id == "arcade") == 1, "exactly one Harbor Arcade in the town");
-            Check(SidMapMarkers.NearestStreet(doorAt, 15f) == "Beacon Ave", "the arcade's door is on Beacon Avenue (" + (SidMapMarkers.NearestStreet(doorAt, 15f) ?? "no street") + ", door spot " + doorAt.ToString("F1") + ")");
+            Check(SidMapMarkers.NearestStreet(doorAt, 15f) == SidMapMarkers.ShopStreet("arcade") && SidMapMarkers.ShopStreet("arcade") == "Fourth St", "the arcade's door is on Fourth Street (" + (SidMapMarkers.NearestStreet(doorAt, 15f) ?? "no street") + ", door spot " + doorAt.ToString("F1") + ")");
             Check(poi != null && Vector3.ProjectOnPlane(poi.V3("door") - doorAt, Vector3.up).magnitude < 3f, "the door matches the arcade's lot in the town data (" + (poi != null ? poi.V3("door").ToString("F1") : "no POI") + ")");
             var activity = SidMapMarkers.Activities().Where(a => a.label.StartsWith("Harbour Arcade")).ToList();
             Check(activity.Count == 1 && Vector3.Distance(activity[0].pos, doorAt) < 0.01f, "the map's Harbor Arcade activity marker is at the new door (" + string.Join(", ", activity.Select(a => a.label + " " + a.pos.ToString("F1"))) + ")");
@@ -139,7 +140,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(0.5f);
             SidRoute.Start(doorAt, store.label);
             var plan = SidRoute.Make(player.transform.position, doorAt, SidRoute.Mode.Walk);
-            Check(SidRoute.Active && SidRoute.Destination.HasValue && Vector3.Distance(SidRoute.Destination.Value, doorAt) < 0.01f && SidRoute.Label == store.label, "directions to the Harbor Arcade lead to its Beacon Avenue door");
+            Check(SidRoute.Active && SidRoute.Destination.HasValue && Vector3.Distance(SidRoute.Destination.Value, doorAt) < 0.01f && SidRoute.Label == store.label, "directions to the Harbor Arcade lead to its door");
             Check(plan != null && plan.points.Count >= 2 && Vector3.ProjectOnPlane(plan.points[plan.points.Count - 1] - doorAt, Vector3.up).magnitude < 3f, "the walking route ends at the door (" + (plan != null ? plan.points.Count + " points, " + plan.Length.ToString("F0") + " m" : "none") + ")");
             if (plan != null)
             {
@@ -289,10 +290,10 @@ namespace SidneyHarbor.Game
             var exit = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == store.outside && SidRoom.Of(i.transform) == store.room);
             Check(exit, "the room has a door back to the street");
             if (exit) { game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
-            Check(exit && exit.label.Contains("Beacon Avenue"), "the way out says where it goes (" + (exit ? exit.label : "none") + ")");
-            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f && SidMapMarkers.NearestStreet(player.transform.position, 15f) == "Beacon Ave",
-                "leaving puts you back at the arcade's door on Beacon Avenue (" + player.transform.position.ToString("F1") + ", " + (SidMapMarkers.NearestStreet(player.transform.position, 15f) ?? "no street") + ")");
-            if (!quick) { CameraAt(store.outside.position + store.outside.forward * 6f + Vector3.up * 2.4f, store.outside.position + Vector3.up * 1.2f, 55); yield return Capture("50-back-on-beacon-avenue", 0.8f); SidCamera.I.mode = SidCamera.CamMode.Follow; }
+            Check(exit && exit.label.Contains("Fourth Street"), "the way out says where it goes (" + (exit ? exit.label : "none") + ")");
+            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f && SidMapMarkers.NearestStreet(player.transform.position, 15f) == "Fourth St",
+                "leaving puts you back at the arcade's door on Fourth Street (" + player.transform.position.ToString("F1") + ", " + (SidMapMarkers.NearestStreet(player.transform.position, 15f) ?? "no street") + ")");
+            if (!quick) { CameraAt(store.outside.position + store.outside.forward * 6f + Vector3.up * 2.4f, store.outside.position + Vector3.up * 1.2f, 55); yield return Capture("50-back-in-the-street", 0.8f); SidCamera.I.mode = SidCamera.CamMode.Follow; }
             Finish();
         }
 

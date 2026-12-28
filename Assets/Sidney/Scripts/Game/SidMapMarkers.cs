@@ -245,7 +245,7 @@ namespace SidneyHarbor.Game
             AddCounter(list, "cafe", "rosa", "Café shift", "cup");
             AddCounter(list, "flowers", "evelyn", "Bouquet workshop", "flower");
             var arcade = SidStore.Get("arcade");
-            if (arcade) list.Add(new Spot { label = "Harbour Arcade · arcade games on Beacon Avenue", glyph = "joystick", pos = arcade.DoorPosition });
+            if (arcade) list.Add(new Spot { label = "Harbour Arcade · arcade games on " + FullStreet(ShopStreet("arcade")), glyph = "joystick", pos = arcade.DoorPosition });
             var restaurant = SidStore.Get(SidRestaurant.StoreId);
             if (restaurant) list.Add(new Spot { label = SidRestaurant.VenueName + " · dinner and dancing", glyph = "note", pos = restaurant.DoorPosition });
             var garden = w.Poi("home_spot", "garden");
@@ -332,6 +332,23 @@ namespace SidneyHarbor.Game
         {
             var best = Streets.Select(s => (s, d: DistanceTo(s, p))).OrderBy(x => x.d).FirstOrDefault();
             return best.s.name != null && best.d < within ? best.s.name : null;
+        }
+
+        /// <summary>The street a shop stands on, as its place in the town data names it ("Third St").  Shops stand on Beacon Avenue
+        /// unless the data says otherwise (TOWN_RULES ST-6).</summary>
+        public static string ShopStreet(string id) => ShopStreet(SidWorld.I ? SidWorld.I.Poi("shop", id) : null);
+        static string ShopStreet(Dictionary<string, object> poi) => poi != null && poi.Has("street") ? poi.S("street") : "Beacon Ave";
+
+        /// <summary>ST-6 for a shop door, prompt or building front: true within a few metres of a shop whose place in the town data
+        /// names a street of its own, when that is the street here (<paramref name="shop"/>: any of them when null).</summary>
+        public static bool AtOwnStreet(Vector3 p, string shop = null) => SidWorld.I && SidWorld.I.Pois("shop").Any(poi => poi.Has("street") && (shop == null || poi.S("id") == shop)
+            && Vector3.ProjectOnPlane(poi.V3("front") - p, Vector3.up).magnitude < 9f && NearestStreet(p, 16f) == poi.S("street"));
+
+        /// <summary>"Third St" → "Third Street", "Sidney Ave" → "Sidney Avenue": for a sentence or a sign.</summary>
+        public static string FullStreet(string street)
+        {
+            if (string.IsNullOrEmpty(street)) return "Beacon Avenue";
+            return street.EndsWith(" Ave") ? street + "nue" : street.EndsWith(" St") ? street + "reet" : street;
         }
 
         /// <summary>A short "where am I": the shop you're in, the street you're on, a named area, or the nearest street.</summary>

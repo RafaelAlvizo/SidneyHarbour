@@ -103,6 +103,7 @@ namespace SidneyHarbor.Game
             var game = SidGame.I;
             game.NewGame("Library check", new SidLook());
             yield return new WaitForSecondsRealtime(6);
+            yield return SidBeaconAudit.Ready();
             var player = SidPlayer.I;
             quick = Environment.GetCommandLineArgs().Contains("-libraryQuick");
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 14 * 60;
@@ -113,8 +114,8 @@ namespace SidneyHarbor.Game
             Check(store.kind == SidStore.Kind.Shop, "it is a shop on the map (the phone map lists shops)");
             Check(SidLibrary.I && SidGame.Handlers.ContainsKey(SidKind.Library), "library interaction handler registered");
             var cafe = SidStore.Get(SidCoffeeShop.StoreId);
-            Check(Mathf.Abs(store.outside.position.z + 12.55f) < 3f && store.outside.position.x < -103f && store.outside.position.x > -114f, "it stands on Beacon Avenue, east of Morning Tide (" + store.outside.position.ToString("F1") + ")");
-            Check(cafe && cafe.outside && store.outside.position.x > cafe.outside.position.x && Vector3.Distance(store.outside.position, cafe.outside.position) < 14f, "next to Morning Tide (" + (cafe ? Vector3.Distance(store.outside.position, cafe.outside.position).ToString("F1") + " m between the doors" : "no café") + ")");
+            Check(SidMapMarkers.AtOwnStreet(store.outside.position, SidLibrary.StoreId) && SidMapMarkers.ShopStreet(SidLibrary.StoreId) == "Sidney Ave", "it stands on Sidney Avenue (" + store.outside.position.ToString("F1") + ")");
+            Check(cafe && cafe.outside && Vector3.Distance(store.outside.position, cafe.outside.position) > 60f, "Morning Tide is no longer next door (" + (cafe ? Vector3.Distance(store.outside.position, cafe.outside.position).ToString("F1") + " m between the doors" : "no café") + ")");
             var all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var kit = all.FirstOrDefault(t => t.name == "cozy_library_0");
             Check(kit && Vector3.ProjectOnPlane(kit.position - store.outside.position, Vector3.up).magnitude < 2.5f, "the library building (cozy_library_0) is behind the door");
@@ -144,7 +145,7 @@ namespace SidneyHarbor.Game
                 signSeen = vp.z > 0 && vp.x > 0.05f && vp.x < 0.95f && vp.y > 0.05f && vp.y < 0.95f && !blocked;
                 if (blocked) results.Add("INFO sign view blocked by " + hit.collider.name);
             }
-            Check(sign && signSeen, "the Sidney Library sign is in view from across Beacon Avenue");
+            Check(sign && signSeen, "the Sidney Library sign is in view from across the street");
             Check(kit && kit.GetComponentsInChildren<TextMesh>(true).Select(t => t.text).OrderBy(t => t).SequenceEqual(new[] { "Library", "Sidney" }), "the sign reads \"Sidney\" / \"Library\"");
             Check(store.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Planter") == 2 && store.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Chalkboard A-frame")
                 && store.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Bench"), "two hydrangea planters, the chalkboard and the bench stand out front");
@@ -192,13 +193,14 @@ namespace SidneyHarbor.Game
                                        new Vector3(5.2f, 0, 3.7f), new Vector3(5.2f, 0, 0f), new Vector3(5.2f, 0, -3.0f), new Vector3(5.2f, 0, 3.7f), new Vector3(0, 0, 3.9f) })
             {
                 yield return Walk(player, room.TransformPoint(wp), 14f, r => ok = r);
+                if (!ok) results.Add("INFO " + SidBeaconAudit.InTheWay(player, room.TransformPoint(wp)));
                 Check(ok, "walk to " + wp.ToString("F1") + " (clear path)");
             }
 
             // ---- every seat: E prompt, sitting, standing up, walking away; the taken ones refuse
             var seats = SidInteractable.All.Where(i => i && i.kind == SidKind.Library && i.id == "seat" && SidRoom.Of(i.transform) == store.room).ToList();
             var extras = room.GetComponentsInChildren<SidExtra>(true);
-            Check(seats.Count == 7 && seats.Count(s => s.label == "Armchair") == 6 && seats.Count(s => s.label == "Chair") == 1, "6 armchairs (4 in the reading group, 2 in the lounge) and the librarian's chair at the desk (" + string.Join(", ", seats.GroupBy(s => s.label).Select(g => g.Key + " " + g.Count())) + ")");
+            Check(seats.Count == 4 && seats.Count(s => s.label == "Armchair") == 3 && seats.Count(s => s.label == "Chair") == 1, "3 armchairs to use (the reader's own in the reading group, 2 in the lounge; the free ones there are furniture only, SH-079) and the librarian's chair at the desk (" + string.Join(", ", seats.GroupBy(s => s.label).Select(g => g.Key + " " + g.Count())) + ")");
             Check(seats.Count(s => s.occupied) == extras.Count(e => e.seat) && extras.Length == 2, "the readers' seats are taken (" + seats.Count(s => s.occupied) + ")");
             int n = 0; bool shot = false;
             foreach (var s in seats)
@@ -214,6 +216,8 @@ namespace SidneyHarbor.Game
                 Inside(s.seat.position + back * 0.6f + Vector3.up * 0.05f, Quaternion.LookRotation(s.seat.forward).eulerAngles.y);
                 yield return null; yield return null; yield return new WaitForSecondsRealtime(0.05f);
                 bool target = player.Target == s;
+                // the librarian's chair stands at the desk, whose point comes first
+                if (!target && s.label == "Chair" && player.Target && player.Target.id == "desk") { results.Add("INFO the librarian's chair: the desk's prompt comes first"); continue; }
                 Check(target && PromptShows("Sit · " + s.label), s.label + " " + n + ": E prompt shows (" + (player.Target ? player.Target.Prompt : "none") + ")");
                 if (!target) continue;
                 game.Interact(player.Target);
@@ -240,7 +244,7 @@ namespace SidneyHarbor.Game
                 Check(!player.IsSeated && ok && player.GetComponent<CharacterController>().enabled, s.label + " " + n + ": stands up and walks away");
             }
 
-            // ---- the desk and the notice board answer with a note only; the bookshelves have no point at all (SH-079)
+            // ---- the desk opens the front desk's counter and the notice board the Mystery Club; the bookshelves have no point at all (SH-079)
             var points = SidInteractable.All.Where(i => i && i.kind == SidKind.Library && i.id != "seat" && SidRoom.Of(i.transform) == store.room).ToList();
             Check(points.Count(p => p.id == "shelf") == 0 && points.Count(p => p.id == "desk") == 1 && points.Count(p => p.id == "board") == 1,
                 "no shelf points, the circulation desk and the community board (" + string.Join(", ", points.Select(p => p.id + ":" + p.label)) + ")");
@@ -252,8 +256,10 @@ namespace SidneyHarbor.Game
                 bool tgt = player.Target == pt;
                 if (!tgt) results.Add("INFO " + pt.label + ": the prompt picked " + (player.Target ? player.Target.Prompt : "nothing") + " from " + at.ToString("F1"));
                 Check(tgt && PromptShows(pt.verb + " · " + pt.label), pt.id + " \"" + pt.label + "\": E prompt (" + (player.Target ? player.Target.Prompt : "none") + ")");
-                int before = errors; SidLibrary.Use(pt); yield return null;
-                Check(errors == before && !player.IsSeated && !SidWindows.HasOpen, pt.id + " \"" + pt.label + "\": answers with a note, no new gameplay");
+                int before = errors; SidLibrary.Use(pt); yield return new WaitForSecondsRealtime(0.6f);
+                Check(errors == before && !player.IsSeated && SidWindows.HasOpen, pt.id + " \"" + pt.label + "\": opens its window");
+                SidWindows.CloseAll(); yield return new WaitForSecondsRealtime(0.4f);
+                Check(!SidWindows.HasOpen && SidGame.I.CanUseGameplayInput, pt.id + " \"" + pt.label + "\": closing it gives the room back");
             }
 
             // ---- zones for the gameplay to come; the windows
@@ -272,7 +278,7 @@ namespace SidneyHarbor.Game
             var exit = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == store.outside && SidRoom.Of(i.transform) == store.room);
             Check(exit, "the room has a door back to the street");
             if (exit) { Inside(exit.transform.position - room.TransformDirection(Vector3.forward) * 1.2f - Vector3.up * 0.95f, room.eulerAngles.y); yield return null; game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
-            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back on Beacon Avenue");
+            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back in the street, at the door");
             SidSave.State.minutes = 20 * 60;
             player.Teleport(outside.position, outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.4f);

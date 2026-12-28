@@ -16,6 +16,8 @@ planner puts residential houses there instead, on lots of their own:
   17 m deep; the porch front sits 3.0 m behind the lot front (BLD-3), the house in the middle of the lot's width;
 * the pocket garden of each block shrinks to the ground the homes leave free; its dressing keeps its distance from
   the edge it stood by (planters in the corners, trees along the edges) and its string lights are drawn again;
+* a lot the data gives to a venue off Beacon Avenue (a shop POI's "lot" in sidney_layout.json: plan_places.py, SH-087)
+  gets no home; the homes beside it keep their designs and places, and the gardens and dressing give way to it too;
 * any other town dressing (layout or cozy props) standing inside a home's lot is taken out of the data (LOT-4).
 
 Writes sidney_cozy.json ("homes", "buildings", "grass", "props", "lights"), sidney_layout.json (props), and
@@ -245,10 +247,30 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
             out.append({'id': kit, 'type': b0[kit]['id'] if kit in b0 else kit,
                         'pos': [round(sidewalk + SETBACK + meta[kit]['porch'], 3), 0, z], 'yaw': 270,
                         'street': street['name'], 'lot': lot, 'was': 'waterfront residential lot'})
-    homes = out
+    # a venue's lot takes the place of the home planned there (the others keep the design they had)
+    venue_lots = [lot_rect(p['lot']) for p in layout['pois'] if p.get('lot')]
+    homes = [h for h in out if not any(overlap(lot_rect(h['lot']), v, -3.0) for v in venue_lots)]
+    log.append('home lots given to venues: %d' % (len(out) - len(homes)))
+    # a venue deeper than a home's lot reaches the side of the lot round the corner: that lot is as much narrower, its home
+    # in the middle of what is left
+    for h in homes:
+        for v in venue_lots:
+            r = lot_rect(h['lot'])
+            if not overlap(r, v, -0.01):
+                continue
+            k = 0 if h['yaw'] % 180 == 0 else 1                    # the axis along the home's street
+            low, high = (v[k + 2], r[k + 2]) if (v[k] + v[k + 2]) < (r[k] + r[k + 2]) else (r[k], v[k])
+            lot = dict(h['lot'], c=list(h['lot']['c']), s=[round(high - low, 3), h['lot']['s'][1]])
+            shift = round((low + high) / 2 - lot['c'][k], 3)
+            lot['c'][k] = round(lot['c'][k] + shift, 3)
+            h['lot'] = lot
+            h['pos'][2 * k] = round(h['pos'][2 * k] + shift, 3)
+            if lot['s'][0] < MIN_LOT_W:
+                log.append('REVIEW lot at %s is too narrow beside a venue' % lot['c'])
+            log.append('%s lot at %s: %.2f m wide beside a venue' % (h['street'], lot['c'], lot['s'][0]))
 
     # ---- 5. the pocket gardens give way, their dressing keeps its distance from the edges it stood by
-    lots = [lot_rect(h['lot']) for h in homes]
+    lots = [lot_rect(h['lot']) for h in homes] + venue_lots
     grass_new, garden_maps = [], []
     for g in cozy['grass']:
         (cx, cz), (sx, sz) = g['c'], g['s']
@@ -335,7 +357,7 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
                 log.append('REVIEW lots %d and %d overlap' % (i, j))
         for name, r in keep_rects + solid:
             if overlap(a, r, -0.05):
-                log.append('REVIEW lot %d %s overlaps %s %s' % (i, homes[i]['lot']['c'], name, [round(v, 1) for v in r]))
+                log.append('REVIEW lot %d %s overlaps %s %s' % (i, [round(v, 1) for v in a], name, [round(v, 1) for v in r]))
     cozy['homes'] = homes
     log.append('homes: %d (%s)' % (len(homes), ', '.join('%s %d' % (s, sum(1 for h in homes if h['street'] == s)) for s in sorted(set(h['street'] for h in homes)))))
     log.append('designs: ' + ', '.join('%s %d' % (d, sum(1 for h in homes if h['id'] == d)) for d in sorted(set(h['id'] for h in homes))))
