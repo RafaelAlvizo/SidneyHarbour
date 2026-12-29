@@ -18,13 +18,13 @@ namespace SidneyHarbor.Game
         static readonly List<RectTransform> panels = new List<RectTransform>();
         static GameObject profileRoot;
         static Text panelStatus;
-        static bool hooked, askedLegacy;
+        static bool hooked;
         static readonly Color CardColor = new Color(0.99f, 0.965f, 0.92f, 0.97f), HintInk = new Color(0.6f, 0.55f, 0.5f);
         const float CardWidth = 820, CardInner = CardWidth - 88, DialogInner = 780 - 96, LeftWidth = 380;
         static string NametagRules => SidNametag.Min + "–" + SidNametag.Max + " characters: " + SidNametag.Allowed + ". Nobody else can have the same one.";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { GateTab = Tab.SignIn; carriedEmail = ""; panels.Clear(); profileRoot = null; panelStatus = null; hooked = askedLegacy = false; }
+        static void ResetStatics() { GateTab = Tab.SignIn; carriedEmail = ""; panels.Clear(); profileRoot = null; panelStatus = null; hooked = false; }
 
         // ------------------------------------------------------------ title: the login screen's way into the other forms
         /// <summary>The email the sign-in form starts with: the one carried over from another form, or the last account's.</summary>
@@ -161,17 +161,6 @@ namespace SidneyHarbor.Game
             var sub = SidUI.Label(face, SidAccount.Offline ? "Offline · view my profile" : "View my profile", 19, SidUI.Bold, SidAccount.Offline ? SidUI.Coral : SidUI.Sea, TextAnchor.UpperLeft, "Chip hint");
             sub.rectTransform.Place(Vector2.zero, new Vector2(1, 0.5f), new Vector2(104, 8), new Vector2(-24, -2));
             SidUI.OneLine(sub, 440 - 104 - 24, 50 - 8 - 2 + 3);
-        }
-
-        /// <summary>A town from before accounts sits in the shared folder: ask (once per account) whether it is this player's.</summary>
-        public static void AskLegacy()
-        {
-            if (askedLegacy || !SidAccount.LegacyPending) return;
-            askedLegacy = true;
-            var old = SidSave.PeekLegacySave();
-            string what = old != null ? "a town saved before accounts (day " + old.day + ", " + old.coins + " coins)" : "a town saved before accounts";
-            SidWindows.Confirm("Is this your town?", "This computer has " + what + ". Keep playing it as " + SidAccount.Nametag + "?\n\nIf it belongs to someone else, choose \"Not mine\" and they can claim it when they sign in.",
-                "Yes, it's mine", () => SidAccount.ResolveLegacy(true), "Not mine", () => SidAccount.ResolveLegacy(false));
         }
 
         // ------------------------------------------------------------ the profile
