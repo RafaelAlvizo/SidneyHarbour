@@ -1126,6 +1126,32 @@
   "lite": 0,
   "top": 11.8
  },
+ "cozy_theater_0": {
+  "w": 21.6,
+  "d": 19.5,
+  "h": 12.1,
+  "eave": 7.7,
+  "porch": 0.0,
+  "awning": 2.35,
+  "kind": "venue",
+  "floors": 2,
+  "tris": 0,
+  "doors": [
+   [
+    0.0,
+    -0.35
+   ]
+  ],
+  "sign": [
+   0.0,
+   8.9,
+   3.0,
+   3.0
+  ],
+  "venue": true,
+  "lite": 0,
+  "top": 12.1
+ },
  "cozy_stitchery_0": {
   "w": 8.1,
   "d": 17.4,

@@ -25,6 +25,7 @@ namespace SidneyHarbor.Game
         internal static bool Covers(SidInteractable it)
         {
             var p = SidLocationHud.I ? SidLocationHud.I.Pins : null;
+            if (p && it && SidLocationView.CloseUp && Pinned(it.kind)) return true;          // (the pins are only put away for the picture)
             if (!p || !p.built || !p.layer || !p.layer.gameObject.activeInHierarchy || !it) return false;
             foreach (var pin in p.pins) if (pin.data.target == it) return true;
             return !p.outdoor && (p.pins.Count > 0 || SidLocationView.On) && Pinned(it.kind);
@@ -160,7 +161,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I; var game = SidGame.I;
             var cam = SidCamera.I ? SidCamera.I.cam : null;
             if (!game || !game.Started || !pl || !cam || game.Mode != SidGame.GameMode.Play || !SidPov.Click ||
-                SidTutorial.Active || SidSlideTour.HidesPins || pl.InVehicle || pl.RidingIn || pl.Aboard || SidCamera.CinematicActive)
+                SidTutorial.Active || SidSlideTour.HidesPins || SidLocationView.CloseUp || pl.InVehicle || pl.RidingIn || pl.Aboard || SidCamera.CinematicActive)
             {
                 Close();
                 if (home != null) refreshHome = true;

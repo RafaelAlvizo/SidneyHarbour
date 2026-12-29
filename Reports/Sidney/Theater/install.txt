@@ -1,0 +1,7 @@
+old buildings: 0 triangles cut from the chunk meshes (all venue lots; 0 once they are empty)
+removed the earlier theater building cozy_theater_0 at (-32.40, 0.18, 15.00)
+venue building cozy_theater_0 at (-32.40, 0.18, 15.00)
+fixed view: cutaway 2, pitch 22, lens 26; close picture 9.46 x 5.40 m
+venue cozy_theater_0 at (-32.40, 0.18, 15.00) yaw 180; seats 40; lights 8; room (-32.4, -164.0, 24.0)
+survey: 0 other things on the lot or before the steps
+OK

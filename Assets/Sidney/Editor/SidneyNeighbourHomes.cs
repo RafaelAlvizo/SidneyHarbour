@@ -543,7 +543,7 @@ namespace SidneyHarbor.EditorTools
         }
 
         static readonly HashSet<SidKind> ShopKinds = new HashSet<SidKind> { SidKind.Shop, SidKind.Market, SidKind.Florist, SidKind.Cafe, SidKind.Thimble, SidKind.Arcade, SidKind.Restaurant,
-            SidKind.CoffeeShop, SidKind.Library, SidKind.Bank, SidKind.Stitchery, SidKind.DepartmentStore };
+            SidKind.CoffeeShop, SidKind.Library, SidKind.Bank, SidKind.Stitchery, SidKind.DepartmentStore, SidKind.Theater };
 
         static void Commerce(Transform town, Dictionary<string, object> layout)
         {

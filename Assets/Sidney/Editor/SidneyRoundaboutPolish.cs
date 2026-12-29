@@ -110,73 +110,8 @@ namespace SidneyHarbor.EditorTools
                 var collider = mf.GetComponent<MeshCollider>(); if (collider) collider.sharedMesh = mesh;
                 EditorUtility.SetDirty(mesh); repaired++; pieces += modified;
             }
-            RepairApproachSeam(town);
             Physics.SyncTransforms();
             Debug.Log("SIDNEY_ROUNDABOUT cleared " + pieces + " old raised ground triangles beneath the circular overlay in " + repaired + " meshes.");
-        }
-
-        internal static void RepairApproachSeam(Transform town)
-        {
-            // Three unclassified 25 cm cells remain between the western approach and radial sector 57.
-            // Infill only that join, with a short capped curb bevel; existing walkable paving stays intact.
-            const string name = "Surface_Roundabout_Approach_Seam";
-            foreach (var old in town.GetComponentsInChildren<Transform>(true).Where(t => t.name == name).ToArray()) UnityEngine.Object.DestroyImmediate(old.gameObject);
-            var bytes = File.ReadAllBytes("Assets/Sidney/Town/Generated/surface_plan.bytes");
-            float x0 = BitConverter.ToSingle(bytes, 4), z0 = BitConverter.ToSingle(bytes, 8), cell = BitConverter.ToSingle(bytes, 12);
-            int columns = BitConverter.ToInt32(bytes, 16);
-            var vertices = new List<Vector3>(); var normals = new List<Vector3>(); var uv = new List<Vector2>();
-            var road = new List<int>(); var kerb = new List<int>();
-            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, List<int> indices)
-            {
-                int start = vertices.Count;
-                foreach (var p in new[] { a, b, c, d }) { vertices.Add(p); normals.Add(normal); uv.Add(new Vector2(p.x * 0.25f, p.z * 0.25f)); }
-                if (Vector3.Dot(Vector3.Cross(b - a, c - a), normal) >= 0) indices.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 });
-                else indices.AddRange(new[] { start, start + 2, start + 1, start, start + 3, start + 2 });
-            }
-            int filled = 0;
-            for (int j = Mathf.FloorToInt((-8.5f - z0) / cell); j < Mathf.CeilToInt((-7.0f - z0) / cell); j++)
-                for (int i = Mathf.FloorToInt((-37.0f - x0) / cell); i < Mathf.CeilToInt((-35.5f - x0) / cell); i++)
-                {
-                    // the narrowed plan (SidneySurface.Narrow), not the scanned one
-                    if (SidneySurface.ClassAt(new Vector3(x0 + (i + .5f) * cell, 0, z0 + (j + .5f) * cell)) != SidneySurface.None) continue;
-                    // flush with the road and exactly one cell: the 2.5 cm overhang 2 mm up overlapped the
-                    // neighbouring road cells and flickered from a distance
-                    float xa = x0 + i * cell, xb = xa + cell, za = z0 + j * cell, zb = za + cell;
-                    float y = SidneySurface.RoadY;
-                    Quad(new Vector3(xa, y, za), new Vector3(xa, y, zb), new Vector3(xb, y, zb), new Vector3(xb, y, za), Vector3.up, road);
-                    filled++;
-                }
-            // Join the straight kerb to the end of the radial paving, covering its previously open side: only while the
-            // approach's kerb still ends there (the narrower streets of Nov 2026 moved Beacon Avenue's kerb in, and paving now
-            // fills that corner of the plan)
-            var a0 = new Vector3(-36.5f, SidneySurface.KerbY, -8.0f);
-            var under = SidneySurface.ClassAt(a0 + new Vector3(0.05f, 0, 0.1f));
-            if (under == SidneySurface.Kerb || under == SidneySurface.None)
-            {
-                float angle = 58 * Mathf.PI * 2 / 96;
-                var a1 = SidneySurface.RbCenter + new Vector3(Mathf.Cos(angle) * SidneySurface.RbOuter, SidneySurface.KerbY, Mathf.Sin(angle) * SidneySurface.RbOuter);
-                var a2 = a1 + new Vector3(0.155f, 0, -0.205f);
-                var a3 = new Vector3(-36.5f, SidneySurface.KerbY, -8.25f);
-                Quad(a0, a1, a2, a3, Vector3.up, kerb);
-                var lower0 = a0; lower0.y = SidneySurface.RoadY;
-                var lower1 = a1; lower1.y = SidneySurface.RoadY;
-                var facing = Vector3.Cross(a1 - a0, Vector3.up).normalized;
-                Quad(a0, lower0, lower1, a1, facing, kerb);
-            }
-            var mesh = new Mesh { name = name };
-            mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetUVs(0, uv); mesh.SetColors(Enumerable.Repeat(Color.white, vertices.Count).ToList());
-            mesh.subMeshCount = 2; mesh.SetTriangles(road, 0); mesh.SetTriangles(kerb, 1); mesh.RecalculateTangents(); mesh.RecalculateBounds();
-            string path = Folder + "/" + name + ".asset";
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (existing) { EditorUtility.CopySerialized(mesh, existing); UnityEngine.Object.DestroyImmediate(mesh); mesh = existing; }
-            else AssetDatabase.CreateAsset(mesh, path);
-            var go = new GameObject(name); go.transform.SetParent(town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Street surface") ?? town, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = go.AddComponent<MeshRenderer>(); renderer.sharedMaterials = new[] { AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Materials/M_StreetRoad.mat"), AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Materials/M_StreetKerb.mat") };
-            renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            go.AddComponent<MeshCollider>().sharedMesh = mesh;
-            EditorUtility.SetDirty(mesh);
-            Debug.Log("SIDNEY_ROUNDABOUT filled " + filled + " unclassified approach cells and capped the local curb join.");
         }
 
         static void Split(List<Vertex> input, Vector3 normal, out List<Vertex> inside, out List<Vertex> outside)

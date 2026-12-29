@@ -25,10 +25,12 @@ namespace SidneyHarbor.EditorTools
         /// <summary>The pavement behind the kerb in the scanned plan: 2.25 m (nine cells) along every residential street.
         /// Narrowing keeps it this wide.</summary>
         public const float SidewalkWidth = 2.25f;
+        /// <summary>The largest pocket of unclassified cells (at 0.25 m) that counts as a seam of the scan.</summary>
+        const int SeamCells = 4;
         public const string PlanPath = "Assets/Sidney/Town/Generated/surface_plan.bytes", FrontagePath = "Assets/Sidney/Town/Generated/frontage_plan.bytes";
         public static List<string> Log = new List<string>();
 
-        static byte[] plan, scanned; static float x0, z0, res; static int nx, nz;
+        static byte[] plan, wide; static float x0, z0, res; static int nx, nz;
         /// <summary>What narrowing changed (cells): road and kerb given back, pavement, verge, paved verge.</summary>
         public static string NarrowSummary = "";
 
@@ -44,18 +46,20 @@ namespace SidneyHarbor.EditorTools
             if (b.Length < 24 || b[0] != 'S' || b[1] != 'U') { Log.Add("surface plan bad header"); return false; }
             x0 = BitConverter.ToSingle(b, 4); z0 = BitConverter.ToSingle(b, 8); res = BitConverter.ToSingle(b, 12);
             nx = BitConverter.ToInt32(b, 16); nz = BitConverter.ToInt32(b, 20);
-            scanned = new byte[nx * nz]; Array.Copy(b, 24, scanned, 0, scanned.Length);
-            plan = Narrow(SidneyInfillStreets.ApplyPlan(scanned, x0, z0, res, nx));
+            var scanned = new byte[nx * nz]; Array.Copy(b, 24, scanned, 0, scanned.Length);
+            wide = SidneyInfillStreets.ApplyPlan(scanned, x0, z0, res, nx);
+            plan = Narrow(wide);
             return true;
         }
         /// <summary>Forget the loaded plan (after the data changed).</summary>
-        public static void Reload() { plan = scanned = null; Load(); }
-        /// <summary>Class of the scanned plan (before narrowing) under a point: for reports.</summary>
+        public static void Reload() { plan = wide = null; mouths = null; Load(); }
+        /// <summary>Class under a point before narrowing (the scanned plan with the streets and parks added since,
+        /// SidneyInfillStreets.ApplyPlan): for reports.</summary>
         public static byte ScannedAt(Vector3 p)
         {
             if (!Load()) return None;
             int i = Mathf.FloorToInt((p.x - x0) / res), j = Mathf.FloorToInt((p.z - z0) / res);
-            return i < 0 || j < 0 || i >= nx || j >= nz ? None : scanned[j * nx + i];
+            return i < 0 || j < 0 || i >= nx || j >= nz ? None : wide[j * nx + i];
         }
         /// <summary>Write the narrowed plan in the scanned plan's layout (for previews and checks).</summary>
         public static void WritePlan(string path)
@@ -182,19 +186,30 @@ namespace SidneyHarbor.EditorTools
                     }
                     if (grass) { outp[k] = Verge; verge++; } else { outp[k] = Pave; kept++; }
                 }
-            // a lone unclassified cell left between the old kerb and the paving (the scan's seams) is paved with the pavement
-            // round it, so no hole shows where a pavement moved
+            // a pocket of a few unclassified cells left between the old kerb and the paving (the scan's seams, such as the three
+            // cells where Beacon Avenue's old kerb met the roundabout) is paved with the pavement round it, so no hole shows
+            // where a pavement moved
             int holes = 0;
-            for (int pass = 0; pass < 2; pass++)
-                for (int j = 1; j < nz - 1; j++)
-                    for (int i = 1; i < nx - 1; i++)
+            var pocket = new List<int>();
+            for (int k = 0; k < n; k++)
+            {
+                if (!edge[k] || outp[k] != None) continue;
+                pocket.Clear(); pocket.Add(k); bool closed = true, paving = false;
+                for (int q = 0; q < pocket.Count && closed; q++)
+                {
+                    int i = pocket[q] % nx, j = pocket[q] / nx;
+                    if (i == 0 || j == 0 || i == nx - 1 || j == nz - 1) { closed = false; break; }
+                    foreach (int next in new[] { pocket[q] - 1, pocket[q] + 1, pocket[q] - nx, pocket[q] + nx })
                     {
-                        int k = j * nx + i;
-                        if (outp[k] != None || !edge[k]) continue;
-                        byte l = outp[k - 1], r = outp[k + 1], dn = outp[k - nx], up = outp[k + nx];
-                        if (l == None || r == None || dn == None || up == None) continue;
-                        if (l == Pave || r == Pave || dn == Pave || up == Pave) { outp[k] = Pave; holes++; }
+                        if (outp[next] == Pave) paving = true;
+                        if (outp[next] == None && !pocket.Contains(next)) pocket.Add(next);
                     }
+                    closed = pocket.Count <= SeamCells;
+                }
+                if (!closed || !paving) continue;
+                foreach (int q in pocket) outp[q] = Pave;
+                holes += pocket.Count;
+            }
             NarrowSummary = "road cells " + roadBefore + " -> " + roadAfter + ", kerb cells " + kerbs + ", pavement band cells " + paved +
                 ", verge cells " + verge + ", strip cells kept paved (path, driveway or plaza behind) " + kept + ", seam cells paved " + holes + (hardOk ? "" : " (frontage plan missing)");
             return outp;
@@ -243,8 +258,9 @@ namespace SidneyHarbor.EditorTools
             if (r < RbZone)
             {
                 if (r < RbIsland) return Kerb;          // the island counts as 'not road, not pavement'
-                if (r < RbRoad || OutsideIsRoad(Mathf.Atan2(p.z - RbCenter.z, p.x - RbCenter.x))) return Road;
-                return r < RbKerb ? Kerb : Pave;
+                if (r < RbRoad) return Road;
+                byte street = MouthClass(p);
+                return street != None ? street : r < RbKerb ? Kerb : Pave;
             }
             return At(Mathf.FloorToInt((p.x - x0) / res), Mathf.FloorToInt((p.z - z0) / res));
         }
@@ -255,11 +271,46 @@ namespace SidneyHarbor.EditorTools
         {
             switch (ClassAt(p)) { case Road: return RoadY; case Kerb: return InIsland(p) ? float.NaN : KerbY; case Pave: return PaveY; case Verge: return VergeY; default: return float.NaN; }
         }
-        static bool OutsideIsRoad(float a)
+        /// <summary>A street running into the roundabout: which way it leaves (outward), and across it (along side, from the
+        /// ring's centre) its two kerb faces and the width of its kerb, all read from the plan just outside the ring.</summary>
+        struct Mouth { public Vector3 outward, side; public float lo, hi, kerb; }
+        static List<Mouth> mouths;
+        /// <summary>The streets that meet the ring (they run along x or z).  Each one's road and kerbs carry straight on over the
+        /// ring's outer band until they meet the ring road and its kerb: the mesh (Roundabout) and ClassAt share this one
+        /// outline, so the kerb has no gap and the carriageway keeps its width up to the ring (ST-5).</summary>
+        static List<Mouth> Mouths()
         {
-            var q = RbCenter + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (RbZone + 0.6f);
-            var c = At(Mathf.FloorToInt((q.x - x0) / res), Mathf.FloorToInt((q.z - z0) / res));
-            return c == Road || c == Kerb;
+            if (mouths != null) return mouths;
+            mouths = new List<Mouth>();
+            byte Cell(Vector3 q) => At(Mathf.FloorToInt((q.x - x0) / res), Mathf.FloorToInt((q.z - z0) / res));
+            foreach (var outward in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+            {
+                var side = Mathf.Abs(outward.x) > 0.5f ? Vector3.forward : Vector3.right;
+                var from = RbCenter + outward * (RbZone + 0.6f);
+                if (Cell(from + side * res / 2) != Road) continue;
+                float Face(int s, out float kerb)
+                {
+                    int k = 0; while (k < 100 && Cell(from + side * (s * (k + 0.5f) * res)) == Road) k++;
+                    int wide = 0; while (wide < 8 && Cell(from + side * (s * (k + wide + 0.5f) * res)) == Kerb) wide++;
+                    kerb = Mathf.Max(1, wide) * res;
+                    return s * k * res;
+                }
+                float hi = Face(1, out float kerbHi), lo = Face(-1, out float kerbLo);
+                mouths.Add(new Mouth { outward = outward, side = side, lo = lo, hi = hi, kerb = Mathf.Max(kerbLo, kerbHi) });
+            }
+            return mouths;
+        }
+        /// <summary>Road or Kerb where a street crosses the ring's outer band, None elsewhere on it.</summary>
+        static byte MouthClass(Vector3 p)
+        {
+            foreach (var m in Mouths())
+            {
+                if (Vector3.Dot(p - RbCenter, m.outward) <= 0) continue;
+                float t = Vector3.Dot(p - RbCenter, m.side);
+                if (t > m.lo && t < m.hi) return Road;
+                if (t > m.lo - m.kerb && t < m.hi + m.kerb) return Kerb;
+            }
+            return None;
         }
 
         // ------------------------------------------------------------ mesh building
@@ -280,6 +331,16 @@ namespace SidneyHarbor.EditorTools
                 var cr = Vector3.Cross(b - a, cc - a);
                 if (Vector3.Dot(cr, normal) >= 0) t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
                 else t.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+            }
+            /// <summary>A flat convex polygon at height y, facing up.</summary>
+            public void Flat(List<Vector3> p, float y)
+            {
+                if (p.Count < 3) return;
+                int i = v.Count;
+                foreach (var q in p) { v.Add(new Vector3(q.x, y, q.z)); n.Add(Vector3.up); c.Add(tint); uv.Add(new Vector2(q.x * 0.25f, q.z * 0.25f)); }
+                float turn = 0;
+                for (int k = 1; k + 1 < p.Count; k++) turn += Vector3.Cross(p[k] - p[0], p[k + 1] - p[0]).y;
+                for (int k = 1; k + 1 < p.Count; k++) t.AddRange(turn >= 0 ? new[] { i, i + k, i + k + 1 } : new[] { i, i + k + 1, i + k });
             }
             public Mesh ToMesh(string name, Mesh m = null)
             {
@@ -445,6 +506,55 @@ namespace SidneyHarbor.EditorTools
             var c = RbCenter;
             Vector3 P(float a, float r, float y) => new Vector3(c.x + Mathf.Cos(a) * r, y, c.z + Mathf.Sin(a) * r);
             const float IslandY = 0.3f, MoundY = 0.62f;
+            // The band outside the ring road, cut along the kerb lines of the streets that run into it: road between them, their
+            // kerbs carried on to the ring's own kerb (with the face down to the road), the ring's kerb and pavement elsewhere.
+            void Band(float a0, float a1, float inner, float outer, Builder own, float ownY, Vector3 outward)
+            {
+                var rest = new List<List<Vector3>> { new List<Vector3> { P(a0, inner, 0), P(a1, inner, 0), P(a1, outer, 0), P(a0, outer, 0) } };
+                foreach (var m in Mouths())
+                {
+                    if (Vector3.Dot(outward, m.outward) <= 0) continue;
+                    var left = new List<List<Vector3>>();
+                    foreach (var piece in rest)
+                    {
+                        var street = Clip(Clip(piece, m.side, m.hi), -m.side, -m.lo);
+                        road.Flat(street, RoadY);
+                        foreach (var (face, to) in new[] { (m.hi, 1), (m.lo, -1) })
+                        {
+                            var away = m.side * to; float d = face * to;
+                            kerb.Flat(Clip(Clip(piece, -away, -d), away, d + m.kerb), KerbY);
+                            left.Add(Clip(piece, -away, -(d + m.kerb)));
+                            var line = street.Where(q => Mathf.Abs(Vector3.Dot(q - c, away) - d) < 0.001f).ToList();
+                            if (line.Count < 2) continue;
+                            Vector3 p0 = line[0], p1 = line.OrderByDescending(q => (q - p0).sqrMagnitude).First();
+                            kerb.Quad(Up(p0, KerbY), Up(p1, KerbY), Up(p1, RoadY), Up(p0, RoadY), -away, true);
+                        }
+                    }
+                    rest = left;
+                }
+                foreach (var piece in rest) own.Flat(piece, ownY);
+            }
+            // the ring kerb's face towards the road, left open where a street comes in
+            void Face(Vector3 p0, Vector3 p1, Vector3 outward)
+            {
+                var open = Mouths().Where(m => Vector3.Dot(outward, m.outward) > 0).ToList();
+                var cuts = new List<float> { 0, 1 };
+                foreach (var m in open)
+                    foreach (float face in new[] { m.lo, m.hi })
+                    {
+                        float d0 = Vector3.Dot(p0 - c, m.side) - face, d1 = Vector3.Dot(p1 - c, m.side) - face;
+                        if (d0 * d1 < 0) cuts.Add(d0 / (d0 - d1));
+                    }
+                cuts.Sort();
+                for (int i = 0; i + 1 < cuts.Count; i++)
+                {
+                    if (cuts[i + 1] - cuts[i] < 0.0001f) continue;
+                    Vector3 q0 = Vector3.Lerp(p0, p1, cuts[i]), q1 = Vector3.Lerp(p0, p1, cuts[i + 1]);
+                    if (MouthClass((q0 + q1) / 2) == Road) continue;
+                    kerb.Quad(Up(q0, KerbY), Up(q1, KerbY), Up(q1, RoadY), Up(q0, RoadY), -outward, true);
+                }
+            }
+            static Vector3 Up(Vector3 p, float y) => new Vector3(p.x, y, p.z);
             for (int k = 0; k < N; k++)
             {
                 float a0 = k * Mathf.PI * 2 / N, a1 = (k + 1) * Mathf.PI * 2 / N, am = (a0 + a1) / 2;
@@ -456,24 +566,50 @@ namespace SidneyHarbor.EditorTools
                 grass.Quad(P(a0, RbIsland - 0.35f, IslandY), P(a1, RbIsland - 0.35f, IslandY), P(a1, RbIsland - 0.35f, KerbY + 0.05f), P(a0, RbIsland - 0.35f, KerbY + 0.05f), outward, true);
                 grass.Quad(P(a0, 2.6f, IslandY), P(a1, 2.6f, IslandY), P(a1, 2.2f, MoundY), P(a0, 2.2f, MoundY), (Vector3.up + outward).normalized);
                 grass.Quad(P(a0, 2.2f, MoundY), P(a1, 2.2f, MoundY), P(a1, 0.01f, MoundY + 0.08f), P(a0, 0.01f, MoundY + 0.08f), Vector3.up);
-                // ring road
-                bool open = OutsideIsRoad(am);
-                road.Quad(P(a0, RbIsland, RoadY), P(a1, RbIsland, RoadY), P(a1, open ? RbOuter : RbRoad, RoadY), P(a0, open ? RbOuter : RbRoad, RoadY), Vector3.up);
-                if (!open)
-                {
-                    kerb.Quad(P(a0, RbRoad, KerbY), P(a1, RbRoad, KerbY), P(a1, RbKerb, KerbY), P(a0, RbKerb, KerbY), Vector3.up);
-                    kerb.Quad(P(a0, RbRoad, KerbY), P(a1, RbRoad, KerbY), P(a1, RbRoad, RoadY), P(a0, RbRoad, RoadY), -outward, true);
-                    pave.Quad(P(a0, RbKerb, PaveY), P(a1, RbKerb, PaveY), P(a1, RbOuter, PaveY), P(a0, RbOuter, PaveY), Vector3.up);
-                }
+                // ring road, then its kerb and pavement, open where a street comes in
+                road.Quad(P(a0, RbIsland, RoadY), P(a1, RbIsland, RoadY), P(a1, RbRoad, RoadY), P(a0, RbRoad, RoadY), Vector3.up);
+                Band(a0, a1, RbRoad, RbKerb, kerb, KerbY, outward);
+                Band(a0, a1, RbKerb, RbOuter, pave, PaveY, outward);
+                Face(P(a0, RbRoad, 0), P(a1, RbRoad, 0), outward);
             }
             road.tint = Color.white;
             foreach (var (b, m, name) in new[] { (road, mats[Road], "Roundabout road"), (kerb, mats[Kerb], "Roundabout kerbs"), (pave, mats[Pave], "Roundabout pavement"), (grass, SidneyCozyTown.Mat("M_Grass"), "Roundabout island") })
             {
-                var mesh = b.ToMesh(name.Replace(" ", "_"));
-                AssetDatabase.CreateAsset(mesh, "Assets/Sidney/Town/Generated/Surface/" + mesh.name + ".asset");
-                Add(parent, mesh, m);
+                string id = name.Replace(" ", "_"), path = "Assets/Sidney/Town/Generated/Surface/" + id + ".asset";
+                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                var mesh = b.ToMesh(id, saved);
+                if (saved) EditorUtility.SetDirty(saved); else AssetDatabase.CreateAsset(mesh, path);
+                var old = parent.Find(id);
+                if (old) { old.GetComponent<MeshFilter>().sharedMesh = mesh; var collider = old.GetComponent<MeshCollider>(); collider.sharedMesh = null; collider.sharedMesh = mesh; }
+                else Add(parent, mesh, m);
             }
-            Log.Add("roundabout: island r" + RbIsland + ", ring road to r" + RbRoad);
+            Log.Add("roundabout: island r" + RbIsland + ", ring road to r" + RbRoad + "; streets into it: " +
+                string.Join(", ", Mouths().Select(m => m.outward.ToString("F0") + " road " + m.lo + " to " + m.hi + " m, kerb " + m.kerb + " m")));
+        }
+        /// <summary>The part of a flat convex polygon where dot(p - RbCenter, normal) is at most d (empty if only an edge is left).</summary>
+        static List<Vector3> Clip(List<Vector3> polygon, Vector3 normal, float d)
+        {
+            var kept = new List<Vector3>();
+            void Keep(Vector3 p) { if (kept.Count == 0 || (kept[kept.Count - 1] - p).sqrMagnitude > 0.00000001f && (kept[0] - p).sqrMagnitude > 0.00000001f) kept.Add(p); }
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                var a = polygon[i]; var b = polygon[(i + 1) % polygon.Count];
+                float da = Vector3.Dot(a - RbCenter, normal) - d, db = Vector3.Dot(b - RbCenter, normal) - d;
+                if (da <= 0) Keep(a);
+                if (da < 0 && db > 0 || da > 0 && db < 0) Keep(Vector3.Lerp(a, b, da / (da - db)));
+            }
+            float area = 0;
+            for (int i = 1; i + 1 < kept.Count; i++) area += Mathf.Abs(Vector3.Cross(kept[i] - kept[0], kept[i + 1] - kept[0]).y);
+            if (area < 0.00001f) kept.Clear();
+            return kept;
+        }
+
+        /// <summary>The saved scene: lay the roundabout and the surface tiles round it again, in place, from the plan.
+        /// Everything else of the street surface stays as it is.  Idempotent.</summary>
+        internal static void RebuildRoundabout(Transform surface)
+        {
+            Tiles(surface, new List<Rect> { Rect.MinMaxRect(RbCenter.x - RbOuter, RbCenter.z - RbOuter, RbCenter.x + RbOuter, RbCenter.z + RbOuter) });
+            Roundabout(surface, new Dictionary<byte, Material> { [Road] = Mat("M_StreetRoad"), [Kerb] = Mat("M_StreetKerb"), [Pave] = Mat("M_StreetPave") });
         }
 
         // ------------------------------------------------------------ lane markings

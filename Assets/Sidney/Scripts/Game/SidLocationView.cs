@@ -59,6 +59,12 @@ namespace SidneyHarbor.Game
         /// venue's runtime code (<see cref="RegisterMarker"/>).</summary>
         public SidInteractable[] markers = new SidInteractable[0];
         public Vector3[] markerPoints = new Vector3[0];
+        /// <summary>A second, closer picture of one part of the room (the Star Theater's screen): the points it holds
+        /// (local), how far it looks down and its lens.  Empty: the room has only the one view.  The venue's runtime
+        /// code asks for it with <see cref="closeWanted"/>; the camera glides between the two.</summary>
+        public Vector3[] closePoints = new Vector3[0];
+        public float closePitch = 4, closeFov = 30;
+        [NonSerialized] public bool closeWanted;
 
         // ---------------------------------------------------------------- the actions (ids -> runtime handlers)
         public sealed class LocationAction
@@ -68,6 +74,8 @@ namespace SidneyHarbor.Game
             /// <summary>Primary (blue) or Secondary (cream) button.</summary>
             public bool primary = true;
             public Action<SidLocationView> run;
+            /// <summary>Whether its button shows just now (null: always).</summary>
+            public Func<bool> shown;
         }
         static readonly Dictionary<string, LocationAction> registry = new Dictionary<string, LocationAction>();
         public static void Register(LocationAction a) { if (a != null && !string.IsNullOrEmpty(a.id)) registry[a.id] = a; }
@@ -100,6 +108,11 @@ namespace SidneyHarbor.Game
         /// <summary>The location whose view is on screen now (null: the usual cameras).</summary>
         public static SidLocationView Active { get; private set; }
         public static bool On => Active;
+        /// <summary>The view on screen is (more than half way to) its close picture: the room's pins are put away.</summary>
+        public static bool CloseUp => Active && Active.closeness > 0.5f;
+        /// <summary>0: the whole room; 1: the close picture (in between while the camera glides).</summary>
+        public float Closeness => closeness;
+        float closeness, closeAspect = -1; Vector3 closePos;
         /// <summary>Raised when a location's view comes on or goes off (the new one, or null).</summary>
         public static event Action<SidLocationView> Changed;
 
@@ -178,7 +191,7 @@ namespace SidneyHarbor.Game
         static void Switch(SidLocationView to, SidCamera c)
         {
             var from = Active;
-            if (from) from.Show(false);
+            if (from) { from.Show(false); from.closeness = 0; from.closeWanted = false; }
             // (out of the house: next time it is seen from the door again.  Decorating or a photo only borrow the camera.)
             if (from && !to && !(SidPlayer.I && SidPlayer.I.InInterior)) { from.turn = from.turnWant = 0; from.fitAspect = -1; }
             Active = to;
@@ -236,8 +249,17 @@ namespace SidneyHarbor.Game
             }
             float aspect = cam.aspect;
             if (Mathf.Abs(aspect - fitAspect) > 0.001f || fitFov != fov || fitPitch != pitch) Fit(aspect);
-            c.transform.SetPositionAndRotation(fitPos, fitRot);
-            cam.fieldOfView = fov;
+            Vector3 at = fitPos; Quaternion look = fitRot; float lens = fov;
+            if (closePoints.Length > 0 && (closeWanted || closeness > 0))
+            {
+                bool still = SidSave.Settings != null && SidSave.Settings.reduceMotion;
+                closeness = still ? (closeWanted ? 1 : 0) : Mathf.MoveTowards(closeness, closeWanted ? 1 : 0, Time.unscaledDeltaTime / 1.2f);
+                ClosePose(aspect, out var nearPos, out var nearRot);
+                float k = Mathf.SmoothStep(0, 1, closeness);
+                at = Vector3.Lerp(fitPos, nearPos, k); look = Quaternion.Slerp(fitRot, nearRot, k); lens = Mathf.Lerp(fov, closeFov, k);
+            }
+            c.transform.SetPositionAndRotation(at, look);
+            cam.fieldOfView = lens;
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = backdrop;
             float reach = Vector3.Distance(fitPos, transform.position) + Mathf.Max(halfWidth, halfDepth) * 2f + 10f;
             cam.nearClipPlane = 0.3f; cam.farClipPlane = Mathf.Max(60f, reach);
@@ -270,11 +292,28 @@ namespace SidneyHarbor.Game
         void Fit(float aspect)
         {
             fitAspect = aspect; fitFov = fov; fitPitch = pitch;
-            var rot = ViewRotation; fitRot = rot;
+            fitRot = ViewRotation;
+            fitPos = FitTo(aspect, fitRot, fov, FrameCorners(), transform.TransformPoint(new Vector3(BoundsXZ.center.x, height * 0.4f, BoundsXZ.center.y)));
+        }
+
+        /// <summary>Where the camera stands and looks for the close picture (<see cref="closePoints"/>).</summary>
+        public void ClosePose(float aspect, out Vector3 position, out Quaternion rotation)
+        {
+            rotation = transform.rotation * Quaternion.Euler(0, 180, 0) * Quaternion.Euler(closePitch, 0, 0);
+            if (Mathf.Abs(aspect - closeAspect) > 0.001f && closePoints.Length > 0)
+            {
+                closeAspect = aspect;
+                var pts = new List<Vector3>(); var mid = Vector3.zero;
+                foreach (var p in closePoints) { var w = transform.TransformPoint(p); pts.Add(w); mid += w / closePoints.Length; }
+                closePos = FitTo(aspect, rotation, closeFov, pts, mid);
+            }
+            position = closePos;
+        }
+
+        static Vector3 FitTo(float aspect, Quaternion rot, float lens, List<Vector3> pts, Vector3 centre)
+        {
             var fwd = rot * Vector3.forward; var right = rot * Vector3.right; var up = rot * Vector3.up;
-            var pts = FrameCorners();
-            float tv = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad), th = tv * aspect;
-            var centre = transform.TransformPoint(new Vector3(BoundsXZ.center.x, height * 0.4f, BoundsXZ.center.y));
+            float tv = Mathf.Tan(lens * 0.5f * Mathf.Deg2Rad), th = tv * aspect;
 
             Vector3 Centred(float d, out bool fits)
             {
@@ -312,7 +351,7 @@ namespace SidneyHarbor.Game
                 var pos = Centred(d, out bool fits);
                 if (fits) { best = pos; hi = d; } else lo = d;
             }
-            fitPos = best;
+            return best;
         }
 
         /// <summary>Where the camera stands and looks for a screen of this shape (review pictures, tests).</summary>
