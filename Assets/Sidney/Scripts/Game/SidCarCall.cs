@@ -27,6 +27,9 @@ namespace SidneyHarbor.Game
         bool active, occupied;
         struct Crossing { public string node, from, next; public Vector3 dir; public float stop, release, limit; }
         readonly List<Crossing> crossings = new List<Crossing>();
+        // the U-turns on the path: x = where the turn begins, y = where the car is back in its lane (metres along the
+        // path), z = the pace it is driven at
+        readonly List<Vector3> sweeps = new List<Vector3>();
         int crossing;
         string held, queued;
         float halfLength, halfWidth, finalLimit;
@@ -34,6 +37,8 @@ namespace SidneyHarbor.Game
         public static bool DrivingRoute(SidVehicle vehicle) => I && I.active && I.occupied && I.car == vehicle;
         internal static float Progress => I && I.active ? I.progress : 0;
         internal static string DestinationName => I && I.active ? I.destinationName : null;
+        /// <summary>The way being driven, point by point (the checks compare it with where the car went).</summary>
+        internal static IReadOnlyList<Vector3> Route => I ? I.path : (IReadOnlyList<Vector3>)System.Array.Empty<Vector3>();
 
         void Release()
         {
@@ -363,6 +368,9 @@ namespace SidneyHarbor.Game
 
             var pts = new List<Vector3> { Flat(vehicle.transform.position) };
             var curPt = pts[0]; var curDir = fwd;
+            // the U-turns of this route: where the sweep round begins and ends (points of the path) and its pace, by the
+            // edge that comes back
+            var turns = new Dictionary<int, (int from, int to, float pace)>();
             for (int i = 0; i < edges.Count; i++)
             {
                 var (u, v) = edges[i];
@@ -375,14 +383,18 @@ namespace SidneyHarbor.Game
                     Connect(pts, curPt, curDir, Flat(bay.pos), dir);
                     break;
                 }
+                // A U-turn at the end of this street (not the lap of the Beacon roundabout) is a wide sweep: the car
+                // leaves its lane early for it, and a car standing at the kerb near the junction starts it from there.
+                bool turnsBack = !last && edges[i + 1].v == u && !RoundaboutEnd(net, v);
+                float leave = turnsBack ? Mathf.Min(SweepLead, len * .5f) : NodeMargin;
                 if (first && !sameStreet)
                 {
                     float d0 = ct * len;
-                    if (d0 + merge <= len - NodeMargin)
+                    if (d0 + merge <= len - leave)
                     {
                         var entry = Lane(d0 + merge);
                         Connect(pts, curPt, curDir, entry, dir); curPt = entry; curDir = dir;
-                        var exit = Lane(len - NodeMargin); Connect(pts, curPt, curDir, exit, dir); curPt = exit;
+                        var exit = Lane(len - leave); Connect(pts, curPt, curDir, exit, dir); curPt = exit;
                     }
                     // else: the car is already at the junction: go straight into the next edge from where it stands
                     continue;
@@ -395,8 +407,9 @@ namespace SidneyHarbor.Game
                 }
                 else
                 {
-                    var entry = Lane(NodeMargin);
-                    if (i > 0 && edges[i - 1].u == v)
+                    bool back = i > 0 && edges[i - 1].u == v, lap = back && RoundaboutEnd(net, u);
+                    var entry = Lane(back && !lap ? Mathf.Min(SweepBack, len * .4f) : NodeMargin);
+                    if (lap)
                     {
                         var incoming = -dir;
                         SidTrafficCar.TurningLoop(net, u, incoming, Vector3.Cross(Vector3.up, incoming), net.LaneFor(v,u), p =>
@@ -404,6 +417,11 @@ namespace SidneyHarbor.Game
                             p = Flat(p);
                             if ((p - curPt).sqrMagnitude > .05f) { curDir = (p - curPt).normalized; pts.Add(p); curPt = p; }
                         });
+                    }
+                    else if (back)
+                    {
+                        turns[i] = UTurn(vehicle, nodes[u], -dir, curDir, entry, dir, pts);
+                        curPt = entry; curDir = dir;
                     }
                     Connect(pts, curPt, curDir, entry, dir); curPt = entry; curDir = dir;
                 }
@@ -416,7 +434,8 @@ namespace SidneyHarbor.Game
                 }
                 else
                 {
-                    var exit = Lane(len - NodeMargin); Connect(pts, curPt, curDir, exit, dir); curPt = exit; curDir = dir;
+                    var exit = Lane(len - leave);
+                    if (!turnsBack || Vector3.Dot(exit - curPt, dir) > 0.5f) { Connect(pts, curPt, curDir, exit, dir); curPt = exit; curDir = dir; }
                 }
             }
             float distance = 0;
@@ -431,6 +450,8 @@ namespace SidneyHarbor.Game
             for (int i = 1; i < path.Count; i++) along.Add(along[i - 1] + Vector3.Distance(path[i - 1], path[i]));
             total = along[along.Count - 1]; seg = 0;
             routeStart = progress;
+            sweeps.Clear();
+            foreach (var turn in turns.Values) sweeps.Add(new Vector3(along[turn.from], along[turn.to], turn.pace));
             int firstPoint = 0;
             for (int i = 0; i + 1 < edges.Count; i++)
             {
@@ -447,12 +468,107 @@ namespace SidneyHarbor.Game
                     if (error < best) { best = error; at = Mathf.Lerp(along[j], along[j + 1], f); closest = j; }
                     if (best < .3f && error > best + 4) break;
                 }
-                crossings.Add(new Crossing { node = e.v, from = e.u, next = next.v, dir = dir, limit = SidTraffic.SpeedLimit(e.u,e.v), stop = at, release = at + stopBack * 2 + 1 });
+                // (a U-turn holds its junction until the car is round and back in its lane)
+                float release = turns.TryGetValue(i + 1, out var round) ? Mathf.Max(at + stopBack * 2 + 1, along[round.to]) : at + stopBack * 2 + 1;
+                crossings.Add(new Crossing { node = e.v, from = e.u, next = next.v, dir = dir, limit = SidTraffic.SpeedLimit(e.u,e.v), stop = at, release = release });
                 firstPoint = Mathf.Min(closest + 1, path.Count - 2);
             }
             finalLimit = SidTraffic.SpeedLimit(bay.u,bay.v);
             bayPos = bay.pos; bayYaw = bay.yaw;
             return true;
+        }
+
+        /// <summary>The street ends at the Beacon roundabout: turning back there is a lap of it (SidTrafficCar.TurningLoop).</summary>
+        static bool RoundaboutEnd(SidTraffic net, string node) =>
+            (SidCozyData.Nodes[node] - SidCozyData.Roundabout).sqrMagnitude < 20 * 20 && net.Adj[node].Count <= 1;
+
+        // The sweeps a U-turn may take, widest first: the radius of the turn and the pace it is driven at (the car steers
+        // tighter the slower it goes: about 3.7 m at 3 m/s, 3.5 m at 2 m/s), then where its centre sits across the
+        // street (towards the left of the way in) and along it (past the middle of the junction).
+        static readonly (float radius, float pace)[] SweepSizes = { (4.3f, 3f), (3.9f, 2.6f), (3.55f, 2.1f) };
+        static readonly float[] SweepAcross = { .15f, .6f, -.3f, 1f }, SweepAlong = { 2f, .5f, -1f, -2.5f };
+        const float SweepLead = 16f, SweepBack = 12f, SweepAngle = 12f;
+
+        /// <summary>A U-turn the car can steer: out towards the kerb on its right, round to the left in one sweep through
+        /// the junction, and back in to its lane on the way out (a little more than half a circle, so both ends of it lie
+        /// across the street and clear the corners).  Town traffic turns round on rails, in a hairpin one lane wide
+        /// (SidTrafficCar.TurningLoop); given that hairpin, a car with a turning circle of eight metres ran wide of it,
+        /// over the far corner and along the pavement.  Of the sweeps above, the first whose every pose stands on the road
+        /// with room to spare is taken (the tightest one, in the middle of the street, where there is room for none: a
+        /// dead end as narrow as the street).  Adds the way round, as far as <paramref name="entry"/>, to the path; returns
+        /// where the turn itself begins and ends, and its pace.</summary>
+        static (int from, int to, float pace) UTurn(SidVehicle vehicle, Vector3 node, Vector3 inDir, Vector3 fromDir, Vector3 entry, Vector3 outDir, List<Vector3> pts)
+        {
+            node = Flat(node); inDir = Flat(inDir).normalized;
+            var right = Vector3.Cross(Vector3.up, inDir);
+            var from = pts[pts.Count - 1];
+            float lean = SweepAngle * Mathf.Deg2Rad, height = vehicle.transform.position.y;
+            var shape = SidVehiclePlacement.Scaled(vehicle.Footprint, vehicle.transform);
+            var centre = new Vector3(shape.center.x, 0, shape.center.z);
+            var way = new List<Vector3>();
+            // The way round a sweep: in from where the car is, the turn, out to its lane.  Returns where the turn begins.
+            int Sweep(float radius, float across, float along)
+            {
+                Vector3 On(float angle) => node + inDir * (along + radius * Mathf.Sin(angle)) + right * (radius * Mathf.Cos(angle) - across);
+                way.Clear();
+                var start = On(-lean);
+                if (Vector3.Dot(start - from, inDir) < 3f) return -1;             // (no room left to lead in to this one)
+                Connect(way, from, fromDir, start, inDir * Mathf.Cos(lean) + right * Mathf.Sin(lean));
+                int turn = way.Count;
+                const int steps = 18;
+                for (int k = 1; k <= steps; k++) way.Add(On(-lean + (Mathf.PI + 2 * lean) * k / steps));
+                Connect(way, way[way.Count - 1], -inDir * Mathf.Cos(lean) + right * Mathf.Sin(lean), entry, outDir);
+                return turn;
+            }
+            // Every pose of the way stands on the road: the outline of the car, and from the turn on (where it steers
+            // as hard as it can, and follows its way less closely) a third of a metre more all round.
+            bool OnRoad(int turn)
+            {
+                for (int j = 0; j < way.Count; j++)
+                {
+                    if ((way[j] - from).sqrMagnitude < 2.5f * 2.5f) continue;     // (where the car stands now: a kerbside space)
+                    var heading = way[Mathf.Min(j + 1, way.Count - 1)] - (j > 0 ? way[j - 1] : from);
+                    if (heading.sqrMagnitude < .0001f) continue;
+                    var facing = Quaternion.LookRotation(heading);
+                    float spare = j >= turn - 1 ? .35f : .05f;
+                    var half = new Vector2(shape.extents.x + spare, shape.extents.z + spare);
+                    for (int k = 0; k < 8; k++)
+                    {
+                        // the four corners, then the middle of each side
+                        var local = k < 4 ? new Vector3((k & 1) == 0 ? -half.x : half.x, 0, (k & 2) == 0 ? -half.y : half.y)
+                            : new Vector3(k == 4 ? -half.x : k == 5 ? half.x : 0, 0, k == 6 ? -half.y : k == 7 ? half.y : 0);
+                        var at = way[j] + facing * (centre + local); at.y = height;
+                        if (!SidVehiclePlacement.RoadAt(at)) return false;
+                    }
+                }
+                return true;
+            }
+            int begins = -1; float pace = 0;
+            foreach (var size in SweepSizes)
+            {
+                foreach (float across in SweepAcross)
+                {
+                    foreach (float along in SweepAlong)
+                    {
+                        int turn = Sweep(size.radius, across, along);
+                        if (turn >= 0 && OnRoad(turn)) { begins = turn; pace = size.pace; break; }
+                    }
+                    if (begins >= 0) break;
+                }
+                if (begins >= 0) break;
+            }
+            if (begins < 0)
+            {
+                var tight = SweepSizes[SweepSizes.Length - 1];
+                pace = tight.pace;
+                foreach (float along in SweepAlong) if ((begins = Sweep(tight.radius, 0, along)) >= 0) break;
+                // (no room to lead in to any sweep: the car is at the junction already.  Round from where it stands.)
+                if (begins < 0) { way.Clear(); Connect(way, from, fromDir, entry, outDir); begins = 1; }
+            }
+            int first = pts.Count;
+            pts.AddRange(way);
+            if (pts[pts.Count - 1] != entry) pts.Add(entry);
+            return (Mathf.Max(0, first + begins - 1), pts.Count - 1, pace);
         }
 
         /// <summary>A smooth curve from a point and heading to another point and heading (cubic Bezier, flat).</summary>
@@ -650,6 +766,14 @@ namespace SidneyHarbor.Game
             float v = Mathf.Lerp(cruise, 4.6f, Mathf.InverseLerp(12f, 50f, Mathf.Abs(alpha * Mathf.Rad2Deg)));
             float bend = Vector3.Angle(PointAt(s0 + 4f) - PointAt(s0 + 1f), PointAt(s0 + 18f) - PointAt(s0 + 12f));
             v = Mathf.Min(v, bend > 70f ? 5f : bend > 35f ? 6.2f : bend > 15f ? 8.5f : cruise);
+            // a U-turn is one slow sweep, as anyone drives it (the car steers tightest at a walking pace): easing down to
+            // that pace over the last metres before the turn, and holding it until the car is round
+            foreach (var sweep in sweeps)
+            {
+                if (s0 < sweep.x - 10f || s0 > sweep.y) continue;
+                v = Mathf.Min(v, sweep.z + Mathf.Max(0, sweep.x - 3f - s0) * .4f);
+                break;
+            }
             if (remaining < 40f) v = Mathf.Min(v, Mathf.Sqrt(2f * 3.5f * Mathf.Max(0, remaining - 0.4f)) + 0.8f);
             // only what stands between the car and its stop matters: a parked car beyond the bay is none of its business
             float lookAhead = Mathf.Max(3.2f, speed * 1.2f + 2.4f);
