@@ -245,7 +245,7 @@ namespace SidneyHarbor.Game
             // Exit Game saves and closes the game (stood in for)
             int quits = 0;
             SidMenu.QuitOverride = () => quits++;
-            var savePath = Path.Combine(SidSave.Dir, "sidney_save.json");
+            var savePath = SidSave.SavePathForChecks;
             var savedBefore = File.Exists(savePath) ? File.GetLastWriteTimeUtc(savePath) : DateTime.MinValue;
             yield return Wait(1.1f);
             SidMenu.ShowPause(); yield return Frames(2);

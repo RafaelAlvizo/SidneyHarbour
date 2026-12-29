@@ -44,13 +44,13 @@ namespace SidneyHarbor.Game
         [Serializable] class Stored
         {
             public string uid = "", email = "", refreshToken = "";
+            public int progressVersion;
             public bool remember = true, emailVerified;
             public bool marketing;                            // "Send me news and special offers" on the Registration screen (kept on this computer only)
             public long accountCreated;                       // Firebase Auth createdAt (ms)
             public string deedUid, deedPlot, deedType;  // still to be acknowledged by the database
             public bool welcomeUnpaid;                        // the server paid out the welcome gift but the coins aren't in a save yet
             public SidProfile profile = new SidProfile();
-            public List<string> legacyAsked = new List<string>();   // accounts already asked about the pre-account save
         }
         class Op { public string error; public bool changed, network; }
         class Check { public Availability result = Availability.Error; public string message; }
@@ -192,6 +192,7 @@ namespace SidneyHarbor.Game
             Busy = pushing = false; reconnect = null;
             idToken = refreshToken = null; tokenUntil = 0;
             stored.uid = ""; stored.profile = new SidProfile(); stored.emailVerified = false; stored.accountCreated = 0;
+            stored.welcomeUnpaid = false;
             Current = SidFirebase.Configured ? Status.SignedOut : Status.Unconfigured;
             Offline = false; Notice = notice; PendingNametag = null;
             if (!(SidGame.I && SidGame.I.Started)) SidSave.AccountId = null;
@@ -226,16 +227,6 @@ namespace SidneyHarbor.Game
             var c = new Check();
             yield return CheckRoutine(nametag, c);
             done(c.result, c.result == Availability.Taken ? Taken(nametag) : c.result == Availability.Mine ? "That's your nametag already." : c.message);
-        }
-
-        /// <summary>A town saved on this computer before accounts, not yet offered to this account.</summary>
-        public static bool LegacyPending => Current == Status.Ready && !Automated && SidSave.HasLegacySave && !SidSave.HasSave && !stored.legacyAsked.Contains(stored.uid);
-        /// <summary>Answer the "is this earlier town yours?" question (asked once per account).</summary>
-        public static void ResolveLegacy(bool adopt)
-        {
-            if (adopt) SidSave.AdoptLegacySave();
-            if (!stored.legacyAsked.Contains(stored.uid)) stored.legacyAsked.Add(stored.uid);
-            SaveStored(); Raise();
         }
 
         /// <summary>For other systems' requests (friends, presence): a valid ID token, renewed when it is about to run
@@ -613,7 +604,10 @@ namespace SidneyHarbor.Game
             SidFirebase.Reply r = null;
             yield return SidFirebase.Db("GET", "users/" + SidFirebase.Seg(stored.uid), idToken, null, x => r = x);
             if (!r.Ok) { op.error = SidFirebase.Friendly(r); op.network = r.Network; yield break; }
-            ReadProfile(r.Value as D);
+            var user = r.Value as D;
+            var stats = user?.D("stats");
+            bool beta = stats != null && stats.I("progressVersion") < SidSave.ProgressVersion;
+            ReadProfile(user);
             op.changed = true;
             // the gift is per account: ask the server whether it was collected (in any town, on any computer)
             SidFirebase.Reply gift = null;
@@ -621,7 +615,8 @@ namespace SidneyHarbor.Game
             if (gift != null && gift.Ok && gift.Value is D gd) stored.profile.welcomeAt = Math.Max(1, Ms(gd, "at"));
             if (string.IsNullOrEmpty(stored.profile.nametag)) { Current = Status.NeedsNametag; Offline = false; SaveStored(); yield break; }
             GoReady(false);
-            StartCoroutine(Touch());
+            if (beta) StartCoroutine(PushStats(clearOldDeed: true));
+            else StartCoroutine(Touch());
         }
 
         IEnumerator Lookup(Op op)
@@ -710,7 +705,7 @@ namespace SidneyHarbor.Game
             else c.result = SignedIn && !string.IsNullOrEmpty(stored.uid) && d.S("uid") == stored.uid ? Availability.Mine : Availability.Taken;
         }
 
-        IEnumerator PushStats()
+        IEnumerator PushStats(bool clearOldDeed = false)
         {
             pushing = true; lastPush = Time.realtimeSinceStartup;
             string uid = stored.uid;
@@ -721,6 +716,7 @@ namespace SidneyHarbor.Game
                 var st = stored.profile.stats;
                 var body = new D
                 {
+                    { "stats/progressVersion", SidSave.ProgressVersion },
                     { "stats/day", st.day }, { "stats/coins", st.coins }, { "stats/friends", st.friends }, { "stats/bestHearts", st.bestHearts },
                     { "stats/quilts", st.quilts }, { "stats/fish", st.fish }, { "stats/coffees", st.coffees }, { "stats/flowers", st.flowers },
                     { "stats/playMinutes", Math.Round(st.playMinutes, 1) }, { "stats/look", st.look ?? "" }, { "stats/home", st.home ?? "" },
@@ -731,6 +727,11 @@ namespace SidneyHarbor.Game
                 {
                     body["stats/homePlot"] = plot;
                     body["stats/homeType"] = type;
+                }
+                else if (clearOldDeed)
+                {
+                    body["stats/homePlot"] = null;
+                    body["stats/homeType"] = null;
                 }
                 SidFirebase.Reply r = null;
                 yield return DbCall("PATCH", "users/" + SidFirebase.Seg(uid), body, x => r = x);
@@ -837,12 +838,16 @@ namespace SidneyHarbor.Game
                 var s = d.D("stats");
                 if (s != null)
                 {
+                    p.stats.nationality = s.S("nationality");
+                    long wa = Ms(s, "welcomeAt"); if (wa > 0) p.welcomeAt = Math.Max(p.welcomeAt, wa);
+                }
+                if (s != null && s.I("progressVersion") >= SidSave.ProgressVersion)
+                {
                     p.stats.day = s.I("day"); p.stats.coins = s.I("coins"); p.stats.friends = s.I("friends"); p.stats.bestHearts = s.I("bestHearts");
                     p.stats.quilts = s.I("quilts"); p.stats.fish = s.I("fish"); p.stats.coffees = s.I("coffees"); p.stats.flowers = s.I("flowers");
                     p.stats.playMinutes = s.F("playMinutes"); p.stats.look = s.S("look"); p.stats.home = s.S("home");
                     p.stats.homePlot = s.S("homePlot"); p.stats.homeType = s.S("homeType");
-                    p.stats.houses = s.I("houses"); p.stats.nationality = s.S("nationality");
-                    long wa = Ms(s, "welcomeAt"); if (wa > 0) p.welcomeAt = Math.Max(p.welcomeAt, wa);
+                    p.stats.houses = s.I("houses");
                 }
             }
             // this computer may have counted play time the server hasn't heard about yet
@@ -859,7 +864,7 @@ namespace SidneyHarbor.Game
         static void CaptureStats()
         {
             var g = SidGame.I;
-            if (!g || !g.Started || stored.profile == null) return;
+            if (!g || !g.Started || SidSlideTour.Busy || stored.profile == null) return;
             var s = SidSave.State; var st = stored.profile.stats;
             st.day = s.DaysInSidney; st.coins = s.coins; st.quilts = s.quiltsMade; st.fish = s.fishCaught; st.coffees = s.coffeesServed; st.flowers = s.flowersArranged;
             st.friends = s.friends.Count(f => f.met);
@@ -890,18 +895,29 @@ namespace SidneyHarbor.Game
             catch (Exception e) { Debug.LogWarning("account: " + e.Message); stored = new Stored(); }
             if (stored.profile == null) stored.profile = new SidProfile();
             if (stored.profile.stats == null) stored.profile.stats = new SidProfileStats();
-            if (stored.legacyAsked == null) stored.legacyAsked = new List<string>();
-            refreshToken = string.IsNullOrEmpty(stored.refreshToken) ? null : stored.refreshToken;
+            // Offline restore happens before any server reads. Retain the identity but
+            // never replay a pending beta deed or an unpaid beta reward.
+            if (stored.progressVersion < SidSave.ProgressVersion)
+            {
+                stored.profile.stats = new SidProfileStats { nationality = stored.profile.stats.nationality };
+                stored.deedUid = stored.deedPlot = stored.deedType = null;
+                stored.welcomeUnpaid = false;
+            }
+            refreshToken = SidSessionToken.Decode(stored.refreshToken);
         }
         static void SaveStored()
         {
             if (Automated) return;
             try
             {
-                // "keep me signed in" off: only the email (to fill in next time) and the answered questions stay
-                var keep = stored.remember ? stored : new Stored { email = stored.email, remember = false, marketing = stored.marketing, legacyAsked = stored.legacyAsked };
-                keep.refreshToken = stored.remember ? refreshToken ?? "" : "";
-                File.WriteAllText(StoredPath, JsonUtility.ToJson(keep, true));
+                // "keep me signed in" off: only the email (to fill in next time) and marketing preference stay
+                var keep = stored.remember ? stored : new Stored { email = stored.email, remember = false, marketing = stored.marketing };
+                keep.progressVersion = SidSave.ProgressVersion;
+                keep.refreshToken = stored.remember ? SidSessionToken.Encode(refreshToken) : "";
+                string tmp = StoredPath + ".tmp";
+                File.WriteAllText(tmp, JsonUtility.ToJson(keep, true));
+                if (File.Exists(StoredPath)) File.Replace(tmp, StoredPath, null);
+                else File.Move(tmp, StoredPath);
             }
             catch (Exception e) { Debug.LogWarning("account: could not save the session: " + e.Message); }
         }

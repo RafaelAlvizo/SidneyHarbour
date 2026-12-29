@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Harbour radio</title>
+<style>
+html,body,#player {width:100%;height:100%;border:0;margin:0;background:#071b30;color:white;overflow:hidden}
+body {display:grid;place-items:center;font:16px system-ui}
+</style>
+</head>
+<body>
+<div id="player">Connecting to YouTube…</div>
+<script>
+"use strict";
+const host = window.chrome.webview;
+const report = status => host.postMessage(status);
+let player, loaded = false, active = false, repeat = false, previous = "", ended = false;
+const timeout = setTimeout(() => report("error"), 30000);
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player("player", {
+    width: "100%", height: "100%",
+    playerVars: { origin: location.origin, controls: 1, playsinline: 1 },
+    events: {
+      onReady() { clearTimeout(timeout); report("ready"); },
+      onError() { report("error"); },
+      onAutoplayBlocked() { report("blocked"); },
+      onStateChange({data}) {
+        if (data === YT.PlayerState.PLAYING) {
+          if (!active) { player.pauseVideo(); return; }
+          ended = false;
+          report(player.isMuted() || player.getVolume() === 0 ? "muted" : "playing");
+        } else if (data === YT.PlayerState.PAUSED) report("paused");
+        else if (data === YT.PlayerState.BUFFERING) report("loading");
+        else if (data === YT.PlayerState.ENDED) {
+          const list = player.getPlaylist() || [];
+          if (player.getPlaylistIndex() + 1 < list.length) return;
+          if (repeat && active) player.playVideoAt(0);
+          else { ended = true; report("ended"); }
+        }
+      }
+    }
+  });
+}
+host.addEventListener("message", ({data}) => {
+  const [visibility, operation, level, loop, kind, ids] = data.split("|");
+  const wasActive = active;
+  active = visibility === "visible" && operation === "play";
+  const changed = previous !== level;
+  previous = level;
+  repeat = loop === "1";
+  if (changed) player.setVolume(Number(level));
+  if (!active) {
+    if (loaded) player.pauseVideo();
+    report("paused");
+    return;
+  }
+  if (!loaded) {
+    loaded = true;
+    report("loading");
+    player.loadPlaylist({listType: "playlist", list: kind === "list" ? ids : ids.split(","), index: 0});
+  } else if (ended && repeat) player.playVideoAt(0);
+  else if (!wasActive && !ended) player.playVideo();
+  player.setLoop(repeat);
+});
+setInterval(() => {
+  if (active && loaded && player.getPlayerState() === YT.PlayerState.PLAYING)
+    report(player.isMuted() || player.getVolume() === 0 ? "muted" : "playing");
+}, 1000);
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

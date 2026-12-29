@@ -23,7 +23,7 @@ namespace SidneyHarbor.Game
         /// <summary>The login screen / sign-in card is up: nobody can play before signing in, so it opens with the title until it is closed.</summary>
         static bool GateShown => !SidAccount.CanPlay && !gateClosed;
         /// <summary>Shown on the title screen.</summary>
-        public const string Version = "Update 2.0";
+        public static string Version => "Version " + Application.version;
 
         /// <summary>The pause menu is open (its settings too).  Online the others see it: a paused player doesn't hold up the night.</summary>
         public static bool PauseOpen => I && I.pause;
@@ -134,7 +134,6 @@ namespace SidneyHarbor.Game
         {
             I.builtFor = AccountKey();
             var r = SidUI.New("Main menu", SidUI.RootRT); r.Fill(); I.main = r.gameObject;
-            bool profile = SidAccount.CanPlay && !SidAccount.Automated;
             SidTitleScreen.Create(r, new SidTitleScreen.Actions
             {
                 singlePlayer = PlaySinglePlayer, multiplayer = PlayMultiplayer, settings = () => ShowSettings(null),
@@ -157,7 +156,6 @@ namespace SidneyHarbor.Game
                 ((RectTransform)shade.transform).Fill();
                 SidAccountUI.Gate(r);
             }
-            if (profile) SidAccountUI.AskLegacy();
         }
 
         public static void HideAll()
