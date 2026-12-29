@@ -214,7 +214,7 @@ namespace SidneyHarbor.Game
                 at.y=.14f;half.y=.45f;
                 return Physics.OverlapBox(at,half,facing,~0,QueryTriggerInteraction.Ignore).Any(c=>
                     c.name.StartsWith("Surface_1_") || c.name.StartsWith("Surface_ResidentialCourt") ||
-                    c.name=="Surface_ResidentialAlley" || c.name=="Roundabout_road" || c.name=="Surface_Roundabout_Approach_Seam");
+                    c.name=="Surface_ResidentialAlley" || c.name=="Roundabout_road");
             }
             bool roadDetected=SidCozyData.Edges.Any(e=>OnRoad((SidCozyData.Nodes[e.a]+SidCozyData.Nodes[e.b])*.5f,
                 new Vector3(.3f,.4f,.3f),Quaternion.identity));

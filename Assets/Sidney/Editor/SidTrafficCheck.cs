@@ -74,6 +74,8 @@ namespace SidneyHarbor.EditorTools
                 Check(net.RequestJunction(junction, first, true), "destroyed junction owner is safely reclaimed");
                 Check(routes == SidCozyData.Edges.Count * 2 * net.Adj.Count, "checked every origin and directed destination (" + routes + " routes)");
             }
+            // a broken fixture still leaves the lane and turnaround results above in the report
+            catch (System.Exception e) { Check(false, "the check itself stopped: " + e.Message); Debug.LogException(e); }
             finally { Object.DestroyImmediate(root); SidTraffic.I = previous; }
             lines.Insert(0, "Traffic graph regression: " + routes + " routes, " + failures + " failures");
             Directory.CreateDirectory("Reports/Sidney/TownOverhaul/traffic");

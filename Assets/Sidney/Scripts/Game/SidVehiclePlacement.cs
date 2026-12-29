@@ -143,19 +143,7 @@ namespace SidneyHarbor.Game
             // These classes are authored by SidneySurface. Pavement and kerb meshes are
             // deliberately different supports even though all three are walkable ground.
             var c = hit.collider;
-            if (c.name.StartsWith("Surface_1_", StringComparison.Ordinal) || c.name == "Roundabout_road" || c.name.StartsWith("Surface_ResidentialCourt", StringComparison.Ordinal) || c.name == "Surface_ResidentialAlley") return true;
-            // The repaired roundabout seam has separate road/kerb submeshes.
-            if (c.name != "Surface_Roundabout_Approach_Seam" || !(c is MeshCollider mesh) || hit.triangleIndex < 0) return false;
-            int index = hit.triangleIndex * 3;
-            var renderer = c.GetComponent<MeshRenderer>();
-            var materials = renderer ? renderer.sharedMaterials : Array.Empty<Material>();
-            for (int sub = 0; sub < mesh.sharedMesh.subMeshCount; sub++)
-            {
-                int count = (int)mesh.sharedMesh.GetIndexCount(sub);
-                if (index < count) return sub < materials.Length && materials[sub] && materials[sub].name == "M_StreetRoad";
-                index -= count;
-            }
-            return false;
+            return c.name.StartsWith("Surface_1_", StringComparison.Ordinal) || c.name == "Roundabout_road" || c.name.StartsWith("Surface_ResidentialCourt", StringComparison.Ordinal) || c.name == "Surface_ResidentialAlley";
         }
         public static bool Ground(Vector3 at, out float height) => Ground(at, out height, out _);
         static bool Ground(Vector3 at, out float height, out RaycastHit support)

@@ -273,7 +273,7 @@ namespace SidneyHarbor.Game
                     name.StartsWith("Surface_3_", System.StringComparison.Ordinal) ||
                     name.StartsWith("Surface_ResidentialCourt", System.StringComparison.Ordinal) ||
                     name.StartsWith("Roundabout_", System.StringComparison.Ordinal) ||
-                    name == "Surface_Roundabout_Approach_Seam" || name == "Surface_CourtFootpath" ||
+                    name == "Surface_CourtFootpath" ||
                     name == "Surface_ResidentialAlley" || name == "Surface_AlleyEdging" ||
                     name == "Surface_GardenWalk") return false;
             }

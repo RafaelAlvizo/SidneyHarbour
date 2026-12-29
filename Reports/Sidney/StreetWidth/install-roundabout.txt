@@ -1,0 +1,6 @@
+SidneyStreetWidth.InstallRoundabout 2026-12-29 07:51
+removed the old patch Surface_Roundabout_Approach_Seam
+narrowing: road cells 606228 -> 547330, kerb cells 25112, pavement band cells 217992, verge cells 27479, strip cells kept paved (path, driveway or plaza behind) 27565, seam cells paved 6
+surface: surface meshes 4 quads 130
+surface: roundabout: island r4.6, ring road to r10.6; streets into it: (-1, 0, 0) road -6.25 to 6.25 m, kerb 0.25 m
+scene saved

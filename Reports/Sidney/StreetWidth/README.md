@@ -25,7 +25,7 @@ Why 0.5 m and not more on the residential streets: a car parked at the kerb has 
   2. The new road's edge cells become the kerb.
   3. The 2.25 m pavement is laid from the new kerb.
   4. The strip the pavement left behind (its old outer 0.5 m, or 1.5 m on Beacon Avenue) becomes **verge** (class 5, grass, 0.165 m). It stays paved where paving carries on behind it: a plaza, a shop forecourt, or a front path or driveway of the old ground.
-  5. Lone scan seam cells next to the old kerb are paved.
+  5. Small pockets (up to four cells) of scan seam next to the old kerb are paved.
 - **Front paths and driveways.** `Tools/art_scripts/town/plan_frontage.py` writes `Generated/frontage_plan.bytes` (gzip, 10 KB): the old ground's walkable paving (pavers or concrete, 0.08–0.45 m high, so never a garden wall). A named house's own path and driveway (`SidneyRebuild.Approach`) run on to the pavement across the verge. A house built in the game (`SidHousing.GardenPath`, including NPC houses) does the same through `SidHousing.AcrossVerge`, which finds the verge by its ground (`Surface_5_*`, as the road's is `Surface_1_*`).
 - **Parked cars** (`SidneyTownEnvironment.Parking`, the one producer) now measure the kerb on the street surface (ST-2), stand 0.3 m from it (CAR-1), and keep clear of your car's bay outside home. Before, one parked car stood in that bay.
 - **Signal poles** stand where the shared `SidneyStreets.SignalPose` puts them. `PlaceSignals` moves the existing poles on the saved scene, and the signals keep their state.
@@ -36,7 +36,7 @@ Why 0.5 m and not more on the residential streets: a car parked at the kerb has 
 `SidneyHarbor.EditorTools.SidneyStreetWidth.Install` brings `Sidney.unity` up to date without a full rebuild. It re-runs each producer that depends on the width, in this order:
 
 1. The street surface and verges.
-2. The roundabout seam.
+2. The roundabout (part of the street surface since 29 Dec 2026; before that, a separate seam patch).
 3. The zebra crossings and signal poles.
 4. Your car's bay, then the parked cars.
 5. The named houses' front paths and driveways.
@@ -95,10 +95,30 @@ The one call-car FAIL in every run, before and after, is unrelated: "Actions win
 
 The map (`Resources/sidney_map.png`) is rendered again from the saved scene, so it also shows the buildings and venues added since the last full build.
 
+## The kerb at the roundabout (29 Dec 2026)
+
+**What was wrong.** Where Beacon Avenue runs into the roundabout, about 2.4 m of kerb was missing on each side, north (in front of The Star Theater, around (-36, 6)) and south (-36, -6). The pavement ended in a bare edge and the grass-coloured ground showed under it. These are the only two corners: no other street meets the ring, and the rest of its kerb was whole.
+
+**Why.** `SidneySurface.Roundabout` opened the ring for the avenue in whole 3.75° sectors and drew no kerb along the cut. Before the streets were narrowed, the cut fell close to the avenue's kerb, and a coordinate patch (`SidneyRoundaboutPolish.RepairApproachSeam`) closed the south corner only. Narrowing moved the avenue's kerb in by 1.5 m. The cut moved with it, the patch no longer applied, and a wedge of pavement was left sticking about 1 m into the carriageway.
+
+**The fix, in the producer.** `SidneySurface.Mouths` reads the kerb lines of each street that meets the ring from the narrowed plan. The street's road and kerbs run straight on until they meet the ring road and the ring's kerb, and the mesh and `ClassAt` share that outline. `Narrow` paves the three leftover seam cells at each corner. The coordinate patch, its mesh and its scene object are gone (TOWN_RULES B25).
+
+**Saved scene.** `SidneyStreetWidth.InstallRoundabout` lays only the ring and the surface tiles round it again. `sidney_cozy.json` (nodes, edges, lanes, widths), the lane lines, crossings, cars, lights and navmesh are unchanged.
+
+**Check.** `SidneyStreetWidth.Check` now also looks at the scene's own meshes round the ring every 5 cm:
+
+| | Before | After |
+|---|---|---|
+| Road edge with no kerb | 100 samples (50 at each corner) | **0 of 2,396** |
+| Kerb with no face down to the road | 16 samples | **0 of 2,396** |
+
+The check also compares widths with the plan before narrowing including the streets added since the scan. It used to compare Needle Street (added after the check was last run, on 25 Nov 2026) with the scan, where that street does not exist, and reported 31 false failures.
+
+**Pictures from the built game** (`roundabout/`, taken with `-sidneyRoundaboutShots <dir>`): `theater-front` (the same view as `Theater/01-street-day.png`), `ring-above`, `north-from-road`, `south-from-road`.
+
 ## Known limits
 
 - **Beacon Avenue's kerbside furniture didn't move** (TOWN_RULES B24). The lamps, benches, planters, bins, street trees and bunting poles from `sidney_layout.json` now stand about 1.5 m further from the kerb, on a wider walk. None of it is on the road.
-- **The roundabout seam is still a coordinate patch** (B25, pre-existing). It reads the narrowed plan now, and its kerb join is skipped because that corner is paved.
 - **The last 4 m of Oakville Avenue's east end are still dark** (B22, pre-existing). This is unchanged.
 - **Old saves.** A car the player left parked at the old kerb is moved by the game's own placement (`SidVehiclePlacement`) the next time the save loads, the same as for any blocked spot.
 - `Docs/TOWN_RULES.md` is an older, diverged copy and was not edited. The root `TOWN_RULES.md` has the new ST-5 rule, the cross-section table (§1), the ownership rows, the CAR-1 note, the §9.2 install step and B24–B25.
