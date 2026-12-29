@@ -351,7 +351,9 @@ namespace SidneyHarbor.Game
             bool sameStreet = direct || (ca == bay.u && cb == bay.v && ct * clen + merge + 3f < bay.s - Pull);
             if (!sameStreet)
             {
-                var route = net.RouteTo(cb, bay.u, bay.v, ca);
+                // (ahead: the car drives on along the streets that lead there; it turns round at the junction only where
+                // the way round is a long detour, or there is none)
+                var route = net.RouteTo(cb, bay.u, bay.v, ca, ahead: true);
                 if (route == null) { reason = fail; return false; }
                 var seq = new List<string> { cb }; seq.AddRange(route);
                 // RouteTo may start by repeating the start node when the car already is on the stop's street
