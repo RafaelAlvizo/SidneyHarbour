@@ -145,10 +145,10 @@ namespace SidneyHarbor.Game
             Check(main >= 6 && places.Count - main == 4, "places near the main street: " + main + ", on other streets: " + (places.Count - main));
             float apart = float.MaxValue; foreach (var a in places.Where(s => !OnBeacon(s.DoorPosition))) foreach (var b in places) if (a != b) apart = Mathf.Min(apart, Vector3.Distance(a.DoorPosition, b.DoorPosition));
             Check(apart > 30f, "the places off Beacon Avenue stand on their own (the nearest other place is " + apart.ToString("F0") + " m away)");
-            foreach (var id in new[] { "books", "cafe", "library", "supplies", "bank", "market", "flowers", "stitchery", "dept", "arcade", "restaurant", "realestate", "dealership", "fishmarket" })
+            foreach (var id in new[] { "books", "cafe", "library", "supplies", "bank", "market", "flowers", "stitchery", "dept", "arcade", "restaurant", "realestate", "dealership", "fishmarket", "theater" })
                 Check(SidStore.Get(id), "the store '" + id + "' is still in the town" + (SidStore.Get(id) ? " (" + SidStore.Get(id).label + ")" : ""));
             Check(stores.Count(s => s.kind == SidStore.Kind.Apartment) == 3, "the three Beacon Avenue apartment blocks keep their lobbies (" + string.Join(", ", stores.Where(s => s.kind == SidStore.Kind.Apartment).Select(s => s.label)) + ")");
-            var shopKinds = new HashSet<SidKind> { SidKind.Shop, SidKind.Market, SidKind.Florist, SidKind.Cafe, SidKind.Arcade, SidKind.Restaurant, SidKind.CoffeeShop, SidKind.Library, SidKind.Bank, SidKind.Stitchery, SidKind.DepartmentStore };
+            var shopKinds = new HashSet<SidKind> { SidKind.Shop, SidKind.Market, SidKind.Florist, SidKind.Cafe, SidKind.Arcade, SidKind.Restaurant, SidKind.CoffeeShop, SidKind.Library, SidKind.Bank, SidKind.Stitchery, SidKind.DepartmentStore, SidKind.Theater };
             var prompts = SidInteractable.All.Where(i => i && i.transform.position.y > -5f && (shopKinds.Contains(i.kind) || (i.kind == SidKind.Door && (i.verb == "Go inside" || i.verb == "Enter the lobby")))).ToList();
             var offPrompts = prompts.Where(i => !InPlace(i.transform.position)).Select(i => i.label + " " + i.transform.position.ToString("F1")).ToList();
             Check(offPrompts.Count == 0, "every shop prompt and shop door in the street (" + prompts.Count + ") is on Beacon Avenue, Beacon Wharf or its shop's street" + (offPrompts.Count > 0 ? "; off it: " + string.Join("; ", offPrompts) : ""));

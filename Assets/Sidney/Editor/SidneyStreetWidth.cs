@@ -75,7 +75,6 @@ namespace SidneyHarbor.EditorTools
                 var built = parent.Cast<Transform>().Last(t => t.name == "Street surface"); built.SetSiblingIndex(index);
                 foreach (var t in foreign) { t.SetParent(built, true); Log.Add("kept under the street surface: " + t.name); }
                 Log.AddRange(SidneySurface.Log.Select(l => "surface: " + l));
-                SidneyRoundaboutPolish.RepairApproachSeam(town);
                 Physics.SyncTransforms();
 
                 // 2. zebra crossings and the signal poles beside them
@@ -135,6 +134,37 @@ namespace SidneyHarbor.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
+        /// <summary>The roundabout only: its ring, the kerbs of the streets that run into it and the surface tiles round it, laid
+        /// again in place on the saved scene (SidneySurface.RebuildRoundabout).  Widths, lanes, crossings, cars, lights and the
+        /// navmesh stay as they are (its road blockers already cover the street up to the ring).</summary>
+        [MenuItem("Sidney Harbor/Narrower streets/Lay the roundabout again on the saved scene")]
+        public static void InstallRoundabout()
+        {
+            Log.Clear();
+            Log.Add("SidneyStreetWidth.InstallRoundabout " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            bool ok = false;
+            try
+            {
+                var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                SidCozyData.Load(); SidneySurface.Log.Clear(); SidneySurface.Reload();
+                var surface = All("Street surface").FirstOrDefault();
+                if (!surface) throw new Exception("no 'Street surface' in the saved scene");
+                SidneySurface.RebuildRoundabout(surface);
+                // the hand-placed patch this replaces (SidneyRoundaboutPolish.RepairApproachSeam, until Dec 2026)
+                const string patch = "Surface_Roundabout_Approach_Seam";
+                foreach (var old in All(patch).ToList()) { Log.Add("removed the old patch " + old.name); UnityEngine.Object.DestroyImmediate(old.gameObject); }
+                AssetDatabase.DeleteAsset("Assets/Sidney/Town/Generated/ScenePolish/" + patch + ".asset");
+                Log.Add("narrowing: " + SidneySurface.NarrowSummary);
+                Log.AddRange(SidneySurface.Log.Select(l => "surface: " + l));
+                EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+                Log.Add("scene saved"); ok = true;
+            }
+            catch (Exception e) { Log.Add("EXCEPTION " + e); Debug.LogException(e); }
+            Directory.CreateDirectory(Report);
+            File.WriteAllLines(Report + "/install-roundabout.txt", Log);
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
         // ------------------------------------------------------------ checks
         /// <summary>The whole town, on the saved scene: street widths, pavements, kerbs, lanes, crossings, parked cars,
         /// furniture and taxi stands.  Changes nothing.</summary>
@@ -151,6 +181,7 @@ namespace SidneyHarbor.EditorTools
                 lines.Add("narrowing: " + SidneySurface.NarrowSummary);
                 lines.AddRange(Sections(out int sectionFails)); fails += sectionFails;
                 lines.AddRange(SceneChecks(out int sceneFails)); fails += sceneFails;
+                lines.AddRange(RoundaboutKerb(out int kerbFails)); fails += kerbFails;
             }
             catch (Exception e) { lines.Add("EXCEPTION " + e); fails++; }
             lines.Add(fails == 0 ? "RESULT PASS" : "RESULT FAIL " + fails);
@@ -215,6 +246,60 @@ namespace SidneyHarbor.EditorTools
             }
             foreach (var kv in widths) lines.Add("ST-5 " + kv.Key + ": carriageway " + kv.Value.Min().ToString("F2") + "-" + kv.Value.Max().ToString("F2") + " m between kerbs (" + kv.Value.Count + " samples)");
             lines.Insert(0, (fails == 0 ? "PASS" : "FAIL") + " ST-5 cross-sections: " + samples + " samples on " + SidCozyData.Edges.Count + " streets, " + bands + " pavement bands moved in whole");
+            return lines;
+        }
+
+        /// <summary>ST-5 at the roundabout, on the scene's own meshes (not the plan): seen from above every 5 cm, the road never
+        /// touches pavement, verge or bare ground without a kerb between them, and every kerb beside the road has a face
+        /// down to it.</summary>
+        static List<string> RoundaboutKerb(out int fails)
+        {
+            var kinds = new Dictionary<Collider, byte>();
+            foreach (var c in All("Street surface").SelectMany(t => t.GetComponentsInChildren<MeshCollider>(false)))
+            {
+                string n = c.name;
+                byte kind = n.StartsWith("Surface_1_") || n == "Roundabout_road" ? SidneySurface.Road
+                    : n.StartsWith("Surface_2_") || n == "Roundabout_kerbs" || n == "Roundabout_island" ? SidneySurface.Kerb
+                    : n.StartsWith("Surface_3_") || n == "Roundabout_pavement" ? SidneySurface.Pave
+                    : n.StartsWith("Surface_5_") ? SidneySurface.Verge : SidneySurface.None;
+                if (kind != SidneySurface.None) kinds[c] = kind;
+            }
+            const float step = 0.05f, reach = 16f; int size = Mathf.RoundToInt(2 * reach / step);
+            var hits = new RaycastHit[64]; var seen = new byte[size, size];
+            Vector3 At(int i, int j) => SidneySurface.RbCenter + new Vector3(-reach + i * step + 0.013f, 0, -reach + j * step + 0.013f);
+            for (int i = 0; i < size; i++)
+                for (int j = 0; j < size; j++)
+                {
+                    int count = Physics.RaycastNonAlloc(At(i, j) + Vector3.up, Vector3.down, hits, 1.2f, ~0, QueryTriggerInteraction.Ignore);
+                    float top = float.NegativeInfinity;
+                    for (int h = 0; h < count; h++)
+                        if (kinds.TryGetValue(hits[h].collider, out byte kind) && hits[h].point.y > top + 0.001f) { top = hits[h].point.y; seen[i, j] = kind; }
+                }
+            var bare = new List<Vector3>(); var open = new List<Vector3>(); int edges = 0;
+            for (int i = 1; i < size - 1; i++)
+                for (int j = 1; j < size - 1; j++)
+                {
+                    if (seen[i, j] != SidneySurface.Road) continue;
+                    foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        byte next = seen[i + di, j + dj];
+                        if (next == SidneySurface.Road) continue;
+                        edges++;
+                        if (next != SidneySurface.Kerb) { bare.Add(At(i, j)); continue; }
+                        int count = Physics.RaycastNonAlloc(At(i, j) + Vector3.up * 0.125f, new Vector3(di, 0, dj), hits, step * 1.5f, ~0, QueryTriggerInteraction.Ignore);
+                        if (!Enumerable.Range(0, count).Any(h => kinds.TryGetValue(hits[h].collider, out byte kind) && kind == SidneySurface.Kerb)) open.Add(At(i, j));
+                    }
+                }
+            var lines = new List<string>(); fails = 0;
+            foreach (var (bad, what) in new[] { (bare, "road edge samples at the roundabout with no kerb"), (open, "kerb samples at the roundabout with no face down to the road") })
+            {
+                lines.Add((bad.Count == 0 && edges > 0 ? "PASS" : "FAIL") + " ST-5 " + what + ": " + bad.Count + " of " + edges);
+                if (bad.Count == 0 && edges > 0) continue;
+                fails++;
+                // one line for each place (samples within 3 m of each other)
+                foreach (var place in bad.GroupBy(p => (Mathf.RoundToInt(p.x / 3), Mathf.RoundToInt(p.z / 3))).Take(12))
+                    lines.Add("    " + place.Count() + " near " + place.First().ToString("F2"));
+            }
             return lines;
         }
 
@@ -335,6 +420,9 @@ namespace SidneyHarbor.EditorTools
                 var bc = Mid("-235,0", "-165,0");
                 Shot(cam, dir, "beacon-eye", bc + new Vector3(-16, 1.7f, -9.2f), bc + new Vector3(10, 1, 0));
                 Shot(cam, dir, "beacon-junction", N("-165,0") + new Vector3(-18, 16, -18), N("-165,0"));
+                foreach (var (name, z) in new[] { ("north", 1), ("south", -1) })
+                    Shot(cam, dir, "roundabout-kerb-" + name, SidneySurface.RbCenter + new Vector3(-13, 5, -z * 2), SidneySurface.RbCenter + new Vector3(-10.5f, 0, z * 6.4f));
+                Shot(cam, dir, "roundabout-top", SidneySurface.RbCenter + new Vector3(-4, 34, 0), SidneySurface.RbCenter, 50, true);
                 Shot(cam, dir, "roundabout", SidneySurface.RbCenter + new Vector3(-36, 18, 0), SidneySurface.RbCenter + new Vector3(-8, 0, 0));
                 // your car outside home, and the named houses' frontages
                 var car = SidCozyData.CarPos;

@@ -240,7 +240,8 @@ namespace SidneyHarbor.Game
             while (seats.Count > 0)
             {
                 var first = seats[0];
-                var group = seats.Where(s => s.label == first.label && (s.transform.position - first.transform.position).sqrMagnitude < 9).ToList();
+                // (a theater's block of rows is one place to sit, however wide: a pin on each side of the aisle, not a dozen)
+                var group = seats.Where(s => s.label == first.label && (s.kind == SidKind.Theater || (s.transform.position - first.transform.position).sqrMagnitude < 9)).ToList();
                 seats.RemoveAll(group.Contains);
                 var at = group.Aggregate(Vector3.zero, (sum, s) => sum + s.seat.position) / group.Count;
                 pins.Add(Seats(at + Vector3.up, first.label, group));

@@ -44,7 +44,7 @@ namespace SidneyHarbor.Game
         {
             "my home", "grace's house", "harbour homes realty", "sidney harbour department store", "the stitchery", "sidney library",
             SidStore.MarketPreview.ToLowerInvariant(), "fish market", "sidney harbour bank", SidStore.Bookstore.ToLowerInvariant(), "needle & thread", "saanich motors",
-            "morning tide coffee house", "the harbour lights", "harbour arcade", "seaside florist", "gulf islands house", "orchard court",
+            "morning tide coffee house", "the harbour lights", "the star theater", "harbour arcade", "seaside florist", "gulf islands house", "orchard court",
             "shoal harbour flats",
         };
         static int Rank(string label)
@@ -97,6 +97,7 @@ namespace SidneyHarbor.Game
                 case "realestate": return "house";
                 case "dealership": return "wheel";
                 case "arcade": return "joystick";
+                case "theater": return "star";
                 default: return "basket";
             }
         }

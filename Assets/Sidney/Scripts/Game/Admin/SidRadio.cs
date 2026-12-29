@@ -42,6 +42,8 @@ namespace SidneyHarbor.Game
         SidYouTubePlayer youtube;
         int playId = -1, reportedRev = -1;
         bool YouTube => state?.D("source")?.S("kind") == "youtube" && state.S("state") != "stopped";
+        float StationVolume => state == null ? 0 : Mathf.Clamp01(state.F("volume", 0.8f)) * SidSave.Settings.music * Level;
+        static float ShowGain => SidAudio.I ? 1f - Mathf.Clamp01(SidAudio.I.ShowDuck) : 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { I = null; }
@@ -111,8 +113,9 @@ namespace SidneyHarbor.Game
         {
             var source = state.D("source");
             int id = source.I("playId");
-            int volume = Mathf.RoundToInt(100 * Level * SidSave.Settings.music * Mathf.Clamp01(state.F("volume", 0.8f)));
-            bool off = !SidSave.Settings.radioOn || volume <= 0;
+            // A theater show can silence the station without restarting the playlist.
+            float level = 100 * StationVolume;
+            bool off = !SidSave.Settings.radioOn || Mathf.RoundToInt(level) <= 0;
             if (off || !SidGame.I || !SidGame.I.Started || !SidLiveLink.Running)
             {
                 CloseVideo();
@@ -122,6 +125,7 @@ namespace SidneyHarbor.Game
             if (playId != id) { CloseVideo(); playId = id; }
             youtube ??= new SidYouTubePlayer();
             bool paused = state.S("state") == "paused" || !Application.isFocused;
+            int volume = Mathf.RoundToInt(level * ShowGain);
             string result = youtube.Update(source, paused, state.B("loop", true), volume, out string detail);
             if (paused) { Set(Status.Paused, ""); return; }
             switch (result)
@@ -252,15 +256,13 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (!src) return;
-            // the station follows the player's own Music volume, and their radio switch
-            float vol = state != null ? Mathf.Clamp01(state.F("volume", 0.8f)) : 0;
             if (YouTube && SidLiveLink.Running && Time.unscaledTime >= nextSync)
             {
                 nextSync = Time.unscaledTime + 0.25f;
                 SyncVideo();
             }
             bool on = SidSave.Settings.radioOn && (YouTube || SidAudio.TownMusic);
-            float target = Current == Status.Playing && on ? vol * SidSave.Settings.music * Level : 0;
+            float target = Current == Status.Playing && on ? StationVolume * ShowGain : 0;
             src.volume = SidAudio.TownMusic ? Mathf.MoveTowards(src.volume, target, Time.unscaledDeltaTime * 1.5f) : 0;
             if (SidAudio.I) SidAudio.I.RadioDuck = Mathf.MoveTowards(SidAudio.I.RadioDuck, Current == Status.Playing && on ? 1 : 0, Time.unscaledDeltaTime / 2f);
             if (!SidLiveLink.Running && Current != Status.Idle) Halt(Status.Idle, "");
@@ -291,8 +293,7 @@ namespace SidneyHarbor.Game
             I.Sync(true);
             // The ordinary station transitions stay gentle, but a player moving Music expects the
             // source that is already playing to follow the slider in this callback, even when paused.
-            float level = I.state != null ? Mathf.Clamp01(I.state.F("volume", 0.8f)) : 0;
-            I.src.volume = I.Current == Status.Playing && SidSave.Settings.radioOn && SidAudio.TownMusic ? level * SidSave.Settings.music * Level : 0;
+            I.src.volume = I.Current == Status.Playing && SidSave.Settings.radioOn && SidAudio.TownMusic ? I.StationVolume * ShowGain : 0;
         }
     }
 }
