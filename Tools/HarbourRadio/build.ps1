@@ -12,11 +12,11 @@ if (!(Test-Path -LiteralPath $zip) -or (Get-FileHash -LiteralPath $zip).Hash -ne
 $pkg = Join-Path $cache $version
 Expand-Archive -LiteralPath $zip -DestinationPath $pkg -Force
 $dest = New-Item -ItemType Directory -Force $Destination
-$libs = @('Core','WinForms') | ForEach-Object { Join-Path $pkg "lib/net462/Microsoft.Web.WebView2.$_.dll" }
+$core = Join-Path $pkg 'lib/net462/Microsoft.Web.WebView2.Core.dll'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ "/out:$dest/HarbourRadio.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "/r:$($libs[0])" "/r:$($libs[1])" (Join-Path $PSScriptRoot 'Player.cs')
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ "/out:$dest/HarbourRadio.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "/r:$core" (Join-Path $PSScriptRoot 'Player.cs')
 if ($LASTEXITCODE) { throw 'Could not compile HarbourRadio.' }
-Copy-Item -LiteralPath $libs -Destination $dest -Force
+Copy-Item -LiteralPath $core -Destination $dest -Force
 foreach ($relative in 'runtimes/win-x64/native/WebView2Loader.dll','LICENSE.txt','NOTICE.txt') {
     Copy-Item -LiteralPath (Join-Path $pkg $relative) -Destination $dest -Force
 }

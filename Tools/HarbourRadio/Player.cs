@@ -1,36 +1,32 @@
-// Windows companion for Unity. Only a visible YouTube iframe handles media.
-// The game owns our window and pipes. EOF also shuts us down after a game crash.
+// Own the WebView2 lifetime on its STA thread without showing a form.
+// Unity supplies commands over stdin. EOF closes the host even after a game crash.
 using System;
-using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
-using Microsoft.Web.WebView2.WinForms;
 
 sealed class Player : Form
 {
     const string Origin = "https://monexus.sidneyharbour";
-    readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill };
-    readonly int game;
-    readonly Timer timer = new Timer { Interval = 250 };
-    string command, sent;
-    bool ready;
-    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr handle, out int pid);
+    CoreWebView2Controller controller;
+    string command;
+    bool ready, stopping;
 
     [STAThread]
-    static void Main(string[] args)
+    static void Main()
     {
-        int pid;
-        if (args.Length != 1 || !int.TryParse(args[0], out pid)) return;
-        Application.EnableVisualStyles();
         try
         {
-            using (var parent = Process.GetProcessById(pid))
-            using (var player = new Player(pid, parent.MainWindowHandle)) Application.Run(player);
+            using (var host = new Player { ShowInTaskbar = false })
+            {
+                // WebView2 needs a parent handle and a message pump. The form is
+                // never shown, activated, positioned on a screen or added to Alt+Tab.
+                host.CreateHandle();
+                host.BeginInvoke(new Action(host.Start));
+                Application.Run();
+            }
         }
         catch { Report("error"); }
     }
@@ -40,94 +36,89 @@ sealed class Player : Form
         try { Console.Out.WriteLine(status); Console.Out.Flush(); } catch (IOException) { }
     }
 
-    Player(int pid, IntPtr owner)
+    async void Start()
     {
-        game = pid;
-        Text = "Harbour radio · YouTube";
-        StartPosition = FormStartPosition.Manual;
-        ClientSize = new Size(480, 270);
-        MinimumSize = SizeFromClientSize(new Size(360, 220));
-        var area = Screen.FromHandle(owner).WorkingArea;
-        Location = new Point(area.Right - Width - 20, area.Bottom - Height - 20);
-        Controls.Add(view);
-        // Owned windows stay above their game, without covering unrelated programs.
-        nativeOwner = owner;
-        timer.Tick += delegate { UpdatePlayer(); };
-        FormClosed += delegate { timer.Dispose(); };
-    }
-
-    readonly IntPtr nativeOwner;
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
-
-    protected override bool ShowWithoutActivation { get { return true; } }
-
-    protected override async void OnShown(EventArgs e)
-    {
-        base.OnShown(e);
-        if (nativeOwner != IntPtr.Zero) SetWindowLongPtr(Handle, -8, nativeOwner);
         ReadCommands();
         try
         {
             var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Sidney Harbour", "RadioBrowser");
-            var env = await CoreWebView2Environment.CreateAsync(null, cache);
-            if (IsDisposed) return;
-            await view.EnsureCoreWebView2Async(env);
-            if (IsDisposed) return;
-            var web = view.CoreWebView2;
+            // The game controls playback through the player's radio and music settings.
+            // This option applies to this app's dedicated WebView2 environment only.
+            var options = new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = "--autoplay-policy=no-user-gesture-required --disable-background-media-suspend" };
+            var env = await CoreWebView2Environment.CreateAsync(null, cache, options);
+            if (stopping) return;
+            controller = await env.CreateCoreWebView2ControllerAsync(Handle);
+            if (stopping) { controller.Close(); return; }
+            // Leave the controller active inside its never-shown parent. Hiding
+            // the controller itself suspends media on some WebView2 runtimes.
+            controller.IsVisible = true;
+            controller.Bounds = new Rectangle(0, 0, 200, 200);
+            var web = controller.CoreWebView2;
             web.IsMuted = true;
             web.Settings.AreHostObjectsAllowed = false;
             web.Settings.AreDevToolsEnabled = false;
-            web.Settings.IsZoomControlEnabled = false;
+            web.Settings.AreDefaultScriptDialogsEnabled = false;
             web.SetVirtualHostNameToFolderMapping(new Uri(Origin).Host,
                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "site"), CoreWebView2HostResourceAccessKind.Deny);
             web.NavigationStarting += (s, a) => { a.Cancel = a.Uri != Origin + "/player.html"; };
-            web.NewWindowRequested += (s, a) => {
-                a.Handled = true;
+            web.NewWindowRequested += (s, a) => { a.Handled = true; };
+            web.DownloadStarting += (s, a) => { a.Cancel = true; };
+            web.PermissionRequested += (s, a) => {
+                // Only the station page and its YouTube frame may start the selected music.
                 Uri uri;
-                if (a.IsUserInitiated && Uri.TryCreate(a.Uri, UriKind.Absolute, out uri) && uri.Scheme == "https")
-                    Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+                bool allow = a.PermissionKind == CoreWebView2PermissionKind.Autoplay &&
+                    Uri.TryCreate(a.Uri, UriKind.Absolute, out uri) &&
+                    (uri.GetLeftPart(UriPartial.Authority) == Origin ||
+                     uri.GetLeftPart(UriPartial.Authority) == "https://www.youtube.com");
+                a.SavesInProfile = false;
+                a.State = allow ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
             };
             web.WebMessageReceived += (s, a) => {
-                if (a.Source != Origin + "/player.html") return;
+                if (stopping || a.Source != Origin + "/player.html") return;
                 var status = a.TryGetWebMessageAsString();
                 if (status == "ready") { ready = true; UpdatePlayer(); }
-                else Report(status);
+                Report(status);
             };
-            web.ProcessFailed += (s, a) => { Report("error"); Close(); };
+            web.ProcessFailed += (s, a) => Stop(true);
+            web.NavigationCompleted += (s, a) => { if (!a.IsSuccess) Stop(true); };
             web.Navigate(Origin + "/player.html");
-            timer.Start();
         }
-        catch { if (!IsDisposed) { Report("error"); Close(); } }
+        catch { Stop(true); }
     }
 
     async void ReadCommands()
     {
         try
         {
-            while (!IsDisposed)
+            while (!stopping)
             {
                 var line = await Task.Run(() => Console.ReadLine());
                 if (line == null || line == "stop") break;
                 command = line;
                 UpdatePlayer();
             }
+            Stop(false);
         }
-        catch (IOException) { }
-        if (!IsDisposed) Close();
+        catch { Stop(true); }
     }
 
     void UpdatePlayer()
     {
-        if (!ready || command == null || IsDisposed) return;
-        int pid;
-        GetWindowThreadProcessId(GetForegroundWindow(), out pid);
-        var active = Visible && WindowState != FormWindowState.Minimized &&
-            (pid == game || ContainsFocus || Form.ActiveForm == this);
-        var next = (active ? "visible|" : "hidden|") + command;
-        if (sent == next) return;
-        sent = next;
-        view.CoreWebView2.IsMuted = !active || !command.StartsWith("play|", StringComparison.Ordinal);
-        view.CoreWebView2.PostWebMessageAsString(next);
+        if (!ready || command == null || stopping) return;
+        var web = controller.CoreWebView2;
+        web.IsMuted = !command.StartsWith("play|", StringComparison.Ordinal);
+        web.PostWebMessageAsString(command);
+    }
+
+    void Stop(bool error)
+    {
+        if (stopping) return;
+        stopping = true;
+        if (error) Report("error");
+        // Close outside WebView2's event callbacks.
+        BeginInvoke(new Action(() => {
+            try { if (controller != null) controller.Close(); }
+            finally { Application.ExitThread(); }
+        }));
     }
 }

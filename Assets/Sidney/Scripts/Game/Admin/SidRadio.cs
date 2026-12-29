@@ -8,7 +8,7 @@ using D = System.Collections.Generic.Dictionary<string, object>;
 namespace SidneyHarbor.Game
 {
     /// <summary>The harbour radio: the one station the Harbour Office plays for everyone (sidneyHarbor/live/radio).
-    /// Bundled tracks and hosted files use Unity audio. YouTube uses a visible companion
+    /// Bundled tracks and hosted files use Unity audio. YouTube uses a windowless WebView2 host
     /// with independent playlist positions and the station's live playback controls.
     ///
     /// Sync for Unity audio: everyone plays position (server now - startedAt), so players hear the same moment within about a second
@@ -121,16 +121,15 @@ namespace SidneyHarbor.Game
             }
             if (playId != id) { CloseVideo(); playId = id; }
             youtube ??= new SidYouTubePlayer();
-            bool paused = state.S("state") == "paused";
+            bool paused = state.S("state") == "paused" || !Application.isFocused;
             string result = youtube.Update(source, paused, state.B("loop", true), volume, out string detail);
             if (paused) { Set(Status.Paused, ""); return; }
             switch (result)
             {
                 case "playing": Set(Status.Playing, ""); break;
                 case "paused": Set(Status.Paused, "YouTube player paused."); break;
-                case "closed": Set(Status.Muted, "Player closed the YouTube window."); break;
                 case "muted": Set(Status.Muted, "YouTube player muted."); break;
-                case "blocked": Set(Status.Paused, "Press Play in the YouTube window."); break;
+                case "blocked": Set(Status.Error, "YouTube blocked autoplay. Game music restored."); break;
                 case "ended": Set(Status.Ended, "Playlist ended."); break;
                 case "unsupported": Set(Status.Unsupported, "Requires the Windows build with Harbour Radio."); break;
                 case "error": Set(Status.Error, detail.Length > 0 ? detail : "YouTube could not play this selection. Check embedding permissions and WebView2."); break;

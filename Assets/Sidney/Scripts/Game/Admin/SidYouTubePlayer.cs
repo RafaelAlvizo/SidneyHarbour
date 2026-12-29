@@ -7,7 +7,7 @@ using D = System.Collections.Generic.Dictionary<string, object>;
 
 namespace SidneyHarbor.Game
 {
-    // One visible, game-owned Windows player per broadcast. The pipes carry only
+    // One windowless WebView2 host per broadcast. The pipes carry only
     // validated YouTube IDs, controls and status, never credentials or media.
     internal sealed class SidYouTubePlayer : IDisposable
     {
@@ -36,22 +36,20 @@ namespace SidneyHarbor.Game
                         dismissed = true;
                         return report = "unsupported";
                     }
-                    using (var game = Process.GetCurrentProcess())
+                    var start = new ProcessStartInfo(exe)
                     {
-                        var start = new ProcessStartInfo(exe, game.Id.ToString())
-                        {
-                            WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false,
-                            RedirectStandardInput = true, RedirectStandardOutput = true, CreateNoWindow = true
-                        };
-                        child = Process.Start(start);
-                    }
+                        WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false,
+                        RedirectStandardInput = true, RedirectStandardOutput = true,
+                        CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden
+                    };
+                    child = Process.Start(start);
                     child.OutputDataReceived += (_, e) => { if (!string.IsNullOrEmpty(e.Data)) report = e.Data; };
                     child.BeginOutputReadLine();
                 }
                 if (child.HasExited)
                 {
                     dismissed = true;
-                    if (report != "error") report = "closed";
+                    report = "error";
                     Dispose();
                     return report;
                 }
