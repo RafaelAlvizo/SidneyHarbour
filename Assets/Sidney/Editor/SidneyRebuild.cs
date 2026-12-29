@@ -835,7 +835,7 @@ namespace SidneyHarbor.EditorTools
                 // what may stand on a lot and must never be touched: a venue (its store's door, its building, a shop, venue, door or
                 // home point at street level - the rooms behind the doors lie far below the town) or a home
                 var venueKinds = new HashSet<SidKind> { SidKind.Shop, SidKind.Restaurant, SidKind.Arcade, SidKind.CoffeeShop, SidKind.Cafe, SidKind.Library,
-                    SidKind.Bank, SidKind.Stitchery, SidKind.DepartmentStore, SidKind.Market, SidKind.Florist, SidKind.Thimble, SidKind.Door,
+                    SidKind.Bank, SidKind.Stitchery, SidKind.DepartmentStore, SidKind.Theater, SidKind.Market, SidKind.Florist, SidKind.Thimble, SidKind.Door,
                     SidKind.Plot, SidKind.Garage, SidKind.HomeGarden };
                 var venueKits = VenueKitIds();
                 var stores = UnityEngine.Object.FindObjectsByType<SidStore>(FindObjectsInactive.Include, FindObjectsSortMode.None);

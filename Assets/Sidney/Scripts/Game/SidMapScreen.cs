@@ -57,7 +57,7 @@ namespace SidneyHarbor.Game
             {
                 if (list.Exists(p => p.store == s.id || p.id == s.id)) continue;
                 string icon = s.kind == SidStore.Kind.Apartment || s.kind == SidStore.Kind.Residence ? "home" :
-                    s.id == "restaurant" ? "coffee" : s.id == "flowers" ? "sparkle" : "store";
+                    s.id == "restaurant" ? "coffee" : s.id == "flowers" || s.id == SidTheater.StoreId ? "sparkle" : "store";
                 list.Add(P(s.id,s.label,s.label,icon,s.id,list.Count % 2 == 0));
             }
             var town = SidWorld.I;

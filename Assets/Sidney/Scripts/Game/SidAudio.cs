@@ -61,6 +61,8 @@ namespace SidneyHarbor.Game
         }
         /// <summary>0..1: how far the harbour radio (SidRadio) has faded the game's own music out while it plays.</summary>
         [System.NonSerialized] public float RadioDuck;
+        /// <summary>A film with its own sound is on in front of the player (0..1): the soundtrack and the radio give way (SidTheater).</summary>
+        [System.NonSerialized] public float ShowDuck;
         // Update 2.0: the rain heard through a roof is duller as well as quieter
         AudioLowPassFilter rainMuffle;
         float lastTick = -1, tickDt = 0.1f;
@@ -198,7 +200,7 @@ namespace SidneyHarbor.Game
             foreach (var pair in I.amb)
                 pair.Value.volume = I.ambienceLevels.TryGetValue(pair.Key, out var level) ? level * st.ambience : 0;
             // (the harbour radio, where it plays, takes the soundtrack's place and hands it back)
-            I.music.volume = I.musicFade * st.music * 0.6f * (1 - Mathf.Clamp01(I.RadioDuck));
+            I.music.volume = I.musicFade * st.music * 0.6f * (1 - Mathf.Clamp01(I.RadioDuck)) * (1 - Mathf.Clamp01(I.ShowDuck));
         }
 
         /// <summary>Called by the world (about ten times a second) with context for the mix.</summary>

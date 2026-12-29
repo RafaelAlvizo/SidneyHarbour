@@ -35,6 +35,8 @@ param(
     #        and sit at a table (that chair is busy for the host); the host's stool is busy for the visitor; both go out.
     # cafe: host and visitor in Morning Tide Coffee House together: the host on the sofa sees the visitor come in and sit
     #        at a table (that armchair is busy for the host); the host's place on the sofa is busy for the visitor; both go out.
+    # theater: host and visitor watch the film that comes with the build in the Star Theater, the visitor's own clock 7 s wrong:
+    #        both must see the same moment (the host's shared show clock); each one's seat is busy for the other; both go out.
     # library: host and visitor in the Sidney Library together: the host in an armchair sees the visitor come in and sit
     #        (that armchair is busy for the host); the host's armchair is busy for the visitor; both go out.
     # arcade: host and visitor at the Harbor Arcade on Beacon Avenue: both find its door on Beacon Avenue, the host plays at a
@@ -57,7 +59,7 @@ param(
     # mystery3: three players; the third leaves once the case is open, the host takes over its lead and the two finish it.
     # mysteryrejoin: the visitor's game is killed mid-case; the host keeps its place; it comes back with the same save and
     #        settings (the same player id) and the team finishes the case.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','fishing','overview','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','grace','boats','mystery','mystery3','mysteryrejoin')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','fishing','overview','garden','restaurant','cafe','theater','library','arcade','beacon','bank','stitchery','grace','boats','mystery','mystery3','mysteryrejoin')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     # boats: how many copies play (3 or 4; four copies need a strong machine)
     [int]$BoatPlayers = 3,
@@ -98,6 +100,7 @@ function Start-Copy([string]$role, [string[]]$extra, [switch]$KeepSettings) {
     if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
     if ($Scenario -eq 'homes2') { $argList += @('-sidneyOnlineTwoLot') }      # House 2: both players' houses take two lots
     if ($Scenario -eq 'homes3') { $argList += @('-sidneyOnlineTwoLot', '-sidneyOnlineTwoLotType', 'house3') }      # House 3: the same
+    if ($Scenario -eq 'theater') { $argList += @('-sidneyTheaterFile', ('"' + (Join-Path $root 'Assets/Sidney/Resources/StarTheater/programme.json') + '"')) }      # the film that comes with the build, whatever is on
     if ($Scenario -eq 'overview') { $argList += @('-sidneyClickMove') }      # the camera views as players have them (point and click)
     $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
@@ -118,7 +121,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'fishing') { 'fishhost' } elseif ($Scenario -eq 'overview') { 'overviewhost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } elseif ($Scenario -like 'mystery*') { 'mysteryhost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'fishing') { 'fishhost' } elseif ($Scenario -eq 'overview') { 'overviewhost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'theater') { 'theaterhost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } elseif ($Scenario -like 'mystery*') { 'mysteryhost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes' -or $Scenario -eq 'mystery3') { '2' } elseif ($Scenario -eq 'boats') { [string]($BoatPlayers - 1) } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -183,6 +186,8 @@ if ($Scenario -like 'cars*') {
     }
 } elseif ($Scenario -eq 'restaurant') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'restoguest'))
+} elseif ($Scenario -eq 'theater') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'theaterguest'))
 } elseif ($Scenario -eq 'cafe') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'cafeguest'))
 } elseif ($Scenario -eq 'library') {

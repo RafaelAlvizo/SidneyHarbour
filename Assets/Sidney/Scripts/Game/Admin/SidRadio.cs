@@ -203,7 +203,7 @@ namespace SidneyHarbor.Game
             // the station follows the player's own Music volume, and their radio switch
             float vol = state != null ? Mathf.Clamp01(state.F("volume", 0.8f)) : 0;
             bool on = SidSave.Settings.radioOn && SidAudio.TownMusic;
-            float target = Current == Status.Playing && on ? vol * SidSave.Settings.music * Level : 0;
+            float target = Current == Status.Playing && on ? vol * SidSave.Settings.music * Level * (1 - (SidAudio.I ? Mathf.Clamp01(SidAudio.I.ShowDuck) : 0)) : 0;
             src.volume = SidAudio.TownMusic ? Mathf.MoveTowards(src.volume, target, Time.unscaledDeltaTime * 1.5f) : 0;
             if (SidAudio.I) SidAudio.I.RadioDuck = Mathf.MoveTowards(SidAudio.I.RadioDuck, Current == Status.Playing && on ? 1 : 0, Time.unscaledDeltaTime / 2f);
             if (!SidLiveLink.Running && Current != Status.Idle) Halt(Status.Idle, "");

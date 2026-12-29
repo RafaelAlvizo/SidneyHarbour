@@ -268,6 +268,27 @@
         }
       },
 
+      "theater": {
+        ".read": true,
+        ".write": "auth != null && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').isNumber() && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').val() >= 2",
+        "enabled": { ".validate": "newData.isBoolean()" },
+        "startedAt": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "loop": { ".validate": "newData.isBoolean()" },
+        "gap": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 600" },
+        "videos": {
+          "$videoId": {
+            ".validate": "$videoId.matches(/^[a-z0-9_]{1,64}$/) && newData.hasChildren(['title', 'url', 'seconds'])",
+            "title": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+            "url": { ".validate": "newData.isString() && newData.val().length <= 1000 && newData.val().matches(/^(https:\\/\\/|bundled:)/)" },
+            "seconds": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 21600" },
+            "order": { ".validate": "newData.isNumber()" },
+            "active": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      },
+
       "admin": {
         "roles": {
           ".read": "auth != null && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').isNumber() && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').val() >= 3",

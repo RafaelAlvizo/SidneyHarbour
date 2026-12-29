@@ -664,7 +664,7 @@ namespace SidneyHarbor.Game
             //  the pins are the new interface, and the card under them was the old one saying the same thing twice)
             if (showPrompt && pointing && SidLocationPins.Covers(tgt)) showPrompt = false;
             bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || boatBeside) && game.Mode == SidGame.GameMode.Play);
-            promptCard.gameObject.SetActive(promptShown && !SidLocationPins.Open && !SidVehicle.Inside && !cinematic && !SidTutorial.Active);
+            promptCard.gameObject.SetActive(promptShown && !SidLocationPins.Open && !SidVehicle.Inside && !cinematic && !SidTutorial.Active && !SidTheater.Watching);
             if (showPrompt) prompt.text = tgt.Prompt;
             else if (SidTaxi.RideText != null) prompt.text = SidTaxi.RideText;
             if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";

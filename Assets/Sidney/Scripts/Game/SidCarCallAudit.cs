@@ -10,7 +10,7 @@ namespace SidneyHarbor.Game
     /// <summary>Opt-in solo check of "Call My Car" and of the destination list (-sidneyCarCallAudit [dir]): no car yet; the car
     /// is set down within 3 seconds in a free bay in front of the player in several town locations (it does not drive there),
     /// with no second car, on the ground and on asphalt, the lanes clear, the "This is your car" tag over it (and gone once the
-    /// player is in), and it can be entered and driven normally afterwards; then the nineteen destinations in the order asked
+    /// player is in), and it can be entered and driven normally afterwards; then the twenty destinations in the order asked
     /// for, six to a page, the same list from both buttons.</summary>
     public sealed class SidCarCallAudit : MonoBehaviour
     {
@@ -155,12 +155,12 @@ namespace SidneyHarbor.Game
             Check(SidVehicle.Driving != car && !player.InVehicle, place + ": and gets out again");
         }
 
-        /// <summary>The destination list: the nineteen places in the order asked for, six to a page, the same from both buttons.</summary>
+        /// <summary>The destination list: the twenty places in the order asked for, six to a page, the same from both buttons.</summary>
         static readonly string[] Wanted =
         {
             "My home", "Grace's House", "Harbour Homes Realty", "Sidney Harbour Department Store", "The Stitchery", "Sidney Library",
             "Fresh Market · Coming soon", "Fish Market", "Sidney Harbour Bank", "Sidney Bookstore", "Needle & Thread", "Saanich Motors",
-            "Morning Tide Coffee House", "The Harbour Lights", "Harbour Arcade", "Seaside Florist", "Gulf Islands House", "Orchard Court",
+            "Morning Tide Coffee House", "The Harbour Lights", "The Star Theater", "Harbour Arcade", "Seaside Florist", "Gulf Islands House", "Orchard Court",
             "Shoal Harbour Flats",
         };
         static UnityEngine.UI.Button Button(string name) => SidUI.RootRT.GetComponentsInChildren<UnityEngine.UI.Button>().FirstOrDefault(b => b.name == name && b.gameObject.activeInHierarchy);
@@ -200,11 +200,11 @@ namespace SidneyHarbor.Game
             while (SidWindows.HasOpen) { SidWindows.CloseTop(); yield return null; }
             Info("destinations from “Choose a destination”: " + string.Join(" | ", first) + "  (pages " + string.Join(", ", firstPages) + ")");
             Info("destinations from “Destinations”: " + string.Join(" | ", second) + "  (pages " + string.Join(", ", secondPages) + ")");
-            Check(first.SequenceEqual(Wanted), "destinations: “Choose a destination” lists the 19 places in the order asked for");
-            Check(second.SequenceEqual(Wanted), "destinations: “Destinations” lists the 19 places in the order asked for");
+            Check(first.SequenceEqual(Wanted), "destinations: “Choose a destination” lists the 20 places in the order asked for");
+            Check(second.SequenceEqual(Wanted), "destinations: “Destinations” lists the 20 places in the order asked for");
             Check(first.SequenceEqual(second) && firstPages.SequenceEqual(secondPages), "destinations: both buttons show the same list");
-            Check(firstPages.SequenceEqual(new[] { 6, 6, 6, 1 }), "destinations: six to a page, four pages (" + string.Join(", ", firstPages) + ")");
-            Check(first.Count == first.Distinct().Count() && first.Count == 19, "destinations: nineteen places, none twice (" + first.Count + ")");
+            Check(firstPages.SequenceEqual(new[] { 6, 6, 6, 2 }), "destinations: six to a page, four pages (" + string.Join(", ", firstPages) + ")");
+            Check(first.Count == first.Distinct().Count() && first.Count == 20, "destinations: twenty places, none twice (" + first.Count + ")");
             Check(first.Contains("Harbour Arcade") && !first.Any(n => n.Contains("Harbor Arcade")), "destinations: the arcade reads “Harbour Arcade”");
             // a destination still starts its drive
             var places = SidDriveMenu.Places().ToList();

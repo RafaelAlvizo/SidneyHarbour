@@ -219,12 +219,20 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ light, sky, grade
+        /// <summary>The share of a room's ambient light left (1: all of it): the Star Theater turns its house lights down
+        /// while a film runs.  Only used while the player is in a room.</summary>
+        public static float RoomDim = 1;
+
         /// <summary>Sun, ambient, fog, sky and shader globals for this hour and weather (SidWorld, 10 times a second).</summary>
         public float ApplyLight(float hours)
         {
             var sky = Sky;
             Night = SidneyDayCycle.Apply(hours, world ? world.sun : null, sky);
             if (coastalPilot && coastalPilot.isActiveAndEnabled) coastalPilot.Apply(hours, world.sun, sky);
+            if (InRoom && RoomDim < 0.999f)
+            {
+                RenderSettings.ambientSkyColor *= RoomDim; RenderSettings.ambientEquatorColor *= RoomDim; RenderSettings.ambientGroundColor *= RoomDim;
+            }
             // drops take the light of the scene: pale in daylight, a dim blue at night, grey under the deck
             var sun = world ? world.sun : null;
             Color lit = RenderSettings.ambientSkyColor * 0.85f;
