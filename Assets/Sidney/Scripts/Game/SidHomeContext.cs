@@ -8,6 +8,8 @@ namespace SidneyHarbor.Game
     public struct SidSpawn
     {
         public Vector3 pos; public float yaw; public SidRoom room; public bool interior;
+        /// <summary>A teleport to a place outdoors: you face it and the view looks at it from behind you, wherever you came from.</summary>
+        public bool teleport;
     }
 
     /// <summary>One straight wall of an interior, in the interior frame (x right, z back, metres;
