@@ -25,7 +25,7 @@ namespace SidneyHarbor.Game
         /// <summary>The town as it is seen in play, out of doors (the harbour radio plays there: SidRadio).</summary>
         internal static bool TownMusic => SidTownOverview.Active || (SidGame.I && SidGame.I.Started
             && SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && !SidCamera.I.FirstPersonActive
-            && !SidTutorial.Active && SidPlayer.I && !SidPlayer.I.InInterior);
+            && SidPlayer.I && !SidPlayer.I.InInterior);
         int previousStep = -1;
         public bool MusicPlaying => music && music.isPlaying;
         /// <summary>Where the theme is in its loop, seconds; a swimming sound is sounding (the checks).</summary>

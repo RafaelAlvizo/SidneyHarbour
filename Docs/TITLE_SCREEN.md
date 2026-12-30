@@ -20,7 +20,7 @@ sorts below the uGUI canvas, so the sign-in card, Settings and the Play window s
 
 | Button | Does |
 |---|---|
-| Single Player | `SidOnline.PlayPrivate`: goes straight into your own private town with no Play window (a "Opening your town…" toast shows progress; failures such as no connection or a ban also come as toasts, and the title stays up). Only you, and friends you invite, can be in it. A brand-new player is offered the tutorial first, as before. |
+| Single Player | `SidOnline.PlayPrivate`: goes straight into your own private town with no Play window (a "Opening your town…" toast shows progress; failures such as no connection or a ban also come as toasts, and the title stays up). Only you, and friends you invite, can be in it. No tutorial starts by itself (SH-095): a brand-new player chooses a home and a character, then plays. |
 | Play Together | The Play Together screen (`SidOnline.ShowPlayFromTitle`, SH-044, `Docs/PLAY_TOGETHER.md`): How Play Together Works the first time, then the towns you can visit and Open Your Town. Was "Multiplayer"; the element is still named `multiplayer`. |
 | Settings | The existing Settings window. |
 | Exit | `SidMenu.QuitGame` (`Application.Quit`; in the editor it stops Play Mode). |
@@ -58,7 +58,7 @@ Text size (Settings > Graphics) scales the labels up to 1.2x.
 `SidTitleScreenAudit` (`-sidneyTitleScreenAudit <folder> -sidneySaveDir <dir>`, optional `-sidneyRequireAccount` for the signed-out title,
 `-sidneyTitleStandalone` to audit the panel alone in an empty scene, run with `SidneyHarbor.Editor.SidTitleScreenRunner.Run`) checks content, layout
 against the frame, layout at other window shapes (render textures), the five button states and what each button does. Older audits
-(`SidPolishAudit`, `SidInterfaceFlowAudit`, `SidMenuLayoutAudit`, `SidTutorialAudit`, `SidAccountTest`) were updated to find the
+(`SidPolishAudit`, `SidInterfaceFlowAudit`, `SidMenuLayoutAudit`, `SidAccountTest`) were updated to find the
 new buttons.
 
 See "Verification status" below for what has actually been run.

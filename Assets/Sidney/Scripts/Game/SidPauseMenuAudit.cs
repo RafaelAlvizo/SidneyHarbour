@@ -136,7 +136,6 @@ namespace SidneyHarbor.Game
             Check(S.TextOf("pm-resume") == "Back to Game" && S.TextOf("pm-unstuck").StartsWith("Unstuck Me - Back to ") && S.TextOf("pm-settings") == "Settings" && S.TextOf("pm-exit") == "Exit Game",
                 "the four buttons say what the design has (" + S.TextOf("pm-unstuck") + ")");
             Check(S.TextOf("pm-close").Contains("Close") && !S.TextOf("pm-close").Contains("ESC"), "the pill says Close, with no key on it (\"" + S.TextOf("pm-close") + "\")");
-            Check(!S.Has("skip-step") && !S.Has("leave-tutorial") && !Shown("pm-skip-step") && !Shown("pm-leave-tutorial"), "outside the tutorial there are exactly the four designed buttons");
             Check(S.Focused == "resume" && !S.FocusRingShown && !Ring("resume"), "Back to Game is the button Enter picks; no ring before the keyboard is used");
             yield return Shot("01-paused");
 
@@ -257,24 +256,12 @@ namespace SidneyHarbor.Game
             SidMenu.QuitOverride = null;
             SidMenu.HidePause(); yield return Frames(3);
 
-            // ---- the tutorial's version of the card (two more buttons, the card grows)
-            SidMenu.ShowPause(); yield return Frames(2);
-            S.TutorialForAudit(true); yield return Frames(3);
-            Check(S.Has("skip-step") && S.Has("leave-tutorial") && Shown("pm-skip-step") && Shown("pm-leave-tutorial"), "in the tutorial the card adds Restart tour and Leave the tutorial");
-            yield return Settled();
-            var card = R("pm-main-face"); var hints = R("pm-close");
-            Check(Mathf.Abs(card.height - (535 + 2 * 73)) <= 4f && card.yMax < hints.yMin - 10 && card.yMin > 10, "and grows to fit them, clear of the corner pill (" + F(card) + ")");
-            S.KeyForAudit(1); S.KeyForAudit(1); S.KeyForAudit(1); Check(S.Focused == "skip-step", "the keys walk through them in order");
-            yield return Shot("08-paused-tutorial");
-            S.TutorialForAudit(false);
-            SidMenu.HidePause(); yield return Frames(3);
-
             // ---- other window shapes: the card and the pill stay whole and apart
             foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(1024, 768), new Vector2Int(1366, 768) })
             {
                 Screen.SetResolution(size.x, size.y, false); yield return Wait(0.8f);
                 SidMenu.ShowPause(); yield return Settled();
-                var root = S.Element("pm-root").worldBound; card = R("pm-main-face"); hints = R("pm-close");
+                var root = S.Element("pm-root").worldBound; var card = R("pm-main-face"); var hints = R("pm-close");
                 Check(root.Contains(card.min) && root.Contains(card.max) && card.yMax < hints.yMin && root.Contains(hints.max), size.x + "x" + size.y + ": the card and the corner pill fit, apart (" + F(card) + " in " + F(root) + ")");
                 yield return Shot("09-paused-" + size.x + "x" + size.y);
                 SidMenu.HidePause(); yield return Frames(2);

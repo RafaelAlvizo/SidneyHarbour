@@ -30,8 +30,8 @@ namespace SidneyHarbor.Game
             public bool strict;
             /// <summary>Something low the walk goes straight over with a hop (the tutorial's log), not round.</summary>
             public Collider hop;
-            /// <summary>Keep to the pavements and crossings (the town navmesh) even where the road is open: the way
-            /// Summer's tour draws with its arrows (SidRoute plans the same navmesh path).</summary>
+            /// <summary>Keep to the pavements and crossings (the town navmesh) even where the road is open (SidRoute
+            /// plans the same navmesh path).</summary>
             public bool pavement;
         }
 

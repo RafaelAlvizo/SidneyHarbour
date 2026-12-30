@@ -21,7 +21,7 @@ namespace SidneyHarbor.Game
         /// <summary>The pins speak for this thing, so the HUD's older prompt card must not say it again: it has a pin of
         /// its own, or the player is in a room or a home whose pins are up and it is a kind of thing the pins are made
         /// for (doors, seats, counters, furniture: there the pins and the hover bubble are the whole of it).  People, a
-        /// job's counter, the tour and the Mystery Club never get pins, so their prompt stays.</summary>
+        /// job's counter and the Mystery Club never get pins, so their prompt stays.</summary>
         internal static bool Covers(SidInteractable it)
         {
             var p = SidLocationHud.I ? SidLocationHud.I.Pins : null;
@@ -56,7 +56,7 @@ namespace SidneyHarbor.Game
 
         bool Escape()
         {
-            if (!layer || !layer.gameObject.activeInHierarchy || !SidGame.I || !SidGame.I.CanUseGameplayInput || SidWindows.HasOpen || SidTutorial.Active) return false;
+            if (!layer || !layer.gameObject.activeInHierarchy || !SidGame.I || !SidGame.I.CanUseGameplayInput || SidWindows.HasOpen) return false;
             if (Selected != null) { Close(); return true; }
             if (!room || room != SidRoom.Current || !exit || !exit.target || !exit.isActiveAndEnabled) return false;
             var pl = SidPlayer.I;
@@ -77,7 +77,7 @@ namespace SidneyHarbor.Game
         void Select(Pin pin)
         {
             if (Selected == pin) { Close(); return; }
-            if (!SidGame.I.CanUseGameplayInput || Selected != null || !pin.visible || room != SidRoom.Current || SidTutorial.Active) return;
+            if (!SidGame.I.CanUseGameplayInput || Selected != null || !pin.visible || room != SidRoom.Current) return;
             SidPlayer.I.Click.Stop();
             // at home a pin with one thing to do does it straight away: no options card to confirm
             if (home != null && pin.data.choices.Length == 1) { changed = idle = Time.unscaledTime; pin.data.choices[0].run(); return; }
@@ -92,7 +92,7 @@ namespace SidneyHarbor.Game
 
         void Choose(int index)
         {
-            if (Selected == null || !SidGame.I.CanUseGameplayInput || room != SidRoom.Current || SidTutorial.Active) return;
+            if (Selected == null || !SidGame.I.CanUseGameplayInput || room != SidRoom.Current) return;
             var choice = Selected.data.choices[index];
             Close();
             choice.run();
@@ -161,7 +161,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I; var game = SidGame.I;
             var cam = SidCamera.I ? SidCamera.I.cam : null;
             if (!game || !game.Started || !pl || !cam || game.Mode != SidGame.GameMode.Play || !SidPov.Click ||
-                SidTutorial.Active || SidSlideTour.HidesPins || SidLocationView.CloseUp || pl.InVehicle || pl.RidingIn || pl.Aboard || SidCamera.CinematicActive)
+                SidSlideTour.HidesPins || SidLocationView.CloseUp || pl.InVehicle || pl.RidingIn || pl.Aboard || SidCamera.CinematicActive)
             {
                 Close();
                 if (home != null) refreshHome = true;

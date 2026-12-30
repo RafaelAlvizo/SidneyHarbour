@@ -20,8 +20,6 @@ namespace SidneyHarbor.Game
     {
         public static SidDeptShop Current { get; private set; }
         public static bool IsOpen => Current && Current.root;
-        /// <summary>Raised when a product card is clicked (selected).</summary>
-        public static event Action<SidDeptSection, SidDeptItem> ItemChosen;
         /// <summary>Raised after an item was bought (coins spent, the item in the bag).</summary>
         public static event Action<SidDeptSection, SidDeptItem> ItemBought;
 
@@ -294,7 +292,7 @@ namespace SidneyHarbor.Game
         void Card(SidDeptItem item)
         {
             var s = Section;
-            var b = SidUI.Button(grid, "", () => { selected = item; ShowDetail(); ItemChosen?.Invoke(Section, item); }, SidUI.Style.Tile, 22, 250, 318);
+            var b = SidUI.Button(grid, "", () => { selected = item; ShowDetail(); }, SidUI.Style.Tile, 22, 250, 318);
             b.name = "Item " + item.id;
             var ring = SidUI.Panel(b.transform, SidUI.Sage, SidUI.RoundLg, "Selected ring"); ring.raycastTarget = false;
             ((RectTransform)ring.transform).Place(Vector2.zero, Vector2.one, new Vector2(-5, -5), new Vector2(5, 5)); ring.transform.SetAsFirstSibling();

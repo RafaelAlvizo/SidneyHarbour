@@ -465,9 +465,6 @@ namespace SidneyHarbor.Game
             return false;
         }
 
-        /// <summary>The traffic car crossing a junction now (null: none, or not a traffic car).</summary>
-        internal SidTrafficCar JunctionHolder(string node) => Reserved.TryGetValue(node, out var driver) ? driver as SidTrafficCar : null;
-
         public static void Honk(Vector3 at, Transform car = null)
         {
             if (!I) return;

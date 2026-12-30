@@ -143,7 +143,6 @@ namespace SidneyHarbor.Game
         {
             var game = SidGame.I;
             if (Current || !game || !game.Started || game.Mode != SidGame.GameMode.Play) return;
-            if (SidTutorial.Active) return;
             var screen = Create(SidUI.RootRT, SidWindows.CloseTop);
             screen.CaptureHudRect();
             SidWindows.Push(screen.gameObject, null);

@@ -83,7 +83,6 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I; var pl = SidPlayer.I;
             if (!g || !g.Started || !SidCamera.I || !pl) return "Town Overview opens once you're in town.";
-            if (SidTutorial.Active && !SidTutorial.TownAllowed) return "We’ll try Town view at the end of the tour.";
             if (g.Mode != SidGame.GameMode.Play) return "Close what's open first, then press C for Town Overview.";
             if ((pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside) && !SidCarCall.DrivingRoute(SidVehicle.Driving)) return "Town view is available on foot or during auto-drive.";
             if (pl.InInterior || pl.Indoors || SidHomeGarden.InGarden) return "Step outside to look over the town.";
@@ -131,7 +130,7 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I; var pl = SidPlayer.I;
             if (!g || !SidCamera.I || !pl) return false;
-            if (SidAccount.Automated || SidTutorial.Active) return false;
+            if (SidAccount.Automated) return false;
             if (pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside) return false;
             if (pl.InInterior || pl.Indoors || SidHomeGarden.InGarden) return false;
             if (SidSave.Settings != null && SidSave.Settings.reduceMotion) return false;
@@ -157,11 +156,6 @@ namespace SidneyHarbor.Game
             SidCozyData.Load();
             wantFocus = SidCozyData.Roundabout + new Vector3(-32f, 0, 18f);
             wantYaw = StartYaw; wantPitch = StartPitch; wantDist = StartDistance;
-            if (SidTutorial.TownAllowed && SidHousing.I && SidHousing.I.Mine?.outside)
-            {
-                wantFocus = SidHousing.I.Mine.outside.position;
-                wantDist = 75f;
-            }
             openFocus = focus; openYaw = yaw;
             openT = 0; openPitch = pitch; openDist = dist; openFov = fov;
             active = true; returning = false; arriving = false; dragPan = pressing = false; busy = false;
@@ -265,9 +259,7 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- turning from the HUD
         /// <summary>The HUD's turn buttons: a click turns an eighth of the way round (it glides there).</summary>
-        public static void Turn(float degrees) { if (Active && !I.returning) { I.wantYaw += degrees; Turns++; } }
-        /// <summary>How often the view has been turned (Summer's tour waits for a first turn).</summary>
-        internal static int Turns { get; private set; }
+        public static void Turn(float degrees) { if (Active && !I.returning) I.wantYaw += degrees; }
 
         // ---------------------------------------------------------------- the camera (SidCamera.LateUpdate hands it over)
         internal static void Drive(SidCamera c) { if (I && I.active) I.DriveCamera(c); }

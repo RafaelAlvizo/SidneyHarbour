@@ -116,7 +116,6 @@ namespace SidneyHarbor.Game
             if (!Playing) yield break;
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 660;
             yield return new WaitForSecondsRealtime(2);
-            if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; Info("the guided tour was put away"); }
             yield return Arrows();
             yield return Local();
             Check(SidAudio.I.MusicPlaying && sources.Count(s => s.isPlaying && s.clip && s.clip.name.StartsWith("music_")) == 1, "in town: the theme plays, and nothing else over it");
@@ -131,7 +130,7 @@ namespace SidneyHarbor.Game
             {
                 var st = SidSave.State;
                 Info("no free lot: " + Housing.plots.Count + " lots, " + Housing.plots.Count(p => p != null && p.types.Contains(Cottage)) + " offer it; neighbourhood " + Housing.Neighborhood
-                    + ", populated " + st.neighborhoodPopulated + ", houses " + st.houses.Count + ", neighbours " + st.neighbors.Count + ", tutorial " + SidTutorial.Active + ", building " + Housing.Building
+                    + ", populated " + st.neighborhoodPopulated + ", houses " + st.houses.Count + ", neighbours " + st.neighbors.Count + ", building " + Housing.Building
                     + "; " + string.Join(", ", Housing.plots.Where(p => p != null).GroupBy(p => Housing.Availability(p.id)).Select(g => g.Key + " " + g.Count()))
                     + "; frames " + Housing.plots.Count(p => p != null && p.frame && p.arrive) + ", neighbourhood-only " + Housing.plots.Count(p => p != null && p.neighborhoodOnly));
             }

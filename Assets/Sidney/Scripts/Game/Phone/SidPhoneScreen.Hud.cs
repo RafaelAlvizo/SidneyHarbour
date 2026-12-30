@@ -141,7 +141,7 @@ namespace SidneyHarbor.Game
             bool started = g && g.Started;
             var mode = g ? g.Mode : SidGame.GameMode.Menu;
             // (the tutorial's slides show the town without the HUD, but for the one that points out the Phone button: SidSlideTour.ShowsHud)
-            bool pieces = started && !open && (mode == SidGame.GameMode.Play || SidPauseBlur.Holding) && !SidTutorial.Active && (!SidSlideTour.Busy || SidSlideTour.ShowsHud) && !SidCamera.CinematicActive && !SidTheater.Watching;
+            bool pieces = started && !open && (mode == SidGame.GameMode.Play || SidPauseBlur.Holding) && (!SidSlideTour.Busy || SidSlideTour.ShowsHud) && !SidCamera.CinematicActive && !SidTheater.Watching;
             // the phone opening (and Town view) sends the pieces off with the design's motion; anything else taking the
             // screen (photo mode, a window, the pause menu, a scene) takes them at once, so nothing of the HUD lingers over it
             bool snap = started && mode != SidGame.GameMode.Play && mode != SidGame.GameMode.Phone && mode != SidGame.GameMode.Overview;

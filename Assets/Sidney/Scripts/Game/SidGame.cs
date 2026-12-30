@@ -16,8 +16,8 @@ namespace SidneyHarbor.Game
         public SidPlayer player;
         // Solo time stands still while decorating and reading windows; it runs on while you take photos (the light changes
         // as it would in play).  Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only
-        // used while it isn't there.  The clock waits during Summer’s tour.
-        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || Mode == GameMode.Overview || inBed) && !SidTutorial.Active && !SidSlideTour.Busy;
+        // used while it isn't there.  The clock waits during the tutorial.
+        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || Mode == GameMode.Overview || inBed) && !SidSlideTour.Busy;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
         bool inBed, wakeUp, morningCame; int morningDay; float morningMinutes; GameObject bedCard;
@@ -228,17 +228,8 @@ namespace SidneyHarbor.Game
             SidCamera.I.target = player.transform;
             started = true; beginning = false;
             w.SyncSidneyClock();
-            // a first arrival: Summer's welcome fills the screen before the home and the character are chosen
-            // (Play tutorial on the title screen has shown it already).  Exit goes back to the title.
-            if (!SidTutorial.Pending && !SidSlideTour.Pending && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag) && (fresh || SidCustomizer.NeedsCreation(s)))
-            {
-                bool leave = false;
-                SidSummer.Welcome(null, () => leave = true);
-                while (SidSummer.WelcomeOpen) yield return null;
-                if (leave) { QuitToMenu(); yield break; }
-            }
             if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
-            // Play Tutorial on the title screen: Summer's slides over the town as it is (no character screen, no welcome,
+            // Play Tutorial on the title screen: Summer's slides over the town as it is (no character screen,
             // no autosave), from slide 1; Skip or Finish Tutorial goes back to the title (SidSlideTour)
             if (SidSlideTour.TakePending())
             {
@@ -248,15 +239,10 @@ namespace SidneyHarbor.Game
                 yield return SidHUD.I.Fade(0, 0.9f);
                 yield break;
             }
-            // the walkthrough tour (SidTutorial), when something asked for it
-            bool replay = SidTutorial.TakePending();
-            // a new life (or a save with no finished character) starts in the customisation screen, before the town appears;
-            // so does a replay of the tour, on the look the player already has (Done keeps it as it is)
-            bool creation = SidCustomizer.NeedsCreation(s) || (replay && SidAvatarCatalog.Ready);
-            // Greet first-time players once character creation and plot assignment are complete.
-            bool tutorial = replay || ((fresh || creation) && !SidAccount.Automated && !s.Flag(SidTutorial.DoneFlag));
-            // join intro: town overview → glide into Follow, HUD only after landing (skip for creation / tutorial / Reduce motion)
-            bool arrival = !creation && !tutorial && SidTownOverview.BeginArrival();
+            // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
+            bool creation = SidCustomizer.NeedsCreation(s);
+            // join intro: town overview → glide into Follow, HUD only after landing (skip for creation / Reduce motion)
+            bool arrival = !creation && SidTownOverview.BeginArrival();
             if (arrival)
             {
                 yield return SidHUD.I.Fade(0, 0.85f);
@@ -271,9 +257,8 @@ namespace SidneyHarbor.Game
                 SetMode(GameMode.Play);
                 if (creation) SidCustomizer.OpenCreate();
                 yield return SidHUD.I.Fade(0, 1.2f);
-                if (tutorial) SidTutorial.BeginAfterArrival(fresh);
             }
-            if (!tutorial && !creation && fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "!", SidUI.Coral, 5);
+            if (!creation && fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "!", SidUI.Coral, 5);
             StartCoroutine(Autosave());
         }
 
@@ -289,7 +274,7 @@ namespace SidneyHarbor.Game
         {
             if (SidSlideTour.Busy) return;                    // the tutorial's town is only looked at: nothing of it is kept
             var s = SidSave.State;
-            if (player && !SidTutorial.Active) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.Aboard && !player.RidingIn && !player.InInterior && !SidHomeGarden.InGarden; }
+            if (player) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.Aboard && !player.RidingIn && !player.InInterior && !SidHomeGarden.InGarden; }
             s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
             if (s.hasCar) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; }
             SidSave.Save();
@@ -315,7 +300,6 @@ namespace SidneyHarbor.Game
             if (!started || Time.frameCount == modeChangedFrame) return;
             if (CanUseGameplayInput)
             {
-                if (SidTutorial.Active) return;
                 if (Input.GetKeyDown(KeyCode.M)) SidMapScreen.Open();               // the Map screen (the phone keeps its own Map tab, with directions)
                 else if (Input.GetKeyDown(KeyCode.Tab)) SidTownPanel.Open();
                 else if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
@@ -343,7 +327,6 @@ namespace SidneyHarbor.Game
             if (SidShops.Special(t.id)) { SidShops.Open(t.id); return; }
             var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
             bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
-            if (!open && SidTutorial.Active) open = true;                             // Summer's tour stops the clock: a counter she shows is never shut
             if (!open && !SidJobCashier.PlayerCashierAt(t.id) && t.id != "furniture_catalog")
             { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); return; }
             SidWindows.Shop(t.id, keeper, selected);
@@ -352,7 +335,6 @@ namespace SidneyHarbor.Game
         public void Interact(SidInteractable t)
         {
             if (Mode != GameMode.Play || !t || SidSlideTour.Locked) return;
-            if (SidTutorial.Active && !SidTutorial.Allows(t)) { SidTutorial.Nudge(); return; }
             if (SidHouseSecurity.Intercept(t)) return;
             var s = SidSave.State; var w = SidWorld.I;
             if (Handlers.TryGetValue(t.kind, out var handler)) { handler(t); return; }
@@ -548,7 +530,6 @@ namespace SidneyHarbor.Game
         /// <summary>Pause menu: if you're stuck or fell out of the world, pop back to your front path.</summary>
         public void ResetToHome()
         {
-            if (SidTutorial.Active) { SidTutorial.Unstuck(); return; }
             SidTaxi.Cancel();
             if (player.IsSeated) player.Stand();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
@@ -561,7 +542,6 @@ namespace SidneyHarbor.Game
         }
         public void QuitToMenu()
         {
-            SidTutorial.Abandon();                    // close the tour before unloading
             SidTaxi.Cancel(); SidRoute.End();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
             if (player.Aboard) player.Aboard.Abandon();

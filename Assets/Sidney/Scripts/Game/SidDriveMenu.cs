@@ -128,13 +128,6 @@ namespace SidneyHarbor.Game
                 picture.uvRect = new Rect(0, .40f - crop * .5f, 1, crop);
                 picture.rectTransform.Fill(); picture.raycastTarget = false;
             }
-            if (SidTutorial.Active)
-            {
-                var portrait = SidUI.New("Summer", banner.transform).gameObject.AddComponent<RawImage>();
-                portrait.texture = SidSummer.Picture(SidSummer.Pose.Notepad);
-                portrait.rectTransform.At(Vector2.zero, new Vector2(22,-114), new Vector2(168,252));
-                portrait.raycastTarget = false;
-            }
             var headline = SidUI.Label(panel, title, 42, Resources.Load<Font>("Fonts/Fredoka-Bold"), Navy);
             Box(headline, 33, 168, Width - 66, 58);
             var close = SidUI.CloseButton(panel, SidWindows.CloseTop, 44);
@@ -188,8 +181,7 @@ namespace SidneyHarbor.Game
         {
             bool automatic = SidCarCall.DrivingRoute(SidVehicle.Driving);
             bool show = visible && SidVehicle.Driving && SidGame.I &&
-                (SidGame.I.Mode == SidGame.GameMode.Play || SidGame.I.Mode == SidGame.GameMode.Overview) &&
-                (automatic || !SidTutorial.Active);
+                (SidGame.I.Mode == SidGame.GameMode.Play || SidGame.I.Mode == SidGame.GameMode.Overview);
             if (status && status.gameObject.activeSelf != show) status.gameObject.SetActive(show);
             if (!show) return;
             if (!status)
@@ -206,9 +198,8 @@ namespace SidneyHarbor.Game
                 track.rectTransform.At(new Vector2(.5f, 0), new Vector2(0, 11), new Vector2(510, 10));
                 shownPercent = -2;
             }
-            bool tour = SidTutorial.Active;
-            float y = tour ? -100 : SidCamera.CinematicActive ? 36 : SidTownOverview.Active ? 110 : 186;
-            status.At(new Vector2(.5f, tour ? 1 : 0), new Vector2(0, y), automatic ? new Vector2(550, 62) : new Vector2(370, 44));
+            float y = SidCamera.CinematicActive ? 36 : SidTownOverview.Active ? 110 : 186;
+            status.At(new Vector2(.5f, 0), new Vector2(0, y), automatic ? new Vector2(550, 62) : new Vector2(370, 44));
             string destination = SidCarCall.DestinationName;
             int percent = automatic ? Mathf.FloorToInt(100 * SidCarCall.Progress) : -1;
             if (automatic) SidUI.SetBar(progress, SidCarCall.Progress);
@@ -222,7 +213,7 @@ namespace SidneyHarbor.Game
         internal static void UpdateBar(RectTransform hud, bool visible)
         {
             var car = SidVehicle.Inside;
-            bool on = visible && car && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && !SidTutorial.Active;
+            bool on = visible && car && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play;
             if (roadBar && roadBar.gameObject.activeSelf != on) roadBar.gameObject.SetActive(on);
             if (!on) return;
 
@@ -260,7 +251,7 @@ namespace SidneyHarbor.Game
 
         static void LeaveCar()
         {
-            if (SidTutorial.Active || !SidGame.I || !SidGame.I.CanUseGameplayInput) return;
+            if (!SidGame.I || !SidGame.I.CanUseGameplayInput) return;
             lastClose = Time.frameCount;
             if (SidVehicle.Driving) SidVehicle.Driving.Exit();
             else if (SidVehicle.Riding) SidVehicle.Riding.GetOut();
@@ -269,7 +260,7 @@ namespace SidneyHarbor.Game
         internal static void Park()
         {
             var car = SidVehicle.Driving;
-            if (!car || SidTutorial.Active) return;
+            if (!car) return;
             if (SidVehiclePlacement.LegalParking(car.transform, car.Footprint) && Mathf.Abs(car.Speed) < .2f) car.Exit();
             else if (SidCarCall.DriveTo(car, car.transform.position, true))
                 SidHUD.I?.Toast("Parking nearby. Steer to cancel.", SidUI.Sea, 2);
@@ -278,16 +269,6 @@ namespace SidneyHarbor.Game
         internal static void Open(SidVehicle car)
         {
             if (!car || SidVehicle.Driving != car) return;
-            if (SidTutorial.Active)
-            {
-                var guided = Sheet("Click “Choose a destination”", 340);
-                Tile(guided, "Choose a destination", "round_pushpin", 195, 233, 402, 76, () =>
-                {
-                    SidWindows.CloseTop();
-                    Destinations(car);
-                });
-                return;
-            }
             var panel = Sheet("Where to?", 340);
             Tile(panel,"Drive around","wheel",32,233,352,76,() =>
             {
@@ -305,16 +286,6 @@ namespace SidneyHarbor.Game
         internal static void Destinations(SidVehicle car)
         {
             if (!car || SidVehicle.Driving != car) return;
-            if (SidTutorial.Active)
-            {
-                var guided = Sheet("Let’s head downtown", 340);
-                Tile(guided, SidTutorial.Avenue, "round_pushpin", 195, 233, 402, 76, () =>
-                {
-                    SidWindows.CloseTop();
-                    SidTutorial.DriveToTown();
-                });
-                return;
-            }
             var panel = Sheet("Pick a destination", 592);
             var content = SidUI.New("Destinations", panel).Fill();
             var places = Places().ToList();

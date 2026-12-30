@@ -153,7 +153,6 @@ namespace SidneyHarbor.Game
         public static SidSlideTour I { get; private set; }
         static bool pending, holding;
         /// <summary>Play Tutorial was pressed and its town is on the way.</summary>
-        internal static bool Pending => pending;
         /// <summary>The slides are on screen: the game's own input is switched off (only Summer's buttons answer).</summary>
         internal static bool Locked => I && I.running;
         /// <summary>From Play Tutorial until the title screen is back: nothing is saved, Summer's tips and the welcome
@@ -177,6 +176,8 @@ namespace SidneyHarbor.Game
         internal static bool ShowsHud => I && I.running && !I.closing && I.staged && I.Now?.tile != null;
         /// <summary>The minimap is up on this slide whatever the player's own setting for it (it shows where the Map is).</summary>
         internal static bool ShowsMinimap => I && I.running && !I.closing && I.Now != null && I.Now.minimap;
+        /// <summary>The tutorial shows the town without the minimap, but for the slide that points it out.</summary>
+        internal static bool HidesMinimap => Locked && !ShowsMinimap;
         /// <summary>The link this slide draws as a marker under this blue pin (one of the pin's own choices), or null.</summary>
         internal static string LinkUnder(SidLocationOptions pin)
         {
@@ -204,7 +205,7 @@ namespace SidneyHarbor.Game
         public static void StartFromTitle()
         {
             var g = SidGame.I;
-            if (!g || g.Starting || !SidAccount.CanPlay || SidSummer.WelcomeOpen || Busy || SidTownLoading.Visible) return;
+            if (!g || g.Starting || !SidAccount.CanPlay || Busy || SidTownLoading.Visible) return;
             pending = holding = true;
             if (SidAccount.Automated)
             {

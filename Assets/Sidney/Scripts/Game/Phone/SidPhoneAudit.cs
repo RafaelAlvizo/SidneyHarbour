@@ -160,7 +160,7 @@ namespace SidneyHarbor.Game
             Info("window " + Screen.width + "x" + Screen.height);
             if (SidGame.I) SidGame.I.NewGame("Phone check", new SidLook());
             yield return Wait(7f);
-            yield return Until(() => SidGame.I && SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play && SidPlayer.I && !SidTutorial.Active, 120);
+            yield return Until(() => SidGame.I && SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play && SidPlayer.I, 120);
             var g = SidGame.I;
             Check(g && g.Started && g.Mode == SidGame.GameMode.Play, "the game is running in town");
             if (!g || !g.Started) yield break;

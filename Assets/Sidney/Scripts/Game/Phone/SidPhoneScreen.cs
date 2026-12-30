@@ -147,7 +147,6 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I;
             if (!g || !g.Started || (g.Mode != SidGame.GameMode.Play && g.Mode != SidGame.GameMode.Phone)) return;
-            if (SidTutorial.Active) { SidTutorial.NotHere(); return; }       // the tour: the phone waits until it is over
             which = (which ?? "").Trim().ToLowerInvariant();
             if (!open)
             {

@@ -84,7 +84,6 @@ namespace SidneyHarbor.Game
             yield return Until(() => Playing, 60);
             Check(Playing, "a new game reaches play");
             if (!Playing) { Finish(); yield break; }
-            if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; }
             var s = SidSave.State;
             int cpm = SidEconomy.CoinsPerMinute;
             Row("Economy Consistency: what the game pays and charges (SidEconomyAudit, " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", Inv) + ")");

@@ -413,7 +413,7 @@ namespace SidneyHarbor.Game
         {
             var door = Active ? Active.exit : SidHouseSecurity.CurrentExit;
             var g = SidGame.I; var pl = SidPlayer.I;
-            if (!door || !g || !pl || g.Mode != SidGame.GameMode.Play || !SidTutorial.Allows(door)) return false;
+            if (!door || !g || !pl || g.Mode != SidGame.GameMode.Play) return false;
             pl.Click.Stop();
             if (pl.IsSeated) pl.Stand();
             g.Interact(door);
@@ -436,7 +436,7 @@ namespace SidneyHarbor.Game
         public static void Run(LocationAction a)
         {
             var v = Active; var g = SidGame.I;
-            if (a == null || !v || !g || !g.CanUseGameplayInput || !SidTutorial.AllowsAction(a.id)) return;
+            if (a == null || !v || !g || !g.CanUseGameplayInput) return;
             try { a.run?.Invoke(v); } catch (Exception e) { Debug.LogException(e); }
         }
     }

@@ -539,7 +539,7 @@ namespace SidneyHarbor.Game
             if (Riding == this && game && game.Mode == SidGame.GameMode.Play && !SidSlideTour.Locked && Time.frameCount > enteredFrame + 2
                 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) GetOut();
             if (following && !driving) { lightBits = followLights; FollowNet(Time.deltaTime); return; }
-            bool control = driving && game && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidSlideTour.Locked;
+            bool control = driving && game && game.Mode == SidGame.GameMode.Play && !SidSlideTour.Locked;
             float throttle = 0, steerIn = 0; bool handbrake = false;
             if (control)
             {

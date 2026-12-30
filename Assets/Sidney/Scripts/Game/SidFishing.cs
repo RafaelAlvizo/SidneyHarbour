@@ -43,7 +43,6 @@ namespace SidneyHarbor.Game
         public static void Open(SidInteractable spot) => new GameObject("Fishing").AddComponent<SidFishing>().Begin(spot.transform.forward);
         internal static void CastTowards(Vector3 direction) => new GameObject("Fishing").AddComponent<SidFishing>().Begin(direction);
 
-        // ---- what Summer's tour reads to talk the player through a first catch (SidTutorial)
         /// <summary>The game being played right now (null: nobody is fishing).</summary>
         internal static SidFishing Current { get; private set; }
         /// <summary>0 aim, 1 waiting for a bite, 2 a bite, 3 reeling in (and the moment the fish is landed).</summary>
@@ -53,13 +52,8 @@ namespace SidneyHarbor.Game
         internal int SessionCoins => catches.Sum(SidFishArt.Coins);
         internal float TimeLeft => Mathf.Max(0, SessionSeconds - (Time.time - sessionStart));
         internal float ReelProgress => progress;
-        internal RectTransform PowerBar => ui ? (RectTransform)ui.Find("Power") : null;
-        internal RectTransform ReelMeter => ui ? (RectTransform)ui.Find("Reel") : null;
         internal RectTransform ResultsCard => results;
         internal Button FinishButton => finishButton;
-        /// <summary>Why the last try ended without a fish, and when (the tour's coach says it for a moment).</summary>
-        internal string Miss { get; private set; }
-        internal float MissAt { get; private set; }
         /// <summary>The fish swimming in front of the player right now (checks).</summary>
         internal int SwimmersVisible => swimmers.Count(s => s.go && s.go.activeInHierarchy);
         internal IEnumerable<string> SwimmerSpecies => swimmers.Where(s => s.go).Select(s => s.id);
@@ -125,12 +119,10 @@ namespace SidneyHarbor.Game
         void BuildUI()
         {
             ui = SidUI.New("FishingUI", SidUI.RootRT); ui.Fill();
-            bool tour = SidTutorial.Active;
-            // the instruction, at the bottom (on Summer's tour her coach gives it at the top: one voice at a time)
+            // the instruction, at the bottom
             // (the pop-ups in the location pins' style: a navy edge on its depth round their paper, Quicksand)
             var card = Plate(ui, "Help", SidPinUI.Paper);
             ((RectTransform)card.transform).At(new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(940, 74));
-            if (tour) card.gameObject.SetActive(false);
             label = SidUI.Label(card.transform, "", 26, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)label.transform).Fill(14);
             // the cast bar
             var pb = SidDesign.Track(ui, "Power", SidPinUI.Blue, out powerFill);
@@ -140,7 +132,7 @@ namespace SidneyHarbor.Game
             ((RectTransform)reel.transform).At(new Vector2(0.5f, 0), new Vector2(0, 136), new Vector2(620, 44));
             var rl = SidUI.Label(reel.transform, "Reeling in", 22, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter, "Words"); ((RectTransform)rl.transform).Fill();
             reel.gameObject.SetActive(false);
-            // the session: time left, fish and coins so far, and Finish (top centre; under the tour's coach on the tour)
+            // the session: time left, fish and coins so far, and Finish (top centre)
             var hud = Plate(ui, "Session", SidPinUI.Paper);
             hudCard = ((RectTransform)hud.transform).At(new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(760, 84));
             var row = SidUI.HStack(hudCard, 26, 0, TextAnchor.MiddleCenter); row.Place(Vector2.zero, Vector2.one, new Vector2(26, 8), new Vector2(-26, -8));
@@ -148,7 +140,6 @@ namespace SidneyHarbor.Game
             countText = SidUI.Label(row, "", 26, SidDesign.SecondaryBold, SidPinUI.Ink, TextAnchor.MiddleCenter, "Fish"); ((RectTransform)countText.transform).Size(130, 60);
             coinsText = SidUI.Label(row, "", 26, SidDesign.SecondaryBold, SidUI.Hex("#9A6A12"), TextAnchor.MiddleCenter, "Coins"); ((RectTransform)coinsText.transform).Size(150, 60);
             finishButton = SidDesign.Button(row, "Finish", Finish, SidDesign.ButtonKind.Secondary, 150, height: 58, type: SidDesign.Type.GeneralBold);
-            if (tour) hud.gameObject.SetActive(false);
             // "!" over the bobber at a bite
             var badge = Plate(ui, "Bite", SidDesign.Tertiary);
             biteBadge = ((RectTransform)badge.transform).At(Vector2.zero, Vector2.zero, new Vector2(74, 74));
@@ -205,7 +196,7 @@ namespace SidneyHarbor.Game
                     break;
                 case Phase.Wait:
                     Approach();
-                    if (down) { Say("Not yet. Wait until the bobber goes under"); Miss = null; }
+                    if (down) Say("Not yet. Wait until the bobber goes under");
                     break;
                 case Phase.Bite:
                     timer -= Time.deltaTime;
@@ -373,7 +364,7 @@ namespace SidneyHarbor.Game
             SidAudio.Play("coin", .7f);
             SidPlayer.I.body.Do(tier >= SidFishArt.Tier.Rare ? SidCharacter.Action.Cheer : SidCharacter.Action.Clap);
             ShowCatch(catchId);
-            if (!SidTutorial.Active) SidHUD.I.Toast(CatchLine(catchId), SidUI.Gold);      // (on the tour Summer says it)
+            SidHUD.I.Toast(CatchLine(catchId), SidUI.Gold);
             Say(CatchLine(catchId));
             // a new fish comes in to take its place
             swimmers.Add(NewSwimmer(PickSpecies(true), false));
@@ -442,7 +433,6 @@ namespace SidneyHarbor.Game
 
         void Missed(string why)
         {
-            Miss = why; MissAt = Time.unscaledTime;
             if (taker != null && taker.go) { taker.target = bobberHome + (Flat(taker.go.transform.position) - bobberHome).normalized * 6; taker.speed = 1.6f; taker.idleUntil = Time.time + 3; }
             taker = null;
             SidAudio.PlayAt("water", bobber.transform.position, .3f);
@@ -570,7 +560,6 @@ namespace SidneyHarbor.Game
             if (catchCard) Destroy(catchCard.gameObject);
             bobber.SetActive(false); line.enabled = false; biteBadge.gameObject.SetActive(false);
             ui.Find("Reel").gameObject.SetActive(false); ui.Find("Power").gameObject.SetActive(false);
-            if (SidTutorial.Active) { Award(true); End(); return; }        // (the tour carries on by itself)
             Award(false);
             ShowResults();
         }
@@ -650,12 +639,12 @@ namespace SidneyHarbor.Game
 
         void CloseResults() { if (results) SidWindows.CloseTop(); }
 
-        /// <summary>Leave (the tour's Stop fishing, the menu, the automated tours): the session finishes, coins paid.</summary>
+        /// <summary>Leave (the menu, the automated tours): the session finishes, coins paid.</summary>
         public void Quit()
         {
             if (phase == Phase.Done) return;
             if (results) { CloseResults(); return; }
-            Award(!SidTutorial.Active || catches.Count > 0);
+            Award(true);
             End();
         }
 

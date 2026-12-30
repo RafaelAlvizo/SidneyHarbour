@@ -267,11 +267,11 @@ namespace SidneyHarbor.Game
             }
             return true;
         }
-        /// <summary>Ordinary traffic on no errand of its own (no planned trip, no kerbside visit): the tour may ask it to
-        /// step aside for the new player's car, and the stuck-traffic recovery may move it.</summary>
+        /// <summary>Ordinary traffic on no errand of its own (no planned trip, no kerbside visit): the stuck-traffic
+        /// recovery may move it.</summary>
         internal bool Ambient => route == null && !arriving && !visiting && !Parked && onArrive == null && !pullOver;
 
-        /// <summary>Back into traffic after stepping aside for the tour car, or recycled out of sight: a fresh start on a
+        /// <summary>Back into traffic after being recycled out of sight: a fresh start on a
         /// free lane, holding no junction and in no queue.</summary>
         internal void Rejoin(string a, string b, float t, Vector3 at)
         {
@@ -1399,7 +1399,7 @@ namespace SidneyHarbor.Game
             return true;
         }
 
-        /// <summary>The last resort for a car stuck in plain sight for over a minute: it shrinks away (as on Summer's tour)
+        /// <summary>The last resort for a car stuck in plain sight for over a minute: it shrinks away
         /// and comes back on a free street out of sight.</summary>
         void StartVanish()
         {

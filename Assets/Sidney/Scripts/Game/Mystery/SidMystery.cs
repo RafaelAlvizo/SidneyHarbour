@@ -583,7 +583,7 @@ namespace SidneyHarbor.Game
         /// screen points the way while the place is far off or out of sight.</summary>
         void UpdateCard()
         {
-            bool show = HudOwnsGoal && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && SidUI.RootRT && !SidTutorial.Active;
+            bool show = HudOwnsGoal && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && SidUI.RootRT;
             if (!show)
             {
                 if (card) card.gameObject.SetActive(false);

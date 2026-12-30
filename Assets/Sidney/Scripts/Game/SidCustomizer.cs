@@ -159,7 +159,7 @@ namespace SidneyHarbor.Game
             {
                 // wearing a look from before character creation (or nothing yet): start from the first character
                 cur = SidAppearance.Of(SidAvatarCatalog.Default.id);
-                // (the tour taken again opens creation on a finished character: an older save keeps its classic look, as in the closet)
+                // (creation opened on a finished character: an older save keeps its classic look, as in the closet)
                 if (kind == Kind.Closet || SidAppearance.Created(look)) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
             }
             startLook = cur; startClassic = wearingClassic;
@@ -194,7 +194,6 @@ namespace SidneyHarbor.Game
             root = doc ? doc.rootVisualElement?.Q("cc-root") : null;
             if (root == null) return;
             bound = true;
-            if (kind == Kind.Create) SidSummer.GreetCreation(root);     // Summer's welcome, before her tour of the town
             scene = root.Q("cc-scene"); preview = root.Q("cc-preview");
             grid = root.Q("cc-grid"); info = root.Q("cc-info"); scroll = root.Q<ScrollView>("cc-scroll");
             lookName = root.Q<Label>("cc-look-name"); title = root.Q<Label>("cc-title"); help = root.Q<Label>("cc-help");
@@ -488,8 +487,7 @@ namespace SidneyHarbor.Game
             done = true;
             if (kind == Kind.Create)
             {
-                // (before Summer's tour she has said welcome herself, and the front door is next: no message over it)
-                if (!SidTutorial.Busy) SidHUD.I?.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "! You can change your look any time at a closet.", SidUI.Coral, 6);
+                SidHUD.I?.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "! You can change your look any time at a closet.", SidUI.Coral, 6);
                 SidAudio.Play("success", 0.5f, true);
             }
             SidWindows.CloseTop();

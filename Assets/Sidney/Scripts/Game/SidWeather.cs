@@ -207,7 +207,7 @@ namespace SidneyHarbor.Game
         {
             bool raining = Rain > 0.15f, heavy = Rain > 0.65f, gathering = State == Phase.Gathering;
             var g = SidGame.I;
-            if (SidHUD.I && g && g.Mode == SidGame.GameMode.Play && !SidTutorial.Active)
+            if (SidHUD.I && g && g.Mode == SidGame.GameMode.Play)
             {
                 bool night = SidneyDayCycle.IsNight(SidSave.State.Hours % 24f);
                 if (raining && !wasRaining) SidHUD.I.Toast(heavy || TargetRain > 0.6f ? "Heavy rain rolling in! Out come the umbrellas." : "A light shower drifts over the harbour.", SidUI.Sea, 4);

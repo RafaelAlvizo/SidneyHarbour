@@ -83,7 +83,6 @@ namespace SidneyHarbor.Game
             // over a button, or dragging the view round with the other button: not a click on the world
             bool busy = !testing && (SidPov.PointerOverUI || Input.GetMouseButton(1) || Input.GetMouseButton(2));
             var ray = cam.ScreenPointToRay(mouse);
-            if (pressed && !busy && SidTutorial.WorldPress(ray)) { held = steering = false; return true; }
             // a location's fixed view looks in from outside the room: the ray starts where it enters the room (past the
             // hidden front wall and ceiling); off the room it is on nothing, or on the entrance planks (the way out)
             SidInteractable direct = null;
@@ -287,7 +286,7 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ setting off
         /// <summary>Walk to a spot on the ground (or swim to one in the sea).</summary>
-        /// <param name="pavement">Keep to the pavements and crossings all the way (Summer's tour, along its arrows).</param>
+        /// <param name="pavement">Keep to the pavements and crossings all the way.</param>
         public void GoTo(Vector3 point, bool water = false, bool hurried = false, Vector3? normal = null, bool mark = true, bool pavement = false)
         {
             use = null; goal = point; goalWater = water; hurry = hurried; onPavement = pavement;
@@ -418,7 +417,7 @@ namespace SidneyHarbor.Game
             index = Mathf.Min(index, path.Count - 1);
             // the stops on the way are rounded, not touched...
             while (index < path.Count - 1 && Flat(path[index] - at).magnitude < 0.45f) index++;
-            // ...and skipped as soon as the one after is in plain view (not on the tour's pavement walks: no short cut
+            // ...and skipped as soon as the one after is in plain view (not on a walk that keeps to the pavements: no short cut
             // across the road, the corners are the arrows' path)
             if (index < path.Count - 1 && Time.time > lookAt && !onPavement)
             {

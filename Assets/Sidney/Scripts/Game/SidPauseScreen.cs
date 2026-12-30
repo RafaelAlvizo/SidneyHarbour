@@ -11,7 +11,7 @@ namespace SidneyHarbor.Game
     /// <summary>The pause menu (Esc in town, or the HUD's Menu tile), in Day's design (SH-073; Docs/PAUSE_MENU.md): cream cards built from
     /// the phone's components (SidPhoneKit, SidPhone.uss) and laid out by Resources/UI/Pause/SidPause.uss.  Three views share one document:
     /// <list type="bullet">
-    /// <item><b>Paused Game</b>: Back to Game, Unstuck Me (and, in the tutorial, Restart tour / Leave the tutorial), Settings and Exit Game;</item>
+    /// <item><b>Paused Game</b>: Back to Game, Unstuck Me, Settings and Exit Game;</item>
     /// <item><b>Go back to your house?</b> (Unstuck Me): Go home / Stay here;</item>
     /// <item><b>Leave Sidney Harbour</b> (Exit Game): Back to Title / Exit Game.</item>
     /// </list>
@@ -23,25 +23,23 @@ namespace SidneyHarbor.Game
     {
         public enum View { Main, GoHome, Leave }
 
-        /// <summary>What the menu says: filled in by SidMenu for where you are (your house, cottage, Bevan Avenue, the tutorial).</summary>
+        /// <summary>What the menu says: filled in by SidMenu for where you are (your house, cottage, Bevan Avenue).</summary>
         public sealed class Content
         {
-            public bool tutorial;
             public string unstuckWhere = "Back to Home";
             public string goHomeTitle = "Go back to your house?";
             public string goHomeBody = "You'll appear at your front door.";
             public string goHomeButton = "Go home";
         }
 
-        public sealed class Actions { public Action resume, unstuck, settings, backToTitle, exitGame, skipStep, leaveTutorial; }
+        public sealed class Actions { public Action resume, unstuck, settings, backToTitle, exitGame; }
 
         public static SidPauseScreen Current { get; private set; }
 
         // the order the keyboard walks each view in (Up / Down), as the eye reads them; "close" is the pill in the corner
-        static readonly string[] MainOrder = { "resume", "unstuck", "skip-step", "leave-tutorial", "settings", "exit", "close" };
+        static readonly string[] MainOrder = { "resume", "unstuck", "settings", "exit", "close" };
         static readonly string[] HomeOrder = { "go-home", "stay", "close" };
         static readonly string[] LeaveOrder = { "back-to-title", "exit-game", "close" };
-        static readonly string[] TutorialOnly = { "skip-step", "leave-tutorial" };
 
         static PanelSettings panelSettings;
         UIDocument doc;
@@ -126,8 +124,6 @@ namespace SidneyHarbor.Game
             var list = E("pm-actions", card);
             Add(list, "resume", "primary", "Back to Game");
             Add(list, "unstuck", "secondary", "Unstuck Me - " + content.unstuckWhere);
-            Add(list, "skip-step", "secondary", "Restart tour");
-            Add(list, "leave-tutorial", "secondary", "Leave the tutorial");
             Add(list, "settings", "secondary", "Settings");
             Add(list, "exit", "secondary", "Exit Game");
 
@@ -155,7 +151,6 @@ namespace SidneyHarbor.Game
             E("ph-focus-ring", corner.root);
             Register("close", corner.root);
 
-            foreach (var id in TutorialOnly) buttons[id].style.display = content.tutorial ? DisplayStyle.Flex : DisplayStyle.None;
             // moving the mouse hands the focus to the pointer: the ring goes, and Enter picks what is under it (a mouse at rest where a
             // button happens to appear changes nothing)
             root.RegisterCallback<PointerMoveEvent>(e =>
@@ -237,8 +232,7 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ views and focus
-        string[] Order(View v) => (v == View.Main ? MainOrder : v == View.GoHome ? HomeOrder : LeaveOrder)
-            .Where(id => content.tutorial || !TutorialOnly.Contains(id)).ToArray();
+        static string[] Order(View v) => v == View.Main ? MainOrder : v == View.GoHome ? HomeOrder : LeaveOrder;
         bool Shown(string id) => Order(view).Contains(id);
 
         /// <summary>The keyboard: the next / previous button of the view, round the end.  The first key only shows where the focus is.</summary>
@@ -278,8 +272,6 @@ namespace SidneyHarbor.Game
             {
                 case "resume": actions.resume?.Invoke(); break;
                 case "unstuck": Show(View.GoHome, "go-home"); break;
-                case "skip-step": actions.skipStep?.Invoke(); break;
-                case "leave-tutorial": actions.leaveTutorial?.Invoke(); break;
                 case "settings": focus = "settings"; actions.settings?.Invoke(); break;
                 case "exit": Show(View.Leave, "back-to-title"); break;
                 case "stay": Back(); break;
@@ -318,7 +310,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Pick a button of the open menu as a click would ("resume", "unstuck", "settings", "exit", "stay", "go-home",
-        /// "back-to-title", "exit-game", "close", "skip-step", "leave-tutorial").  False when the menu isn't open or doesn't show it.</summary>
+        /// "back-to-title", "exit-game", "close").  False when the menu isn't open or doesn't show it.</summary>
         public static bool Press(string id)
         {
             var s = Current;
@@ -347,13 +339,6 @@ namespace SidneyHarbor.Game
         /// <summary>Audits: the keys, without a keyboard.</summary>
         internal void KeyForAudit(int dir) { if (dir == 0) Activate(focus); else Move(dir); }
         internal void PointerForAudit() { keyboard = false; Refresh(); }
-        /// <summary>Audits: lay the card out as the tutorial has it (or not), without starting the tutorial.</summary>
-        internal void TutorialForAudit(bool on)
-        {
-            content.tutorial = on;
-            if (bound) foreach (var id in TutorialOnly) buttons[id].style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-            Refresh();
-        }
     }
 
     /// <summary>The pause menu's backdrop: the town, softly blurred, live (online the world keeps moving behind the menu).  An image

@@ -745,7 +745,7 @@ namespace SidneyHarbor.Game
             // home when it really plays)
             if (personalVisit && SidSave.State.Flag(WelcomeChoice) && !SidSlideTour.Busy)
             {
-                while (session && SidOnline.InSession && (SidTownLoading.Visible || SidTutorial.Active || SidWindows.HasOpen))
+                while (session && SidOnline.InSession && (SidTownLoading.Visible || SidWindows.HasOpen))
                     yield return null;
                 if (!session || !SidOnline.InSession) yield break;
                 var lots = plots.Where(OnlinePlot).OrderBy(p => p.label, StringComparer.Ordinal).ToList();
@@ -755,7 +755,6 @@ namespace SidneyHarbor.Game
                 {
                     var window = SidWindows.ChooseWelcomeHome(lots, cottages, preferredPlot, design, (p, t) =>
                     { preferredPlot = p.id; design = t.id; });
-                    SidSummer.GreetHomeChoice(window);          // the tour guide says hello on the first screen of a new life
                     while (window && session && SidOnline.InSession) yield return null;
                 }
             }
@@ -794,7 +793,7 @@ namespace SidneyHarbor.Game
                 ShowResident(plot, false);
                 var home = Spawn(own, false);
                 RestoreTown();
-                if (home != null && home.outside && !SidTutorial.Active && !SidSlideTour.Locked)
+                if (home != null && home.outside && !SidSlideTour.Locked)
                     SidGame.I.PlaceAt(new SidSpawn { pos = home.outside.position, yaw = plot.yaw + 180 });
                 SidVehicle.Player?.ParkAtHome();
                 SidGame.I.SaveNow(false);

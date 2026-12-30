@@ -25,7 +25,7 @@ namespace SidneyHarbor.Game
         public static string HeldItem => I && I.held ? I.held.item : "";
         /// <summary>The piece in hand (null when none): the cut-away never hides it.</summary>
         public static SidFurniture Held => I ? I.held : null;
-        /// <summary>The decorating screen while it is up (Summer's tour points at its tabs and tiles).</summary>
+        /// <summary>The decorating screen while it is up.</summary>
         internal static SidDecorUI Ui => Active ? I.ui : null;
         /// <summary>Why the last test call (TestPlace / TestMove / TestStore) was refused.</summary>
         public static string LastTestError;
@@ -124,8 +124,7 @@ namespace SidneyHarbor.Game
             Marks();
             SidAudio.Play("ui_open", 0.5f, true);
             var s = SidSave.State;
-            // (on Summer's tour her task card says what to click: the tip keeps for the next time)
-            if (!s.Flag("decor_tips") && !SidTutorial.Active)
+            if (!s.Flag("decor_tips"))
             {
                 s.SetFlag("decor_tips");
                 SidHUD.I?.Toast("Click a piece to pick it up, or choose one from the tray. Green means it fits.", SidUI.Sage, 6);

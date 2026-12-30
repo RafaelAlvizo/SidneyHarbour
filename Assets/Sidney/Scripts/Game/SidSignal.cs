@@ -72,18 +72,6 @@ namespace SidneyHarbor.Game
             return true;
         }
 
-        /// <summary>Summer's tour: the light a guided car is coming up to is green within <paramref name="within"/>
-        /// seconds.  A red is cut short (the cross street gets the end of its amber and its red early), and an amber the
-        /// car would stop for goes back to green.  Only this junction's own clock moves.</summary>
-        internal static void Hurry(string node, Vector3 inDir, float within)
-        {
-            if (!At.TryGetValue(node, out var s) || !s) return;
-            float t = Mathf.Repeat(Clock + s.offset + (Axis(inDir) == 1 ? Cycle / 2 : 0), Cycle);
-            if (t < Green - 1) return;
-            if (t < Green + Amber) s.offset -= t - (Green - 4);             // back to four more seconds of green
-            else if (Cycle - t > within) s.offset += Cycle - t - within;     // red: skip to its last moments
-        }
-
         float nextActuate;
         /// <summary>The host's sensors: is anyone waiting on (or coming up to) each axis? A green with nobody coming whose
         /// cross street has someone waiting ends once it has run its minimum (the clock jumps to its amber). Only this

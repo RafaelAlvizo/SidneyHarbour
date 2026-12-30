@@ -1,7 +1,7 @@
-"""Summer, the Sidney BC News reporter who guides the new-player tour (SidTutorial).
+"""Summer, the Sidney BC News reporter who guides Play Tutorial (SidSlideTour).
 
 Reads the seven poses in ArtSource/Summer (transparent PNGs, 1024 x 1536, as supplied) and writes the game's
-portraits to Assets/Sidney/Resources/Harbour/summer_<pose>.png, plus summer_face.png (the round face on the tour's
+portraits to Assets/Sidney/Resources/Harbour/summer_<pose>.png, plus summer_face.png (the round face on her tips and the
 objective chip).  Stray near-transparent pixels are removed, the colour under transparent pixels is bled out from
 the figure's edge (no dark fringe when the picture is scaled), and every pose is put on the same footing: feet on
 one line, the same height, the figure centred on the same column.

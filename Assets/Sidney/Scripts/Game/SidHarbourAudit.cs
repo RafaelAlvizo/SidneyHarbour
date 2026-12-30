@@ -96,10 +96,6 @@ namespace SidneyHarbor.Game
                     id + " local bounds " + b);
                 Destroy(go);
             }
-            SidTutorial.BeginAfterArrival(false);
-            yield return null;
-            Check(SidTutorial.Active,"Summer’s greeting");
-            SidTutorial.Leave(); yield return null;
             SidMapScreen.Open(); yield return null;
             yield return new WaitForSecondsRealtime(1.5f); Capture("map"); yield return null;
             var places = SidMapScreen.Current.Places;

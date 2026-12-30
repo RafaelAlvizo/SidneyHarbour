@@ -74,9 +74,9 @@ namespace SidneyHarbor.Game
             dock.SetAsLastSibling();
 
             // the place and what to do here, as you come in
-            if (v && !string.IsNullOrEmpty(v.title) && SidHUD.I && !SidTutorial.Active)      // (on the tour Summer says where we are)
+            if (v && !string.IsNullOrEmpty(v.title) && SidHUD.I)
                 SidHUD.I.Toast(string.IsNullOrEmpty(v.hint) ? v.title : v.title + "  \u00b7  " + v.hint, v.accent, 3.5f);
-            if (v) SidSummer.HomeTips(v.home);          // (your own home, after the tour: a word about the bed, then the garden)
+            if (v) SidSummer.HomeTips(v.home);          // (your own home: a word about the chore board, the bed, then the garden)
         }
 
         // ---------------------------------------------------------------- the bubble
@@ -168,10 +168,9 @@ namespace SidneyHarbor.Game
             var exit = v ? v.exit : houseExit;
             bool playing = (v || houseExit) && g && g.Mode == SidGame.GameMode.Play && !SidTheater.Watching;
             if (dock && dock.gameObject.activeSelf != playing) dock.gameObject.SetActive(playing);
-            if (ExitButton) ExitButton.interactable = exit && SidTutorial.Allows(exit);
+            if (ExitButton) ExitButton.interactable = exit;
             foreach (var entry in Actions)
             {
-                entry.button.interactable = SidTutorial.AllowsAction(entry.action.id);
                 bool shown = entry.action.shown == null || entry.action.shown();
                 if (entry.button.gameObject.activeSelf != shown) entry.button.gameObject.SetActive(shown);
             }

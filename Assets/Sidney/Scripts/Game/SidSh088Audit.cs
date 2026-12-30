@@ -142,7 +142,6 @@ namespace SidneyHarbor.Game
             if (!Playing) yield break;
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 660;
             yield return new WaitForSecondsRealtime(2);
-            if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; Info("the guided tour was put away"); }
             var s = SidSave.State;
             Check(s.homeReset == SidHomeReset.Version, "a new adventure is born already on the new furniture rules (nothing to reset)");
             Check(!SidOnline.InSession && !SidOnline.LobbyOpen, "playing alone: no online session, no Play Together window");

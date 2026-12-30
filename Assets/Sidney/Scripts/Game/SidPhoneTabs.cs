@@ -19,7 +19,6 @@ namespace SidneyHarbor.Game
         {
             var game = SidGame.I;
             if (!game || !game.Started || (game.Mode != SidGame.GameMode.Play && game.Mode != SidGame.GameMode.Phone)) return;
-            if (SidTutorial.Active) { SidTutorial.NotHere(); return; }
             if (root) { Show(which); return; }
             SidGame.I.SetMode(SidGame.GameMode.Phone);
             var dim = SidUI.Panel(SidUI.RootRT, new Color(0, 0, 0, 0.35f), null, "Phone"); dim.sprite = null; ((RectTransform)dim.transform).Fill();

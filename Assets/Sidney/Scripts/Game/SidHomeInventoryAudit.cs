@@ -105,7 +105,6 @@ namespace SidneyHarbor.Game
             if (!Playing) yield break;
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 660;
             yield return new WaitForSecondsRealtime(2);
-            if (SidTutorial.Busy) { SidTutorial.Abandon(); yield return null; Info("the guided tour was put away"); }
             var s = SidSave.State;
             s.coins = 50000;
             foreach (var id in new[] { NotOwned, Planter }) if (s.Count(id) > 0) s.Add(id, -s.Count(id));

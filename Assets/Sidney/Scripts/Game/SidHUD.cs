@@ -132,8 +132,6 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
         internal Button cinemaButton, viewButton;
         Button turnLeft, turnRight;
-        /// <summary>The side arrow that turns the view to the right (Summer's tour points at it in Town view).</summary>
-        internal Button TurnRightButton => turnRight;
         RectTransform hoverTip, povBar; Text hoverText; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>How far above the bottom of the screen the row of view buttons stands ("Town view", and "Go to Shore" in the middle).</summary>
         const float ViewRowY = 51;       // (60 tall, centred on the 82 px tiles whose bottom edge is at 40)
@@ -240,7 +238,7 @@ namespace SidneyHarbor.Game
             // ...but your own house's view does turn: its two arrows are there (they alone: no "Town view" in the house)
             bool homeTurns = shown && game && pointing && game.Mode == SidGame.GameMode.Play && SidLocationView.CanTurn && !SidCamera.CinematicActive;
             // (never inside a shop: the town is not looked over from in there, and Exit has that corner)
-            bool canView = (!SidTutorial.Active || SidTutorial.TownAllowed) && !InLocal;
+            bool canView = !InLocal;
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewTile.SetBack(overview); }
             // (for the phone it slides off to its corner like the rest of the HUD; anything else covering the screen takes it at once)
             // (and the tutorial's slides show the town without it: SidSlideTour)
@@ -609,7 +607,7 @@ namespace SidneyHarbor.Game
         public void OpenMapFromMinimap()
         {
             var g = SidGame.I;
-            if (!g || !g.Started || !g.CanUseGameplayInput || SidTutorial.Active || mapK < 0.5f) return;
+            if (!g || !g.Started || !g.CanUseGameplayInput || mapK < 0.5f) return;
             SidMapScreen.Open();
         }
 
@@ -631,12 +629,12 @@ namespace SidneyHarbor.Game
             }
         }
 
-        /// <summary>Decorating (its own header and tray), Summer's tour (except while the player walks a leg of it) and the drive's cinematic camera put the minimap away
+        /// <summary>Decorating (its own header and tray), the tutorial's slides (but for the one that points it out) and the drive's cinematic camera put the minimap away
         /// (LateUpdate); the quest card and the clock are the phone HUD's (SidPhoneScreen).</summary>
         void DecorPanels()
         {
             decorating = SidDecor.Active;
-            tour = SidTutorial.HidesMinimap;
+            tour = SidSlideTour.HidesMinimap;
             cinematic = SidCamera.CinematicActive;
         }
         bool decorating, tour, cinematic;
@@ -664,7 +662,7 @@ namespace SidneyHarbor.Game
             //  the pins are the new interface, and the card under them was the old one saying the same thing twice)
             if (showPrompt && pointing && SidLocationPins.Covers(tgt)) showPrompt = false;
             bool promptShown = showPrompt || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || boatBeside) && game.Mode == SidGame.GameMode.Play);
-            promptCard.gameObject.SetActive(promptShown && !SidLocationPins.Open && !SidVehicle.Inside && !cinematic && !SidTutorial.Active && !SidTheater.Watching);
+            promptCard.gameObject.SetActive(promptShown && !SidLocationPins.Open && !SidVehicle.Inside && !cinematic && !SidTheater.Watching);
             if (showPrompt) prompt.text = tgt.Prompt;
             else if (SidTaxi.RideText != null) prompt.text = SidTaxi.RideText;
             if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
@@ -682,9 +680,9 @@ namespace SidneyHarbor.Game
             if (promptCard.gameObject.activeSelf) PressPrompt();
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
-            // (in the street the design's HUD has no line of help: Summer's tour teaches the controls)
-            hint.gameObject.SetActive(!SidLocationPins.Open && game && game.Mode == SidGame.GameMode.Overview && !SidTutorial.Active);
-            if (decorating != SidDecor.Active || tour != SidTutorial.HidesMinimap) DecorPanels();
+            // (in the street the design's HUD has no line of help)
+            hint.gameObject.SetActive(!SidLocationPins.Open && game && game.Mode == SidGame.GameMode.Overview);
+            if (decorating != SidDecor.Active || tour != SidSlideTour.HidesMinimap) DecorPanels();
             bool chip = shown && !decorating && !SidLocationView.On && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
             string beds = shown && !decorating ? SidNetPlayer.BedLine() : null;

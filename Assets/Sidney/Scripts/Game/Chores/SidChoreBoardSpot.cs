@@ -80,7 +80,7 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I; var pl = SidPlayer.I;
             bool overview = g && g.Mode == SidGame.GameMode.Overview && SidTownOverview.Active;
-            if (!I || !g || !pl || (g.Mode != SidGame.GameMode.Play && !overview) || I.fetching || SidTutorial.Active) return false;
+            if (!I || !g || !pl || (g.Mode != SidGame.GameMode.Play && !overview) || I.fetching) return false;
             var h = SidHousing.I ? SidHousing.I.Mine : null;
             if (h == null || h.rising || !h.door || h.ctx == null)
             {

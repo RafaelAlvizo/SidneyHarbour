@@ -36,7 +36,7 @@ The panel sorts at 15: above the uGUI canvas (10) and the phone and HUD (11), be
 | | Back to menu ESC, a click beside the card | back to Paused Game |
 
 "Go back to your house?" is not in the design; it is drawn like the Leave card. Without a home yet the button reads "Unstuck Me - Back to
-Bevan Avenue". During the older tutorial the card grows by two buttons, **Restart tour** and **Leave the tutorial**.
+Bevan Avenue".
 
 ## Keys and focus
 
@@ -66,12 +66,12 @@ Harbour" opens on **Back to Title**, the safe choice. Leaving a dialog focuses t
 The design shows the HUD out of focus behind the menu. The HUD is drawn over the cameras, where a camera effect cannot reach it, so
 `SidPauseBlur.BeginWithHud` keeps the HUD up for one more frame, takes a picture of the finished screen, blurs it once and shows it while the
 menu (and Settings over it) is open. The HUD itself then steps aside. Online the town keeps running, but this picture stands still. During
-the tutorials, in batch mode, and if the window is resized under the menu, the live blur of the town is used instead. The shade over it halves
+the tutorial, in batch mode, and if the window is resized under the menu, the live blur of the town is used instead. The shade over it halves
 the picture: 76 % black in the game's linear colour.
 
 ## Decisions
 
 1. **Settings opens the real Settings screen**, and the old list's other entries stay out: saving is automatic, Photo mode is **K**, People &
-   friends is **P**, the tour is on the title screen.
+   friends is **P**, the tutorial is on the title screen.
 2. **Copy to review with Design**: the Leave dialog says "Anything since your last save will be lost.", as drawn. In fact both of its buttons
    save first, so nothing is lost.

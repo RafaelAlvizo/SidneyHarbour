@@ -124,8 +124,7 @@ A new life starts without a house: explore the green lots and build the cottage 
 
 ### UI
 * A cinematic title screen and a character creator (hairstyles, colours, skin tones).
-* A guided tutorial in a practice meadow (`SidTutorial`, `SidTutorialWorld`, `SidTutorialCard`, `SidTutorialChat`): offered to
-  new players on Play, and always on the title screen and the pause menu as **Play tutorial**.
+* A guided tutorial (`SidSlideTour`): **Play Tutorial** on the title screen, never by itself.
 * The HUD: clock, coins, goal tracker, minimap, prompts, speech barks and toasts.
 * The phone: map, journal, friends and bag.
 * Shops, the noticeboard, handwritten letters, settings and accessibility options (text size, minimap, reduce motion, invert Y, always jog).

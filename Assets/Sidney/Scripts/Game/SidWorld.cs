@@ -56,7 +56,7 @@ namespace SidneyHarbor.Game
 
         internal void SyncSidneyClock()
         {
-            if (!UsesSidneyTime || !clockRunning || SidTutorial.Active ||
+            if (!UsesSidneyTime || !clockRunning ||
                 ((SidOnline.InSession || SidOnline.Migrating) && !SidOnline.IsHost)) return;
             var now = DateTime.UtcNow.AddHours(-7);
             int day = CalendarDayOne + (now.Date - CalendarEpoch).Days;
