@@ -49,6 +49,12 @@ namespace SidneyHarbor.Game
         protected virtual Vector3 FloorCentre => Vector3.zero;
         protected virtual float FrontWallZ => HalfDepth;
 
+        /// <summary>The tutorial's realty slide (SidSlideTour): the room is drawn this much of the screen's width further
+        /// right, so its marker stands clear of the house catalogue on the left.  0 everywhere else.</summary>
+        internal static float Aside;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetAside() => Aside = 0;
+
         System.Func<SidCamera, bool> drive;
         int drivenFrame = -1;
         float fitAspect = -1; Vector3 localEye;
@@ -104,6 +110,11 @@ namespace SidneyHarbor.Game
             var game = SidGame.I; var pl = SidPlayer.I;
             if (!SidPov.Click || !game || !game.Starting || !pl || c.target != pl.transform || !PlayerInside) return false;
             Pose(c.cam.aspect, out var eye, out var rot);
+            if (Aside != 0)
+            {
+                float away = Vector3.Dot(Frame.TransformPoint(FloorCentre) - eye, rot * Vector3.forward);
+                eye -= rot * Vector3.right * (Aside * 2 * away * Mathf.Tan(Fov * .5f * Mathf.Deg2Rad) * c.cam.aspect);
+            }
             c.transform.SetPositionAndRotation(eye, rot);
             c.cam.fieldOfView = Fov;
             drivenFrame = Time.frameCount;

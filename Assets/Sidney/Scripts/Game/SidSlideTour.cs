@@ -6,8 +6,8 @@ using UnityEngine.AI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md, Docs/SH-085.md): Summer's 25-stop tutorial, played over the live town.
-    /// Each slide puts the player and the camera where the slide is (the bank, the Bookstore, the Arcade, the Star Theater, the Stitchery, the café, Town view, the
+    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md, Docs/SH-085.md): Summer's 26-stop tutorial, played over the live town.
+    /// Each slide puts the player and the camera where the slide is (the bank, the Bookstore, the Arcade, the Star Theater, the Stitchery, the café, Harbour Homes Realty, Town view, the
     /// house and its rooms, the chore board, the Map, the Quests window, the Phone, a drive) and opens the game's own screen there; nothing
     /// can be touched but Summer's three buttons: Continue (Finish Tutorial on the last slide), Previous slide and Skip
     /// Tutorial.  Skip and Finish go straight back to the title screen.  Nothing is saved: the town is only looked at.
@@ -21,7 +21,7 @@ namespace SidneyHarbor.Game
         internal enum Pop { BottomLeft, BottomRight, TopLeft, TopRight, Centre, Wall, Narrow, Welcome }
 
         /// <summary>The stops, in order (Slides has one for each).</summary>
-        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Theater, Stitchery, Coffee, Barista, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, MapButton, Map, QuestButton, Quests, PhoneButton, Phone, Drive, Goodbye }
+        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Theater, Stitchery, Coffee, Barista, Realty, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, MapButton, Map, QuestButton, Quests, PhoneButton, Phone, Drive, Goodbye }
 
         internal sealed class Slide
         {
@@ -108,6 +108,10 @@ namespace SidneyHarbor.Game
             new Slide { stop = Stop.Barista, pose = SidSummer.Pose.Present, pop = Pop.Wall, speech = new[] {
                 "Choose **Work as a Barista** at the café counter to earn coins. Read the order, follow the **Recipes** steps, and serve it at **Pick-up**.",
                 "For this coffee, you’d start with a clean mug, brew a shot, and top it up with hot water." } },
+            // SH-094: the house catalogue on the left, the room's marker that opens it on the right, her box under them
+            new Slide { stop = Stop.Realty, pose = SidSummer.Pose.Point, pop = Pop.BottomRight, pins = true, pinsOnly = p => p.target && IsHomes(p.target),
+                mark = HomesPinOnScreen, markBox = true, speech = new[] {
+                "Want to upgrade your house? At **Harbour Homes Realty**, click **Explore Homes** to see what’s for sale. To buy another house, earn more coins first!" } },
             new Slide { stop = Stop.FindHome, pose = SidSummer.Pose.Point, home = true, speech = new[] {
                 "Time to see your new place! In **Town view**, look for the red house pin labelled **Your house**. Selecting it takes you straight to your front steps." } },
             new Slide { stop = Stop.Doorstep, pose = SidSummer.Pose.Clap, speech = new[] {
@@ -280,6 +284,7 @@ namespace SidneyHarbor.Game
             if (I != this) return;
             // (the scene is going away mid-tour: put the rules back)
             I = null; holding = false; running = false;
+            SidHouseCatalogue.EndPreview(); SidFixedRoomView.Aside = 0;
             Teardown();
         }
 
@@ -484,6 +489,18 @@ namespace SidneyHarbor.Game
             return rects;
         }
 
+        static bool IsHomes(SidInteractable it) => it.kind == SidKind.Shop && it.id == SidHouseCatalogue.StoreId;
+
+        /// <summary>Where the realty's "Explore Homes" marker is on the screen (pixels); null while it does not show.</summary>
+        internal static Rect? HomesPinOnScreen()
+        {
+            var layer = SidLocationHud.I ? SidLocationHud.I.Pins : null;
+            var pin = layer ? layer.pins.FirstOrDefault(p => p.Shown && p.group.alpha > .5f && p.data.target && IsHomes(p.data.target)) : null;
+            if (pin == null) return null;
+            var w = new Vector3[4]; pin.rt.GetWorldCorners(w);
+            return Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+        }
+
         static int RoomNamed(SidHomeContext ctx, string[] names)
         {
             var layout = ctx.layout;
@@ -516,6 +533,8 @@ namespace SidneyHarbor.Game
             if (SidPhone.IsOpen) SidPhone.Close();
             if (SidChoreBoard.IsOpen) SidChoreBoard.Current.Quit();
             SidCoffeeBar.EndPreview();
+            SidHouseCatalogue.EndPreview();
+            SidFixedRoomView.Aside = 0;
             if (drove) UndoDrive();
             if (SidTownOverview.Active && g) g.SetMode(SidGame.GameMode.Play);       // (ModeChanged takes the overview down at once)
             // (the house's view back the way it looks in at the door, if the kitchen slide turned it)
@@ -586,6 +605,12 @@ namespace SidneyHarbor.Game
                     Inside(SidCoffeeShop.StoreId);
                     yield return null;
                     SidCoffeeBar.Preview();
+                    break;
+                case Stop.Realty:         // the realty's room moved to the right, its marker in view, and the catalogue at the left
+                    if (!Inside(SidHouseCatalogue.StoreId)) { Street(HouseFront()); break; }
+                    SidFixedRoomView.Aside = .17f;
+                    yield return null; yield return null;
+                    SidHouseCatalogue.Preview();
                     break;
                 case Stop.FindHome:         // Town view over the player's house, its pin made big
                     yield return TownView(Home?.outside ? Home.outside.position : (Vector3?)null, 1f, true);

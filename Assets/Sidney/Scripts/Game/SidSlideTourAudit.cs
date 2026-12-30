@@ -238,6 +238,24 @@ namespace SidneyHarbor.Game
                 }
                 case SidSlideTour.Stop.Coffee: Check(In(SidCoffeeShop.StoreId), n + ": inside Morning Tide Coffee"); Check(s.speech[1].Contains("a job as a barista to earn coins"), n + ": \"to earn coins\""); break;
                 case SidSlideTour.Stop.Barista: Check(SidCoffeeBar.IsOpen && SidJobs.Current != SidJob.Cashier, n + ": the coffee bar screen, without a shift"); break;
+                case SidSlideTour.Stop.Realty:
+                {
+                    Check(In(SidHouseCatalogue.StoreId), n + ": inside Harbour Homes Realty");
+                    Check(SidSlideTour.Slides[i + 1].stop == SidSlideTour.Stop.FindHome, n + ": right before the slide that finds the house");
+                    Check(s.speech.Length == 1 && s.speech[0].Contains("**Explore Homes**") && s.speech[0].Contains("earn more coins"), n + ": one dialogue, with the marker's name and earning more coins");
+                    var menu = SidHouseCatalogue.PreviewCard; var pin = SidSlideTour.HomesPinOnScreen();
+                    Check(menu, n + ": the house catalogue is up"); Check(pin.HasValue, n + ": the Explore Homes marker shows");
+                    if (!menu || !pin.HasValue) break;
+                    var shownPins = SidLocationHud.I.Pins.pins.Where(p => p.Shown && p.group.alpha > .5f).ToList();
+                    Check(shownPins.Count == 1 && shownPins[0].data.label == "Explore Homes" && shownPins[0].rt.sizeDelta.x >= 120, n + ": only that marker, open, its name in view (" + string.Join(", ", shownPins.Select(p => p.data.label)) + ")");
+                    var mw = new Vector3[4]; menu.GetWorldCorners(mw); var m = Rect.MinMaxRect(mw[0].x, mw[0].y, mw[2].x, mw[2].y);
+                    Check(m.xMin >= 0 && m.yMin >= 0 && m.xMax <= Screen.width && m.yMax <= Screen.height, n + ": the whole catalogue is on screen (" + m + ")");
+                    Check(!m.Overlaps(box), n + ": Summer's box covers none of it (" + box + ")");
+                    Check(ring.HasValue && !m.Overlaps(ring.Value) && !m.Overlaps(pin.Value), n + ": the marker and its frame stand clear of it (" + pin + ")");
+                    var tiles = menu.GetComponentsInChildren<UButton>().Select(b => b.GetComponentInChildren<UnityEngine.UI.Text>()).Where(t => t).Select(t => t.text).ToList();
+                    Check(tiles.Any(t => t.Contains(" coins")) && tiles.Any(t => t.Contains("Owned") || t.Contains("Current home")), n + ": it lists the player's house and houses for sale (" + tiles.Count + " buttons)");
+                    break;
+                }
                 case SidSlideTour.Stop.FindHome: Check(SidTownOverview.Active && SidTownOverview.HomeBoost > 2, n + ": Town view over the house, its pin made big"); break;
                 case SidSlideTour.Stop.Doorstep: Check(!pl.InInterior && SidHousing.I && SidHousing.I.Mine?.outside && Vector3.Distance(pl.transform.position, SidHousing.I.Mine.outside.position) < 3, n + ": at the doorstep"); break;
                 case SidSlideTour.Stop.Living: case SidSlideTour.Stop.Bedroom:
@@ -393,7 +411,7 @@ namespace SidneyHarbor.Game
             var title = SidTitleScreen.Current;
             Check(title != null && title.Visible("tutorial") && title.TextOf("tutorial") == "Play Tutorial", "Play Tutorial on the title screen");
             bool hadSave = SidSave.HasSave;
-            Check(SidSlideTour.Count == 25, "25 slides");
+            Check(SidSlideTour.Count == 26, "26 slides");
             yield return Shot("00-title");
 
             // ---- round one: every slide, Previous slide once, then Finish Tutorial
@@ -459,7 +477,7 @@ namespace SidneyHarbor.Game
                 how + " returns straight to the title screen");
             yield return Until(() => SidTitleScreen.Current != null && SidTitleScreen.Current.FocusedName == "tutorial", 6);
             Check(SidTitleScreen.Current != null && SidTitleScreen.Current.FocusedName == "tutorial", how + ": Play Tutorial has the keyboard on the title screen");
-            Check(!SidCustomizer.IsOpen && !SidMapScreen.IsOpen && !SidPhone.IsOpen && !SidChoreBoard.IsOpen && !SidCoffeeBar.IsOpen && !SidTownOverview.Active && !SidPlayer.I.frozen,
+            Check(!SidCustomizer.IsOpen && !SidMapScreen.IsOpen && !SidPhone.IsOpen && !SidChoreBoard.IsOpen && !SidCoffeeBar.IsOpen && !SidHouseCatalogue.PreviewCard && SidFixedRoomView.Aside == 0 && !SidTownOverview.Active && !SidPlayer.I.frozen,
                 how + ": nothing of the tutorial is left open");
             yield return Shot("back-" + how.Replace(' ', '-').ToLowerInvariant(), 1f);
         }
