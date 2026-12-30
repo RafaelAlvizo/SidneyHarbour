@@ -1,0 +1,9 @@
+Harbour Homes Realty: the sign was at (4.86, 3.58, 0.23) in cozy_shoprow_4's own measures ((-54.24, 3.93, 12.22))
+Harbour Homes Realty: removed the old board's mesh Assets/Sidney/Town/Generated/Polish/174_Board.asset
+Harbour Homes Realty: in cozy_shoprow_4 at (-49.8, 0.2, 12.5), the front 10.96 m wide; sign 4.74 x 0.71 m, letters 0.32 m, its middle 0.00 m from the middle of the front, 3.32 m up, 0.47 m out
+PASS Harbour Homes Realty: the sign is within the shopfront (3.11 m from its nearer end)
+Saanich Motors: the sign was at (-3.36, 3.36, 0.23) in cozy_shoprow_2's own measures ((-174.96, 3.93, 12.22))
+Saanich Motors: removed the old board's mesh Assets/Sidney/Town/Generated/Polish/189_Board.asset
+Saanich Motors: in cozy_shoprow_2 at (-178.5, 0.2, 12.5), the front 9.48 m wide; sign 5.45 x 0.75 m, letters 0.34 m, its middle 0.00 m from the middle of the front, 3.55 m up, 0.47 m out
+PASS Saanich Motors: the sign is within the shopfront (2.01 m from its nearer end)
+OK

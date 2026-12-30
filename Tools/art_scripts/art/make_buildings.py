@@ -414,7 +414,9 @@ def house(name, i, lite=0):
 # ======================================================================= shop-houses (ref3)
 def shopfront(kb, x0, x1, gh, acc, trim, awn, rng, door_at=1, sign=True):
     """Craftsman shopfront: pilasters, fascia with a sign board, display windows over a panelled
-    stall riser, a glazed door with transom, a striped awning, lantern, sign and planters."""
+    stall riser, a glazed door with transom, a striped awning, lantern, sign and planters.
+    Returns the door's x and the fascia sign board (meta 'signs': centre x, centre height, how far its lettering
+    stands out from the wall, its width and height), where the game hangs a shop's real name (SidneyShopSigns.cs)."""
     w = x1 - x0
     cx = (x0 + x1) / 2
     accd = shade(acc, -0.15)
@@ -425,8 +427,10 @@ def shopfront(kb, x0, x1, gh, acc, trim, awn, rng, door_at=1, sign=True):
         kb.rbox((px, 0.14, 0.12), (0.52, 0.26, 0.24), 'M_Paint', accd, r=0.04, segs=1)
     kb.rbox((cx, 0.12, (fz0 + fz1) / 2), (w, 0.24, fz1 - fz0), 'M_Paint', acc, r=0.05, segs=2)
     kb.rbox((cx, 0.2, fz1 + 0.08), (w + 0.2, 0.36, 0.16), 'M_Trim', trim, r=0.05, segs=2)
+    board = None
     if sign:
         sw = min(w * 0.62, 5.0)
+        board = [round(cx, 3), round((fz0 + fz1) / 2, 3), 0.315, round(sw + 0.12, 3), 0.62]
         kb.rbox((cx, 0.26, (fz0 + fz1) / 2), (sw, 0.06, 0.5), 'M_Paint', hexc('#FFF6E4'), r=0.03, segs=1)
         kb.rbox((cx, 0.24, (fz0 + fz1) / 2), (sw + 0.12, 0.05, 0.62), 'M_Paint', accd, r=0.03, segs=1)
         # stylised lettering: two or three chunky 'words' between little emblems
@@ -472,7 +476,7 @@ def shopfront(kb, x0, x1, gh, acc, trim, awn, rng, door_at=1, sign=True):
         px = dx + s * (dw / 2 + 0.45)
         if x0 + 0.5 < px < x1 - 0.5:
             potted_plant(kb, px, 0.42, 0.0, rng, h=0.85, kind=rng.choice(['bush', 'flowers', 'tree']))
-    return dx
+    return dx, board
 
 
 def shophouse(name, seed, w=None, d=None, floors=None, kind='shop', style=None, units=None, lite=0):
@@ -510,13 +514,16 @@ def shophouse(name, seed, w=None, d=None, floors=None, kind='shop', style=None, 
         kb.rbox((sx * (w / 2 - 0.07), 0.02, gh + (H - gh) / 2), (0.26, 0.14, H - gh), 'M_Trim', trim, r=0.035, segs=1)
     # ground floor shopfront(s)
     units = units or (2 if w >= 12.5 else 1)
-    door_x = []
+    door_x, boards = [], []
     for u in range(units):
         x0 = -w / 2 + u * w / units
         x1 = x0 + w / units
         a = acc if u == 0 else hexc(rng.choice([c for c in ACCENTS if hexc(c) != acc]))
         aw = awn if u == 0 else rng.choice([c for c in AWNINGS if c != awn])
-        door_x.append(shopfront(kb, x0 + 0.02, x1 - 0.02, gh, a, trim, aw, rng, door_at=rng.choice([-1, 1]) if units == 1 else (1 if u == 0 else -1)))
+        dx, board = shopfront(kb, x0 + 0.02, x1 - 0.02, gh, a, trim, aw, rng, door_at=rng.choice([-1, 1]) if units == 1 else (1 if u == 0 else -1))
+        door_x.append(dx)
+        if board:
+            boards.append(board)
     # hanging sign at one end, hanging baskets
     sgn = rng.choice([-1, 1])
     hanging_sign(kb, sgn * (w / 2 - 0.25), gh + 0.15, 0.1, acc, rng, out=1.0)
@@ -599,7 +606,7 @@ def shophouse(name, seed, w=None, d=None, floors=None, kind='shop', style=None, 
         chimney(kb, cx, -d * 0.62, H, zr + 0.6)
     o = kb.obj(name)
     meta = dict(w=round(w, 2), d=round(d, 2), h=round(zr + 0.2, 2), eave=round(H, 2), porch=0.0, awning=1.3, kind=kind,
-                floors=floors, tris=kb_tris(o), doors=[[round(x, 3), 0.07] for x in door_x])
+                floors=floors, tris=kb_tris(o), doors=[[round(x, 3), 0.07] for x in door_x], signs=boards)
     return o, meta
 
 
