@@ -577,14 +577,18 @@ namespace SidneyHarbor.Game
         /// (ends with a, b).  Null if the street network doesn't connect.  Given cameFrom (the node
         /// the car is driving away from), a route that would begin with a U-turn in the junction
         /// goes round the block instead, unless that is a long detour.  Streets in blocked are avoided
-        /// whenever another way exists.</summary>
-        public List<string> RouteTo(string start, string a, string b, string cameFrom = null, ICollection<string> blocked = null)
+        /// whenever another way exists.  With ahead (a car that steers: the player's), the way round is looked for
+        /// street by street: straight on or a turn at the junction ahead, then the shortest way from there that does
+        /// not come back through it.  (Without it only a street whose own quickest way on does not lead back counts,
+        /// and on this town's even grid the ways round often tie with the way back: the car turned round.)</summary>
+        public List<string> RouteTo(string start, string a, string b, string cameFrom = null, ICollection<string> blocked = null, bool ahead = false)
         {
             if (!BuildGraph() || !ValidEdge(a, b) || start == null || !Adj.ContainsKey(start)) return null;
+            string banned = b;
             var dist = DistancesTo(a, b, out var towards, blocked);
             // a stop on a dead-end street is only reachable through b: allow the U-turn at the end
-            if (start != a && !dist.ContainsKey(start)) dist = DistancesTo(a, null, out towards, blocked);
-            if (blocked != null && start != a && !dist.ContainsKey(start)) return RouteTo(start, a, b, cameFrom);     // no way round: try anyway
+            if (start != a && !dist.ContainsKey(start)) { banned = null; dist = DistancesTo(a, null, out towards, blocked); }
+            if (blocked != null && start != a && !dist.ContainsKey(start)) return RouteTo(start, a, b, cameFrom, null, ahead);     // no way round: try anyway
             if (start != a && !dist.ContainsKey(start)) return null;
             string first = start == a ? b : towards[start];
             if (cameFrom != null && first == cameFrom)
@@ -592,6 +596,18 @@ namespace SidneyHarbor.Game
                 float bestCost = (start == a ? 0 : dist[start]) + 260;
                 foreach (var nb in Adj[start])
                 {
+                    if (ahead)
+                    {
+                        if (nb == cameFrom) continue;
+                        // the shortest way on from that street which does not turn round in it to come back through here
+                        var shut = blocked != null ? new HashSet<string>(blocked) : new HashSet<string>();
+                        shut.Add(nb + ">" + start);
+                        var onward = DistancesTo(a, banned, out var way, shut);
+                        if (!onward.TryGetValue(nb, out var left)) continue;
+                        float through = Vector3.Distance(SidCozyData.Nodes[start], SidCozyData.Nodes[nb]) + left;
+                        if (through < bestCost) { bestCost = through; first = nb; towards = way; }
+                        continue;
+                    }
                     // skip the way back, and any street whose quickest way on leads straight back here
                     if (nb == cameFrom || !dist.TryGetValue(nb, out var rest) || (nb != a && towards[nb] == start)) continue;
                     float cost = Vector3.Distance(SidCozyData.Nodes[start], SidCozyData.Nodes[nb]) + rest;
