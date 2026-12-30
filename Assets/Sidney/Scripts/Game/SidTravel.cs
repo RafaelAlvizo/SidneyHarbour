@@ -110,6 +110,7 @@ namespace SidneyHarbor.Game
             float yaw = toLook.sqrMagnitude > 0.1f ? Quaternion.LookRotation(toLook).eulerAngles.y : p.yaw;
             pl.Teleport(stand, yaw);
             if (SidCamera.I) { SidCamera.I.target = pl.transform; SidCamera.I.yaw = yaw; SidCamera.I.pitch = 12; SidCamera.I.Snap(); }
+            SidArrivalHighlight.ShowTaxiStop(p, stand);
         }
     }
 }
