@@ -15,9 +15,11 @@ MonoBehaviour:
   characters:
   - id: woodland_wanderer
     name: Woodland Wanderer
+    outfit: Woodland Vest
+    outfitOf: 
     resource: Avatars/Characters/woodland_wanderer
     thumb: Avatars/Thumbs/woodland_wanderer
-    passportPortrait:
+    passportPortrait: 
     skinRef: {r: 0.9961, g: 0.8314, b: 0.7059, a: 1}
     eyeRef: {r: 0.3059, g: 0.1686, b: 0.0627, a: 1}
     hairRef: {r: 0.3412, g: 0.2039, b: 0.102, a: 1}
@@ -30,6 +32,8 @@ MonoBehaviour:
     notes: idle height 1.44 m, reach 0.42 m, ground offset 0.009, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.30, Walk@0.0 edge 0.29, Walk@0.5 edge 0.29, Jog@0.25 edge 0.27, Sitting_Idle@0.3 edge 0.24; posture within 0.4 deg of Alex
   - id: autumn_charm
     name: Autumn Charm
+    outfit: Plaid Skirt
+    outfitOf: 
     resource: Avatars/Characters/autumn_charm
     thumb: Avatars/Thumbs/autumn_charm
     passportPortrait: UI/Profile/Avatars/autumn_charm
@@ -45,6 +49,8 @@ MonoBehaviour:
     notes: idle height 1.46 m, reach 0.38 m, ground offset 0.009, human scale 0.64, 29998 triangles; Idle@0.4 edge 0.26, Walk@0.0 edge 0.27, Walk@0.5 edge 0.28, Jog@0.25 edge 0.29, Sitting_Idle@0.3 edge 0.28; posture within 0.4 deg of Alex
   - id: adventure_buddy
     name: Adventure Buddy
+    outfit: Blue Hoodie
+    outfitOf: 
     resource: Avatars/Characters/adventure_buddy
     thumb: Avatars/Thumbs/adventure_buddy
     passportPortrait: UI/Profile/Avatars/adventure_buddy
@@ -60,6 +66,8 @@ MonoBehaviour:
     notes: idle height 1.46 m, reach 0.42 m, ground offset 0.016, human scale 0.55, 30000 triangles; Idle@0.4 edge 0.22, Walk@0.0 edge 0.22, Walk@0.5 edge 0.22, Jog@0.25 edge 0.22, Sitting_Idle@0.3 edge 0.22; posture within 0.4 deg of Alex
   - id: golden_meadow_doll
     name: Golden Meadow Doll
+    outfit: Floral Dress
+    outfitOf: 
     resource: Avatars/Characters/golden_meadow_doll
     thumb: Avatars/Thumbs/golden_meadow_doll
     passportPortrait: UI/Profile/Avatars/golden_meadow_doll
@@ -75,6 +83,8 @@ MonoBehaviour:
     notes: idle height 1.48 m, reach 0.40 m, ground offset 0.020, human scale 0.60, 29999 triangles; Idle@0.4 edge 0.37, Walk@0.0 edge 0.39, Walk@0.5 edge 0.37, Jog@0.25 edge 0.39, Sitting_Idle@0.3 edge 0.31; posture within 0.3 deg of Alex
   - id: little_gentleman
     name: Little Gentleman
+    outfit: Navy Coat
+    outfitOf: 
     resource: Avatars/Characters/little_gentleman
     thumb: Avatars/Thumbs/little_gentleman
     passportPortrait: UI/Profile/Avatars/little_gentleman
@@ -90,13 +100,15 @@ MonoBehaviour:
     notes: idle height 1.45 m, reach 0.42 m, ground offset 0.016, human scale 0.58, 30000 triangles; Idle@0.4 edge 0.31, Walk@0.0 edge 0.29, Walk@0.5 edge 0.30, Jog@0.25 edge 0.33, Sitting_Idle@0.3 edge 0.33; posture within 0.4 deg of Alex
   - id: cozy_grandpa
     name: Cozy Grandpa
+    outfit: Brown Cardigan
+    outfitOf: 
     resource: Avatars/Characters/cozy_grandpa
     thumb: Avatars/Thumbs/cozy_grandpa
-    passportPortrait:
-    skinRef: {r: 0.8118, g: 0.6392, b: 0.4667, a: 1}
+    passportPortrait: 
+    skinRef: {r: 0.9922, g: 0.7255, b: 0.502, a: 1}
     eyeRef: {r: 0.451, g: 0.298, b: 0.1824, a: 1}
     hairRef: {r: 0.6745, g: 0.6392, b: 0.6196, a: 1}
-    beardRef: {r: 0.8353, g: 0.8039, b: 0.7843, a: 1}
+    beardRef: {r: 0.8941, g: 0.8667, b: 0.8471, a: 1}
     hasSkin: 1
     hasIris: 1
     hasHair: 1
@@ -105,9 +117,11 @@ MonoBehaviour:
     notes: idle height 1.49 m, reach 0.41 m, ground offset 0.015, human scale 0.55, 28000 triangles; Idle@0.4 edge 0.28, Walk@0.0 edge 0.29, Walk@0.5 edge 0.28, Jog@0.25 edge 0.29, Sitting_Idle@0.3 edge 0.21; posture within 0.3 deg of Alex
   - id: grandma_daisy
     name: Grandma Daisy
+    outfit: Rose Cardigan
+    outfitOf: 
     resource: Avatars/Characters/grandma_daisy
     thumb: Avatars/Thumbs/grandma_daisy
-    passportPortrait:
+    passportPortrait: 
     skinRef: {r: 0.9882, g: 0.7216, b: 0.5333, a: 1}
     eyeRef: {r: 0.502, g: 0.3765, b: 0.3137, a: 1}
     hairRef: {r: 0.6745, g: 0.6275, b: 0.5922, a: 1}
@@ -118,3 +132,394 @@ MonoBehaviour:
     hasBeard: 0
     height: 1.48
     notes: idle height 1.46 m, reach 0.37 m, ground offset 0.015, human scale 0.52, 28000 triangles; Idle@0.4 edge 0.32, Walk@0.0 edge 0.33, Walk@0.5 edge 0.34, Jog@0.25 edge 0.35, Sitting_Idle@0.3 edge 0.35; posture within 0.2 deg of Alex
+  - id: dapper_arthur
+    name: Dapper Arthur
+    outfit: Leather Jacket
+    outfitOf: 
+    resource: Avatars/Characters/dapper_arthur
+    thumb: Avatars/Thumbs/dapper_arthur
+    passportPortrait: 
+    skinRef: {r: 0.9961, g: 0.6784, b: 0.5059, a: 1}
+    eyeRef: {r: 0.4039, g: 0.3451, b: 0.1373, a: 1}
+    hairRef: {r: 0.2314, g: 0.1098, b: 0.0471, a: 1}
+    beardRef: {r: 0.5843, g: 0.5373, b: 0.498, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.53
+    notes: idle height 1.49 m, reach 0.37 m, ground offset 0.015, human scale 0.62, 28000 triangles; Idle@0.4 edge 0.27, Walk@0.0 edge 0.27, Walk@0.5 edge 0.27, Jog@0.25 edge 0.26, Sitting_Idle@0.3 edge 0.27; posture within 0.3 deg of Alex
+  - id: elegant_eleanor
+    name: Elegant Eleanor
+    outfit: Lace Skirt
+    outfitOf: 
+    resource: Avatars/Characters/elegant_eleanor
+    thumb: Avatars/Thumbs/elegant_eleanor
+    passportPortrait: 
+    skinRef: {r: 0.9804, g: 0.7373, b: 0.5843, a: 1}
+    eyeRef: {r: 0.2745, g: 0.1294, b: 0.0588, a: 1}
+    hairRef: {r: 0.3373, g: 0.1608, b: 0.0863, a: 1}
+    beardRef: {r: 0.3373, g: 0.1608, b: 0.0863, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.49 m, reach 0.32 m, ground offset 0.014, human scale 0.66, 27998 triangles; Idle@0.4 edge 0.27, Walk@0.0 edge 0.24, Walk@0.5 edge 0.26, Jog@0.25 edge 0.45, Sitting_Idle@0.3 edge 0.16; posture within 0.5 deg of Alex
+  - id: golden_grace
+    name: Golden Grace
+    outfit: Trench Coat
+    outfitOf: 
+    resource: Avatars/Characters/golden_grace
+    thumb: Avatars/Thumbs/golden_grace
+    passportPortrait: 
+    skinRef: {r: 0.9961, g: 0.749, b: 0.5765, a: 1}
+    eyeRef: {r: 0.2353, g: 0.1216, b: 0.0588, a: 1}
+    hairRef: {r: 0.7686, g: 0.6275, b: 0.4941, a: 1}
+    beardRef: {r: 0.7686, g: 0.6275, b: 0.4941, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.45 m, reach 0.35 m, ground offset 0.015, human scale 0.68, 28000 triangles; Idle@0.4 edge 0.36, Walk@0.0 edge 0.35, Walk@0.5 edge 0.33, Jog@0.25 edge 0.35, Sitting_Idle@0.3 edge 0.32; posture within 0.5 deg of Alex
+  - id: woodland_wanderer_winter
+    name: Woodland Wanderer
+    outfit: Winter Jacket
+    outfitOf: woodland_wanderer
+    resource: Avatars/Characters/woodland_wanderer_winter
+    thumb: Avatars/Thumbs/woodland_wanderer_winter
+    passportPortrait: 
+    skinRef: {r: 0.9922, g: 0.7569, b: 0.5804, a: 1}
+    eyeRef: {r: 0.2824, g: 0.1529, b: 0.0549, a: 1}
+    hairRef: {r: 0.2941, g: 0.1608, b: 0.102, a: 1}
+    beardRef: {r: 0.3333, g: 0.2235, b: 0.1725, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.5
+    notes: idle height 1.44 m, reach 0.41 m, ground offset 0.013, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.21, Walk@0.0 edge 0.21, Walk@0.5 edge 0.19, Jog@0.25 edge 0.19, Sitting_Idle@0.3 edge 0.21; posture within 0.4 deg of Alex
+  - id: woodland_wanderer_nautical
+    name: Woodland Wanderer
+    outfit: Nautical Blazer
+    outfitOf: woodland_wanderer
+    resource: Avatars/Characters/woodland_wanderer_nautical
+    thumb: Avatars/Thumbs/woodland_wanderer_nautical
+    passportPortrait: 
+    skinRef: {r: 0.9451, g: 0.7569, b: 0.6078, a: 1}
+    eyeRef: {r: 0.2941, g: 0.1686, b: 0.0941, a: 1}
+    hairRef: {r: 0.3373, g: 0.1765, b: 0.098, a: 1}
+    beardRef: {r: 0.3529, g: 0.2157, b: 0.1451, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.5
+    notes: idle height 1.46 m, reach 0.38 m, ground offset 0.016, human scale 0.59, 30000 triangles; Idle@0.4 edge 0.23, Walk@0.0 edge 0.22, Walk@0.5 edge 0.21, Jog@0.25 edge 0.23, Sitting_Idle@0.3 edge 0.18; posture within 0.4 deg of Alex
+  - id: autumn_charm_camel
+    name: Autumn Charm
+    outfit: Camel Coat
+    outfitOf: autumn_charm
+    resource: Avatars/Characters/autumn_charm_camel
+    thumb: Avatars/Thumbs/autumn_charm_camel
+    passportPortrait: UI/Profile/Avatars/autumn_charm
+    skinRef: {r: 0.9059, g: 0.6431, b: 0.4431, a: 1}
+    eyeRef: {r: 0.302, g: 0.1569, b: 0.0824, a: 1}
+    hairRef: {r: 0.2902, g: 0.1451, b: 0.0706, a: 1}
+    beardRef: {r: 0.2902, g: 0.1451, b: 0.0706, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.47 m, reach 0.40 m, ground offset 0.019, human scale 0.56, 29998 triangles; Idle@0.4 edge 0.32, Walk@0.0 edge 0.32, Walk@0.5 edge 0.31, Jog@0.25 edge 0.31, Sitting_Idle@0.3 edge 0.31; posture within 0.2 deg of Alex
+  - id: autumn_charm_scarf
+    name: Autumn Charm
+    outfit: Scarf and Boots
+    outfitOf: autumn_charm
+    resource: Avatars/Characters/autumn_charm_scarf
+    thumb: Avatars/Thumbs/autumn_charm_scarf
+    passportPortrait: UI/Profile/Avatars/autumn_charm
+    skinRef: {r: 0.9961, g: 0.651, b: 0.4431, a: 1}
+    eyeRef: {r: 0.3725, g: 0.1961, b: 0.0902, a: 1}
+    hairRef: {r: 0.3373, g: 0.1686, b: 0.0745, a: 1}
+    beardRef: {r: 0.3373, g: 0.1686, b: 0.0745, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.47 m, reach 0.37 m, ground offset 0.015, human scale 0.63, 30000 triangles; Idle@0.4 edge 0.20, Walk@0.0 edge 0.20, Walk@0.5 edge 0.19, Jog@0.25 edge 0.19, Sitting_Idle@0.3 edge 0.21; posture within 0.4 deg of Alex
+  - id: adventure_buddy_blazer
+    name: Adventure Buddy
+    outfit: Tan Blazer
+    outfitOf: adventure_buddy
+    resource: Avatars/Characters/adventure_buddy_blazer
+    thumb: Avatars/Thumbs/adventure_buddy_blazer
+    passportPortrait: UI/Profile/Avatars/adventure_buddy
+    skinRef: {r: 0.9922, g: 0.7529, b: 0.5804, a: 1}
+    eyeRef: {r: 0.3451, g: 0.2196, b: 0.1412, a: 1}
+    hairRef: {r: 0.4, g: 0.2275, b: 0.0745, a: 1}
+    beardRef: {r: 0.4, g: 0.2275, b: 0.0745, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.45 m, reach 0.37 m, ground offset 0.017, human scale 0.58, 30000 triangles; Idle@0.4 edge 0.21, Walk@0.0 edge 0.20, Walk@0.5 edge 0.20, Jog@0.25 edge 0.20, Sitting_Idle@0.3 edge 0.21; posture within 0.3 deg of Alex
+  - id: adventure_buddy_varsity
+    name: Adventure Buddy
+    outfit: Varsity Jacket
+    outfitOf: adventure_buddy
+    resource: Avatars/Characters/adventure_buddy_varsity
+    thumb: Avatars/Thumbs/adventure_buddy_varsity
+    passportPortrait: UI/Profile/Avatars/adventure_buddy
+    skinRef: {r: 0.9922, g: 0.749, b: 0.5765, a: 1}
+    eyeRef: {r: 0.3647, g: 0.2392, b: 0.1451, a: 1}
+    hairRef: {r: 0.3647, g: 0.2078, b: 0.0902, a: 1}
+    beardRef: {r: 0.3647, g: 0.2078, b: 0.0902, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.46 m, reach 0.49 m, ground offset 0.016, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.18, Walk@0.0 edge 0.17, Walk@0.5 edge 0.21, Jog@0.25 edge 0.23, Sitting_Idle@0.3 edge 0.23; posture within 0.4 deg of Alex
+  - id: golden_meadow_doll_yellow
+    name: Golden Meadow Doll
+    outfit: Yellow Cardigan
+    outfitOf: golden_meadow_doll
+    resource: Avatars/Characters/golden_meadow_doll_yellow
+    thumb: Avatars/Thumbs/golden_meadow_doll_yellow
+    passportPortrait: UI/Profile/Avatars/golden_meadow_doll
+    skinRef: {r: 0.9804, g: 0.7294, b: 0.5412, a: 1}
+    eyeRef: {r: 0.2941, g: 0.3451, b: 0.1569, a: 1}
+    hairRef: {r: 0.6196, g: 0.3922, b: 0.1882, a: 1}
+    beardRef: {r: 0.6196, g: 0.3922, b: 0.1882, a: 1}
+    hasSkin: 0
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.48 m, reach 0.36 m, ground offset 0.016, human scale 0.61, 30000 triangles; Idle@0.4 edge 0.38, Walk@0.0 edge 0.39, Walk@0.5 edge 0.38, Jog@0.25 edge 0.36, Sitting_Idle@0.3 edge 0.30; posture within 0.3 deg of Alex
+  - id: golden_meadow_doll_denim
+    name: Golden Meadow Doll
+    outfit: Denim Jacket
+    outfitOf: golden_meadow_doll
+    resource: Avatars/Characters/golden_meadow_doll_denim
+    thumb: Avatars/Thumbs/golden_meadow_doll_denim
+    passportPortrait: UI/Profile/Avatars/golden_meadow_doll
+    skinRef: {r: 0.9922, g: 0.7294, b: 0.5333, a: 1}
+    eyeRef: {r: 0.3412, g: 0.3922, b: 0.1686, a: 1}
+    hairRef: {r: 0.8667, g: 0.6196, b: 0.3725, a: 1}
+    beardRef: {r: 0.8667, g: 0.6196, b: 0.3725, a: 1}
+    hasSkin: 0
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.47 m, reach 0.37 m, ground offset 0.017, human scale 0.53, 30000 triangles; Idle@0.4 edge 0.19, Walk@0.0 edge 0.18, Walk@0.5 edge 0.18, Jog@0.25 edge 0.21, Sitting_Idle@0.3 edge 0.18; posture within 0.2 deg of Alex
+  - id: little_gentleman_camel
+    name: Little Gentleman
+    outfit: Camel Coat
+    outfitOf: little_gentleman
+    resource: Avatars/Characters/little_gentleman_camel
+    thumb: Avatars/Thumbs/little_gentleman_camel
+    passportPortrait: UI/Profile/Avatars/little_gentleman
+    skinRef: {r: 0.9922, g: 0.7294, b: 0.5451, a: 1}
+    eyeRef: {r: 0.1725, g: 0.251, b: 0.3529, a: 1}
+    hairRef: {r: 0.5725, g: 0.4039, b: 0.2275, a: 1}
+    beardRef: {r: 0.5725, g: 0.4039, b: 0.2275, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.45 m, reach 0.41 m, ground offset 0.018, human scale 0.56, 30000 triangles; Idle@0.4 edge 0.27, Walk@0.0 edge 0.26, Walk@0.5 edge 0.26, Jog@0.25 edge 0.26, Sitting_Idle@0.3 edge 0.28; posture within 0.3 deg of Alex
+  - id: little_gentleman_linen
+    name: Little Gentleman
+    outfit: Linen Blazer
+    outfitOf: little_gentleman
+    resource: Avatars/Characters/little_gentleman_linen
+    thumb: Avatars/Thumbs/little_gentleman_linen
+    passportPortrait: UI/Profile/Avatars/little_gentleman
+    skinRef: {r: 0.9922, g: 0.7176, b: 0.5373, a: 1}
+    eyeRef: {r: 0.1765, g: 0.2745, b: 0.3882, a: 1}
+    hairRef: {r: 0.5765, g: 0.4118, b: 0.2314, a: 1}
+    beardRef: {r: 0.5765, g: 0.4118, b: 0.2314, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.45 m, reach 0.36 m, ground offset 0.016, human scale 0.63, 30000 triangles; Idle@0.4 edge 0.19, Walk@0.0 edge 0.19, Walk@0.5 edge 0.18, Jog@0.25 edge 0.21, Sitting_Idle@0.3 edge 0.21; posture within 0.4 deg of Alex
+  - id: cozy_grandpa_blazer
+    name: Cozy Grandpa
+    outfit: Navy Blazer
+    outfitOf: cozy_grandpa
+    resource: Avatars/Characters/cozy_grandpa_blazer
+    thumb: Avatars/Thumbs/cozy_grandpa_blazer
+    passportPortrait: 
+    skinRef: {r: 0.9961, g: 0.698, b: 0.4784, a: 1}
+    eyeRef: {r: 0.349, g: 0.2039, b: 0.1098, a: 1}
+    hairRef: {r: 0.7216, g: 0.6863, b: 0.6627, a: 1}
+    beardRef: {r: 0.8588, g: 0.8353, b: 0.8196, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.53
+    notes: idle height 1.48 m, reach 0.38 m, ground offset 0.010, human scale 0.57, 28000 triangles; Idle@0.4 edge 0.24, Walk@0.0 edge 0.25, Walk@0.5 edge 0.25, Jog@0.25 edge 0.24, Sitting_Idle@0.3 edge 0.24; posture within 0.4 deg of Alex
+  - id: cozy_grandpa_explorer
+    name: Cozy Grandpa
+    outfit: Explorer Vest
+    outfitOf: cozy_grandpa
+    resource: Avatars/Characters/cozy_grandpa_explorer
+    thumb: Avatars/Thumbs/cozy_grandpa_explorer
+    passportPortrait: 
+    skinRef: {r: 0.9922, g: 0.7059, b: 0.5059, a: 1}
+    eyeRef: {r: 0.4078, g: 0.2353, b: 0.1216, a: 1}
+    hairRef: {r: 0.702, g: 0.6863, b: 0.6745, a: 1}
+    beardRef: {r: 0.8706, g: 0.8471, b: 0.8431, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.53
+    notes: idle height 1.47 m, reach 0.43 m, ground offset 0.019, human scale 0.58, 27998 triangles; Idle@0.4 edge 0.24, Walk@0.0 edge 0.23, Walk@0.5 edge 0.23, Jog@0.25 edge 0.26, Sitting_Idle@0.3 edge 0.23; posture within 0.4 deg of Alex
+  - id: grandma_daisy_garden
+    name: Grandma Daisy
+    outfit: Garden Dress
+    outfitOf: grandma_daisy
+    resource: Avatars/Characters/grandma_daisy_garden
+    thumb: Avatars/Thumbs/grandma_daisy_garden
+    passportPortrait: 
+    skinRef: {r: 0.9961, g: 0.7294, b: 0.5176, a: 1}
+    eyeRef: {r: 0.4157, g: 0.2549, b: 0.0863, a: 1}
+    hairRef: {r: 0.6588, g: 0.6039, b: 0.5725, a: 1}
+    beardRef: {r: 0.6588, g: 0.6039, b: 0.5725, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.48
+    notes: idle height 1.45 m, reach 0.38 m, ground offset 0.014, human scale 0.52, 28000 triangles; Idle@0.4 edge 0.34, Walk@0.0 edge 0.35, Walk@0.5 edge 0.33, Jog@0.25 edge 0.33, Sitting_Idle@0.3 edge 0.30; posture within 0.2 deg of Alex
+  - id: grandma_daisy_olive
+    name: Grandma Daisy
+    outfit: Silk Scarf
+    outfitOf: grandma_daisy
+    resource: Avatars/Characters/grandma_daisy_olive
+    thumb: Avatars/Thumbs/grandma_daisy_olive
+    passportPortrait: 
+    skinRef: {r: 0.9961, g: 0.7098, b: 0.4902, a: 1}
+    eyeRef: {r: 0.5216, g: 0.3412, b: 0.1333, a: 1}
+    hairRef: {r: 0.7059, g: 0.651, b: 0.6235, a: 1}
+    beardRef: {r: 0.7059, g: 0.651, b: 0.6235, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.48
+    notes: idle height 1.43 m, reach 0.36 m, ground offset 0.014, human scale 0.61, 28000 triangles; Idle@0.4 edge 0.33, Walk@0.0 edge 0.32, Walk@0.5 edge 0.37, Jog@0.25 edge 0.30, Sitting_Idle@0.3 edge 0.31; posture within 0.3 deg of Alex
+  - id: dapper_arthur_charcoal
+    name: Dapper Arthur
+    outfit: Charcoal Suit
+    outfitOf: dapper_arthur
+    resource: Avatars/Characters/dapper_arthur_charcoal
+    thumb: Avatars/Thumbs/dapper_arthur_charcoal
+    passportPortrait: 
+    skinRef: {r: 0.9882, g: 0.6392, b: 0.4667, a: 1}
+    eyeRef: {r: 0.4196, g: 0.3529, b: 0.1882, a: 1}
+    hairRef: {r: 0.2941, g: 0.1373, b: 0.0588, a: 1}
+    beardRef: {r: 0.6392, g: 0.5647, b: 0.5216, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.53
+    notes: idle height 1.49 m, reach 0.38 m, ground offset 0.015, human scale 0.62, 28000 triangles; Idle@0.4 edge 0.23, Walk@0.0 edge 0.24, Walk@0.5 edge 0.22, Jog@0.25 edge 0.21, Sitting_Idle@0.3 edge 0.20; posture within 0.3 deg of Alex
+  - id: dapper_arthur_denim
+    name: Dapper Arthur
+    outfit: Shirt and Jeans
+    outfitOf: dapper_arthur
+    resource: Avatars/Characters/dapper_arthur_denim
+    thumb: Avatars/Thumbs/dapper_arthur_denim
+    passportPortrait: 
+    skinRef: {r: 0.9922, g: 0.6471, b: 0.4627, a: 1}
+    eyeRef: {r: 0.4157, g: 0.3431, b: 0.1216, a: 1}
+    hairRef: {r: 0.251, g: 0.1098, b: 0.0588, a: 1}
+    beardRef: {r: 0.6588, g: 0.5804, b: 0.5333, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.53
+    notes: idle height 1.49 m, reach 0.36 m, ground offset 0.014, human scale 0.64, 28000 triangles; Idle@0.4 edge 0.22, Walk@0.0 edge 0.23, Walk@0.5 edge 0.22, Jog@0.25 edge 0.18, Sitting_Idle@0.3 edge 0.21; posture within 0.4 deg of Alex
+  - id: elegant_eleanor_leather
+    name: Elegant Eleanor
+    outfit: Leather Jacket
+    outfitOf: elegant_eleanor
+    resource: Avatars/Characters/elegant_eleanor_leather
+    thumb: Avatars/Thumbs/elegant_eleanor_leather
+    passportPortrait: 
+    skinRef: {r: 0.9804, g: 0.7333, b: 0.5843, a: 1}
+    eyeRef: {r: 0.2353, g: 0.0941, b: 0.0471, a: 1}
+    hairRef: {r: 0.3686, g: 0.1804, b: 0.098, a: 1}
+    beardRef: {r: 0.3686, g: 0.1804, b: 0.098, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.48 m, reach 0.32 m, ground offset 0.014, human scale 0.67, 28000 triangles; Idle@0.4 edge 0.34, Walk@0.0 edge 0.32, Walk@0.5 edge 0.32, Jog@0.25 edge 0.29, Sitting_Idle@0.3 edge 0.29; posture within 0.5 deg of Alex
+  - id: elegant_eleanor_floral
+    name: Elegant Eleanor
+    outfit: Floral Blouse
+    outfitOf: elegant_eleanor
+    resource: Avatars/Characters/elegant_eleanor_floral
+    thumb: Avatars/Thumbs/elegant_eleanor_floral
+    passportPortrait: 
+    skinRef: {r: 0.9882, g: 0.7059, b: 0.5333, a: 1}
+    eyeRef: {r: 0.2431, g: 0.0941, b: 0.0471, a: 1}
+    hairRef: {r: 0.3961, g: 0.1882, b: 0.102, a: 1}
+    beardRef: {r: 0.3961, g: 0.1882, b: 0.102, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.47 m, reach 0.32 m, ground offset 0.013, human scale 0.66, 27998 triangles; Idle@0.4 edge 0.25, Walk@0.0 edge 0.26, Walk@0.5 edge 0.25, Jog@0.25 edge 0.32, Sitting_Idle@0.3 edge 0.29; posture within 0.5 deg of Alex
+  - id: golden_grace_dress
+    name: Golden Grace
+    outfit: Blue Shirtdress
+    outfitOf: golden_grace
+    resource: Avatars/Characters/golden_grace_dress
+    thumb: Avatars/Thumbs/golden_grace_dress
+    passportPortrait: 
+    skinRef: {r: 0.9843, g: 0.7294, b: 0.5686, a: 1}
+    eyeRef: {r: 0.2902, g: 0.1608, b: 0.0941, a: 1}
+    hairRef: {r: 0.7098, g: 0.5686, b: 0.4431, a: 1}
+    beardRef: {r: 0.7098, g: 0.5686, b: 0.4431, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.46 m, reach 0.34 m, ground offset 0.017, human scale 0.69, 28000 triangles; Idle@0.4 edge 0.35, Walk@0.0 edge 0.38, Walk@0.5 edge 0.33, Jog@0.25 edge 0.38, Sitting_Idle@0.3 edge 0.37; posture within 0.4 deg of Alex
+  - id: golden_grace_blazer
+    name: Golden Grace
+    outfit: Blue Blazer
+    outfitOf: golden_grace
+    resource: Avatars/Characters/golden_grace_blazer
+    thumb: Avatars/Thumbs/golden_grace_blazer
+    passportPortrait: 
+    skinRef: {r: 0.9961, g: 0.7373, b: 0.5647, a: 1}
+    eyeRef: {r: 0.2706, g: 0.1373, b: 0.0471, a: 1}
+    hairRef: {r: 0.7961, g: 0.6471, b: 0.5176, a: 1}
+    beardRef: {r: 0.7961, g: 0.6471, b: 0.5176, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.46 m, reach 0.33 m, ground offset 0.014, human scale 0.68, 28000 triangles; Idle@0.4 edge 0.33, Walk@0.0 edge 0.32, Walk@0.5 edge 0.32, Jog@0.25 edge 0.33, Sitting_Idle@0.3 edge 0.32; posture within 0.5 deg of Alex

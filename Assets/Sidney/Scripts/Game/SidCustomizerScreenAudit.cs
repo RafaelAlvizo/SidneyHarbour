@@ -12,7 +12,7 @@ namespace SidneyHarbor.Game
     /// -sidneyCustomizerAudit &lt;folder&gt; -sidneySaveDir &lt;dir&gt; -sidneyRequireCharacter (folders without spaces), run in the town scene
     /// (SidTitleScreenRunner.RunInGame, see Docs/CHARACTER_CREATION.md).  It starts a new life, so the screen opens as character
     /// creation, puts on the look the approved design frames show (the first character with black hair and a platinum beard) and draws
-    /// each of the five tabs at 1920 x 1080 for Tools/compare_character.py; it checks where the panel, the tabs, the tiles and the
+    /// each of the six tabs at 1920 x 1080 for Tools/compare_character.py; it checks where the panel, the tabs, the tiles and the
     /// buttons sit against the frames, the tabs and the keys, that every choice is worn at once and saved only by Done (a failed save
     /// included), and the closet: the same screen, Undo changes, leaving without Done, and Done.  It also checks that the dressing
     /// room is the game's own sharp picture, and that the tiles of every tab stand in straight rows and columns at the window's own
@@ -166,12 +166,12 @@ namespace SidneyHarbor.Game
         /// <summary>Open each colour tab the character has and check its tiles; then the characters.</summary>
         IEnumerator CheckGrids(string label, bool characters)
         {
-            foreach (var t in new[] { SidCustomizer.Tab.Hair, SidCustomizer.Tab.Beard, SidCustomizer.Tab.Eyes, SidCustomizer.Tab.Skin })
+            foreach (var t in new[] { SidCustomizer.Tab.Outfit, SidCustomizer.Tab.Hair, SidCustomizer.Tab.Beard, SidCustomizer.Tab.Eyes, SidCustomizer.Tab.Skin })
             {
                 if (!SidCustomizer.HasTab(t)) continue;
                 SidCustomizer.TestTab(t); yield return null; yield return null;
                 if (SidCustomizer.TileCount == 0) continue;                 // (a part this character has no map for)
-                bool ok = GridAligned(5, out var what);
+                bool ok = GridAligned(t == SidCustomizer.Tab.Outfit ? Mathf.Clamp(SidCustomizer.TileCount, 3, 5) : 5, out var what);
                 Check(ok, label + ": the " + t + " tiles are in line (" + what + ")");
             }
             if (!characters) yield break;
@@ -247,10 +247,11 @@ namespace SidneyHarbor.Game
                 "no keyboard keys are drawn on the screen");
             if (first.hasBeard)
             {
-                // (five tabs across the panel's 860 px, 7 apart)
-                Expect("cc-tab-character", "the Character tab", 986, 74, 166.4f, 88);
-                Expect("cc-tab-hair", "the Hair tab", 1159.4f, 74, 166.4f, 88);
-                Expect("cc-tab-skin", "the Skin tab", 1679.6f, 74, 166.4f, 88);
+                // (six tabs across the panel's 860 px, 7 apart)
+                Expect("cc-tab-character", "the Character tab", 986, 74, 137.5f, 88);
+                Expect("cc-tab-outfit", "the Outfit tab", 1130.5f, 74, 137.5f, 88);
+                Expect("cc-tab-hair", "the Hair tab", 1275, 74, 137.5f, 88);
+                Expect("cc-tab-skin", "the Skin tab", 1708.5f, 74, 137.5f, 88);
             }
             Expect("cc-turn-left", "Turn left", 357.5f, 988, 126, 48, 4f);
             Expect("cc-turn-right", "Turn right", 499.5f, 988, 142, 48, 4f);
@@ -258,10 +259,11 @@ namespace SidneyHarbor.Game
             Expect("cc-done", "Done", 1710.5f, 948.5f, 135, 52, 4f);
             float card = cast.Count <= 4 ? 202.25f : 158.4f;
             Expect("cc-choice-" + first.id, "the first character card", 986, 292.5f, card, 365);
-            var infoBox = S.Element("cc-info").worldBound;
-            Check(Mathf.Abs(infoBox.xMin - 986) <= 1.5f && Mathf.Abs(infoBox.yMin - 678.5f) <= 2f && Mathf.Abs(infoBox.width - 860) <= 1.5f, "the note sits under the cards (" + F(infoBox) + " vs 986,678.5 860x88)");
+            var infoBox = S.Element("cc-info").worldBound; float infoY = 295.5f + 383 * Mathf.Ceil(SidCustomizer.TileCount / (float)Mathf.Clamp(SidCustomizer.TileCount, 4, 5));
+            Check(Mathf.Abs(infoBox.xMin - 986) <= 1.5f && Mathf.Abs(infoBox.yMin - infoY) <= 2f && Mathf.Abs(infoBox.width - 860) <= 1.5f, "the note sits under the cards (" + F(infoBox) + " vs 986," + infoY + " 860x88)");
             Check(!Shown("cc-look-so-far") && S.Root.Query<Label>().ToList().All(l => !(l.text ?? "").Contains("look so far")), "there is no \"Your look so far\" section");
 
+            yield return Outfits(cast);
             SidCustomizer.TestTab(SidCustomizer.Tab.Hair); yield return Shot("hair");
             Expect("cc-choice-" + SidAppearance.Natural, "the first colour tile", 986, 292.5f, 158.4f, 202);
             Expect("cc-choice-black", "the second colour tile", 1161.4f, 292.5f, 158.4f, 202);
@@ -278,8 +280,9 @@ namespace SidneyHarbor.Game
             // ---- Q and E walk the tabs and stop at the ends
             SidCustomizer.TestStepTab(1); Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Skin, "E on the last tab stays there");
             SidCustomizer.TestStepTab(-1); Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Eyes, "Q: the tab before");
-            for (int i = 0; i < 6; i++) SidCustomizer.TestStepTab(-1);
+            for (int i = 0; i < 7; i++) SidCustomizer.TestStepTab(-1);
             Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Character, "Q all the way: Character, and it stays there");
+            SidCustomizer.TestStepTab(1); Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Outfit, "E: Outfit");
             SidCustomizer.TestStepTab(1); Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Hair, "E: Hair");
 
             // ---- colours, another character, undo
@@ -309,7 +312,10 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.IsOpen, "Esc does not abandon creation");
             SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("ginger");
             SidCustomizer.TestTab(SidCustomizer.Tab.Eyes); SidCustomizer.TestChoose("blue");
+            var worn = SidAvatarCatalog.Outfits(first.id).Last();
+            SidCustomizer.TestTab(SidCustomizer.Tab.Outfit); Check(SidCustomizer.TestChoose(worn.id), "choose the outfit to start in (" + worn.outfit + ")"); yield return Wait(0.6f);
             var mine = A(SidCustomizer.Showing);
+            Check(mine.character == worn.id && mine.hair == "ginger" && mine.eyes == "blue", "it is worn in the chosen colours (" + mine + ")");
             Check(SavedModel() != mine.Key && !SidAppearance.Created(SidSave.State.look), "nothing is saved until Done (on disk: " + (SavedModel() ?? "no save") + ")");
             SidSave.TestFailNextSave = true; SidCustomizer.TestConfirm(); yield return Wait(0.4f);
             Check(SidCustomizer.IsOpen && !SidAppearance.Created(SidSave.State.look), "a failed save keeps creation open and unfinished");
@@ -325,19 +331,24 @@ namespace SidneyHarbor.Game
             SidWindows.Wardrobe(); yield return Until(() => S != null && S.Ready, 10); yield return Wait(0.6f);
             Check(SidCustomizer.IsOpen && !SidCustomizer.Creating && SidCustomizer.Mode == SidCustomizer.Kind.Closet, "the closet opens the same screen");
             if (S == null) yield break;
-            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Hair && SidCustomizer.SelectedTile == "ginger", "it opens on the worn character's hair colour, the worn one marked");
+            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Outfit && SidCustomizer.SelectedTile == worn.id, "it opens on the worn character's outfits, the worn one marked (" + SidCustomizer.SelectedTile + ")");
             yield return Target(1920, 1080);
             yield return Shot("closet");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair);
+            Check(SidCustomizer.SelectedTile == "ginger", "its Hair tab marks the worn colour");
             Check(SidCustomizer.TestChoose("silver") && A(Player.ModelId).hair == "silver", "a colour from the closet is worn at once");
             Check(SavedModel() == mine.Key, "but it is not saved");
             SidCustomizer.TestUndo(); yield return Wait(0.4f);
             Check(Player.ModelId == mine.Key && !SidCustomizer.CanUndo, "Undo changes goes back to the look worn on opening");
-            SidCustomizer.TestChoose("pink"); yield return Wait(0.3f);
+            SidCustomizer.TestTab(SidCustomizer.Tab.Outfit); SidCustomizer.TestChoose(first.id); yield return Wait(0.6f);
+            Check(A(Player.ModelId).character == first.id && SavedModel() == mine.Key, "another outfit from the closet is worn at once, and not saved");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("pink"); yield return Wait(0.3f);
             SidWindows.Escape(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 10); yield return Wait(0.4f);
             Check(!SidCustomizer.IsOpen && Playing, "Esc closes the closet and play resumes");
             Check(Player.ModelId == mine.Key && SavedModel() == mine.Key, "leaving without Done keeps the look you came in (" + Player.ModelId + ")");
             SidWindows.Wardrobe(); yield return Until(() => S != null && S.Ready, 10); yield return Wait(0.6f);
             if (S == null) { Check(false, "the closet opens again"); yield break; }
+            SidCustomizer.TestTab(SidCustomizer.Tab.Outfit); SidCustomizer.TestChoose(SidAvatarCatalog.Outfits(first.id)[1].id);
             SidCustomizer.TestTab(SidCustomizer.Tab.Skin); SidCustomizer.TestChoose("deep");
             SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("pink");
             var changed = A(SidCustomizer.Showing);
@@ -363,6 +374,41 @@ namespace SidneyHarbor.Game
             Check(!SidCustomizer.IsOpen && Playing, "Done closes the closet");
             Check(Player.ModelId == changed.Key && SavedModel() == changed.Key, "and saves its choice: worn and on disk (" + Player.ModelId + ")");
             Info("errors logged: " + errors);
+        }
+
+        /// <summary>Every character's outfits: listed by name with a picture, each worn at once on the preview and the player in the chosen
+        /// colours, the character still the same one; and a character looked at again comes back in the outfit it had.</summary>
+        IEnumerator Outfits(List<SidAvatarCatalog.CharacterEntry> cast)
+        {
+            string start = SidCustomizer.Showing; var look = A(start);
+            foreach (var c in cast)
+            {
+                SidCustomizer.TestTab(SidCustomizer.Tab.Character); SidCustomizer.TestChoose(c.id); yield return null;
+                var outfits = SidAvatarCatalog.Outfits(c.id);
+                Check(outfits.Count == 3 && outfits[0] == c && outfits.Select(o => o.outfit).Distinct().Count() == 3 && outfits.All(o => !string.IsNullOrEmpty(o.outfit)),
+                    c.name + " has three outfits (" + string.Join(", ", outfits.Select(o => o.outfit)) + ")");
+                SidCustomizer.TestTab(SidCustomizer.Tab.Outfit);
+                Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Outfit && SidCustomizer.TileCount == outfits.Count && outfits.All(o => SidCustomizer.HasTile(o.id)) && SidCustomizer.SelectedTile == c.id,
+                    c.name + ": the Outfit tab lists them, the worn one marked");
+                foreach (var o in Enumerable.Reverse(outfits))
+                {
+                    Check(o.thumb != null && Resources.Load<Texture2D>(o.thumb), o.outfit + " has a picture");
+                    bool chosen = SidCustomizer.TestChoose(o.id); yield return Wait(0.3f);
+                    var now = A(SidCustomizer.Showing); var body = Player.body;
+                    Check(chosen && now.character == o.id && SidCustomizer.SelectedTile == o.id && SidCustomizer.PreviewShowing == now.Key && Player.ModelId == now.Key && body && body.animator && body.animator.isHuman,
+                        c.name + " wears " + o.outfit + " on the preview and in the game (" + SidCustomizer.StatusText + ")");
+                    Check(now.hair == look.hair && now.beard == look.beard && now.skin == look.skin && now.eyes == look.eyes && (S.Element("cc-look-name") as Label).text == c.name, "...in the chosen colours, still " + c.name);
+                    yield return Shot("outfit-" + o.id);
+                }
+                SidCustomizer.TestChoose(outfits[1].id);
+                SidCustomizer.TestTab(SidCustomizer.Tab.Character);
+                Check(SidCustomizer.SelectedTile == c.id, c.name + " is still the marked character in another outfit");
+                SidCustomizer.TestChoose(cast[cast[0] == c ? 1 : 0].id); SidCustomizer.TestChoose(c.id);
+                Check(A(SidCustomizer.Showing).character == outfits[1].id, c.name + " comes back in the outfit they had");
+                SidCustomizer.TestTab(SidCustomizer.Tab.Outfit); SidCustomizer.TestChoose(c.id);
+            }
+            SidCustomizer.TestTab(SidCustomizer.Tab.Character); SidCustomizer.TestChoose(look.character); yield return Wait(0.4f);
+            Check(SidCustomizer.Showing == start, "back to the look before the outfits");
         }
 
         void Finish()

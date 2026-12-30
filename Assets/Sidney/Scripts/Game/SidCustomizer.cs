@@ -10,9 +10,9 @@ namespace SidneyHarbor.Game
     /// and SidCustomizer.uss: the approved design frames (Docs/CHARACTER_CREATION.md, Docs/character-creation/reference).
     ///  - Create: a new life (or a save with no finished character) opens it before the town appears.
     ///  - Closet: the dresser at home, Coastal Threads and the phone's Actions open it.
-    /// One panel with a tab for everything that can be chosen: the Character (one tile a playable character) and its Hair, Beard (when
-    /// it has one), Eyes and Skin colour (each a grid of colour tiles), used in any order, any number of times.  Changing character keeps
-    /// the chosen colours.  Every choice is shown at once on the preview (SidAvatarStage) and on the playable character, but nothing is
+    /// One panel with a tab for everything that can be chosen: the Character (one tile a playable character), its Outfit (one tile an
+    /// outfit) and its Hair, Beard (when it has one), Eyes and Skin colour (each a grid of colour tiles), used in any order, any number
+    /// of times.  Changing character or outfit keeps the chosen colours.  Every choice is shown at once on the preview (SidAvatarStage) and on the playable character, but nothing is
     /// saved until "Done": that writes the look to the save, the profile and the other players, and creation only counts as done once
     /// that save reached the disk.  "Undo changes" goes back to how you came in; leaving the closet without Done does too.
     /// The state is one SidAppearance; the preview, the player's body (SidPlayer.SetModel), other players (SidNetPlayer) and the save
@@ -20,7 +20,7 @@ namespace SidneyHarbor.Game
     public class SidCustomizer : MonoBehaviour
     {
         public enum Kind { Create, Closet }
-        public enum Tab { Character, Hair, Beard, Eyes, Skin }
+        public enum Tab { Character, Outfit, Hair, Beard, Eyes, Skin }
         public static SidCustomizer Current { get; private set; }
         public static bool IsOpen => Current;
         /// <summary>Checks: is an element with this name on the open screen?</summary>
@@ -37,17 +37,18 @@ namespace SidneyHarbor.Game
         }
 
         const string Classic = "classic";
-        const int Tabs = 5;
+        const int Tabs = 6;
         const float DesignWidth = 1920f, DesignHeight = 1080f;
         const float RugX = 572f;                       // where the character stands in the 1920 x 1080 dressing room
         const float GridWidth = 860f, Gap = 17f;
         const string NothingSaved = "Nothing is saved until you press Done.";
         const string LineHeight = "<line-height=24.5px>";
-        static readonly string[] TabIds = { "character", "hair", "beard", "eyes", "skin" };
-        static readonly string[] TabTitles = { "Characters", "Hair colour", "Beard colour", "Eye colour", "Skin tone" };
-        static readonly string[] TabParts = { "character", "hair colour", "beard colour", "eye colour", "skin tone" };
+        static readonly string[] TabIds = { "character", "outfit", "hair", "beard", "eyes", "skin" };
+        static readonly string[] TabTitles = { "Characters", "Outfits", "Hair colour", "Beard colour", "Eye colour", "Skin tone" };
+        static readonly string[] TabParts = { "character", "outfit", "hair colour", "beard colour", "eye colour", "skin tone" };
         static readonly string[] TabHelp = {
             "Choose who you play. You can come back and switch any time.",
+            "Pick what to wear. The colours you chose stay the same.",
             "Pick a colour. The eyebrows follow the hair colour.",
             "Pick a colour. It can match the hair or not.",
             "Pick an eye colour.",
@@ -57,6 +58,7 @@ namespace SidneyHarbor.Game
 
         Kind kind; Tab tab = Tab.Character;
         SidAppearance cur;                 // the character being shown (also while the classic look is worn)
+        readonly Dictionary<string, string> lastOutfit = new Dictionary<string, string>();    // the outfit each character was last seen in here
         bool wearingClassic; string classicModel;      // an older save's catalog look, offered as one "classic look" tile
         string openedWith;                 // the model worn when the screen opened (the closet leaves in it unless Done was pressed)
         SidAppearance startLook; bool startClassic;    // what the screen opened on (Undo changes)
@@ -163,8 +165,8 @@ namespace SidneyHarbor.Game
                 if (kind == Kind.Closet || SidAppearance.Created(look)) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
             }
             startLook = cur; startClassic = wearingClassic;
-            // creation starts on the characters; the closet opens on the colours of the character being worn
-            tab = kind == Kind.Closet && !wearingClassic ? Tab.Hair : Tab.Character;
+            // creation starts on the characters; the closet opens on the outfits of the character being worn
+            tab = kind != Kind.Closet || wearingClassic ? Tab.Character : Offered(Tab.Outfit) ? Tab.Outfit : Tab.Hair;
             stage = SidAvatarStage.Create();
         }
 
@@ -221,7 +223,7 @@ namespace SidneyHarbor.Game
                 drag.RegisterCallback<PointerUpEvent>(e => { if (e.pointerId != dragPointer) return; dragging = false; if (drag.HasPointerCapture(e.pointerId)) drag.ReleasePointer(e.pointerId); });
                 drag.RegisterCallback<PointerCaptureOutEvent>(_ => dragging = false);
             }
-            Paint("icon-user", SidCustomizerIcons.Glyph.User); Paint("icon-scissors", SidCustomizerIcons.Glyph.Scissors);
+            Paint("icon-user", SidCustomizerIcons.Glyph.User); Paint("icon-shirt", SidCustomizerIcons.Glyph.Shirt); Paint("icon-scissors", SidCustomizerIcons.Glyph.Scissors);
             Paint("icon-razor", SidCustomizerIcons.Glyph.Razor); Paint("icon-eye", SidCustomizerIcons.Glyph.Eye);
             Paint("icon-hand", SidCustomizerIcons.Glyph.Hand); Paint("icon-info", SidCustomizerIcons.Glyph.Info);
             Paint("icon-undo", SidCustomizerIcons.Glyph.Undo); Paint("icon-check", SidCustomizerIcons.Glyph.Check);
@@ -266,17 +268,20 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ tabs
+        /// <summary>The worn outfit's entry (its model, colours and what can be changed on it).</summary>
         SidAvatarCatalog.CharacterEntry Entry => SidAvatarCatalog.Character(cur.character);
+        /// <summary>The character it is an outfit of.</summary>
+        string CharacterId => SidAvatarCatalog.BaseOf(Entry)?.id;
 
         /// <summary>Can this colour be changed on the chosen character (is that part of it mapped)?</summary>
         bool Has(Tab t)
         {
             var e = Entry; if (e == null) return false;
-            return t == Tab.Character || (t == Tab.Hair ? e.hasHair : t == Tab.Beard ? e.hasBeard : t == Tab.Skin ? e.hasSkin : e.hasIris);
+            return t == Tab.Character || (t == Tab.Outfit ? SidAvatarCatalog.Outfits(e.id).Count > 1 : t == Tab.Hair ? e.hasHair : t == Tab.Beard ? e.hasBeard : t == Tab.Skin ? e.hasSkin : e.hasIris);
         }
-        /// <summary>Is the tab offered at all?  The beard tab only for a character that has one.</summary>
-        bool Offered(Tab t) => t != Tab.Beard || (Entry != null && Entry.hasBeard);
-        /// <summary>The classic look has no colours to change: its tabs are shown switched off.</summary>
+        /// <summary>Is the tab offered at all?  The beard tab only for a character that has one, the outfit tab for one with a choice.</summary>
+        bool Offered(Tab t) => (t != Tab.Beard && t != Tab.Outfit) || Has(t);
+        /// <summary>The classic look has no outfits or colours to change: its tabs are shown switched off.</summary>
         bool CanOpen(Tab t) => !closing && Offered(t) && (t == Tab.Character || !wearingClassic);
         Color Own(Tab t) { var e = Entry; var c = t == Tab.Hair ? e.hairRef : t == Tab.Beard ? e.beardRef : t == Tab.Skin ? e.skinRef : e.eyeRef; c.a = 1; return c; }
         static SidAppearance.Tone[] Tones(Tab t) => t == Tab.Skin ? SidAppearance.Skins : t == Tab.Eyes ? SidAppearance.Eyes : SidAppearance.Hairs;
@@ -323,6 +328,14 @@ namespace SidneyHarbor.Game
                     CardTile(Classic, "Classic look" + (e != null ? " · " + e.displayName : ""), null, SidUI.Portrait(classicModel), width, columns);
                 }
                 foreach (var c in cast) CardTile(c.id, c.name, string.IsNullOrEmpty(c.thumb) ? null : Resources.Load<Texture2D>(c.thumb), null, width, columns);
+            }
+            else if (tab == Tab.Outfit && !wearingClassic)
+            {
+                // three across fill the panel, each showing the whole outfit from hair to shoes
+                var outfits = SidAvatarCatalog.Outfits(cur.character);
+                int columns = Mathf.Clamp(outfits.Count, 3, 5);
+                float width = (GridWidth - (columns - 1) * Gap) / columns;
+                foreach (var o in outfits) CardTile(o.id, string.IsNullOrEmpty(o.outfit) ? o.name : o.outfit, string.IsNullOrEmpty(o.thumb) ? null : Resources.Load<Texture2D>(o.thumb), null, width, columns, true);
             }
             else if (wearingClassic) empty = "The classic look stays exactly as it is. Pick a character to change its colours.";
             else if (!Has(tab)) empty = "This character's " + TabParts[(int)tab] + " can't be changed. Your choice is kept for your other characters.";
@@ -375,16 +388,22 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>A character: its picture (a playable character's whole-body tile picture is shown from the hair to the hips, as the
-        /// design crops it; the classic look's portrait fills the frame) and its name.</summary>
-        void CardTile(string id, string label, Texture2D picture, Sprite portrait, float width, int columns)
+        /// design crops it, or whole on an outfit's taller card; the classic look's portrait fills the frame) and its name.</summary>
+        void CardTile(string id, string label, Texture2D picture, Sprite portrait, float width, int columns, bool outfit = false)
         {
             var b = NewTile(id, "cc-card", columns);
+            if (outfit) b.AddToClassList("cc-card--outfit");
             b.style.width = width;
             Part(b, "cc-card__lip");
             var face = Part(b, "cc-card__face");
             var frame = Part(face, "cc-card__picture");
             var art = Part(frame, "cc-card__art");
-            if (picture)
+            if (picture && outfit)
+            {
+                art.AddToClassList("cc-card__art--whole");
+                art.style.backgroundImage = new StyleBackground(picture);
+            }
+            else if (picture)
             {
                 // 448 x 560 in the design's 184 px frame (smaller in a narrower one), the character's middle (48.7 % across) in the frame's middle
                 float frameWidth = width - 18f, k = Mathf.Min(1f, frameWidth / 184.25f);
@@ -423,8 +442,14 @@ namespace SidneyHarbor.Game
             if (tab == Tab.Character)
             {
                 if (id == Classic) wearingClassic = classicModel != null;
-                else { cur.character = id; wearingClassic = false; }          // (the chosen colours carry over to the new character)
+                else
+                {
+                    // (the chosen colours carry over to the new character; one already looked at here comes back in the outfit it had)
+                    if (id != CharacterId) cur.character = lastOutfit.TryGetValue(id, out var had) ? had : id;
+                    wearingClassic = false;
+                }
             }
+            else if (tab == Tab.Outfit) { cur.character = id; wearingClassic = false; }
             else
             {
                 switch (tab)
@@ -444,8 +469,9 @@ namespace SidneyHarbor.Game
             }
             else
             {
+                if (!wearingClassic) lastOutfit[CharacterId] = cur.character;
                 Status(NothingSaved, 0);
-                SidAudio.Play(tab == Tab.Character ? "fabric" : "pop", 0.45f, true);
+                SidAudio.Play(tab == Tab.Character || tab == Tab.Outfit ? "fabric" : "pop", 0.45f, true);
             }
             Refresh();
         }
@@ -501,7 +527,7 @@ namespace SidneyHarbor.Game
             if (closing || WornId == StartId) return;
             var before = cur; bool wasClassic = wearingClassic;
             cur = startLook; wearingClassic = startClassic;
-            if (Apply()) Status("Back to how you came in.", 0);
+            if (Apply()) { lastOutfit.Clear(); Status("Back to how you came in.", 0); }
             else { cur = before; wearingClassic = wasClassic; Apply(true); }
             if (!CanOpen(tab)) tab = Tab.Character;
             BuildTiles();
@@ -519,7 +545,7 @@ namespace SidneyHarbor.Game
 
         string Selected()
         {
-            if (tab == Tab.Character) return wearingClassic ? Classic : cur.character;
+            if (tab == Tab.Character) return wearingClassic ? Classic : CharacterId;
             return wearingClassic ? null : Chosen(tab);
         }
 
@@ -559,12 +585,14 @@ namespace SidneyHarbor.Game
             string who = "<b><color=#1A2432>" + name + "</color></b>";
             if (wearingClassic) return who + " is the look this save had before characters. It stays exactly as it is: its colours can't be changed.";
             var parts = new List<string>();
+            int outfits = SidAvatarCatalog.Outfits(cur.character).Count;
+            if (outfits > 1) parts.Add("outfit");
             if (Has(Tab.Hair)) parts.Add("hair");
             if (Has(Tab.Beard)) parts.Add("beard");
             if (Has(Tab.Eyes)) parts.Add("eyes");
             if (Has(Tab.Skin)) parts.Add("skin");
             string what = parts.Count == 0 ? "" : parts.Count == 1 ? parts[0] : string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
-            return who + " comes with its own body, clothes and hair." + (what == "" ? "" : " Change the " + what + " in the next tabs.");
+            return who + (outfits > 1 ? " has " + outfits + " outfits to wear." : " comes with its own body, clothes and hair.") + (what == "" ? "" : " Change the " + what + " in the next tabs.");
         }
 
         // ------------------------------------------------------------ every frame
@@ -640,7 +668,7 @@ namespace SidneyHarbor.Game
         public static void TestTab(Tab t) { if (Current && !Current.closing) Current.SetTab(t); }
         /// <summary>Q / E as the keyboard would.</summary>
         public static void TestStepTab(int dir) { if (Current && !Current.closing) Current.StepTab(dir); }
-        /// <summary>Click a tile of the open tab (a character, or a colour) by id; false when there is no such tile.</summary>
+        /// <summary>Click a tile of the open tab (a character, an outfit or a colour) by id; false when there is no such tile.</summary>
         public static bool TestChoose(string id) { if (!HasTile(id)) return false; Current.Choose(id); return true; }
         /// <summary>Press Done.</summary>
         public static void TestConfirm() { if (Current) Current.Confirm(); }
@@ -652,16 +680,17 @@ namespace SidneyHarbor.Game
         internal SidAvatarStage StageForAudit => stage;
     }
 
-    /// <summary>The character screen's line icons (the design uses Lucide's user, scissors, eye, hand, check, undo-2 and info, ISC licence;
+    /// <summary>The character screen's line icons (the design uses Lucide's user, shirt, scissors, eye, hand, check, undo-2 and info, ISC licence;
     /// the razor is drawn to match the design's), stroked with Painter2D from their path data in a 24 x 24 box scaled to the element and
     /// tinted by its colour, so they stay sharp at any size.  Ellipse fills the element (the character's shadow).</summary>
     public static class SidCustomizerIcons
     {
-        public enum Glyph { User, Scissors, Razor, Eye, Hand, Check, Undo, Info, Ellipse }
+        public enum Glyph { User, Shirt, Scissors, Razor, Eye, Hand, Check, Undo, Info, Ellipse }
 
         static readonly Dictionary<Glyph, string[]> Paths = new Dictionary<Glyph, string[]>
         {
             { Glyph.User, new[] { "M 19 21 v -2 a 4 4 0 0 0 -4 -4 H 9 a 4 4 0 0 0 -4 4 v 2", "M 8 7 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 Z" } },
+            { Glyph.Shirt, new[] { "M 20.38 3.46 L 16 2 a 4 4 0 0 1 -8 0 L 3.62 3.46 a 2 2 0 0 0 -1.34 2.23 l 0.58 3.47 a 1 1 0 0 0 0.99 0.84 H 6 v 10 c 0 1.1 0.9 2 2 2 h 8 a 2 2 0 0 0 2 -2 V 10 h 2.15 a 1 1 0 0 0 0.99 -0.84 l 0.58 -3.47 a 2 2 0 0 0 -1.34 -2.23 Z" } },
             { Glyph.Scissors, new[] { "M 3 6 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z", "M 8.12 8.12 L 12 12", "M 20 4 L 8.12 15.88", "M 3 18 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z", "M 14.8 14.8 L 20 20" } },
             { Glyph.Razor, new[] { "M 6.5 3.5 H 17.5 V 7.5 H 6.5 Z", "M 12 7.5 V 10.5", "M 10 12.5 a 2 2 0 0 1 4 0 V 18.5 a 2 2 0 0 1 -4 0 Z" } },
             { Glyph.Eye, new[] { "M 2.062 12.348 a 1 1 0 0 1 0 -0.696 a 10.75 10.75 0 0 1 19.876 0 a 1 1 0 0 1 0 0.696 a 10.75 10.75 0 0 1 -19.876 0", "M 9 12 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" } },
