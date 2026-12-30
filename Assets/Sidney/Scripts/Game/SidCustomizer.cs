@@ -155,13 +155,15 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I; var look = SidSave.State.look ?? (SidSave.State.look = new SidLook());
             openedWith = string.IsNullOrEmpty(pl.ModelId) ? SidLooks.DefaultModel : pl.ModelId;
             classicModel = !string.IsNullOrEmpty(look.legacyModel) && SidCharacterCatalog.IsWearable(look.legacyModel) ? look.legacyModel : null;
+            bool tour = SidSlideTour.Locked;               // (Summer's tutorial shows the characters alone, without an older save's classic look: SH-094)
+            if (tour) classicModel = null;
             if (SidAppearance.TryParse(SidAppearance.Normalize(openedWith), out var worn)) cur = worn;
             else
             {
                 // wearing a look from before character creation (or nothing yet): start from the first character
                 cur = SidAppearance.Of(SidAvatarCatalog.Default.id);
                 // (the tour taken again opens creation on a finished character: an older save keeps its classic look, as in the closet)
-                if (kind == Kind.Closet || SidAppearance.Created(look)) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
+                if (!tour && (kind == Kind.Closet || SidAppearance.Created(look))) { wearingClassic = true; if (classicModel == null && SidCharacterCatalog.IsWearable(openedWith)) classicModel = openedWith; }
             }
             startLook = cur; startClassic = wearingClassic;
             // creation starts on the characters; the closet opens on the outfits of the character being worn
@@ -628,7 +630,8 @@ namespace SidneyHarbor.Game
                 {
                     // (a save that failed half-way may have left the new look in the save's memory: put the old one back there too)
                     var look = SidSave.State != null ? SidSave.State.look : null;
-                    pl.SetModel(openedWith, look != null && look.modelId != openedWith && !string.IsNullOrEmpty(look.modelId));
+                    // (the tutorial may wear a character of its own for its slides: that one is never written to the save)
+                    pl.SetModel(openedWith, !SidSlideTour.Busy && look != null && look.modelId != openedWith && !string.IsNullOrEmpty(look.modelId));
                 }
             }
             Cleanup();
@@ -649,6 +652,36 @@ namespace SidneyHarbor.Game
             if (Current == this) Current = null;
         }
         void OnDestroy() { if (!closing) { closing = true; Cleanup(); } }
+
+        // ------------------------------------------------------------ Summer's tutorial
+        const float TourPause = 2.5f, TourSpeed = 45f;      // seconds on the first row, then design pixels a second
+        /// <summary>The tutorial's avatar slide: the list rests on its first row, then moves down slowly until the last
+        /// row is whole, so every character is seen.  <paramref name="shown"/>: seconds since the slide's screen was up.</summary>
+        internal static void TourScroll(float shown)
+        {
+            var c = Current;
+            if (!c || c.closing || !c.bound || c.scroll == null || c.tab != Tab.Character || c.tiles.Count == 0) return;
+            float down = c.TourDistance();
+            if (float.IsNaN(down) || down <= 0) return;
+            float k = Mathf.Clamp01((shown - TourPause) / (down / TourSpeed));
+            if (SidSave.Settings != null && SidSave.Settings.reduceMotion) k = shown < TourPause ? 0 : 1;
+            c.scroll.scrollOffset = new Vector2(0, down * Mathf.SmoothStep(0, 1, k));
+        }
+        /// <summary>How far the list goes down for its last row to be whole.</summary>
+        float TourDistance()
+        {
+            var last = tiles[tiles.Count - 1].button.worldBound; var view = scroll.contentViewport.worldBound;
+            return Mathf.Clamp(scroll.scrollOffset.y + last.yMax - view.yMax + 10, 0, scroll.verticalScroller.highValue);
+        }
+        /// <summary>For the audit: the characters whose tiles are whole in the list's window now.</summary>
+        internal static List<string> WholeTiles()
+        {
+            var whole = new List<string>();
+            if (!Current || Current.scroll == null) return whole;
+            var view = Current.scroll.contentViewport.worldBound;
+            foreach (var t in Current.tiles) { var b = t.button.worldBound; if (b.height > 1 && b.yMin >= view.yMin - 1 && b.yMax <= view.yMax + 1) whole.Add(t.id); }
+            return whole;
+        }
 
         // ------------------------------------------------------------ automated test and audit hooks
         public static Kind Mode => Current ? Current.kind : Kind.Closet;

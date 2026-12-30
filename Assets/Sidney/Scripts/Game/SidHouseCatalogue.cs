@@ -20,16 +20,51 @@ namespace SidneyHarbor.Game
         {
             var hs = SidHousing.I;
             if (!hs || !hs.Ready || SidSave.State == null) return;
-            if (!SidRoom.Current || SidStore.Get("realestate")?.room != SidRoom.Current) return;
+            if (!SidRoom.Current || SidStore.Get(StoreId)?.room != SidRoom.Current) return;
+            Create(hs, true);
+        }
+
+        internal const string StoreId = "realestate";
+
+        static SidHouseCatalogue Create(SidHousing hs, bool window)
+        {
             var body = SidUI.Modal("Harbour Homes Realty", out var root, 1030, 708,
                 "House catalogue", SidWindows.CloseTop);
             var view = root.AddComponent<SidHouseCatalogue>();
             view.housing = hs;
-            SidWindows.Push(root, null);
+            if (window) SidWindows.Push(root, null);
             view.Build(body);
             view.Refresh();
             SidHouseOffers.Changed += view.Refresh;
+            return view;
         }
+
+        /// <summary>The catalogue as Summer's tutorial shows it (SidSlideTour, SH-094): the same card at the top left of the
+        /// screen, without its Close button or the shade over the room, so the room's marker stays in view beside it.  It is
+        /// no window (a window hides the markers): the slide takes it down with <see cref="EndPreview"/>.</summary>
+        internal static void Preview()
+        {
+            EndPreview();
+            var hs = SidHousing.I;
+            if (!hs || !hs.Ready || SidSave.State == null) return;
+            preview = Create(hs, false);
+            preview.GetComponent<Image>().color = Color.clear;
+            var card = PreviewCard;
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(0, 1);
+            card.anchoredPosition = new Vector2(24, -24);
+            var close = card.Find("Button Close");
+            if (close) close.gameObject.SetActive(false);
+        }
+
+        internal static void EndPreview()
+        {
+            if (preview) { preview.gameObject.SetActive(false); Destroy(preview.gameObject); }
+            preview = null;
+        }
+
+        static SidHouseCatalogue preview;
+        /// <summary>The card of the tutorial's catalogue, while it is up (null otherwise).</summary>
+        internal static RectTransform PreviewCard => preview ? preview.transform.Find("Card") as RectTransform : null;
 
         void Build(RectTransform body)
         {
