@@ -197,6 +197,8 @@ namespace SidneyHarbor.Game
         readonly List<Renderer> tucked = new List<Renderer>();
         int index = -1, line;
         Coroutine staging;
+        float stagedAt;
+        string ownModel;         // the look the player came in, while the tutorial wears the default character (null: their own is kept)
         // where the slides happen
         Vector3 wharf, seaward, downtown;
         // the drive: the car's parking spot before the ride
@@ -215,7 +217,7 @@ namespace SidneyHarbor.Game
             if (SidAccount.Automated)
             {
                 if (SidSave.HasSave) g.Continue();
-                else g.NewGame(SidSave.Settings.playerName, new SidLook());
+                else g.NewGame(SidSave.Settings.playerName, SidSlideTourAudit.StartLook());
             }
             else SidTownLoading.Show().Begin(SidOnline.PlayPrivate);
             g.StartCoroutine(WatchLoading());
@@ -247,10 +249,28 @@ namespace SidneyHarbor.Game
             if (SidWorld.I) SidWorld.I.HoldForTour();
             var pl = SidPlayer.I;
             if (pl) { pl.frozen = true; pl.HoldStill(); }
+            WearDefault();
             SidHUD.I?.ClearToasts();
             Build();
             Show(0);
             Debug.Log("TUTORIAL: slides open");
+        }
+
+        /// <summary>SH-094: a player who has not chosen one of the characters yet (they would stand there as Alex) plays the
+        /// tutorial as the catalog's first, the Woodland Wanderer.  Only worn, never saved; <see cref="WearOwn"/> undoes it.</summary>
+        void WearDefault()
+        {
+            ownModel = null;
+            var pl = SidPlayer.I;
+            if (!pl || !SidAvatarCatalog.Ready || SidAppearance.IsKey(pl.ModelId)) return;
+            string was = pl.ModelId;
+            if (pl.SetModel(SidAppearance.Of(SidAvatarCatalog.Default.id).Key, false)) ownModel = was;
+        }
+
+        void WearOwn()
+        {
+            if (ownModel != null && SidPlayer.I) SidPlayer.I.SetModel(ownModel, false);
+            ownModel = null;
         }
 
         /// <summary>Skip Tutorial (any slide) or Finish Tutorial (the last): straight back to the title screen, with Play
@@ -262,6 +282,7 @@ namespace SidneyHarbor.Game
             if (staging != null) StopCoroutine(staging);
             staging = null;
             try { Unstage(); } catch (System.Exception e) { Debug.LogException(e); }
+            try { WearOwn(); } catch (System.Exception e) { Debug.LogException(e); }
             try { ShowChrome(); } catch (System.Exception e) { Debug.LogException(e); }
             running = false;
             try { if (SidWorld.I) SidWorld.I.ReleaseFromTour(); } catch (System.Exception e) { Debug.LogException(e); }
@@ -685,7 +706,7 @@ namespace SidneyHarbor.Game
                 Canvas.ForceUpdateCanvases();
                 PlaceClear(KeepOnScreen());
             }
-            staged = true;
+            staged = true; stagedAt = Time.unscaledTime;
             staging = null;
             Refocus();
         }
@@ -883,6 +904,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I;
             if (pl && !pl.frozen) pl.frozen = true;
             Guard();
+            if (staged && Now?.stop == Stop.Avatar) SidCustomizer.TourScroll(Time.unscaledTime - stagedAt);
             HideChrome();
             DrawMark();
         }
