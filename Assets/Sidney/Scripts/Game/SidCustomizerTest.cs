@@ -198,7 +198,9 @@ namespace SidneyHarbor.Game
             SidWindows.Wardrobe(); yield return Wait(1f);
             Check(SidCustomizer.IsOpen && !SidCustomizer.Creating && SidCustomizer.Mode == SidCustomizer.Kind.Closet, "6. the closet opens the same screen");
             Check(!SidWardrobe.IsOpen, "the old character list is not opened");
-            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Hair && SidCustomizer.SelectedTile == "pink", "the closet opens on the worn character's colours, the worn one marked");
+            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Outfit && SidCustomizer.SelectedTile == first.id, "the closet opens on the worn character's outfits, the worn one marked");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair);
+            Check(SidCustomizer.SelectedTile == "pink", "its Hair tab marks the worn colour");
             yield return Shot("09-closet");
             SidCustomizer.TestChoose("silver"); yield return Wait(.5f);
             var closet = A(Player.ModelId);
@@ -207,15 +209,18 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.SelectedTile == "silver", "the mark moves to the new colour");
             SidCustomizer.TestUndo(); yield return Wait(.5f);
             Check(Player.ModelId == mine.Key && SidSave.PeekSave().look.modelId == mine.Key, "undo changes goes back to the look worn on opening");
+            var outfit = SidAvatarCatalog.Outfits(first.id).Last();
+            SidCustomizer.TestTab(SidCustomizer.Tab.Outfit); SidCustomizer.TestChoose(outfit.id);
             SidCustomizer.TestTab(SidCustomizer.Tab.Eyes); SidCustomizer.TestChoose("blue");
             SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("ginger");
             yield return Wait(.4f); yield return Shot("10-closet-changed");
             var changed = A(Player.ModelId);
-            Check(changed.eyes == "blue" && changed.hair == "ginger", "hair and eyes changed in the closet (" + changed + ")");
+            Check(changed.character == outfit.id && changed.eyes == "blue" && changed.hair == "ginger" && changed.skin == mine.skin, "outfit, hair and eyes changed in the closet (" + changed + ")");
             SidWindows.Escape(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.4f);
             Check(!SidCustomizer.IsOpen && Playing && (Application.isBatchMode || Cursor.lockState == CursorLockMode.Locked), "Esc closes the closet and play resumes");
             Check(Player.ModelId == mine.Key && SidSave.PeekSave().look.modelId == mine.Key, "leaving the closet without Done keeps the look you came in");
             SidWindows.Wardrobe(); yield return Wait(1f);
+            SidCustomizer.TestTab(SidCustomizer.Tab.Outfit); SidCustomizer.TestChoose(outfit.id);
             SidCustomizer.TestTab(SidCustomizer.Tab.Eyes); SidCustomizer.TestChoose("blue");
             SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("ginger");
             yield return Wait(.4f);
@@ -240,6 +245,7 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.IsOpen && SidCustomizer.Creating && SidCustomizer.OpenTab == SidCustomizer.Tab.Character, "a save without a finished character opens character creation");
             SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5);
             Check(Playing && SidAppearance.Created(SidSave.State.look), "confirming completes it");
+            if (!System.Environment.GetCommandLineArgs().Contains("-sidneyCustomizerSkipGameplay")) yield return Gameplay(outfit.id, "12b-play-outfit");
 
             // 10. a save from before character creation keeps its look
             string legacy = SidCharacterCatalog.Wearable.Select(e => e.id).FirstOrDefault(id => id != SidLooks.DefaultModel) ?? SidLooks.DefaultModel;
@@ -431,7 +437,7 @@ namespace SidneyHarbor.Game
             {
                 case 1: return new SidAppearance { character = a, skin = "fair", eyes = "green", hair = "blonde", beard = "blonde" }.Key;
                 case 2: return new SidAppearance { character = a, skin = "deep", eyes = "blue", hair = "pink", beard = "black" }.Key;                     // same character: recoloured in place
-                case 3: return new SidAppearance { character = b, skin = "deep", eyes = "blue", hair = "silver", beard = "silver" }.Key;                   // (another character when there is one)
+                case 3: return new SidAppearance { character = SidAvatarCatalog.Outfits(b).Last().id, skin = "deep", eyes = "blue", hair = "silver", beard = "silver" }.Key;     // (another character when there is one, in another outfit)
                 default: return new SidAppearance { character = a, skin = "tan", eyes = "hazel", hair = SidAppearance.Natural, beard = SidAppearance.Natural }.Key;     // the visitor
             }
         }

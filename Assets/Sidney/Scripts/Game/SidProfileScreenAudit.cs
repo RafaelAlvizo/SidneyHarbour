@@ -202,20 +202,17 @@ namespace SidneyHarbor.Game
             Check(Text("pp-about-label") == "About Me" && Text("pp-since-label") == "In Sidney Since" && Text("pp-friends-label") == "Friends" && Text("pp-nation-label") == "Nationality"
                 && Text("pp-joined-label") == "In Sidney Since" && Text("pp-houses-label") == "Total Houses", "the labels read as in the frame");
             Check(SidProfileScreen.ShowPortrait && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == SidProfileScreen.PassportPortrait(player.avatar), "the passport shows the selected character portrait");
-            foreach (var character in SidAvatarCatalog.Characters)
+            foreach (var character in SidAvatarCatalog.Instance.characters)
             {
-                var expected = string.IsNullOrEmpty(character.passportPortrait) ? null : Resources.Load<Texture2D>(character.passportPortrait);
-                Check((expected || character.id == "woodland_wanderer") && SidProfileScreen.PassportPortrait("avatar:" + character.id) == expected,
-                    "passport portrait maps to " + character.name + " from its account profile id");
+                var expected = Resources.Load<Texture2D>("UI/Profile/Avatars/" + SidAvatarCatalog.BaseOf(character).id);
+                Check(expected && SidProfileScreen.PassportPortrait("avatar:" + character.id) == expected,
+                    "passport portrait maps to " + character.id + " from its account profile id");
                 Check(SidProfileScreen.PassportPortrait(SidAppearance.Of(character.id).Key) == expected,
-                    "passport portrait maps to " + character.name + " from its saved appearance key");
+                    "passport portrait maps to " + character.id + " from its saved appearance key");
             }
-            player.avatar = "avatar:woodland_wanderer"; S.Refresh(); yield return null;
-            Check(S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == null,
-                "Woodland Wanderer leaves the passport picture blank");
             player.avatar = "avatar:adventure_buddy"; S.Refresh(); yield return null;
             var firstPortrait = S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture;
-            player.avatar = "avatar:" + (SidAvatarCatalog.Characters.Count > 1 ? SidAvatarCatalog.Characters[1].id : "");
+            player.avatar = "avatar:woodland_wanderer";
             S.Refresh(); yield return null;
             Check(S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == SidProfileScreen.PassportPortrait(player.avatar)
                 && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture != firstPortrait, "changing the selected avatar refreshes the passport portrait");

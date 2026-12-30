@@ -1,16 +1,18 @@
 {
-  "about": "The playable characters. Each row is one complete character (body, clothes and hair in one mesh) that Tools/prepare_character.py rigs for the game. See Docs/CHARACTER_ASSET_SPEC.md before adding one. Ids are permanent: saves and the network carry them.",
+  "about": "The playable characters. Each row is one complete character (body, clothes and hair in one mesh) that Tools/prepare_character.py rigs for the game. See Docs/CHARACTER_ASSET_SPEC.md before adding one. A row with \"outfitOf\" is another outfit of that character (its own complete model), listed on the Outfit tab and not among the characters; \"outfit\" is the outfit's name. Ids are permanent: saves and the network carry them.",
   "sourceRoot": "D:/WORK/VIDEOGAMES/Assets",
   "characters": [
     {
       "id": "woodland_wanderer",
       "name": "Woodland Wanderer",
+      "outfit": "Woodland Vest",
       "source": "Meshy_AI_Woodland_Wanderer_20261111_texture_fbx/Meshy_AI_Woodland_Wanderer_20261111_texture_fbx",
       "height": 1.5
     },
     {
       "id": "autumn_charm",
       "name": "Autumn Charm",
+      "outfit": "Plaid Skirt",
       "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Autumn_Charm_20261112_texture_fbx/Meshy_AI_Autumn_Charm_20261112_texture_fbx",
       "height": 1.5,
       "crotch": 0.35,
@@ -21,6 +23,7 @@
     {
       "id": "adventure_buddy",
       "name": "Adventure Buddy",
+      "outfit": "Blue Hoodie",
       "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Adventure_Buddy_20261112_texture_fbx/Meshy_AI_Adventure_Buddy_20261112_texture_fbx",
       "height": 1.5,
       "neck": 0.61
@@ -28,6 +31,7 @@
     {
       "id": "golden_meadow_doll",
       "name": "Golden Meadow Doll",
+      "outfit": "Floral Dress",
       "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Golden_Meadow_Doll_20261112_texture_fbx/Meshy_AI_Golden_Meadow_Doll_20261112_texture_fbx",
       "height": 1.5,
       "crotch": 0.29,
@@ -38,22 +42,636 @@
     {
       "id": "little_gentleman",
       "name": "Little Gentleman",
+      "outfit": "Navy Coat",
       "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Little_Gentleman_20261112_texture_fbx/Meshy_AI_Little_Gentleman_20261112_texture_fbx",
       "height": 1.5
     },
     {
       "id": "cozy_grandpa",
       "name": "Cozy Grandpa",
+      "outfit": "Brown Cardigan",
       "source": "New assets/Meshy_AI_Cozy_Grandpa_20261210_texture/Meshy_AI_Cozy_Grandpa_20261210_texture_fbx",
       "height": 1.53,
-      "triangles": 28000
+      "triangles": 28000,
+      "moustache": [0.67, 0.745, 0.075],
+      "skinZones": {
+        "neck": 0.645,
+        "arms": 0.285,
+        "throat": [0.6, 0.045]
+      },
+      "skinAgain": true
     },
     {
       "id": "grandma_daisy",
       "name": "Grandma Daisy",
+      "outfit": "Rose Cardigan",
       "source": "New assets/Meshy_AI_Grandma_Daisy_20261210_texture/Meshy_AI_Grandma_Daisy_20261210_texture_fbx",
       "height": 1.48,
       "triangles": 28000
+    },
+    {
+      "id": "dapper_arthur",
+      "name": "Dapper Arthur",
+      "outfit": "Leather Jacket",
+      "source": "older additions/Meshy_AI_Arthur_20261229_texture_fbx",
+      "height": 1.53,
+      "triangles": 28000,
+      "lengths": [
+        [0.672, 0.672, 0, 9, 0]
+      ],
+      "skinZones": {
+        "neck": 0.672,
+        "arms": 0.325,
+        "throat": [0.635, 0.03],
+        "hands": 0.36
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "greys": {
+        "tone": [0.56, 0.74],
+        "hair": 0.75,
+        "eyes": [0.1, 0.74, 0.803],
+        "beard": [0.668, 0.75, 0.13],
+        "not": [
+          [0.126, 0.2, 0.69, 0.775, -1, 1]
+        ]
+      },
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.78,
+        "face": [0.1, 0.83],
+        "dark": true
+      },
+      "brows": [0.02, 0.1, 0.81, 0.86],
+      "bare": [
+        [0.655, 0.69, 0.034],
+        [0.645, 0.658, 0.022],
+        [0.63, 0.648, 0.014]
+      ],
+      "skinAgain": true
+    },
+    {
+      "id": "elegant_eleanor",
+      "name": "Elegant Eleanor",
+      "outfit": "Lace Skirt",
+      "source": "older additions/Meshy_AI_Elegant_Eleanor_20261229_texture_fbx",
+      "height": 1.5,
+      "triangles": 28000,
+      "hairFloor": 0.6,
+      "beard": false,
+      "lengths": [
+        [0.6, 0.635, -0.067, 9, 0],
+        [0.635, 0.65, -0.066, 0.07, -0.05],
+        [0.65, 0.66, -0.063, 0.065, -0.037],
+        [0.66, 0.67, -0.064, 0.058, -0.02],
+        [0.66, 0.69, -9, 0.062, 0.03],
+        [0.65, 0.66, -9, 0.07, 0.03],
+        [0.67, 0.69, -0.064, 0.045, -0.048]
+      ],
+      "skinZones": {
+        "neck": 0.655,
+        "arms": 0.3,
+        "legs": [0, 0.135],
+        "hands": 0.36
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "crotch": 0.37,
+      "greys": {
+        "tone": [0.67, 0.8],
+        "hair": 0.69,
+        "eyes": [0.086, 0.74, 0.805],
+        "not": [
+          [0.085, 0.112, 0.695, 0.735, -0.009, 0.02]
+        ]
+      },
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.645,
+        "face": [0.1, 0.83],
+        "dark": true
+      },
+      "bare": [
+        [0.65, 0.7, 0.045]
+      ],
+      "iris": [0.041, 0.783],
+      "eyeLock": [0.073, 0.74],
+      "skinAgain": true
+    },
+    {
+      "id": "golden_grace",
+      "name": "Golden Grace",
+      "outfit": "Trench Coat",
+      "source": "older additions/Meshy_AI_Golden_Grace_20261229_texture_fbx",
+      "height": 1.5,
+      "triangles": 28000,
+      "hairFloor": 0.655,
+      "beard": false,
+      "lengths": [
+        [0.655, 0.67, -0.065, 9, 0],
+        [0.67, 0.68, -0.058, 0.072, -0.033],
+        [0.68, 0.69, -0.045, 0.056, -0.02],
+        [0.69, 0.7, -0.04, 0.052, -0.01],
+        [0.69, 0.7, -9, 0.056, 0.045],
+        [0.68, 0.69, -9, 0.062, 0.03]
+      ],
+      "skinZones": {
+        "neck": 0.69,
+        "arms": 0.295,
+        "legs": [0.03, 0.08],
+        "hands": 0.36,
+        "throat": [0.655, 0.03]
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "crotch": 0.385,
+      "neck": 0.69,
+      "hairNear": true,
+      "greys": {
+        "tone": [0.68, 0.8],
+        "hair": 0.69,
+        "eyes": [0.086, 0.74, 0.815],
+        "not": [
+          [0.08, 0.13, 0.69, 0.75, -0.02, 0.045, -0.52],
+          [0.085, 0.122, 0.69, 0.75, 0, 0.045, 0.72]
+        ]
+      },
+      "eyeLock": [0.073, 0.74],
+      "brows": [0.015, 0.1, 0.82, 0.86],
+      "bare": [
+        [0.655, 0.695, 0.03, 0]
+      ],
+      "iris": [0.042, 0.7955]
+    },
+    {
+      "id": "woodland_wanderer_winter",
+      "name": "Woodland Wanderer",
+      "outfit": "Winter Jacket",
+      "outfitOf": "woodland_wanderer",
+      "source": "Meshy_AI_Cozy_Winter_Wanderer_20261229_texture_fbx",
+      "height": 1.5,
+      "skinZones": {
+        "neck": 0.645,
+        "arms": 0.29
+      }
+    },
+    {
+      "id": "woodland_wanderer_nautical",
+      "name": "Woodland Wanderer",
+      "outfit": "Nautical Blazer",
+      "outfitOf": "woodland_wanderer",
+      "source": "Meshy_AI_Nautical_Gentleman_20261229_texture_fbx",
+      "height": 1.5,
+      "skinZones": {
+        "neck": 0.64,
+        "arms": 0.287,
+        "legs": [0.02, 0.07],
+        "throat": [0.605, 0.05]
+      }
+    },
+    {
+      "id": "autumn_charm_camel",
+      "name": "Autumn Charm",
+      "outfit": "Camel Coat",
+      "outfitOf": "autumn_charm",
+      "source": "Meshy_AI_Autumn_Amelia_20261229_texture_fbx",
+      "height": 1.5,
+      "hairFloor": 0.4,
+      "hairEnds": true,
+      "beard": false,
+      "skinZones": {
+        "neck": 0.675,
+        "arms": 0.285,
+        "throat": [0.65, 0.05]
+      },
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.5,
+        "face": [0.115, 0.9],
+        "dark": true
+      }
+    },
+    {
+      "id": "autumn_charm_scarf",
+      "name": "Autumn Charm",
+      "outfit": "Scarf and Boots",
+      "outfitOf": "autumn_charm",
+      "source": "Meshy_AI_Autumn_Willow_20261229_texture_fbx",
+      "height": 1.5,
+      "hairFloor": 0.4,
+      "hairEnds": true,
+      "beard": false,
+      "skinZones": {
+        "neck": 0.66,
+        "arms": 0.215,
+        "throat": [0.62, 0.035]
+      },
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.5,
+        "face": [0.115, 0.9],
+        "dark": true
+      },
+      "eyeLock": [0.075, 0.797]
+    },
+    {
+      "id": "adventure_buddy_blazer",
+      "name": "Adventure Buddy",
+      "outfit": "Tan Blazer",
+      "outfitOf": "adventure_buddy",
+      "source": "Meshy_AI_Curly_Gentleman_20261229_texture_fbx",
+      "height": 1.5,
+      "skinZones": {
+        "neck": 0.65,
+        "arms": 0.268,
+        "legs": [0.02, 0.09],
+        "throat": [0.6, 0.045]
+      },
+      "brows": [0.02, 0.1, 0.806, 0.85]
+    },
+    {
+      "id": "adventure_buddy_varsity",
+      "name": "Adventure Buddy",
+      "outfit": "Varsity Jacket",
+      "outfitOf": "adventure_buddy",
+      "source": "Meshy_AI_Mountain_Street_Buddy_20261229_texture_fbx",
+      "height": 1.5,
+      "skinZones": {
+        "neck": 0.64,
+        "arms": 0.24,
+        "hands": 0.35,
+        "throat": [0.57, 0.05]
+      },
+      "hat": 0.8,
+      "brows": [0.02, 0.115, 0.787, 0.83]
+    },
+    {
+      "id": "golden_meadow_doll_yellow",
+      "name": "Golden Meadow Doll",
+      "outfit": "Yellow Cardigan",
+      "outfitOf": "golden_meadow_doll",
+      "source": "Meshy_AI_Golden_Curls_Doll_20261229_texture_fbx",
+      "height": 1.5,
+      "hairFloor": 0.38,
+      "beard": false,
+      "skin": false,
+      "streaks": {
+        "arms": 0.24,
+        "floor": 0.46,
+        "face": [0.1, 0.82]
+      }
+    },
+    {
+      "id": "golden_meadow_doll_denim",
+      "name": "Golden Meadow Doll",
+      "outfit": "Denim Jacket",
+      "outfitOf": "golden_meadow_doll",
+      "source": "Meshy_AI_Golden_Meadow_Doll_20261229_texture_fbx",
+      "height": 1.5,
+      "hairFloor": 0.38,
+      "beard": false,
+      "skin": false,
+      "streaks": {
+        "arms": 0.225,
+        "floor": 0.44,
+        "face": [0.17, 0.9, -1]
+      },
+      "completeHair": false,
+      "brows": [0.015, 0.1, 0.812, 0.86]
+    },
+    {
+      "id": "little_gentleman_camel",
+      "name": "Little Gentleman",
+      "outfit": "Camel Coat",
+      "outfitOf": "little_gentleman",
+      "source": "Meshy_AI_Little_Gentleman_20261229_texture_fbx",
+      "height": 1.5,
+      "bare": [
+        [0.02, 0.085, 0.2]
+      ]
+    },
+    {
+      "id": "little_gentleman_linen",
+      "name": "Little Gentleman",
+      "outfit": "Linen Blazer",
+      "outfitOf": "little_gentleman",
+      "source": "Meshy_AI_Oliver_the_Dapper_Dreamer_20261229_texture_fbx",
+      "height": 1.5,
+      "skinZones": {
+        "neck": 0.665,
+        "arms": 0.305,
+        "throat": [0.62, 0.045],
+        "legs": [0.02, 0.06]
+      },
+      "hairFloor": 0.6
+    },
+    {
+      "id": "cozy_grandpa_blazer",
+      "name": "Cozy Grandpa",
+      "outfit": "Navy Blazer",
+      "outfitOf": "cozy_grandpa",
+      "source": "Meshy_AI_Dapper_Gentleman_Doll_20261229_texture_fbx",
+      "height": 1.53,
+      "triangles": 28000,
+      "hairFloor": 0.685,
+      "moustache": [0.67, 0.745, 0.075],
+      "eyeLock": [0, 0.87]
+    },
+    {
+      "id": "cozy_grandpa_explorer",
+      "name": "Cozy Grandpa",
+      "outfit": "Explorer Vest",
+      "outfitOf": "cozy_grandpa",
+      "source": "Meshy_AI_Grandpa_Explorer_20261229_texture_fbx",
+      "height": 1.53,
+      "triangles": 28000,
+      "skinZones": {
+        "neck": 0.625,
+        "arms": 0.272,
+        "throat": [0.57, 0.05]
+      },
+      "moustache": [0.67, 0.745, 0.075],
+      "eyeLock": [0, 0.87]
+    },
+    {
+      "id": "grandma_daisy_garden",
+      "name": "Grandma Daisy",
+      "outfit": "Garden Dress",
+      "outfitOf": "grandma_daisy",
+      "source": "Meshy_AI_Emerald_Garden_Grandma_20261229_texture_fbx",
+      "height": 1.48,
+      "triangles": 28000,
+      "beard": false,
+      "bare": [
+        [0.55, 0.66, 0.06]
+      ],
+      "eyeLock": [0, 0.85, 0.125]
+    },
+    {
+      "id": "grandma_daisy_olive",
+      "name": "Grandma Daisy",
+      "outfit": "Silk Scarf",
+      "outfitOf": "grandma_daisy",
+      "source": "Meshy_AI_Graceful_Olive_Matriarch_20261229_texture_fbx",
+      "height": 1.48,
+      "triangles": 28000,
+      "beard": false,
+      "whites": [0.665, 0.86, 0.18],
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.72,
+        "face": [0.1, 0.835],
+        "pale": true
+      },
+      "eyeLock": [0, 0.85, 0.125]
+    },
+    {
+      "id": "dapper_arthur_charcoal",
+      "name": "Dapper Arthur",
+      "outfit": "Charcoal Suit",
+      "outfitOf": "dapper_arthur",
+      "source": "older additions/Meshy_AI_Dapper_Gentleman_20261229_texture_fbx",
+      "height": 1.53,
+      "triangles": 28000,
+      "lengths": [
+        [0.672, 0.672, 0, 9, 0]
+      ],
+      "skinZones": {
+        "neck": 0.672,
+        "arms": 0.325,
+        "throat": [0.63, 0.035],
+        "hands": 0.36
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "greys": {
+        "tone": [0.56, 0.74],
+        "hair": 0.75,
+        "eyes": [0.1, 0.74, 0.803],
+        "beard": [0.668, 0.75, 0.13],
+        "not": [
+          [0.126, 0.2, 0.69, 0.775, -1, 1]
+        ]
+      },
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.78,
+        "face": [0.1, 0.83],
+        "dark": true
+      },
+      "brows": [0.02, 0.1, 0.81, 0.86],
+      "bare": [
+        [0.63, 0.665, 0.016]
+      ],
+      "mend": 0.2
+    },
+    {
+      "id": "dapper_arthur_denim",
+      "name": "Dapper Arthur",
+      "outfit": "Shirt and Jeans",
+      "outfitOf": "dapper_arthur",
+      "source": "older additions/Meshy_AI_Whimsical_Gentleman_20261229_texture_fbx",
+      "height": 1.53,
+      "triangles": 28000,
+      "lengths": [
+        [0.672, 0.672, 0, 9, 0]
+      ],
+      "skinZones": {
+        "neck": 0.672,
+        "arms": 0.235,
+        "throat": [0.63, 0.022],
+        "hands": 0.36
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "greys": {
+        "tone": [0.56, 0.74],
+        "hair": 0.75,
+        "eyes": [0.1, 0.74, 0.803],
+        "beard": [0.668, 0.75, 0.13],
+        "not": [
+          [0.113, 0.2, 0.69, 0.772, -1, 1]
+        ]
+      },
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.78,
+        "face": [0.1, 0.83],
+        "dark": true
+      },
+      "brows": [0.02, 0.1, 0.81, 0.86],
+      "bare": [
+        [0.635, 0.665, 0.02]
+      ]
+    },
+    {
+      "id": "elegant_eleanor_leather",
+      "name": "Elegant Eleanor",
+      "outfit": "Leather Jacket",
+      "outfitOf": "elegant_eleanor",
+      "source": "older additions/Meshy_AI_Autumn_Amelia_20261229_texture_fbx (1)",
+      "height": 1.5,
+      "triangles": 28000,
+      "hairFloor": 0.6,
+      "beard": false,
+      "lengths": [
+        [0.6, 0.635, -0.067, 9, 0],
+        [0.635, 0.65, -0.061, 0.07, -0.053],
+        [0.65, 0.66, -0.061, 0.065, -0.037],
+        [0.66, 0.67, -0.056, 0.07, -0.033],
+        [0.67, 0.69, -0.052, 0.062, -0.03],
+        [0.67, 0.69, -9, 0.066, 0.03],
+        [0.66, 0.67, -9, 0.1, 0]
+      ],
+      "skinZones": {
+        "neck": 0.675,
+        "arms": 0.305
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "crotch": 0.37,
+      "greys": {
+        "tone": [0.7, 0.75],
+        "hair": 0.69,
+        "eyes": [0.086, 0.74, 0.808],
+        "not": [
+          [0.085, 0.107, 0.69, 0.72, -0.01, 0.02],
+          [0.08, 0.112, 0.72, 0.745, -0.019, 0.02]
+        ]
+      },
+      "streaks": {
+        "arms": 0.23,
+        "floor": 0.69,
+        "face": [0.1, 0.83],
+        "dark": true
+      },
+      "iris": [0.039, 0.791],
+      "eyeLock": [0.073, 0.74],
+      "bare": [
+        [0.67, 0.7, 0.045, -0.02]
+      ]
+    },
+    {
+      "id": "elegant_eleanor_floral",
+      "name": "Elegant Eleanor",
+      "outfit": "Floral Blouse",
+      "outfitOf": "elegant_eleanor",
+      "source": "older additions/Meshy_AI_Daisy_Belle_20261229_texture_fbx",
+      "height": 1.5,
+      "triangles": 28000,
+      "hairFloor": 0.6,
+      "beard": false,
+      "lengths": [
+        [0.6, 0.635, -0.067, 9, 0],
+        [0.635, 0.65, -0.061, 0.07, -0.053],
+        [0.65, 0.66, -0.057, 0.055, -0.035],
+        [0.66, 0.67, -0.055, 0.045, -0.03],
+        [0.67, 0.69, -0.05, 0.04, -0.03],
+        [0.66, 0.69, -9, 0.062, 0.03]
+      ],
+      "skinZones": {
+        "neck": 0.655,
+        "arms": 0.285,
+        "throat": [0.58, 0.045],
+        "legs": [0, 0.055],
+        "hands": 0.36
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "crotch": 0.37,
+      "greys": {
+        "tone": [0.67, 0.8],
+        "hair": 0.69,
+        "eyes": [0.086, 0.74, 0.805],
+        "not": [
+          [0.08, 0.112, 0.69, 0.745, -0.006, 0.025]
+        ]
+      },
+      "streaks": {
+        "arms": 0.2,
+        "floor": 0.645,
+        "face": [0.1, 0.83],
+        "dark": true
+      },
+      "iris": [0.041, 0.782],
+      "eyeLock": [0.073, 0.74]
+    },
+    {
+      "id": "golden_grace_dress",
+      "name": "Golden Grace",
+      "outfit": "Blue Shirtdress",
+      "outfitOf": "golden_grace",
+      "source": "older additions/Meshy_AI_Evelyn_20261229_texture_fbx",
+      "height": 1.5,
+      "triangles": 28000,
+      "hairFloor": 0.665,
+      "beard": false,
+      "lengths": [
+        [0.665, 0.68, -0.065, 9, 0],
+        [0.68, 0.69, -0.056, 0.052, -0.03],
+        [0.68, 0.69, -9, 0.062, 0],
+        [0.69, 0.7, -0.045, 0.04, -0.01],
+        [0.69, 0.7, -9, 0.06, 0.03]
+      ],
+      "skinZones": {
+        "neck": 0.675,
+        "arms": 0.215,
+        "throat": [0.595, 0.04],
+        "legs": [0, 0.13],
+        "hands": 0.36
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "crotch": 0.385,
+      "neck": 0.69,
+      "hairNear": true,
+      "greys": {
+        "tone": [0.68, 0.8],
+        "hair": 0.69,
+        "eyes": [0.086, 0.74, 0.815],
+        "not": [
+          [0.085, 0.116, 0.68, 0.73, -0.012, 0.025, 0.72],
+          [0.085, 0.114, 0.715, 0.75, -0.009, 0.02]
+        ]
+      },
+      "eyeLock": [0.073, 0.74],
+      "brows": [0.015, 0.1, 0.82, 0.86],
+      "iris": [0.0405, 0.7965]
+    },
+    {
+      "id": "golden_grace_blazer",
+      "name": "Golden Grace",
+      "outfit": "Blue Blazer",
+      "outfitOf": "golden_grace",
+      "source": "older additions/Meshy_AI_Graceful_Executive_20261229_texture_fbx",
+      "height": 1.5,
+      "triangles": 28000,
+      "hairFloor": 0.665,
+      "beard": false,
+      "lengths": [
+        [0.665, 0.68, -0.065, 9, 0],
+        [0.68, 0.69, -0.056, 0.052, -0.03],
+        [0.68, 0.69, -9, 0.062, 0],
+        [0.69, 0.7, -0.045, 0.04, -0.01],
+        [0.69, 0.7, -9, 0.06, 0.03]
+      ],
+      "skinZones": {
+        "neck": 0.675,
+        "arms": 0.25,
+        "throat": [0.61, 0.045],
+        "legs": [0.045, 0.065],
+        "hands": 0.36
+      },
+      "eyeZone": [0.01, 0.1, 0.75, 0.825],
+      "crotch": 0.385,
+      "neck": 0.69,
+      "hairNear": true,
+      "greys": {
+        "tone": [0.68, 0.8],
+        "hair": 0.69,
+        "eyes": [0.086, 0.74, 0.815],
+        "not": [
+          [0.085, 0.125, 0.69, 0.755, -0.004, 0.025, 0.72]
+        ]
+      },
+      "eyeLock": [0.073, 0.74],
+      "bare": [
+        [0.6, 0.68, 0.036]
+      ],
+      "brows": [0.015, 0.1, 0.82, 0.86],
+      "iris": [0.04, 0.8]
     }
   ]
 }

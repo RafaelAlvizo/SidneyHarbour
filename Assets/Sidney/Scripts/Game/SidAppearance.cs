@@ -4,8 +4,9 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>A player's character: which of the playable characters it is, and its hair, beard, skin and eye colour.
-    /// Nothing else can be changed (a character is one complete model: body, clothes and hair).  Every part is a stable
+    /// <summary>A player's character: which of the playable characters it is and in which outfit, and its hair, beard, skin and
+    /// eye colour.  Nothing else can be changed (each outfit of a character is one complete model: body, clothes and hair, with
+    /// an id of its own, and that id is the key's character part).  Every part is a stable
     /// id, never a list position or a display name.  Its <see cref="Key"/> is one string,
     /// "av2/&lt;character&gt;/&lt;skin&gt;/&lt;eyes&gt;/&lt;hair&gt;/&lt;beard&gt;" (a key without the beard part, as first
     /// written, has the beard in the hair's colour), and that string is the worn model id everywhere a model id

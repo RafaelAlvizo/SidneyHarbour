@@ -131,6 +131,27 @@ arms fused to the body before downloading.
    Run from the repository root (`SidneyHarbor\SidneyHarbor`), one Unity at a time. No code changes are needed: the
    selector, the save, the closet and online play read the catalog.
 
+### Another outfit for a character
+
+An outfit is a complete model of the same character in other clothes, made to the same rules. Give it a row of its own
+that names its character:
+
+```json
+{ "id": "harbor_baker_apron", "name": "Harbor Baker", "outfit": "Striped Apron", "outfitOf": "harbor_baker", "source": "Meshy_AI_Harbor_Baker_Apron_texture_fbx", "height": 1.5 }
+```
+
+- `outfit`: the name on its card in the Outfit tab. Give the character's own row an `outfit` too (what it wears there).
+- `outfitOf`: the character's `id`. The row is then listed on that character's Outfit tab, not among the characters.
+- `name` and `height`: the character's own, so changing clothes changes neither. A hat counts in the height: with one, set
+  the height so the eyes stay where they are in the other outfits.
+- The passport shows the character's portrait whatever the outfit. The portraits are drawn by hand
+  (`Assets/Sidney/Resources/UI/Profile/Avatars/<id>.png`); a character without one has an empty photo.
+
+Then the same steps: prepare, `Tools/complete_hair_masks.py <id>`, `Tools/limit_masks.py <id> --preview out.png`, install,
+check, build. Look at the preview: under a deep skin tone and pink hair no clothing may change colour. Where it does, give
+the row `skinZones` (or `hat`, `whites`, `streaks`…; all explained at the top of `Tools/limit_masks.py`) and run the three
+mask steps again. Clothes in cream, tan or camel and white shirts under grey hair nearly always need it.
+
 ## 4. What to look at before accepting a character
 
 `prepare_character.py` writes check pictures to `Reports/Sidney/Characters/prepared/<id>_*.png`. Look at them in
@@ -265,8 +286,8 @@ regenerated with the arms further from the body. That cannot be fixed by a setti
 
 ## 7. Limits to know about
 
-- **Colour edits only**: hair, beard (when there is one), skin and eyes. Clothes, body shape and hairstyle belong
-  to the character. A different outfit or hairstyle is a new character.
+- **Colour edits and whole outfits only**: hair, beard (when there is one), skin and eyes. Clothes, body shape and hairstyle
+  belong to the model. A different outfit is another model of the character (section 3).
 - Hair moves with the head as one rigid piece (no strand physics).
 - Hands have no fingers. Faces have no expressions or blinking.
 - Colour detection reads the painted texture. Unusual paint (a tattoo in the hair's colour, face paint, a beard
