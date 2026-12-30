@@ -463,6 +463,7 @@ namespace SidneyHarbor.Game
                 var look = k.faces - spot.position; look.y = 0;
                 float yawTo = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look).eulerAngles.y : spot.eulerAngles.y + 180;
                 g.PlaceAt(new SidSpawn { pos = spot.position + Vector3.up * 0.05f, yaw = yawTo });
+                SidArrivalHighlight.ShowDoorstep(k, k.title);
                 if (k.kind == PickKind.YourHome) SidTutorial.ReturnedHome(spot);
                 Debug.Log("TOWN OVERVIEW: teleported to " + k.title + " at " + spot.position.ToString("F1"));
             }
@@ -564,6 +565,8 @@ namespace SidneyHarbor.Game
             o.dist = o.wantDist = Mathf.Clamp(distance, MinDistance, MaxDistance);
             o.openT = 1;
         }
+        /// <summary>Open a place's card.</summary>
+        internal static void TestOpen(Pick k) { if (Active) I.OpenCard(k); }
         /// <summary>Press a button on the open building card.</summary>
         internal static bool TestButton(string label)
         {

@@ -14,6 +14,7 @@ namespace SidneyHarbor.Game
     {
         public static SidGraceHouse I;
         public const string RootName = "Grace's House";
+        internal const string Kit = "cozy_grace_0";      // its measures in sidney_buildings_meta.json
         public const string EstateId = "grace";
         public const string StoreId = "grace_house";
         /// <summary>The house's own walls, roofs and windows are on this layer: the window camera looks out through them.</summary>

@@ -87,7 +87,7 @@ namespace SidneyHarbor.Game
         void PlaceAt(SidSpawn at, bool interior, float exteriorPitch)
         {
             var room = at.room;
-            bool streetExit = !interior && !room && (player.InInterior || SidRoom.Current);
+            bool streetExit = !interior && !room && !at.teleport && (player.InInterior || SidRoom.Current);
             if (streetExit)
             {
                 var direction = Quaternion.Euler(0, at.yaw, 0) * Vector3.forward;

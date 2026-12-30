@@ -86,6 +86,12 @@ markers), `SidMapView`, `SidMapMarkers` and the taxi are as they were.
   facing its door (the spot Town Overview's "Go there" uses), the room you were in is left, and online everybody sees you arrive. Then the
   design's green note says "You arrived at ...". While you are driving, on a boat, in a taxi or in the garden the pop-up says why you can't
   travel and Confirm is switched off.
+* **The place lights up.** For six seconds after you arrive, the place you travelled to is highlighted (`SidArrivalHighlight`, shader
+  `Resources/Fx/SidArrivalGlow`): a building gets a gold outline, light along the foot of its front and a band of light that climbs it; an
+  outdoor sight gets a gold ring on the ground. Town Overview's "Go there" / "Teleport to front door" and the taxi's quick fade use the same
+  highlight. It is light only (no collider, nothing on the HUD), never covers the player, and ends early when you go inside. With Reduce
+  motion it stays still. Travelling from inside a building, the view now looks at the destination, as it does from the street; at the
+  Bandshell you face the stage. Checks: `-sidneyArrivalAudit <folder> -sidneySaveDir <dir> -sidneyClickMove -sidneyArrivalPart a|b|routes`.
 * **Window.** It is pushed on `SidWindows`: the HUD steps aside, the game's one Esc route closes the pop-up first and then the map, and
   closing returns to play. The frame grows out of the HUD minimap's own place on screen and shrinks back into it.
 
