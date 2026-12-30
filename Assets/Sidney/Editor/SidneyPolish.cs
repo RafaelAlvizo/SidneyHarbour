@@ -260,13 +260,14 @@ namespace SidneyHarbor.EditorTools
             var t = new GameObject(name).transform; t.SetParent(parent, false); t.position = pos; t.rotation = Quaternion.Euler(0, yaw, 0); return t;
         }
 
-        static GameObject Sign(Transform parent, string text, Vector3 pos, Quaternion rot, float height, Color ink, Color board, float boardW = -1)
+        static GameObject Sign(Transform parent, string text, Vector3 pos, Quaternion rot, float height, Color ink, Color board, float boardW = -1, float boardH = -1)
         {
             var root = new GameObject("Sign " + text); root.transform.SetParent(parent, false); root.transform.SetPositionAndRotation(pos, rot);
             if (boardW < 0) boardW = text.Length * height * 0.62f + height * 1.2f;
+            if (boardH < 0) boardH = height * 1.9f;
             var mb = new MB();
-            mb.Box(new Vector3(0, 0, 0.04f), new Vector3(boardW, height * 1.9f, 0.06f), board);
-            mb.Box(new Vector3(0, 0, 0.07f), new Vector3(boardW + 0.1f, height * 1.9f + 0.1f, 0.03f), board * 0.7f);
+            mb.Box(new Vector3(0, 0, 0.04f), new Vector3(boardW, boardH, 0.06f), board);
+            mb.Box(new Vector3(0, 0, 0.07f), new Vector3(boardW + 0.1f, boardH + 0.1f, 0.03f), board * 0.7f);
             Emit(mb, "Board", root.transform, Matrix4x4.TRS(pos, rot, Vector3.one));
             if (signFont)
                 foreach (var back in new[] { false, true })
@@ -1513,7 +1514,8 @@ namespace SidneyHarbor.EditorTools
             }
             front.y = SidneyCozyTownGround(front.x, front.z);
             DoorPanel(parent, front, Quaternion.LookRotation(f), key, kind == SidStore.Kind.Apartment ? 1.6f : 1.5f);
-            Entrance(parent, front, f, label, sign, ink, board, kind, inside, out outside);
+            // a kit shopfront carries the name on its fascia (SidneyShopSigns.cs); a kit without one keeps it over the door
+            Entrance(parent, front, f, label, sign, ink, board, kind, inside, out outside, FasciaSign(building, front, sign));
         }
 
         /// <summary>Door centres (x across the facade, front depth) of a kit building, from make_buildings.py's metadata.</summary>
@@ -1535,12 +1537,13 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>Doormat, a lantern either side (lit at dusk), the E prompt, the sign and a floating badge over a door
         /// whose doorway is at <paramref name="front"/> facing <paramref name="f"/>.</summary>
-        static void Entrance(Transform parent, Vector3 front, Vector3 f, string label, string sign, Color ink, Color board, SidStore.Kind kind, Transform inside, out Transform outside)
+        static void Entrance(Transform parent, Vector3 front, Vector3 f, string label, string sign, Color ink, Color board, SidStore.Kind kind, Transform inside, out Transform outside, SignPlace? fascia = null)
         {
             var rot = Quaternion.LookRotation(f); var right = rot * Vector3.right;
             outside = Spot(parent, "Outside " + label, front + f * 1.7f + Vector3.up * 0.05f, rot.eulerAngles.y);
             Door(parent, front + f * 0.55f + Vector3.up * 1.0f, label, kind == SidStore.Kind.Apartment ? "Enter the lobby" : "Go inside", inside, true, 2.2f);
-            if (!string.IsNullOrEmpty(sign)) Sign(parent, sign, front + Vector3.up * 3.75f + f * 0.14f, Quaternion.LookRotation(-f), 0.26f, ink, board);
+            if (!string.IsNullOrEmpty(sign) && fascia.HasValue) Sign(parent, sign, fascia.Value.pos, Quaternion.LookRotation(-f), fascia.Value.height, ink, board, fascia.Value.boardW, fascia.Value.boardH);
+            else if (!string.IsNullOrEmpty(sign)) Sign(parent, sign, front + Vector3.up * 3.75f + f * 0.14f, Quaternion.LookRotation(-f), 0.26f, ink, board);
             // doormat on the pavement
             var mat = new MB(); mat.Box(Vector3.zero, new Vector3(1.4f, 0.02f, 0.7f), H("#B5784A")); mat.Box(new Vector3(0, 0.006f, 0), new Vector3(1.18f, 0.02f, 0.5f), kind == SidStore.Kind.Apartment ? H("#5E8C9A") : H("#D9A066"));
             float gy = SidneyCozyTownGround(front.x + f.x * 0.5f, front.z + f.z * 0.5f);
@@ -1679,11 +1682,7 @@ namespace SidneyHarbor.EditorTools
             // the first storefront (nearest the middle of the Beacon Avenue shops) is the town's restaurant: the Restaurant &
             // Bar venue (SidneyRestaurant.cs) swaps in its own kit there; the next two are the realty and the dealership
             if (picked.Count > 0) Restaurant(root, picked[0]);
-            var specs = new[]
-            {
-                (id: "realestate", label: "Harbour Homes Realty", sign: "Harbour Homes Realty", ink: H("#FFFFFF"), board: H("#3F6E7A"), w: 10f, d: 8f),
-                (id: "dealership", label: "Saanich Motors", sign: "Saanich Motors", ink: H("#FFFFFF"), board: H("#2F4A6B"), w: 16f, d: 12f),
-            };
+            var specs = ClosedShops;
             for (int i = 1; i < picked.Count && i - 1 < specs.Length; i++)
             {
                 var s = specs[i - 1]; var b = picked[i];
@@ -1700,6 +1699,13 @@ namespace SidneyHarbor.EditorTools
             }
             if (picked.Count < 3) Log.Add("new shops: only " + picked.Count + " buildings free");
         }
+
+        /// <summary>The shops that move into a kit storefront: their name on the street, its colours, and the room's size.</summary>
+        static readonly (string id, string label, string sign, Color ink, Color board, float w, float d)[] ClosedShops =
+        {
+            (id: "realestate", label: "Harbour Homes Realty", sign: "Harbour Homes Realty", ink: H("#FFFFFF"), board: H("#3F6E7A"), w: 10f, d: 8f),
+            (id: "dealership", label: "Saanich Motors", sign: "Saanich Motors", ink: H("#FFFFFF"), board: H("#2F4A6B"), w: 16f, d: 12f),
+        };
 
         static void FurnishClosed(Transform parent, Room r, string id)
         {
