@@ -443,7 +443,10 @@ namespace SidneyHarbor.Game
             {
                 float fit = Mathf.Min(1, Mathf.Min(panel.rect.width / 1700f, panel.rect.height / 760f));
                 stage.localScale = Vector3.one * fit;
-                bubble.localScale = Vector3.one * (1 - .06f * bounce);
+                // SH-092: her words keep their size.  They used to shrink by 6% for a moment as they came up, about their
+                // lower left corner, which took the far end of Ok out from under the pointer: a click there was lost.
+                // Summer’s own little hop is the bounce
+                bubble.localScale = Vector3.one;
                 float breath = calm ? 0 : 4 * Mathf.Sin(now * 2.2f);
                 summer.rectTransform.anchoredPosition = new Vector2(146, -190 + breath + 14 * bounce);
                 // Enter is Ok (the Skip question, when it is up, has the keys)
