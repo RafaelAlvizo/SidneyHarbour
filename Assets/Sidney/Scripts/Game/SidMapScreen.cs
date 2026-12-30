@@ -626,7 +626,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>To the doorstep of a place, facing its door: the same transition as walking out of a door (fade, the room you were in
         /// is left, online everyone sees you arrive), then the arrival note.</summary>
-        static void Travel(string placeId)
+        internal static void Travel(string placeId)
         {
             var place = NewPlaces().FirstOrDefault(p => p.id == placeId);
             if (place == null) return;
@@ -643,10 +643,15 @@ namespace SidneyHarbor.Game
                     forward = new Vector3(-1,0,-1).normalized;
                     point -= forward * (SidCozyData.RoundaboutR + 6);
                 }
+                else if (place.id == SidArrivalHighlight.BandshellId && SidArrivalHighlight.Bandshell(point, out var stage))
+                {
+                    // Face the stage, not away from it.
+                    forward = stage.Centre - point; forward.y = 0; forward.Normalize();
+                }
                 var landing = SidHousing.SafeSpot(point,-forward,point.y);
                 landing = SidVehiclePlacement.KeepOutsideCars(SidVehiclePlacement.KeepOutsidePeople(landing));
-                game.EnterSharedHouse(new SidSpawn { pos = landing, yaw = Quaternion.LookRotation(forward).eulerAngles.y });
-                game.StartCoroutine(Arrived(place.phrase));
+                game.EnterSharedHouse(new SidSpawn { pos = landing, yaw = Quaternion.LookRotation(forward).eulerAngles.y, teleport = true });
+                game.StartCoroutine(Arrived(place.phrase, () => SidArrivalHighlight.ShowLandmark(place.id, place.landmark.Value, place.yaw, place.label)));
                 return;
             }
             var step = place.store == null ? SidTownOverview.HomeDoorstep() : SidTownOverview.Doorstep(SidStore.Get(place.store));
@@ -654,16 +659,19 @@ namespace SidneyHarbor.Game
             var spot = step.outside.position; var look = step.faces - spot; look.y = 0;
             float yaw = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look).eulerAngles.y : step.outside.eulerAngles.y + 180;
             Debug.Log("MAP: travelling to " + place.label + " at " + spot.ToString("F1"));
-            game.EnterSharedHouse(new SidSpawn { pos = spot + Vector3.up * 0.05f, yaw = yaw });
-            game.StartCoroutine(Arrived(place.phrase));
+            game.EnterSharedHouse(new SidSpawn { pos = spot + Vector3.up * 0.05f, yaw = yaw, teleport = true });
+            game.StartCoroutine(Arrived(place.phrase, () => SidArrivalHighlight.ShowDoorstep(step, place.label)));
         }
 
-        static IEnumerator Arrived(string phrase)
+        /// <summary>Back in play at the destination: the note says where, and the place itself lights up.</summary>
+        static IEnumerator Arrived(string phrase, Action highlight)
         {
             float until = Time.unscaledTime + 4f;
             yield return null;
             while (SidGame.I && SidGame.I.Mode != SidGame.GameMode.Play && Time.unscaledTime < until) yield return null;
-            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play) SidMapToast.Show("You arrived at " + phrase);
+            if (!SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) yield break;
+            SidMapToast.Show("You arrived at " + phrase);
+            highlight();
         }
 
         // ------------------------------------------------------------ hover: the list and the pins move together
