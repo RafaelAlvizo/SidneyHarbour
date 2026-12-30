@@ -166,10 +166,15 @@ namespace SidneyHarbor.Game
             var houseExit = v ? (v.home != null ? v.exit : null) : SidHouseSecurity.CurrentExit;
             if (v != built || houseExit != builtHouseExit) Build(v, houseExit);
             var exit = v ? v.exit : houseExit;
-            bool playing = (v || houseExit) && g && g.Mode == SidGame.GameMode.Play;
+            bool playing = (v || houseExit) && g && g.Mode == SidGame.GameMode.Play && !SidTheater.Watching;
             if (dock && dock.gameObject.activeSelf != playing) dock.gameObject.SetActive(playing);
             if (ExitButton) ExitButton.interactable = exit && SidTutorial.Allows(exit);
-            foreach (var entry in Actions) entry.button.interactable = SidTutorial.AllowsAction(entry.action.id);
+            foreach (var entry in Actions)
+            {
+                entry.button.interactable = SidTutorial.AllowsAction(entry.action.id);
+                bool shown = entry.action.shown == null || entry.action.shown();
+                if (entry.button.gameObject.activeSelf != shown) entry.button.gameObject.SetActive(shown);
+            }
             if (dockGroup && playing)
             {
                 // quiet until the pointer comes near it

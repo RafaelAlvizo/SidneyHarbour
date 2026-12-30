@@ -18,8 +18,8 @@ and holds a **nametag**, a unique name that the whole town sees (letters, the on
   edit your motto (bio) and nametag (once every 14 days; the old one becomes free), verify your email, change your password or get a
   reset link, sign out, or delete your account (asks for your password; frees your nametag; your town saved on this PC
   stays).
-* Each account has **its own save** on this computer. A town saved before accounts existed is offered (once) to the
-  first account that signs in: *Is this your town?*
+* Each account has **its own save** on this computer. All players, including staff, start the launch version with zero coins, no prior designs and no prior home. First-visit onboarding still offers a free home. The mail gift remains claimable once per eligible account.
+* On Windows, sign in from the Monexus Launcher profile menu before playing. The release build restores the same session. Sign out from either app on shared PCs. Registration, reset links and manual sign-in remain available in the game.
 
 ## Nametag rules
 
@@ -43,8 +43,8 @@ Sidney Harbour...). See `SidNametag.cs`.
 
 Hooks in existing files: `SidGame.Start` calls `SidAccount.Boot()`; `NewGame` / `Continue` refuse to start without an
 account; `SaveNow` / `QuitToMenu` sync the profile stats; `SidMenu` builds the sign-in card or the play buttons (+ chip,
-*My profile*, the old-town question) and rebuilds when the account changes; the creator uses the nametag; the pause menu
-has *My profile*; `SidPhone` has the Profile tab; `SidSave.AccountId` puts the save in `UserData/accounts/<uid>/`
+*My profile*) and rebuilds when the account changes; the creator uses the nametag; the pause menu
+has *My profile*; `SidPhone` has the Profile tab; `SidSave.AccountId` puts the save in `UserData/accounts/<uid>/launch/`
 (settings stay machine-wide in `UserData/`). The in-game name (`SidSave.Settings.playerName`, used by dialogue,
 letters and the online name tags) is the nametag.
 
@@ -88,7 +88,7 @@ Needs a fresh player build (`Tools/build_update2_on_d.ps1 -Steps player`). Runs 
 folder and `-sidneyAccountTest`: creates two throwaway accounts (`sidtest-<id>-a/b@example.com`), checks the gate, the
 forms, nametag rules and uniqueness (in the game and directly against the server), the profile on the title, pause menu
 and phone, sessions (relaunch, offline + reconnect, wrong / changed passwords, *keep me signed in* off), per-account
-saves, adopting an old save, and deletion, then deletes both accounts (also when something failed). Results:
+saves, isolation from beta saves and backups, and deletion, then deletes both accounts (also when something failed). Results:
 `LocalToolData/Account/test/<time>/checks.txt` + screenshots.
 
 Oct 26, 2026: 71/71 PASS on two runs. Regression: the interface-flow audit (`-sidneyInterfaceFlowAudit`, an automated
@@ -99,8 +99,9 @@ run, so no account gate) passes at 1280×720, 1920×1080 and 1024×768 with zero
 * Saves are per account but stay on the computer. The profile's numbers sync, the town itself doesn't (a cloud save
   could live under `sidneyHarbor/saves/<uid>`).
 * Sign-in with Google or Apple, and seeing other players' profiles online (the data is readable already).
-* The refresh token in `UserData/sidney_account.json` is stored as plain text (like most game launchers). Sign out on
-  shared computers, or untick *Keep me signed in*.
+* Windows protects remembered refresh tokens with current-user DPAPI. Release builds and the launcher share
+  `%LOCALAPPDATA%\Sidney Harbour\sidney_account.json`. Existing sessions migrate on save. On other platforms, untick
+  *Keep me signed in* on shared computers.
 * Nametags are ASCII only (no accents) because the database rules check the key with `toLowerCase()`.
 
 ## Welcome gift (800 coins, once per account)

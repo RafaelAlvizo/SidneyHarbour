@@ -221,7 +221,7 @@ namespace SidneyHarbor.Game
             if (string.IsNullOrEmpty(uid)) { done(null, null); yield break; }
             SidFirebase.Reply r = null;
             yield return Call("GET", "users/" + SidFirebase.Seg(uid) + "/stats", null, x => r = x);
-            if (r != null && r.Ok && r.Value is D d) done(d.S("look"), d.S("nationality"));
+            if (r != null && r.Ok && r.Value is D d) done(d.I("progressVersion") >= SidSave.ProgressVersion ? d.S("look") : "", d.S("nationality"));
             else done(null, null);
         }
 

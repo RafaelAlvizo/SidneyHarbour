@@ -28,7 +28,7 @@ namespace SidneyHarbor.Game
 
         // ---- a new life
         /// <summary>Coins in the purse of a new game.</summary>
-        public const int NewGameCoins = 1000;
+        public const int NewGameCoins = 0;
         /// <summary>The one-time welcome gift by mail (new accounts; the database rules check the same number).</summary>
         public const int WelcomeCoins = 800;
 

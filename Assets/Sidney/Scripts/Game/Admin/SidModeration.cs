@@ -77,7 +77,7 @@ namespace SidneyHarbor.Game
                 var targets = cmd.D("sessions");
                 if (targets != null && !targets.ContainsKey(SidLiveLink.SessionId ?? "")) { handled.Add(id); continue; }
                 if (mine != null && (mine.ContainsKey(SidLiveLink.SessionId ?? "") || (cmd.S("type") == "warn" && mine.Count > 0))) { handled.Add(id); continue; }
-                if (cmd.S("type") == "reward" && Claimed(mine)) { handled.Add(id); continue; }      // another game of theirs has it
+                if (cmd.S("type") == "reward" && (cmd.I("progressVersion") < SidSave.ProgressVersion || Claimed(mine))) { handled.Add(id); continue; }      // retired beta reward or already claimed
                 handled.Add(id);
                 StartCoroutine(Run(id, cmd, SidLiveLink.SessionId));
             }

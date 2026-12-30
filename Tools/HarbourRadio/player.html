@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Harbour radio</title>
+<style>
+html,body,#player {width:100%;height:100%;border:0;margin:0;background:#071b30;color:white;overflow:hidden}
+body {display:grid;place-items:center;font:16px system-ui}
+</style>
+</head>
+<body>
+<div id="player">Connecting to YouTube…</div>
+<script>
+"use strict";
+const host = window.chrome.webview;
+const report = status => host.postMessage(status);
+let failures = 0, pending, watchdog;
+function loading() {
+  clearTimeout(watchdog);
+  report("loading");
+  watchdog = setTimeout(() => {
+    if (active) { active = false; player.stopVideo(); report("error"); }
+  }, 30000);
+}
+let player, loaded = false, active = false, repeat = false, previous = "", ended = false;
+const timeout = setTimeout(() => report("error"), 30000);
+function onYouTubeIframeAPIReady() { report("ready"); }
+function createPlayer(kind, ids) {
+  const [first, ...rest] = ids.split(",");
+  const selection = kind === "list" ? { listType: "playlist", list: ids }
+    : rest.length ? { playlist: rest.join(",") } : {};
+  player = new YT.Player("player", {
+    width: "100%", height: "100%",
+    videoId: kind === "videos" ? first : undefined,
+    playerVars: { ...selection, origin: location.origin, controls: 0, disablekb: 1, fs: 0, playsinline: 1 },
+    events: {
+      onReady() { clearTimeout(timeout); const data = pending; pending = null; apply(data); },
+      onError() {
+        const count = (player.getPlaylist() || []).length;
+        const next = player.getPlaylistIndex() + 1;
+        // Skip an unavailable song without spinning forever on a broken list.
+        if (active && ++failures < count && (repeat || next < count)) {
+          loading();
+          player.playVideoAt(next % count);
+        } else {
+          clearTimeout(watchdog);
+          report("error");
+          player.setLoop(false);
+          player.stopVideo();
+        }
+      },
+      onAutoplayBlocked() { clearTimeout(watchdog); report("blocked"); },
+      onStateChange({data}) {
+        if (data === YT.PlayerState.PLAYING) {
+          if (!active) { player.pauseVideo(); return; }
+          clearTimeout(watchdog);
+          failures = 0;
+          ended = false;
+          report(player.isMuted() || player.getVolume() === 0 ? "muted" : "playing");
+        } else if (data === YT.PlayerState.PAUSED) report("paused");
+        else if (data === YT.PlayerState.BUFFERING && active) loading();
+        else if (data === YT.PlayerState.ENDED) {
+          const list = player.getPlaylist() || [];
+          if (player.getPlaylistIndex() + 1 < list.length) return;
+          if (repeat && active) restart();
+          else { ended = true; report("ended"); }
+        }
+      }
+    }
+  });
+}
+host.addEventListener("message", ({data}) => {
+  if (!player || pending) {
+    pending = data;
+    const fields = data.split("|");
+    if (!player) createPlayer(fields[3], fields[4]);
+  } else apply(data);
+});
+function apply(data) {
+  const [operation, level, loop] = data.split("|");
+  const wasActive = active;
+  active = operation === "play";
+  const changed = previous !== level;
+  previous = level;
+  repeat = loop === "1";
+  if (changed) player.setVolume(Number(level));
+  if (!active) {
+    clearTimeout(watchdog);
+    if (loaded) player.pauseVideo();
+    report("paused");
+    return;
+  }
+  if (!loaded) {
+    loaded = true;
+    loading();
+    player.playVideo();
+  } else if (ended && repeat) restart();
+  else if (!wasActive && !ended) player.playVideo();
+  player.setLoop(repeat);
+}
+function restart() {
+  loading();
+  if (player.getPlaylist()?.length) player.playVideoAt(0);
+  else { player.seekTo(0, true); player.playVideo(); }
+}
+setInterval(() => {
+  if (active && loaded && player.getPlayerState() === YT.PlayerState.PLAYING)
+    report(player.isMuted() || player.getVolume() === 0 ? "muted" : "playing");
+}, 1000);
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

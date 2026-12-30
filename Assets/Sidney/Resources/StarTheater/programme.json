@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "startedAt": 0,
+  "loop": true,
+  "gap": 15,
+  "videos": {
+    "welcome": { "title": "Welcome to the Star Theater", "url": "bundled:welcome.mp4", "seconds": 30, "order": 1, "active": true }
+  }
+}

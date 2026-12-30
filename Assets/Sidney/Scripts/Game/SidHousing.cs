@@ -562,7 +562,11 @@ namespace SidneyHarbor.Game
                 s.activeHome = site.id;
             }
             Migrate(s);                 // loaded saves were already checked by SidSave.Load; this is cheap and idempotent
-            if (Owned == null && Starter != null && (!SidOnline.InSession || SidOnline.PersonalTown))
+            // A launch player picks their first address before a personal deed exists.
+            // The slide tour still borrows a house for its unsaved demonstration.
+            if (Owned == null && SidOnline.PersonalTown && !SidSlideTour.Busy)
+                s.SetFlag(WelcomeChoice);
+            else if (Owned == null && Starter != null && (!SidOnline.InSession || SidOnline.PersonalTown))
             {
                 var first = Type(SidSlideTourAudit.House) ?? Starter;          // (the tutorial's checks look at the other houses too)
                 var home = plots.Where(p => OnlinePlot(p) && p.Takes(first) && (first == Starter || p.types.Contains(first.id)))
@@ -783,6 +787,7 @@ namespace SidneyHarbor.Game
                 {
                     soloPlot = soloActive = plot.id;
                     SidSave.State.flags.Remove(WelcomeChoice);
+                    SidSave.State.SetFlag("house_built");
                     if (!SidSave.State.ownedHouseDesigns.Contains(type.id)) SidSave.State.ownedHouseDesigns.Add(type.id);
                 }
                 ClearSite(plot, type);

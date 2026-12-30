@@ -313,7 +313,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play, 90, "the game");
             yield return new WaitForSecondsRealtime(2.5f);
             SidGame.I.SaveNow(false);
-            string mine = Path.Combine(SidSave.Dir, "accounts", uidB, "sidney_save.json");
+            string mine = Path.Combine(SidSave.Dir, "accounts", uidB, "launch", "sidney_save.json");
             Check(File.Exists(mine) && !File.Exists(Path.Combine(SidSave.Dir, "sidney_save.json")), "the save is written to B's own folder only");
             SidMenu.ShowPause();
             yield return null;
@@ -351,19 +351,15 @@ namespace SidneyHarbor.Game
             yield return null;
             Check(SidSave.AccountId == null, "signing out on the title leaves no account folder in use");
             File.Copy(mine, Path.Combine(SidSave.Dir, "sidney_save.json"), true);
+            string beta = Path.Combine(SidSave.Dir, "accounts", uidA, "sidney_save.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(beta));
+            foreach (string suffix in new[] { "", ".bak", ".tmp" }) File.Copy(mine, beta + suffix, true);
             yield return Do(d => SidAccount.SignIn(emailA, pwA, true, d));
-            yield return Until(() => TextVisible("Is this your town?"), 10, "the old-town question");
-            Check(TextVisible("Is this your town?"), "A is asked about the town saved before accounts");
-            yield return Shot("09-old-town");
-            Click("Yes, it's mine");
-            yield return null; yield return null;
-            Check(File.Exists(Path.Combine(SidSave.Dir, "accounts", uidA, "sidney_save.json")) && !File.Exists(Path.Combine(SidSave.Dir, "sidney_save.json")), "the old town moves into A's folder");
-            yield return Until(() => TitleBtn("Play"), 5, "Play for A");
-            ClickTitle("Play");
-            yield return null;
-            Check(FindButton("Continue"), "A's adopted town waits under Play (Continue)");
-            SidWindows.CloseAll();
-            yield return null;
+            yield return Until(() => TitleBtn("Play"), 10, "Play for A");
+            Check(!SidSave.HasSave && !SidSave.Load() && SidSave.PeekSave() == null && File.Exists(beta),
+                "no beta save, backup, or pre-account import for A");
+            Check(new SidState().coins == 0 && new SidState().houses.Count == 0, "zero coins and houses before onboarding");
+            Check(File.Exists(mine), "B's launch progress survives an account switch");
 
             // ---- deleting accounts frees their nametags
             ClickTitle("My profile");

@@ -522,18 +522,18 @@ namespace SidneyHarbor.Game
         public static bool Enter => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
     }
 
-    /// <summary>Arcade records (best scores, completions, chosen difficulty, saved quilts), kept the way the web games
-    /// kept theirs in localStorage: per computer, in sidney_arcade.txt next to the game's settings (SidSave.Dir, so
-    /// -sidneySaveDir runs stay isolated).  One "game.key=value" line each.</summary>
+    /// <summary>Launch arcade records belong to the current player, alongside their town.</summary>
     public static class SidArcadeRecords
     {
         static Dictionary<string, string> data;
-        static string Path => System.IO.Path.Combine(SidSave.Dir, "sidney_arcade.txt");
+        static string loadedAccount;
+        static string Path => System.IO.Path.Combine(SidSave.SaveDir, "sidney_arcade.txt");
         static Dictionary<string, string> Data
         {
             get
             {
-                if (data != null) return data;
+                if (data != null && loadedAccount == SidSave.AccountId) return data;
+                loadedAccount = SidSave.AccountId;
                 data = new Dictionary<string, string>();
                 try
                 {
@@ -550,7 +550,6 @@ namespace SidneyHarbor.Game
             try
             {
                 var lines = new List<string>(); foreach (var kv in Data) lines.Add(kv.Key + "=" + kv.Value);
-                System.IO.Directory.CreateDirectory(SidSave.Dir);
                 System.IO.File.WriteAllLines(Path, lines);
             }
             catch (Exception e) { Debug.LogWarning("Arcade records not saved: " + e.Message); }

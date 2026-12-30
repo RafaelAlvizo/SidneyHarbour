@@ -102,6 +102,8 @@ namespace SidneyHarbor.Game
         public static int TransfersReceived { get; private set; }
         /// <summary>This run's claim mark on received transfers (another copy of the game has its own).</summary>
         static readonly string RunId = Guid.NewGuid().ToString("N");
+        // Ignore outstanding beta transfers. A prefixed UUID still fits the 40-character rule.
+        const string TransferPrefix = "launch_";
         static bool sending;
         static readonly HashSet<string> inFlight = new HashSet<string>(), handled = new HashSet<string>();
 
@@ -149,7 +151,7 @@ namespace SidneyHarbor.Game
 
             // the coins leave the purse first and the transfer is remembered as pending, so neither a crash nor a lost
             // answer can make coins out of nothing: SettlePending gives them back if the transfer never landed
-            string id = Guid.NewGuid().ToString("N");
+            string id = TransferPrefix + Guid.NewGuid().ToString("N");
             s.bankPending.Add(new SidBankPending { id = id, to = to, toName = Clip(toName, SidNametag.Max), amount = amount });
             SidSave.Save();
             inFlight.Add(id);
@@ -265,7 +267,7 @@ namespace SidneyHarbor.Game
                 {
                     if (!CanTransfer || SidLiveLink.Uid != me) break;
                     string id = kv.Key; var e = kv.Value as D;
-                    if (e == null || handled.Contains(id)) continue;
+                    if (e == null || !id.StartsWith(TransferPrefix, StringComparison.Ordinal) || handled.Contains(id)) continue;
                     string path = "bank/" + SidFirebase.Seg(me) + "/inbox/" + SidFirebase.Seg(id);
                     var claim = e.D("claim");
                     if (claim != null)
