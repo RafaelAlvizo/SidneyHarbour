@@ -1,0 +1,149 @@
+PASS a new adventure is in play
+PASS the cameras are the players' own (point and click)
+PASS the town and its kit measures are loaded
+PASS Harbour Homes Realty: the shop is in town
+PASS Harbour Homes Realty: it has a sign with its name
+PASS Harbour Homes Realty: a board with the words “Harbour Homes Realty” facing the street
+PASS Harbour Homes Realty: its door is in a kit storefront
+INFO Harbour Homes Realty: in cozy_shoprow_4, the front 10.96 m wide; the board from -2.37 to 2.37 m across it and 2.97 to 3.68 m up
+PASS Harbour Homes Realty: the sign is within the shopfront's width (3.11 m inside its nearer end)
+INFO Harbour Homes Realty: the board 4.74 x 0.71 m, the words 3.50 x 0.44 m
+PASS Harbour Homes Realty: the words fit on the board (0.62 m to spare at the sides, 0.14 m above and below)
+INFO Harbour Homes Realty, Follow view at the door, square on: the sign runs off the side of the picture (the camera is centred on the player at the door)
+PASS Harbour Homes Realty, Follow view at the door, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view at the door, square on: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view at the door, square on: the words are big enough to read (46 of 720 lines tall)
+INFO Harbour Homes Realty, Follow view at the door, from its left: the whole sign is in the picture
+PASS Harbour Homes Realty, Follow view at the door, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view at the door, from its left: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view at the door, from its left: the words are big enough to read (35 of 720 lines tall)
+INFO Harbour Homes Realty, Follow view at the door, from its right: the sign runs off the side of the picture (the camera is centred on the player at the door)
+PASS Harbour Homes Realty, Follow view at the door, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view at the door, from its right: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view at the door, from its right: the words are big enough to read (75 of 720 lines tall)
+PASS Harbour Homes Realty, Follow view before the sign, square on: the whole sign is in the picture
+PASS Harbour Homes Realty, Follow view before the sign, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view before the sign, square on: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view before the sign, square on: the words are big enough to read (40 of 720 lines tall)
+PASS Harbour Homes Realty, Follow view before the sign, from its left: the whole sign is in the picture
+PASS Harbour Homes Realty, Follow view before the sign, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view before the sign, from its left: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view before the sign, from its left: the words are big enough to read (43 of 720 lines tall)
+PASS Harbour Homes Realty, Follow view before the sign, from its right: the whole sign is in the picture
+PASS Harbour Homes Realty, Follow view before the sign, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view before the sign, from its right: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view before the sign, from its right: the words are big enough to read (43 of 720 lines tall)
+PASS Harbour Homes Realty, Follow view from the street, square on: the whole sign is in the picture
+PASS Harbour Homes Realty, Follow view from the street, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view from the street, square on: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view from the street, square on: the words are big enough to read (26 of 720 lines tall)
+PASS Harbour Homes Realty, Follow view from the street, from its left: the whole sign is in the picture
+PASS Harbour Homes Realty, Follow view from the street, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view from the street, from its left: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view from the street, from its left: the words are big enough to read (30 of 720 lines tall)
+PASS Harbour Homes Realty, Follow view from the street, from its right: the whole sign is in the picture
+PASS Harbour Homes Realty, Follow view from the street, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Follow view from the street, from its right: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Follow view from the street, from its right: the words are big enough to read (30 of 720 lines tall)
+PASS Harbour Homes Realty: Town Overview opens
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, square on: the whole sign is in the picture
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, square on: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, square on: the words are big enough to read (16 of 720 lines tall)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its left: the whole sign is in the picture
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its left: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its left: the words are big enough to read (16 of 720 lines tall)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its right: the whole sign is in the picture
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its right: the words show in full (100% of the lettering)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 36° down, from its right: the words are big enough to read (16 of 720 lines tall)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 62° down, square on: the whole sign is in the picture
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 62° down, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Town Overview 14 m out, looking 62° down, square on: the words show in full (100% of the lettering)
+INFO Harbour Homes Realty, Town Overview 14 m out, looking 62° down, square on: the words are 8 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Harbour Homes Realty, Town Overview 30 m out, looking 36° down, square on: the whole sign is in the picture
+PASS Harbour Homes Realty, Town Overview 30 m out, looking 36° down, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Harbour Homes Realty, Town Overview 30 m out, looking 36° down, square on: the words show in full (100% of the lettering)
+INFO Harbour Homes Realty, Town Overview 30 m out, looking 36° down, square on: the words are 8 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Harbour Homes Realty, Town Overview 30 m out, looking 62° down, from its left: the whole sign is in the picture
+INFO Harbour Homes Realty, Town Overview 30 m out, looking 62° down, from its left: 100% of the sign's face shows
+INFO Harbour Homes Realty, Town Overview 30 m out, looking 62° down, from its left: the words are 5 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Harbour Homes Realty, Town Overview 60 m out, looking 36° down, square on: the whole sign is in the picture
+INFO Harbour Homes Realty, Town Overview 60 m out, looking 36° down, square on: 100% of the sign's face shows
+INFO Harbour Homes Realty, Town Overview 60 m out, looking 36° down, square on: the words are 4 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Harbour Homes Realty: back down in the Follow view
+PASS Saanich Motors: the shop is in town
+PASS Saanich Motors: it has a sign with its name
+PASS Saanich Motors: a board with the words “Saanich Motors” facing the street
+PASS Saanich Motors: its door is in a kit storefront
+INFO Saanich Motors: in cozy_shoprow_2, the front 9.48 m wide; the board from -2.73 to 2.73 m across it and 3.17 to 3.92 m up
+PASS Saanich Motors: the sign is within the shopfront's width (2.01 m inside its nearer end)
+INFO Saanich Motors: the board 5.45 x 0.75 m, the words 2.52 x 0.47 m
+PASS Saanich Motors: the words fit on the board (1.47 m to spare at the sides, 0.14 m above and below)
+INFO Saanich Motors, Follow view at the door, square on: the sign runs off the side of the picture (the camera is centred on the player at the door)
+PASS Saanich Motors, Follow view at the door, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view at the door, square on: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view at the door, square on: the words are big enough to read (51 of 720 lines tall)
+INFO Saanich Motors, Follow view at the door, from its left: the sign runs off the side of the picture (the camera is centred on the player at the door)
+PASS Saanich Motors, Follow view at the door, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view at the door, from its left: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view at the door, from its left: the words are big enough to read (75 of 720 lines tall)
+INFO Saanich Motors, Follow view at the door, from its right: the whole sign is in the picture
+PASS Saanich Motors, Follow view at the door, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view at the door, from its right: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view at the door, from its right: the words are big enough to read (41 of 720 lines tall)
+PASS Saanich Motors, Follow view before the sign, square on: the whole sign is in the picture
+PASS Saanich Motors, Follow view before the sign, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view before the sign, square on: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view before the sign, square on: the words are big enough to read (44 of 720 lines tall)
+PASS Saanich Motors, Follow view before the sign, from its left: the whole sign is in the picture
+PASS Saanich Motors, Follow view before the sign, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view before the sign, from its left: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view before the sign, from its left: the words are big enough to read (47 of 720 lines tall)
+PASS Saanich Motors, Follow view before the sign, from its right: the whole sign is in the picture
+PASS Saanich Motors, Follow view before the sign, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view before the sign, from its right: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view before the sign, from its right: the words are big enough to read (47 of 720 lines tall)
+PASS Saanich Motors, Follow view from the street, square on: the whole sign is in the picture
+PASS Saanich Motors, Follow view from the street, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view from the street, square on: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view from the street, square on: the words are big enough to read (29 of 720 lines tall)
+PASS Saanich Motors, Follow view from the street, from its left: the whole sign is in the picture
+PASS Saanich Motors, Follow view from the street, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view from the street, from its left: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view from the street, from its left: the words are big enough to read (33 of 720 lines tall)
+PASS Saanich Motors, Follow view from the street, from its right: the whole sign is in the picture
+PASS Saanich Motors, Follow view from the street, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Follow view from the street, from its right: the words show in full (100% of the lettering)
+PASS Saanich Motors, Follow view from the street, from its right: the words are big enough to read (33 of 720 lines tall)
+PASS Saanich Motors: Town Overview opens
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, square on: the whole sign is in the picture
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, square on: the words show in full (100% of the lettering)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, square on: the words are big enough to read (17 of 720 lines tall)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its left: the whole sign is in the picture
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its left: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its left: the words show in full (100% of the lettering)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its left: the words are big enough to read (17 of 720 lines tall)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its right: the whole sign is in the picture
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its right: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its right: the words show in full (100% of the lettering)
+PASS Saanich Motors, Town Overview 14 m out, looking 36° down, from its right: the words are big enough to read (17 of 720 lines tall)
+PASS Saanich Motors, Town Overview 14 m out, looking 62° down, square on: the whole sign is in the picture
+PASS Saanich Motors, Town Overview 14 m out, looking 62° down, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Town Overview 14 m out, looking 62° down, square on: the words show in full (100% of the lettering)
+INFO Saanich Motors, Town Overview 14 m out, looking 62° down, square on: the words are 9 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Saanich Motors, Town Overview 30 m out, looking 36° down, square on: the whole sign is in the picture
+PASS Saanich Motors, Town Overview 30 m out, looking 36° down, square on: nothing stands in front of the sign's face (100% of it shows)
+PASS Saanich Motors, Town Overview 30 m out, looking 36° down, square on: the words show in full (100% of the lettering)
+INFO Saanich Motors, Town Overview 30 m out, looking 36° down, square on: the words are 9 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Saanich Motors, Town Overview 30 m out, looking 62° down, from its left: the whole sign is in the picture
+INFO Saanich Motors, Town Overview 30 m out, looking 62° down, from its left: 99% of the sign's face shows
+INFO Saanich Motors, Town Overview 30 m out, looking 62° down, from its left: the words are 5 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Saanich Motors, Town Overview 60 m out, looking 36° down, square on: the whole sign is in the picture
+INFO Saanich Motors, Town Overview 60 m out, looking 36° down, square on: 100% of the sign's face shows
+INFO Saanich Motors, Town Overview 60 m out, looking 36° down, square on: the words are 5 of 720 lines tall here: a view from too far or too steep to read a shop's name
+PASS Saanich Motors: back down in the Follow view
+PASS no errors or exceptions in the log (0)
+RESULT PASS failures=0 errors=0
