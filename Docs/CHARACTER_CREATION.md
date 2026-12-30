@@ -11,7 +11,7 @@ Making and adding characters: see `Docs/CHARACTER_ASSET_SPEC.md`.
 
 - **The screen**: the character stands in the dressing room on the left; the panel on the right has one tab for
   each thing that can be chosen: **Character**, **Outfit**, **Hair**, **Beard** (only for a character with a beard), **Eyes** and
-  **Skin**. Click a tab, or press **Q** / **E** for the one before / after. The tabs can be used in any order, as often as
+  **Skin** (not for Golden Meadow Doll, whose skin cannot be recoloured). A tab is only there when the character has that to change. Click a tab, or press **Q** / **E** for the one before / after. The tabs can be used in any order, as often as
   you like; the dot on a tab shows the colour it is set to. **Original** is the character as it was painted. The hair
   and the beard are chosen separately; the eyebrows follow the hair. Changing character or outfit
   keeps the chosen colours, and a character looked at again comes back in the outfit it had.
@@ -191,7 +191,7 @@ With the outfits (2026-12-29, a rebuilt player): the screen's audit 245 checks, 
 three players over LAN 17 PASS, 0 FAIL (one of them in another character's outfit); one player 113 PASS, 3 FAIL, in each of
 two runs, all three "no frame stalls during the jump" (147 to 376 ms), on an original character as well as on an outfit.
 
-With the three older characters (2026-12-30, a rebuilt player): the screen's audit 284 checks, 0 FAIL (ten characters, thirty
+With the three older characters (2026-12-30, a rebuilt player): the screen's audit 314 checks, 0 FAIL (ten characters, thirty
 outfits); three players 17 PASS, 0 FAIL; one player 113 PASS, 3 FAIL, again all "no frame stalls during the jump" (125 to 252 ms);
 the profile's audit 219 PASS, 5 FAIL: no passport portrait for Cozy Grandpa, Grandma Daisy and the three new characters.
 

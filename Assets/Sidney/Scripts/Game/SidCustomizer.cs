@@ -45,7 +45,6 @@ namespace SidneyHarbor.Game
         const string LineHeight = "<line-height=24.5px>";
         static readonly string[] TabIds = { "character", "outfit", "hair", "beard", "eyes", "skin" };
         static readonly string[] TabTitles = { "Characters", "Outfits", "Hair colour", "Beard colour", "Eye colour", "Skin tone" };
-        static readonly string[] TabParts = { "character", "outfit", "hair colour", "beard colour", "eye colour", "skin tone" };
         static readonly string[] TabHelp = {
             "Choose who you play. You can come back and switch any time.",
             "Pick what to wear. The colours you chose stay the same.",
@@ -279,8 +278,9 @@ namespace SidneyHarbor.Game
             var e = Entry; if (e == null) return false;
             return t == Tab.Character || (t == Tab.Outfit ? SidAvatarCatalog.Outfits(e.id).Count > 1 : t == Tab.Hair ? e.hasHair : t == Tab.Beard ? e.hasBeard : t == Tab.Skin ? e.hasSkin : e.hasIris);
         }
-        /// <summary>Is the tab offered at all?  The beard tab only for a character that has one, the outfit tab for one with a choice.</summary>
-        bool Offered(Tab t) => (t != Tab.Beard && t != Tab.Outfit) || Has(t);
+        /// <summary>Is the tab offered at all?  Only for what can be changed on the character: no Beard tab without a beard, no Skin tab for one
+        /// whose skin could not be mapped.  (The classic look keeps the usual row, switched off.)</summary>
+        bool Offered(Tab t) => t == Tab.Character || Has(t) || (wearingClassic && t != Tab.Beard && t != Tab.Outfit);
         /// <summary>The classic look has no outfits or colours to change: its tabs are shown switched off.</summary>
         bool CanOpen(Tab t) => !closing && Offered(t) && (t == Tab.Character || !wearingClassic);
         Color Own(Tab t) { var e = Entry; var c = t == Tab.Hair ? e.hairRef : t == Tab.Beard ? e.beardRef : t == Tab.Skin ? e.skinRef : e.eyeRef; c.a = 1; return c; }
@@ -338,7 +338,6 @@ namespace SidneyHarbor.Game
                 foreach (var o in outfits) CardTile(o.id, string.IsNullOrEmpty(o.outfit) ? o.name : o.outfit, string.IsNullOrEmpty(o.thumb) ? null : Resources.Load<Texture2D>(o.thumb), null, width, columns, true);
             }
             else if (wearingClassic) empty = "The classic look stays exactly as it is. Pick a character to change its colours.";
-            else if (!Has(tab)) empty = "This character's " + TabParts[(int)tab] + " can't be changed. Your choice is kept for your other characters.";
             else
             {
                 SwatchTile(SidAppearance.Natural, "Original", Own(tab));

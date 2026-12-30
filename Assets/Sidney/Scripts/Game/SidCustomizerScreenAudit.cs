@@ -398,6 +398,8 @@ namespace SidneyHarbor.Game
                     Check(chosen && now.character == o.id && SidCustomizer.SelectedTile == o.id && SidCustomizer.PreviewShowing == now.Key && Player.ModelId == now.Key && body && body.animator && body.animator.isHuman,
                         c.name + " wears " + o.outfit + " on the preview and in the game (" + SidCustomizer.StatusText + ")");
                     Check(now.hair == look.hair && now.beard == look.beard && now.skin == look.skin && now.eyes == look.eyes && (S.Element("cc-look-name") as Label).text == c.name, "...in the chosen colours, still " + c.name);
+                    Check(Shown("cc-tab-skin") == o.hasSkin && SidCustomizer.HasTab(SidCustomizer.Tab.Skin) == o.hasSkin && Shown("cc-tab-hair") == o.hasHair && Shown("cc-tab-eyes") == o.hasIris && Shown("cc-tab-beard") == o.hasBeard,
+                        "...with a tab for each part that can be changed, and no other (skin " + (o.hasSkin ? "yes" : "no") + ", beard " + (o.hasBeard ? "yes" : "no") + ")");
                     yield return Shot("outfit-" + o.id);
                 }
                 SidCustomizer.TestChoose(outfits[1].id);
