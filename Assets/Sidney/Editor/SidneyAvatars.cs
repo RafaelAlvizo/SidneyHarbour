@@ -29,7 +29,7 @@ namespace SidneyHarbor.EditorTools
         static readonly List<string> Report = new List<string>();
 
         [Serializable] class Manifest { public List<Row> characters = new List<Row>(); }
-        [Serializable] class Row { public string id, name; public float height; public float[] skinRef, eyeRef, hairRef, beardRef; public bool armsFree = true, hasSkin = true, hasIris = true, hasHair = true, hasBeard; public int triangles; }
+        [Serializable] class Row { public string id, name, outfit, outfitOf; public float height; public float[] skinRef, eyeRef, hairRef, beardRef; public bool armsFree = true, hasSkin = true, hasIris = true, hasHair = true, hasBeard; public int triangles; }
 
         /// <summary>The bones the game's animations and systems use: a character without one of them is not installed.</summary>
         static readonly HumanBodyBones[] Required = {
@@ -64,7 +64,7 @@ namespace SidneyHarbor.EditorTools
                 {
                     var e = InstallCharacter(row, controller, clips, shader);
                     characters.Add(e);
-                    Report.Add("  " + row.id.PadRight(26) + row.name + (row.armsFree ? "" : "  [an arm is joined to the body]") + (e.hasHair ? "" : "  [no hair colour]") + (e.hasBeard ? "  [beard colour]" : "") + (e.hasIris ? "" : "  [no eye colour]") + "  " + e.notes);
+                    Report.Add("  " + row.id.PadRight(26) + row.name + (string.IsNullOrEmpty(row.outfit) ? "" : ", " + row.outfit) + (row.armsFree ? "" : "  [an arm is joined to the body]") + (e.hasHair ? "" : "  [no hair colour]") + (e.hasBeard ? "  [beard colour]" : "") + (e.hasIris ? "" : "  [no eye colour]") + "  " + e.notes);
                 }
                 catch (Exception ex) { Report.Add("  " + row.id.PadRight(26) + "FAILED: " + ex.Message); Debug.LogError("SIDNEY_AVATARS " + row.id + ": " + ex); }
                 EditorUtility.UnloadUnusedAssetsImmediate(); GC.Collect();
@@ -83,9 +83,13 @@ namespace SidneyHarbor.EditorTools
                     var existing = cat.characters?.FirstOrDefault(c => c.id == entry.id);
                     if (existing != null) entry.passportPortrait = existing.passportPortrait;
                 }
+                // an outfit without a portrait of its own shows its character's
+                foreach (var entry in characters)
+                    if (string.IsNullOrEmpty(entry.passportPortrait) && !string.IsNullOrEmpty(entry.outfitOf)) entry.passportPortrait = characters.FirstOrDefault(c => c.id == entry.outfitOf)?.passportPortrait;
                 cat.characters = characters;
                 EditorUtility.SetDirty(cat); AssetDatabase.SaveAssets();
-                Report.Add("catalog: " + cat.characters.Count + " character" + (characters.Count == 1 ? "" : "s") + " -> " + CatalogPath);
+                int outfits = characters.Count(c => !string.IsNullOrEmpty(c.outfitOf));
+                Report.Add("catalog: " + (characters.Count - outfits) + " characters and " + outfits + " more outfits -> " + CatalogPath);
             }
             Directory.CreateDirectory(Path.GetDirectoryName(ReportPath)); File.WriteAllLines(ReportPath, Report);
             foreach (var l in Report) Debug.Log("SIDNEY_AVATARS " + l);
@@ -180,7 +184,7 @@ namespace SidneyHarbor.EditorTools
                 if (!ok) throw new InvalidOperationException("could not save " + prefabPath);
                 return new SidAvatarCatalog.CharacterEntry
                 {
-                    id = row.id, name = row.name, resource = "Avatars/Characters/" + row.id, thumb = "Avatars/Thumbs/" + row.id,
+                    id = row.id, name = row.name, outfit = row.outfit ?? "", outfitOf = row.outfitOf ?? "", resource = "Avatars/Characters/" + row.id, thumb = "Avatars/Thumbs/" + row.id,
                     skinRef = skinRef, eyeRef = eyeRef, hairRef = hairRef, beardRef = beardRef, hasSkin = row.hasSkin, hasIris = row.hasIris, hasHair = row.hasHair, hasBeard = row.hasBeard,
                     height = row.height > 0 ? row.height : 1.5f, notes = note
                 };

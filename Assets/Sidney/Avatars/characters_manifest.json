@@ -3,6 +3,8 @@
   {
    "id": "woodland_wanderer",
    "name": "Woodland Wanderer",
+   "outfit": "Woodland Vest",
+   "outfitOf": "",
    "source": "Meshy_AI_Woodland_Wanderer_20261111_texture_fbx/Meshy_AI_Woodland_Wanderer_20261111_texture_fbx",
    "height": 1.5,
    "source_triangles": 793284,
@@ -135,6 +137,8 @@
   {
    "id": "autumn_charm",
    "name": "Autumn Charm",
+   "outfit": "Plaid Skirt",
+   "outfitOf": "",
    "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Autumn_Charm_20261112_texture_fbx/Meshy_AI_Autumn_Charm_20261112_texture_fbx",
    "height": 1.5,
    "source_triangles": 1339362,
@@ -289,6 +293,8 @@
   {
    "id": "adventure_buddy",
    "name": "Adventure Buddy",
+   "outfit": "Blue Hoodie",
+   "outfitOf": "",
    "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Adventure_Buddy_20261112_texture_fbx/Meshy_AI_Adventure_Buddy_20261112_texture_fbx",
    "height": 1.5,
    "source_triangles": 1485378,
@@ -434,6 +440,8 @@
   {
    "id": "golden_meadow_doll",
    "name": "Golden Meadow Doll",
+   "outfit": "Floral Dress",
+   "outfitOf": "",
    "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Golden_Meadow_Doll_20261112_texture_fbx/Meshy_AI_Golden_Meadow_Doll_20261112_texture_fbx",
    "height": 1.5,
    "source_triangles": 1578022,
@@ -592,6 +600,8 @@
   {
    "id": "little_gentleman",
    "name": "Little Gentleman",
+   "outfit": "Navy Coat",
+   "outfitOf": "",
    "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Little_Gentleman_20261112_texture_fbx/Meshy_AI_Little_Gentleman_20261112_texture_fbx",
    "height": 1.5,
    "source_triangles": 893436,
@@ -739,6 +749,8 @@
   {
    "id": "cozy_grandpa",
    "name": "Cozy Grandpa",
+   "outfit": "Brown Cardigan",
+   "outfitOf": "",
    "source": "New assets/Meshy_AI_Cozy_Grandpa_20261210_texture/Meshy_AI_Cozy_Grandpa_20261210_texture_fbx",
    "height": 1.53,
    "source_triangles": 1307846,
@@ -754,9 +766,9 @@
    "hasHair": true,
    "hasBeard": true,
    "skinRef": [
-    0.8118,
-    0.6392,
-    0.4667
+    0.9922,
+    0.7255,
+    0.502
    ],
    "eyeRef": [
     0.451,
@@ -769,9 +781,9 @@
     0.6196
    ],
    "beardRef": [
-    0.8353,
-    0.8039,
-    0.7843
+    0.8941,
+    0.8667,
+    0.8471
    ],
    "notes": {
     "pose": "T",
@@ -884,6 +896,8 @@
   {
    "id": "grandma_daisy",
    "name": "Grandma Daisy",
+   "outfit": "Rose Cardigan",
+   "outfitOf": "",
    "source": "New assets/Meshy_AI_Grandma_Daisy_20261210_texture/Meshy_AI_Grandma_Daisy_20261210_texture_fbx",
    "height": 1.48,
    "source_triangles": 1608314,
@@ -1034,6 +1048,3477 @@
     },
     "softened_vertices": 1472,
     "long_hair_reweighted": 174,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "dapper_arthur",
+   "name": "Dapper Arthur",
+   "outfit": "Leather Jacket",
+   "outfitOf": "",
+   "source": "older additions/Meshy_AI_Arthur_20261229_texture_fbx",
+   "height": 1.53,
+   "source_triangles": 1164390,
+   "triangles": 28000,
+   "vertices": 13996,
+   "neck": 0.684,
+   "neckSeen": 0.684,
+   "crotch": 0.2792,
+   "crotchSeen": 0.2792,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9961,
+    0.6784,
+    0.5059
+   ],
+   "eyeRef": [
+    0.4039,
+    0.3451,
+    0.1373
+   ],
+   "hairRef": [
+    0.2314,
+    0.1098,
+    0.0471
+   ],
+   "beardRef": [
+    0.5843,
+    0.5373,
+    0.498
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 518,
+    "Right_hand_completed": 551,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4705,
+      "armpit_out": 0.104,
+      "armpit": [
+       0.1044,
+       0.5727
+      ],
+      "radius": 0.0406,
+      "shoulder_top": 0.659,
+      "shoulder": [
+       -0.1207,
+       -0.0159,
+       0.613
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4709,
+      "armpit_out": 0.1044,
+      "armpit": [
+       0.1044,
+       0.5727
+      ],
+      "radius": 0.0406,
+      "shoulder_top": 0.659,
+      "shoulder": [
+       0.1207,
+       -0.0159,
+       0.613
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0515,
+       0.0913,
+       0.7846
+      ],
+      "half": [
+       0.0258,
+       0.0194
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0578,
+       0.0909,
+       0.7848
+      ],
+      "half": [
+       0.0205,
+       0.0191
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0546,
+       0.0911,
+       0.7847
+      ],
+      "half": [
+       0.0258,
+       0.0194
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 4328,
+    "hair_from_skin": 3.91,
+    "hair_outside_one_colour": 0.035,
+    "hair_below_chin": 2621,
+    "hair_vertices": 180822,
+    "skin_vertices": 154873,
+    "hand_skin": 32550,
+    "leg_skin": 64318,
+    "beard_vertices": 8,
+    "beard_texels": 0,
+    "iris_split": [
+     0.128,
+     0.231,
+     0.334
+    ],
+    "iris_texels": 3984,
+    "hair_texels": 784948,
+    "skin_texels": 1304961,
+    "hair_shade_vertices": 136,
+    "streak_vertices": 8859,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 344,
+    "softened_vertices": 1433,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "elegant_eleanor",
+   "name": "Elegant Eleanor",
+   "outfit": "Lace Skirt",
+   "outfitOf": "",
+   "source": "older additions/Meshy_AI_Elegant_Eleanor_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1787192,
+   "triangles": 27998,
+   "vertices": 13919,
+   "neck": 0.684,
+   "neckSeen": 0.684,
+   "crotch": 0.37,
+   "crotchSeen": 0.1232,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9804,
+    0.7373,
+    0.5843
+   ],
+   "eyeRef": [
+    0.2745,
+    0.1294,
+    0.0588
+   ],
+   "hairRef": [
+    0.3373,
+    0.1608,
+    0.0863
+   ],
+   "beardRef": [
+    0.3373,
+    0.1608,
+    0.0863
+   ],
+   "notes": {
+    "centred_on_feet": 0.0048,
+    "pose": "T",
+    "Left_hand_completed": 708,
+    "Right_hand_completed": 804,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4326,
+      "armpit_out": 0.0861,
+      "armpit": [
+       0.0861,
+       0.5792
+      ],
+      "radius": 0.0307,
+      "shoulder_top": 0.6599,
+      "shoulder": [
+       -0.0984,
+       -0.0099,
+       0.6099
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4226,
+      "armpit_out": 0.0711,
+      "armpit": [
+       0.0861,
+       0.5792
+      ],
+      "radius": 0.0307,
+      "shoulder_top": 0.6599,
+      "shoulder": [
+       0.0984,
+       -0.0099,
+       0.6099
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0659,
+       0.0728,
+       0.7819
+      ],
+      "half": [
+       0.0113,
+       0.0152
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.059,
+       0.0707,
+       0.7821
+      ],
+      "half": [
+       0.01,
+       0.0151
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0625,
+       0.0718,
+       0.782
+      ],
+      "half": [
+       0.0113,
+       0.0152
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 2844,
+    "hair_from_skin": 4.47,
+    "hair_outside_one_colour": 0.065,
+    "hair_below_chin": 113179,
+    "hair_vertices": 322992,
+    "skin_vertices": 389319,
+    "hand_skin": 27625,
+    "leg_skin": 246026,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.105,
+     0.208,
+     0.308
+    ],
+    "iris_texels": 3097,
+    "hair_texels": 1305754,
+    "skin_texels": 1527314,
+    "hair_shade_vertices": 13,
+    "streak_vertices": 34152,
+    "hair_below_shoulders": 576,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 360,
+    "softened_vertices": 1404,
+    "stretched_arms_forward": 4
+   }
+  },
+  {
+   "id": "golden_grace",
+   "name": "Golden Grace",
+   "outfit": "Trench Coat",
+   "outfitOf": "",
+   "source": "older additions/Meshy_AI_Golden_Grace_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1318096,
+   "triangles": 28000,
+   "vertices": 13992,
+   "neck": 0.69,
+   "neckSeen": 0.672,
+   "crotch": 0.385,
+   "crotchSeen": 0.164,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9961,
+    0.749,
+    0.5765
+   ],
+   "eyeRef": [
+    0.2353,
+    0.1216,
+    0.0588
+   ],
+   "hairRef": [
+    0.7686,
+    0.6275,
+    0.4941
+   ],
+   "beardRef": [
+    0.7686,
+    0.6275,
+    0.4941
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 619,
+    "Right_hand_completed": 636,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4329,
+      "armpit_out": 0.0864,
+      "armpit": [
+       0.0864,
+       0.5912
+      ],
+      "radius": 0.032,
+      "shoulder_top": 0.6641,
+      "shoulder": [
+       -0.0992,
+       -0.0073,
+       0.6231
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4329,
+      "armpit_out": 0.0864,
+      "armpit": [
+       0.0864,
+       0.5912
+      ],
+      "radius": 0.032,
+      "shoulder_top": 0.6641,
+      "shoulder": [
+       0.0992,
+       -0.0073,
+       0.6231
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0614,
+       0.0851,
+       0.7954
+      ],
+      "half": [
+       0.0135,
+       0.0154
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0578,
+       0.0875,
+       0.7958
+      ],
+      "half": [
+       0.0171,
+       0.0149
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0596,
+       0.0863,
+       0.7956
+      ],
+      "half": [
+       0.0171,
+       0.0154
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 3836,
+    "hair_from_skin": 0.92,
+    "hair_outside_one_colour": 0.322,
+    "hair_by_palette": true,
+    "hair_strands_closed": 985,
+    "hair_below_chin": 28196,
+    "hair_vertices": 207881,
+    "skin_vertices": 94629,
+    "hand_skin": 27757,
+    "leg_skin": 8096,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.093,
+     0.196,
+     0.301
+    ],
+    "iris_texels": 4728,
+    "hair_texels": 1005216,
+    "skin_texels": 491688,
+    "hair_shade_vertices": 0,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 142,
+    "softened_vertices": 1438,
+    "stretched_arms_forward": 2
+   }
+  },
+  {
+   "id": "woodland_wanderer_winter",
+   "name": "Woodland Wanderer",
+   "outfit": "Winter Jacket",
+   "outfitOf": "woodland_wanderer",
+   "source": "Meshy_AI_Cozy_Winter_Wanderer_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1409094,
+   "triangles": 30000,
+   "vertices": 14992,
+   "neck": 0.668,
+   "neckSeen": 0.668,
+   "crotch": 0.2624,
+   "crotchSeen": 0.2624,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9922,
+    0.7569,
+    0.5804
+   ],
+   "eyeRef": [
+    0.2824,
+    0.1529,
+    0.0549
+   ],
+   "hairRef": [
+    0.2941,
+    0.1608,
+    0.102
+   ],
+   "beardRef": [
+    0.3333,
+    0.2235,
+    0.1725
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 307,
+    "Right_hand_completed": 315,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.427,
+      "armpit_out": 0.1055,
+      "armpit": [
+       0.1057,
+       0.5185
+      ],
+      "radius": 0.0424,
+      "shoulder_top": 0.6141,
+      "shoulder": [
+       -0.1227,
+       -0.0147,
+       0.5588
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4272,
+      "armpit_out": 0.1057,
+      "armpit": [
+       0.1057,
+       0.5185
+      ],
+      "radius": 0.0424,
+      "shoulder_top": 0.6141,
+      "shoulder": [
+       0.1227,
+       -0.0147,
+       0.5588
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0699,
+       0.0896,
+       0.7407
+      ],
+      "half": [
+       0.0181,
+       0.0256
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0703,
+       0.09,
+       0.741
+      ],
+      "half": [
+       0.0174,
+       0.0256
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0701,
+       0.0898,
+       0.7408
+      ],
+      "half": [
+       0.0181,
+       0.0256
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 3806,
+    "hair_from_skin": 3.62,
+    "hair_outside_one_colour": 0.001,
+    "hair_below_chin": 10530,
+    "hair_vertices": 207481,
+    "skin_vertices": 169590,
+    "hand_skin": 56786,
+    "leg_skin": 31725,
+    "beard_vertices": 3827,
+    "beard_texels": 28001,
+    "iris_split": [
+     0.07,
+     0.125,
+     0.18
+    ],
+    "iris_texels": 3464,
+    "hair_texels": 1166064,
+    "skin_texels": 827703,
+    "hair_shade_vertices": 66,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 115,
+    "softened_vertices": 1345,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "woodland_wanderer_nautical",
+   "name": "Woodland Wanderer",
+   "outfit": "Nautical Blazer",
+   "outfitOf": "woodland_wanderer",
+   "source": "Meshy_AI_Nautical_Gentleman_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1146078,
+   "triangles": 30000,
+   "vertices": 15002,
+   "neck": 0.668,
+   "neckSeen": 0.668,
+   "crotch": 0.2704,
+   "crotchSeen": 0.2704,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9451,
+    0.7569,
+    0.6078
+   ],
+   "eyeRef": [
+    0.2941,
+    0.1686,
+    0.0941
+   ],
+   "hairRef": [
+    0.3373,
+    0.1765,
+    0.098
+   ],
+   "beardRef": [
+    0.3529,
+    0.2157,
+    0.1451
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 688,
+    "Right_hand_completed": 668,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4361,
+      "armpit_out": 0.0996,
+      "armpit": [
+       0.0999,
+       0.5503
+      ],
+      "radius": 0.0409,
+      "shoulder_top": 0.6421,
+      "shoulder": [
+       -0.1162,
+       -0.0122,
+       0.5912
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4364,
+      "armpit_out": 0.0999,
+      "armpit": [
+       0.0999,
+       0.5503
+      ],
+      "radius": 0.0409,
+      "shoulder_top": 0.6421,
+      "shoulder": [
+       0.1162,
+       -0.0122,
+       0.5912
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0623,
+       0.087,
+       0.7562
+      ],
+      "half": [
+       0.0197,
+       0.0226
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0626,
+       0.0866,
+       0.7563
+      ],
+      "half": [
+       0.0193,
+       0.0226
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0625,
+       0.0868,
+       0.7563
+      ],
+      "half": [
+       0.0197,
+       0.0226
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 4854,
+    "hair_from_skin": 3.78,
+    "hair_outside_one_colour": 0.025,
+    "hair_below_chin": 9591,
+    "hair_vertices": 190732,
+    "skin_vertices": 149174,
+    "hand_skin": 38525,
+    "leg_skin": 60214,
+    "beard_vertices": 4192,
+    "beard_texels": 42147,
+    "iris_split": [
+     0.077,
+     0.137,
+     0.198
+    ],
+    "iris_texels": 4404,
+    "hair_texels": 1127177,
+    "skin_texels": 1100457,
+    "hair_shade_vertices": 89,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 84,
+    "softened_vertices": 733,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "autumn_charm_camel",
+   "name": "Autumn Charm",
+   "outfit": "Camel Coat",
+   "outfitOf": "autumn_charm",
+   "source": "Meshy_AI_Autumn_Amelia_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1550022,
+   "triangles": 29998,
+   "vertices": 14987,
+   "neck": 0.68,
+   "neckSeen": 0.68,
+   "crotch": 0.196,
+   "crotchSeen": 0.196,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9059,
+    0.6431,
+    0.4431
+   ],
+   "eyeRef": [
+    0.302,
+    0.1569,
+    0.0824
+   ],
+   "hairRef": [
+    0.2902,
+    0.1451,
+    0.0706
+   ],
+   "beardRef": [
+    0.2902,
+    0.1451,
+    0.0706
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 230,
+    "Right_hand_completed": 694,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.3996,
+      "armpit_out": 0.0881,
+      "armpit": [
+       0.0881,
+       0.5853
+      ],
+      "radius": 0.0326,
+      "shoulder_top": 0.6545,
+      "shoulder": [
+       -0.1011,
+       0.0098,
+       0.6184
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.3993,
+      "armpit_out": 0.0878,
+      "armpit": [
+       0.0881,
+       0.5853
+      ],
+      "radius": 0.0326,
+      "shoulder_top": 0.6545,
+      "shoulder": [
+       0.1011,
+       0.0098,
+       0.6184
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0729,
+       0.0999,
+       0.7801
+      ],
+      "half": [
+       0.02,
+       0.0274
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0654,
+       0.1006,
+       0.7797
+      ],
+      "half": [
+       0.0205,
+       0.0273
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0692,
+       0.1003,
+       0.7799
+      ],
+      "half": [
+       0.0205,
+       0.0274
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 7218,
+    "hair_from_skin": 3.25,
+    "hair_outside_one_colour": 0.054,
+    "hair_below_chin": 149403,
+    "hair_vertices": 365558,
+    "skin_vertices": 262893,
+    "hand_skin": 53790,
+    "leg_skin": 3823,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.074,
+     0.145,
+     0.212
+    ],
+    "iris_texels": 6061,
+    "hair_texels": 1602582,
+    "skin_texels": 1431212,
+    "hair_shade_vertices": 2480,
+    "streak_vertices": 34096,
+    "hair_below_shoulders": 82340,
+    "long_hair": true,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "hair_resting_on_arms": 3394,
+    "hair_islands": 128,
+    "arms_freed_from_hair": {
+     "cut_edges": 1317,
+     "lips_closed": 32,
+     "cap_triangles": 2636
+    },
+    "texture_mended": 83,
+    "softened_vertices": 1200,
+    "long_hair_reweighted": 319,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "autumn_charm_scarf",
+   "name": "Autumn Charm",
+   "outfit": "Scarf and Boots",
+   "outfitOf": "autumn_charm",
+   "source": "Meshy_AI_Autumn_Willow_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1495298,
+   "triangles": 30000,
+   "vertices": 15120,
+   "neck": 0.688,
+   "neckSeen": 0.688,
+   "crotch": 0.3224,
+   "crotchSeen": 0.3224,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9961,
+    0.651,
+    0.4431
+   ],
+   "eyeRef": [
+    0.3725,
+    0.1961,
+    0.0902
+   ],
+   "hairRef": [
+    0.3373,
+    0.1686,
+    0.0745
+   ],
+   "beardRef": [
+    0.3373,
+    0.1686,
+    0.0745
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 684,
+    "Right_hand_completed": 924,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.3887,
+      "armpit_out": 0.0822,
+      "armpit": [
+       0.0822,
+       0.586
+      ],
+      "radius": 0.0313,
+      "shoulder_top": 0.6622,
+      "shoulder": [
+       -0.0948,
+       -0.0081,
+       0.6169
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.3887,
+      "armpit_out": 0.0822,
+      "armpit": [
+       0.0822,
+       0.586
+      ],
+      "radius": 0.0313,
+      "shoulder_top": 0.6622,
+      "shoulder": [
+       0.0948,
+       -0.0081,
+       0.6169
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0661,
+       0.0767,
+       0.783
+      ],
+      "half": [
+       0.0179,
+       0.0254
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0654,
+       0.0768,
+       0.7833
+      ],
+      "half": [
+       0.0188,
+       0.0252
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0657,
+       0.0768,
+       0.7832
+      ],
+      "half": [
+       0.0188,
+       0.0254
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 9450,
+    "hair_from_skin": 3.36,
+    "hair_outside_one_colour": 0.036,
+    "hair_below_chin": 120905,
+    "hair_vertices": 313522,
+    "skin_vertices": 107192,
+    "hand_skin": 36443,
+    "leg_skin": 0,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.067,
+     0.152,
+     0.236
+    ],
+    "iris_texels": 9797,
+    "hair_texels": 1572612,
+    "skin_texels": 525240,
+    "hair_shade_vertices": 4913,
+    "streak_vertices": 36452,
+    "hair_below_shoulders": 59211,
+    "long_hair": true,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "hair_resting_on_arms": 3054,
+    "hair_islands": 318,
+    "arms_freed_from_hair": {
+     "cut_edges": 1889,
+     "lips_closed": 155,
+     "cap_triangles": 3780
+    },
+    "texture_mended": 104,
+    "softened_vertices": 1499,
+    "long_hair_reweighted": 291,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "adventure_buddy_blazer",
+   "name": "Adventure Buddy",
+   "outfit": "Tan Blazer",
+   "outfitOf": "adventure_buddy",
+   "source": "Meshy_AI_Curly_Gentleman_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1517024,
+   "triangles": 30000,
+   "vertices": 14988,
+   "neck": 0.672,
+   "neckSeen": 0.672,
+   "crotch": 0.2576,
+   "crotchSeen": 0.2576,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9922,
+    0.7529,
+    0.5804
+   ],
+   "eyeRef": [
+    0.3451,
+    0.2196,
+    0.1412
+   ],
+   "hairRef": [
+    0.4,
+    0.2275,
+    0.0745
+   ],
+   "beardRef": [
+    0.4,
+    0.2275,
+    0.0745
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 0,
+    "Right_hand_completed": 0,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4192,
+      "armpit_out": 0.0977,
+      "armpit": [
+       0.0977,
+       0.5536
+      ],
+      "radius": 0.038,
+      "shoulder_top": 0.647,
+      "shoulder": [
+       -0.113,
+       -0.0175,
+       0.5917
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4192,
+      "armpit_out": 0.0977,
+      "armpit": [
+       0.0977,
+       0.5536
+      ],
+      "radius": 0.038,
+      "shoulder_top": 0.647,
+      "shoulder": [
+       0.113,
+       -0.0175,
+       0.5917
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0548,
+       0.0781,
+       0.758
+      ],
+      "half": [
+       0.0269,
+       0.0376
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.05,
+       0.0815,
+       0.7528
+      ],
+      "half": [
+       0.0316,
+       0.0392
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0524,
+       0.0798,
+       0.7554
+      ],
+      "half": [
+       0.0316,
+       0.0392
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 5080,
+    "hair_from_skin": 5.39,
+    "hair_outside_one_colour": 0.016,
+    "hair_below_chin": 5785,
+    "hair_vertices": 310157,
+    "skin_vertices": 99397,
+    "hand_skin": 38968,
+    "leg_skin": 13588,
+    "beard_vertices": 25,
+    "beard_texels": 0,
+    "iris_split": [
+     0.093,
+     0.17,
+     0.246
+    ],
+    "iris_texels": 2216,
+    "hair_texels": 1349712,
+    "skin_texels": 557917,
+    "hair_shade_vertices": 2,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 140,
+    "softened_vertices": 1279,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "adventure_buddy_varsity",
+   "name": "Adventure Buddy",
+   "outfit": "Varsity Jacket",
+   "outfitOf": "adventure_buddy",
+   "source": "Meshy_AI_Mountain_Street_Buddy_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1965756,
+   "triangles": 30000,
+   "vertices": 14956,
+   "neck": 0.648,
+   "neckSeen": 0.648,
+   "crotch": 0.2624,
+   "crotchSeen": 0.2624,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9922,
+    0.749,
+    0.5765
+   ],
+   "eyeRef": [
+    0.3647,
+    0.2392,
+    0.1451
+   ],
+   "hairRef": [
+    0.3647,
+    0.2078,
+    0.0902
+   ],
+   "beardRef": [
+    0.3647,
+    0.2078,
+    0.0902
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 532,
+    "Right_hand_completed": 538,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4289,
+      "armpit_out": 0.1124,
+      "armpit": [
+       0.1124,
+       0.532
+      ],
+      "radius": 0.0433,
+      "shoulder_top": 0.6204,
+      "shoulder": [
+       -0.1297,
+       -0.0132,
+       0.5758
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4293,
+      "armpit_out": 0.1078,
+      "armpit": [
+       0.1124,
+       0.532
+      ],
+      "radius": 0.0433,
+      "shoulder_top": 0.6204,
+      "shoulder": [
+       0.1297,
+       -0.0132,
+       0.5758
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0705,
+       0.1065,
+       0.7506
+      ],
+      "half": [
+       0.0198,
+       0.0252
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0708,
+       0.1054,
+       0.7494
+      ],
+      "half": [
+       0.0198,
+       0.0253
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0707,
+       0.1059,
+       0.75
+      ],
+      "half": [
+       0.0198,
+       0.0253
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 4984,
+    "hair_from_skin": 4.45,
+    "hair_outside_one_colour": 0.2,
+    "hair_by_palette": true,
+    "hair_strands_closed": 184,
+    "hair_below_chin": 10454,
+    "hair_vertices": 414790,
+    "skin_vertices": 82720,
+    "hand_skin": 33884,
+    "leg_skin": 0,
+    "beard_vertices": 445,
+    "beard_texels": 0,
+    "iris_split": [
+     0.098,
+     0.177,
+     0.259
+    ],
+    "iris_texels": 1808,
+    "hair_texels": 1546546,
+    "skin_texels": 389845,
+    "hair_shade_vertices": 593,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 184,
+    "softened_vertices": 1358,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "golden_meadow_doll_yellow",
+   "name": "Golden Meadow Doll",
+   "outfit": "Yellow Cardigan",
+   "outfitOf": "golden_meadow_doll",
+   "source": "Meshy_AI_Golden_Curls_Doll_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1588220,
+   "triangles": 30000,
+   "vertices": 14994,
+   "neck": 0.656,
+   "neckSeen": 0.656,
+   "crotch": 0.2952,
+   "crotchSeen": 0.0,
+   "armsFree": true,
+   "hasSkin": false,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9804,
+    0.7294,
+    0.5412
+   ],
+   "eyeRef": [
+    0.2941,
+    0.3451,
+    0.1569
+   ],
+   "hairRef": [
+    0.6196,
+    0.3922,
+    0.1882
+   ],
+   "beardRef": [
+    0.6196,
+    0.3922,
+    0.1882
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 625,
+    "Right_hand_completed": 609,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4042,
+      "armpit_out": 0.0777,
+      "armpit": [
+       0.0777,
+       0.5705
+      ],
+      "radius": 0.0325,
+      "shoulder_top": 0.6413,
+      "shoulder": [
+       -0.0907,
+       -0.0124,
+       0.6027
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.3896,
+      "armpit_out": 0.0631,
+      "armpit": [
+       0.0777,
+       0.5705
+      ],
+      "radius": 0.0325,
+      "shoulder_top": 0.6413,
+      "shoulder": [
+       0.0907,
+       -0.0124,
+       0.6027
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0725,
+       0.0641,
+       0.767
+      ],
+      "half": [
+       0.0237,
+       0.0265
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0582,
+       0.0641,
+       0.7668
+      ],
+      "half": [
+       0.0228,
+       0.0267
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0654,
+       0.0641,
+       0.7669
+      ],
+      "half": [
+       0.0237,
+       0.0267
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 7201,
+    "hair_from_skin": 3.39,
+    "hair_outside_one_colour": 0.065,
+    "hair_below_chin": 106254,
+    "hair_vertices": 326178,
+    "skin_vertices": 256371,
+    "hand_skin": 51339,
+    "leg_skin": 0,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.102,
+     0.204,
+     0.308
+    ],
+    "iris_texels": 4283,
+    "hair_texels": 1330864,
+    "skin_texels": 1255563,
+    "hair_shade_vertices": 3465,
+    "streak_vertices": 143854,
+    "hair_below_shoulders": 140991,
+    "long_hair": true,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "hair_resting_on_arms": 3277,
+    "hair_islands": 229,
+    "arms_freed_from_hair": {
+     "cut_edges": 918,
+     "lips_closed": 17,
+     "cap_triangles": 1836
+    },
+    "texture_mended": 93,
+    "softened_vertices": 890,
+    "long_hair_reweighted": 408,
+    "stretched_arms_forward": 9
+   }
+  },
+  {
+   "id": "golden_meadow_doll_denim",
+   "name": "Golden Meadow Doll",
+   "outfit": "Denim Jacket",
+   "outfitOf": "golden_meadow_doll",
+   "source": "Meshy_AI_Golden_Meadow_Doll_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1709668,
+   "triangles": 30000,
+   "vertices": 15014,
+   "neck": 0.668,
+   "neckSeen": 0.668,
+   "crotch": 0.167,
+   "crotchSeen": 0.1504,
+   "armsFree": true,
+   "hasSkin": false,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9922,
+    0.7294,
+    0.5333
+   ],
+   "eyeRef": [
+    0.3412,
+    0.3922,
+    0.1686
+   ],
+   "hairRef": [
+    0.8667,
+    0.6196,
+    0.3725
+   ],
+   "beardRef": [
+    0.8667,
+    0.6196,
+    0.3725
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 748,
+    "Right_hand_completed": 787,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.3968,
+      "armpit_out": 0.0803,
+      "armpit": [
+       0.0803,
+       0.5768
+      ],
+      "radius": 0.0299,
+      "shoulder_top": 0.6543,
+      "shoulder": [
+       -0.0922,
+       0.0069,
+       0.6065
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.3967,
+      "armpit_out": 0.0802,
+      "armpit": [
+       0.0803,
+       0.5768
+      ],
+      "radius": 0.0299,
+      "shoulder_top": 0.6543,
+      "shoulder": [
+       0.0922,
+       0.0069,
+       0.6065
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0673,
+       0.0742,
+       0.7679
+      ],
+      "half": [
+       0.0205,
+       0.0256
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0685,
+       0.0744,
+       0.7679
+      ],
+      "half": [
+       0.02,
+       0.0256
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0679,
+       0.0743,
+       0.7679
+      ],
+      "half": [
+       0.0205,
+       0.0256
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 5716,
+    "hair_from_skin": 3.4,
+    "hair_outside_one_colour": 0.254,
+    "hair_by_palette": true,
+    "hair_strands_closed": 3075,
+    "hair_below_chin": 172626,
+    "hair_vertices": 381317,
+    "skin_vertices": 86779,
+    "hand_skin": 24018,
+    "leg_skin": 9399,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.111,
+     0.228,
+     0.345
+    ],
+    "iris_texels": 6957,
+    "hair_texels": 1710934,
+    "skin_texels": 447077,
+    "hair_shade_vertices": 1497,
+    "streak_vertices": 6790,
+    "hair_below_shoulders": 106417,
+    "long_hair": true,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "hair_resting_on_arms": 5657,
+    "hair_islands": 799,
+    "arms_freed_from_hair": {
+     "cut_edges": 1132,
+     "lips_closed": 41,
+     "cap_triangles": 2264
+    },
+    "texture_mended": 134,
+    "softened_vertices": 1369,
+    "long_hair_reweighted": 298,
+    "stretched_arms_forward": 2
+   }
+  },
+  {
+   "id": "little_gentleman_camel",
+   "name": "Little Gentleman",
+   "outfit": "Camel Coat",
+   "outfitOf": "little_gentleman",
+   "source": "Meshy_AI_Little_Gentleman_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1233546,
+   "triangles": 30000,
+   "vertices": 15002,
+   "neck": 0.668,
+   "neckSeen": 0.668,
+   "crotch": 0.2224,
+   "crotchSeen": 0.2224,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9922,
+    0.7294,
+    0.5451
+   ],
+   "eyeRef": [
+    0.1725,
+    0.251,
+    0.3529
+   ],
+   "hairRef": [
+    0.5725,
+    0.4039,
+    0.2275
+   ],
+   "beardRef": [
+    0.5725,
+    0.4039,
+    0.2275
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 0,
+    "Right_hand_completed": 0,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4057,
+      "armpit_out": 0.0992,
+      "armpit": [
+       0.0992,
+       0.5567
+      ],
+      "radius": 0.0372,
+      "shoulder_top": 0.6403,
+      "shoulder": [
+       -0.114,
+       0.0025,
+       0.5939
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4055,
+      "armpit_out": 0.099,
+      "armpit": [
+       0.0992,
+       0.5567
+      ],
+      "radius": 0.0372,
+      "shoulder_top": 0.6403,
+      "shoulder": [
+       0.114,
+       0.0025,
+       0.5939
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0538,
+       0.1026,
+       0.7733
+      ],
+      "half": [
+       0.0286,
+       0.0234
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0597,
+       0.0997,
+       0.7691
+      ],
+      "half": [
+       0.0278,
+       0.0238
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0567,
+       0.1011,
+       0.7712
+      ],
+      "half": [
+       0.0286,
+       0.0238
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 6280,
+    "hair_from_skin": 1.94,
+    "hair_outside_one_colour": 0.022,
+    "hair_by_palette": true,
+    "hair_strands_closed": 102,
+    "hair_below_chin": 1203,
+    "hair_vertices": 153859,
+    "skin_vertices": 73865,
+    "hand_skin": 22899,
+    "leg_skin": 0,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.067,
+     0.151,
+     0.234
+    ],
+    "iris_texels": 5494,
+    "hair_texels": 862860,
+    "skin_texels": 445713,
+    "hair_shade_vertices": 79,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 91,
+    "softened_vertices": 1458,
+    "stretched_arms_forward": 5
+   }
+  },
+  {
+   "id": "little_gentleman_linen",
+   "name": "Little Gentleman",
+   "outfit": "Linen Blazer",
+   "outfitOf": "little_gentleman",
+   "source": "Meshy_AI_Oliver_the_Dapper_Dreamer_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1031894,
+   "triangles": 30000,
+   "vertices": 15000,
+   "neck": 0.688,
+   "neckSeen": 0.688,
+   "crotch": 0.3184,
+   "crotchSeen": 0.3184,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9922,
+    0.7176,
+    0.5373
+   ],
+   "eyeRef": [
+    0.1765,
+    0.2745,
+    0.3882
+   ],
+   "hairRef": [
+    0.5765,
+    0.4118,
+    0.2314
+   ],
+   "beardRef": [
+    0.5765,
+    0.4118,
+    0.2314
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 413,
+    "Right_hand_completed": 442,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4319,
+      "armpit_out": 0.0954,
+      "armpit": [
+       0.0954,
+       0.5777
+      ],
+      "radius": 0.0353,
+      "shoulder_top": 0.6681,
+      "shoulder": [
+       -0.1095,
+       -0.0039,
+       0.6134
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4319,
+      "armpit_out": 0.0954,
+      "armpit": [
+       0.0954,
+       0.5777
+      ],
+      "radius": 0.0353,
+      "shoulder_top": 0.6681,
+      "shoulder": [
+       0.1095,
+       -0.0039,
+       0.6134
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0528,
+       0.0835,
+       0.7881
+      ],
+      "half": [
+       0.0267,
+       0.0233
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0539,
+       0.0834,
+       0.7881
+      ],
+      "half": [
+       0.0257,
+       0.023
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0533,
+       0.0835,
+       0.7881
+      ],
+      "half": [
+       0.0267,
+       0.0233
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 5285,
+    "hair_from_skin": 1.69,
+    "hair_outside_one_colour": 0.051,
+    "hair_by_palette": true,
+    "hair_strands_closed": 224,
+    "hair_below_chin": 1959,
+    "hair_vertices": 134571,
+    "skin_vertices": 70586,
+    "hand_skin": 27139,
+    "leg_skin": 0,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.081,
+     0.165,
+     0.252
+    ],
+    "iris_texels": 6417,
+    "hair_texels": 896047,
+    "skin_texels": 513483,
+    "hair_shade_vertices": 67,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 94,
+    "softened_vertices": 1444,
+    "stretched_arms_forward": 1
+   }
+  },
+  {
+   "id": "cozy_grandpa_blazer",
+   "name": "Cozy Grandpa",
+   "outfit": "Navy Blazer",
+   "outfitOf": "cozy_grandpa",
+   "source": "Meshy_AI_Dapper_Gentleman_Doll_20261229_texture_fbx",
+   "height": 1.53,
+   "source_triangles": 1254732,
+   "triangles": 28000,
+   "vertices": 13986,
+   "neck": 0.656,
+   "neckSeen": 0.656,
+   "crotch": 0.2408,
+   "crotchSeen": 0.2408,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9961,
+    0.698,
+    0.4784
+   ],
+   "eyeRef": [
+    0.349,
+    0.2039,
+    0.1098
+   ],
+   "hairRef": [
+    0.7216,
+    0.6863,
+    0.6627
+   ],
+   "beardRef": [
+    0.8588,
+    0.8353,
+    0.8196
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 660,
+    "Right_hand_completed": 693,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4489,
+      "armpit_out": 0.1174,
+      "armpit": [
+       0.1174,
+       0.534
+      ],
+      "radius": 0.0393,
+      "shoulder_top": 0.6214,
+      "shoulder": [
+       -0.1331,
+       -0.0289,
+       0.5732
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4487,
+      "armpit_out": 0.1172,
+      "armpit": [
+       0.1174,
+       0.534
+      ],
+      "radius": 0.0393,
+      "shoulder_top": 0.6214,
+      "shoulder": [
+       0.1331,
+       -0.0289,
+       0.5732
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.09,
+       0.0501,
+       0.8233
+      ],
+      "half": [
+       0.0529,
+       0.1052
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0823,
+       0.0673,
+       0.812
+      ],
+      "half": [
+       0.0626,
+       0.1158
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0862,
+       0.0587,
+       0.8176
+      ],
+      "half": [
+       0.0626,
+       0.1158
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 50420,
+    "hair_from_skin": 3.02,
+    "hair_outside_one_colour": 0.0,
+    "hair_below_chin": 16233,
+    "hair_vertices": 121942,
+    "skin_vertices": 150314,
+    "hand_skin": 34768,
+    "leg_skin": 11031,
+    "beard_vertices": 2413,
+    "beard_texels": 12828,
+    "iris_split": [
+     0.099,
+     0.361,
+     0.603
+    ],
+    "iris_texels": 2225,
+    "hair_texels": 799043,
+    "skin_texels": 653162,
+    "hair_shade_vertices": 0,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 117,
+    "softened_vertices": 1355,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "cozy_grandpa_explorer",
+   "name": "Cozy Grandpa",
+   "outfit": "Explorer Vest",
+   "outfitOf": "cozy_grandpa",
+   "source": "Meshy_AI_Grandpa_Explorer_20261229_texture_fbx",
+   "height": 1.53,
+   "source_triangles": 1677938,
+   "triangles": 27998,
+   "vertices": 13987,
+   "neck": 0.66,
+   "neckSeen": 0.66,
+   "crotch": 0.26,
+   "crotchSeen": 0.26,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9922,
+    0.7059,
+    0.5059
+   ],
+   "eyeRef": [
+    0.4078,
+    0.2353,
+    0.1216
+   ],
+   "hairRef": [
+    0.702,
+    0.6863,
+    0.6745
+   ],
+   "beardRef": [
+    0.8706,
+    0.8471,
+    0.8431
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 630,
+    "Right_hand_completed": 632,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4363,
+      "armpit_out": 0.1148,
+      "armpit": [
+       0.1148,
+       0.5339
+      ],
+      "radius": 0.041,
+      "shoulder_top": 0.61,
+      "shoulder": [
+       -0.1312,
+       0.0309,
+       0.5742
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4363,
+      "armpit_out": 0.1148,
+      "armpit": [
+       0.1148,
+       0.5339
+      ],
+      "radius": 0.041,
+      "shoulder_top": 0.61,
+      "shoulder": [
+       0.1312,
+       0.0309,
+       0.5742
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0815,
+       0.1188,
+       0.8123
+      ],
+      "half": [
+       0.0606,
+       0.111
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0823,
+       0.1185,
+       0.8153
+      ],
+      "half": [
+       0.0627,
+       0.1146
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0819,
+       0.1187,
+       0.8138
+      ],
+      "half": [
+       0.0627,
+       0.1146
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 40300,
+    "hair_from_skin": 3.01,
+    "hair_outside_one_colour": 0.0,
+    "hair_below_chin": 4993,
+    "hair_vertices": 120845,
+    "skin_vertices": 165700,
+    "hand_skin": 41032,
+    "leg_skin": 30537,
+    "beard_vertices": 428,
+    "beard_texels": 0,
+    "iris_split": [
+     0.094,
+     0.175,
+     0.255
+    ],
+    "iris_texels": 1809,
+    "hair_texels": 682713,
+    "skin_texels": 655303,
+    "hair_shade_vertices": 981,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 93,
+    "softened_vertices": 2318,
+    "stretched_arms_forward": 0
+   }
+  },
+  {
+   "id": "grandma_daisy_garden",
+   "name": "Grandma Daisy",
+   "outfit": "Garden Dress",
+   "outfitOf": "grandma_daisy",
+   "source": "Meshy_AI_Emerald_Garden_Grandma_20261229_texture_fbx",
+   "height": 1.48,
+   "source_triangles": 1154518,
+   "triangles": 28000,
+   "vertices": 13998,
+   "neck": 0.66,
+   "neckSeen": 0.66,
+   "crotch": 0.165,
+   "crotchSeen": 0.124,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9961,
+    0.7294,
+    0.5176
+   ],
+   "eyeRef": [
+    0.4157,
+    0.2549,
+    0.0863
+   ],
+   "hairRef": [
+    0.6588,
+    0.6039,
+    0.5725
+   ],
+   "beardRef": [
+    0.6588,
+    0.6039,
+    0.5725
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 573,
+    "Right_hand_completed": 573,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4022,
+      "armpit_out": 0.0657,
+      "armpit": [
+       0.0657,
+       0.5656
+      ],
+      "radius": 0.0314,
+      "shoulder_top": 0.6442,
+      "shoulder": [
+       -0.0783,
+       -0.0137,
+       0.5971
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4017,
+      "armpit_out": 0.0652,
+      "armpit": [
+       0.0657,
+       0.5656
+      ],
+      "radius": 0.0314,
+      "shoulder_top": 0.6442,
+      "shoulder": [
+       0.0783,
+       -0.0137,
+       0.5971
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0925,
+       0.0573,
+       0.8433
+      ],
+      "half": [
+       0.0692,
+       0.0821
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.096,
+       0.0842,
+       0.8493
+      ],
+      "half": [
+       0.0662,
+       0.0779
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0943,
+       0.0708,
+       0.8463
+      ],
+      "half": [
+       0.0692,
+       0.0821
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 55807,
+    "hair_from_skin": 2.4,
+    "hair_outside_one_colour": 0.0,
+    "hair_by_palette": true,
+    "hair_strands_closed": 2,
+    "hair_below_chin": 40154,
+    "hair_vertices": 167788,
+    "skin_vertices": 152359,
+    "hand_skin": 33934,
+    "leg_skin": 14402,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.114,
+     0.283,
+     0.455
+    ],
+    "iris_texels": 8861,
+    "hair_texels": 1158198,
+    "skin_texels": 719595,
+    "hair_shade_vertices": 105,
+    "hair_below_shoulders": 2063,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 94,
+    "softened_vertices": 909,
+    "stretched_arms_forward": 5
+   }
+  },
+  {
+   "id": "grandma_daisy_olive",
+   "name": "Grandma Daisy",
+   "outfit": "Silk Scarf",
+   "outfitOf": "grandma_daisy",
+   "source": "Meshy_AI_Graceful_Olive_Matriarch_20261229_texture_fbx",
+   "height": 1.48,
+   "source_triangles": 1245462,
+   "triangles": 28000,
+   "vertices": 13988,
+   "neck": 0.672,
+   "neckSeen": 0.672,
+   "crotch": 0.3024,
+   "crotchSeen": 0.0,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9961,
+    0.7098,
+    0.4902
+   ],
+   "eyeRef": [
+    0.5216,
+    0.3412,
+    0.1333
+   ],
+   "hairRef": [
+    0.7059,
+    0.651,
+    0.6235
+   ],
+   "beardRef": [
+    0.7059,
+    0.651,
+    0.6235
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 643,
+    "Right_hand_completed": 730,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4249,
+      "armpit_out": 0.0684,
+      "armpit": [
+       0.0684,
+       0.5757
+      ],
+      "radius": 0.0319,
+      "shoulder_top": 0.6446,
+      "shoulder": [
+       -0.0812,
+       -0.0139,
+       0.6072
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4248,
+      "armpit_out": 0.0683,
+      "armpit": [
+       0.0684,
+       0.5757
+      ],
+      "radius": 0.0319,
+      "shoulder_top": 0.6446,
+      "shoulder": [
+       0.0812,
+       -0.0139,
+       0.6072
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0956,
+       0.0659,
+       0.85
+      ],
+      "half": [
+       0.0658,
+       0.08
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0951,
+       0.0857,
+       0.8497
+      ],
+      "half": [
+       0.0664,
+       0.0805
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0953,
+       0.0758,
+       0.8498
+      ],
+      "half": [
+       0.0664,
+       0.0805
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 60278,
+    "hair_from_skin": 2.7,
+    "hair_outside_one_colour": 0.0,
+    "hair_below_chin": 134979,
+    "hair_vertices": 298900,
+    "skin_vertices": 154144,
+    "hand_skin": 37431,
+    "leg_skin": 9403,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.127,
+     0.286,
+     0.448
+    ],
+    "iris_texels": 8176,
+    "hair_texels": 1687655,
+    "skin_texels": 623897,
+    "hair_shade_vertices": 47,
+    "streak_vertices": 0,
+    "shirt_vertices": 67446,
+    "hair_below_shoulders": 4170,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 109,
+    "softened_vertices": 1370,
+    "stretched_arms_forward": 16
+   }
+  },
+  {
+   "id": "dapper_arthur_charcoal",
+   "name": "Dapper Arthur",
+   "outfit": "Charcoal Suit",
+   "outfitOf": "dapper_arthur",
+   "source": "older additions/Meshy_AI_Dapper_Gentleman_20261229_texture_fbx",
+   "height": 1.53,
+   "source_triangles": 1189676,
+   "triangles": 28000,
+   "vertices": 14000,
+   "neck": 0.676,
+   "neckSeen": 0.676,
+   "crotch": 0.2888,
+   "crotchSeen": 0.2888,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9882,
+    0.6392,
+    0.4667
+   ],
+   "eyeRef": [
+    0.4196,
+    0.3529,
+    0.1882
+   ],
+   "hairRef": [
+    0.2941,
+    0.1373,
+    0.0588
+   ],
+   "beardRef": [
+    0.6392,
+    0.5647,
+    0.5216
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 851,
+    "Right_hand_completed": 897,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4548,
+      "armpit_out": 0.0983,
+      "armpit": [
+       0.0985,
+       0.5746
+      ],
+      "radius": 0.0368,
+      "shoulder_top": 0.6576,
+      "shoulder": [
+       -0.1132,
+       -0.0073,
+       0.6112
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.455,
+      "armpit_out": 0.0985,
+      "armpit": [
+       0.0985,
+       0.5746
+      ],
+      "radius": 0.0368,
+      "shoulder_top": 0.6576,
+      "shoulder": [
+       0.1132,
+       -0.0073,
+       0.6112
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0564,
+       0.0976,
+       0.7877
+      ],
+      "half": [
+       0.0219,
+       0.019
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0575,
+       0.0963,
+       0.7881
+      ],
+      "half": [
+       0.0218,
+       0.0187
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0569,
+       0.0969,
+       0.7879
+      ],
+      "half": [
+       0.0219,
+       0.019
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 4772,
+    "hair_from_skin": 3.98,
+    "hair_outside_one_colour": 0.034,
+    "hair_below_chin": 0,
+    "hair_vertices": 208321,
+    "skin_vertices": 97496,
+    "hand_skin": 30397,
+    "leg_skin": 0,
+    "beard_vertices": 216,
+    "beard_texels": 0,
+    "iris_split": [
+     0.119,
+     0.236,
+     0.351
+    ],
+    "iris_texels": 5158,
+    "hair_texels": 870787,
+    "skin_texels": 617559,
+    "hair_shade_vertices": 24,
+    "streak_vertices": 7762,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 623,
+    "softened_vertices": 1356,
+    "stretched_arms_forward": 2
+   }
+  },
+  {
+   "id": "dapper_arthur_denim",
+   "name": "Dapper Arthur",
+   "outfit": "Shirt and Jeans",
+   "outfitOf": "dapper_arthur",
+   "source": "older additions/Meshy_AI_Whimsical_Gentleman_20261229_texture_fbx",
+   "height": 1.53,
+   "source_triangles": 1006526,
+   "triangles": 28000,
+   "vertices": 13998,
+   "neck": 0.68,
+   "neckSeen": 0.68,
+   "crotch": 0.316,
+   "crotchSeen": 0.316,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9922,
+    0.6471,
+    0.4627
+   ],
+   "eyeRef": [
+    0.4157,
+    0.3431,
+    0.1216
+   ],
+   "hairRef": [
+    0.251,
+    0.1098,
+    0.0588
+   ],
+   "beardRef": [
+    0.6588,
+    0.5804,
+    0.5333
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 702,
+    "Right_hand_completed": 684,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4438,
+      "armpit_out": 0.0873,
+      "armpit": [
+       0.0873,
+       0.5814
+      ],
+      "radius": 0.0361,
+      "shoulder_top": 0.6633,
+      "shoulder": [
+       -0.1017,
+       -0.0136,
+       0.6175
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4437,
+      "armpit_out": 0.0872,
+      "armpit": [
+       0.0873,
+       0.5814
+      ],
+      "radius": 0.0361,
+      "shoulder_top": 0.6633,
+      "shoulder": [
+       0.1017,
+       -0.0136,
+       0.6175
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0506,
+       0.0816,
+       0.7854
+      ],
+      "half": [
+       0.0249,
+       0.0197
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0505,
+       0.0807,
+       0.7849
+      ],
+      "half": [
+       0.0258,
+       0.0202
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0505,
+       0.0812,
+       0.7852
+      ],
+      "half": [
+       0.0258,
+       0.0202
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 4826,
+    "hair_from_skin": 3.57,
+    "hair_outside_one_colour": 0.067,
+    "hair_below_chin": 1765,
+    "hair_vertices": 129528,
+    "skin_vertices": 93889,
+    "hand_skin": 37835,
+    "leg_skin": 0,
+    "beard_vertices": 195,
+    "beard_texels": 0,
+    "iris_split": [
+     0.116,
+     0.227,
+     0.333
+    ],
+    "iris_texels": 5029,
+    "hair_texels": 810742,
+    "skin_texels": 682830,
+    "hair_shade_vertices": 136,
+    "streak_vertices": 8070,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 247,
+    "softened_vertices": 1453,
+    "stretched_arms_forward": 2
+   }
+  },
+  {
+   "id": "elegant_eleanor_leather",
+   "name": "Elegant Eleanor",
+   "outfit": "Leather Jacket",
+   "outfitOf": "elegant_eleanor",
+   "source": "older additions/Meshy_AI_Autumn_Amelia_20261229_texture_fbx (1)",
+   "height": 1.5,
+   "source_triangles": 1351330,
+   "triangles": 28000,
+   "vertices": 13978,
+   "neck": 0.692,
+   "neckSeen": 0.692,
+   "crotch": 0.37,
+   "crotchSeen": 0.0,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9804,
+    0.7333,
+    0.5843
+   ],
+   "eyeRef": [
+    0.2353,
+    0.0941,
+    0.0471
+   ],
+   "hairRef": [
+    0.3686,
+    0.1804,
+    0.098
+   ],
+   "beardRef": [
+    0.3686,
+    0.1804,
+    0.098
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 522,
+    "Right_hand_completed": 535,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4411,
+      "armpit_out": 0.0846,
+      "armpit": [
+       0.0846,
+       0.5962
+      ],
+      "radius": 0.0313,
+      "shoulder_top": 0.6699,
+      "shoulder": [
+       -0.0971,
+       -0.0094,
+       0.6274
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4411,
+      "armpit_out": 0.0846,
+      "armpit": [
+       0.0846,
+       0.5962
+      ],
+      "radius": 0.0313,
+      "shoulder_top": 0.6699,
+      "shoulder": [
+       0.0971,
+       -0.0094,
+       0.6274
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0584,
+       0.0716,
+       0.7964
+      ],
+      "half": [
+       0.0344,
+       0.022
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.052,
+       0.0728,
+       0.7908
+      ],
+      "half": [
+       0.0164,
+       0.0154
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0552,
+       0.0722,
+       0.7936
+      ],
+      "half": [
+       0.0344,
+       0.022
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 5866,
+    "hair_from_skin": 4.36,
+    "hair_outside_one_colour": 0.035,
+    "hair_below_chin": 85949,
+    "hair_vertices": 280470,
+    "skin_vertices": 109931,
+    "hand_skin": 32974,
+    "leg_skin": 0,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.089,
+     0.181,
+     0.272
+    ],
+    "iris_texels": 6033,
+    "hair_texels": 1031545,
+    "skin_texels": 589779,
+    "hair_shade_vertices": 41,
+    "streak_vertices": 21246,
+    "hair_below_shoulders": 6955,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 298,
+    "softened_vertices": 1556,
+    "stretched_arms_forward": 1
+   }
+  },
+  {
+   "id": "elegant_eleanor_floral",
+   "name": "Elegant Eleanor",
+   "outfit": "Floral Blouse",
+   "outfitOf": "elegant_eleanor",
+   "source": "older additions/Meshy_AI_Daisy_Belle_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1551600,
+   "triangles": 27998,
+   "vertices": 13967,
+   "neck": 0.676,
+   "neckSeen": 0.676,
+   "crotch": 0.37,
+   "crotchSeen": 0.0,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9882,
+    0.7059,
+    0.5333
+   ],
+   "eyeRef": [
+    0.2431,
+    0.0941,
+    0.0471
+   ],
+   "hairRef": [
+    0.3961,
+    0.1882,
+    0.102
+   ],
+   "beardRef": [
+    0.3961,
+    0.1882,
+    0.102
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 667,
+    "Right_hand_completed": 661,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4278,
+      "armpit_out": 0.0763,
+      "armpit": [
+       0.0765,
+       0.569
+      ],
+      "radius": 0.0347,
+      "shoulder_top": 0.6582,
+      "shoulder": [
+       -0.0904,
+       -0.0172,
+       0.604
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.428,
+      "armpit_out": 0.0765,
+      "armpit": [
+       0.0765,
+       0.569
+      ],
+      "radius": 0.0347,
+      "shoulder_top": 0.6582,
+      "shoulder": [
+       0.0904,
+       -0.0172,
+       0.604
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0556,
+       0.0688,
+       0.7784
+      ],
+      "half": [
+       0.0188,
+       0.0132
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0662,
+       0.066,
+       0.7783
+      ],
+      "half": [
+       0.0082,
+       0.0131
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0609,
+       0.0674,
+       0.7783
+      ],
+      "half": [
+       0.0188,
+       0.0132
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 1590,
+    "hair_from_skin": 4.75,
+    "hair_outside_one_colour": 0.188,
+    "hair_by_palette": true,
+    "hair_strands_closed": 658,
+    "hair_below_chin": 143973,
+    "hair_vertices": 434225,
+    "skin_vertices": 87991,
+    "hand_skin": 26454,
+    "leg_skin": 9543,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.111,
+     0.218,
+     0.327
+    ],
+    "iris_texels": 2684,
+    "hair_texels": 1637362,
+    "skin_texels": 526285,
+    "hair_shade_vertices": 373,
+    "streak_vertices": 19224,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 297,
+    "softened_vertices": 1063,
+    "stretched_arms_forward": 11
+   }
+  },
+  {
+   "id": "golden_grace_dress",
+   "name": "Golden Grace",
+   "outfit": "Blue Shirtdress",
+   "outfitOf": "golden_grace",
+   "source": "older additions/Meshy_AI_Evelyn_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1188482,
+   "triangles": 28000,
+   "vertices": 13990,
+   "neck": 0.69,
+   "neckSeen": 0.68,
+   "crotch": 0.385,
+   "crotchSeen": 0.112,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9843,
+    0.7294,
+    0.5686
+   ],
+   "eyeRef": [
+    0.2902,
+    0.1608,
+    0.0941
+   ],
+   "hairRef": [
+    0.7098,
+    0.5686,
+    0.4431
+   ],
+   "beardRef": [
+    0.7098,
+    0.5686,
+    0.4431
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 592,
+    "Right_hand_completed": 583,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.422,
+      "armpit_out": 0.0755,
+      "armpit": [
+       0.0761,
+       0.6093
+      ],
+      "radius": 0.0316,
+      "shoulder_top": 0.6716,
+      "shoulder": [
+       -0.0888,
+       -0.0188,
+       0.6405
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4226,
+      "armpit_out": 0.0761,
+      "armpit": [
+       0.0761,
+       0.6093
+      ],
+      "radius": 0.0316,
+      "shoulder_top": 0.6716,
+      "shoulder": [
+       0.0888,
+       -0.0188,
+       0.6405
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0608,
+       0.0751,
+       0.7949
+      ],
+      "half": [
+       0.0114,
+       0.0147
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0647,
+       0.0731,
+       0.7953
+      ],
+      "half": [
+       0.0089,
+       0.0149
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0627,
+       0.0741,
+       0.7951
+      ],
+      "half": [
+       0.0114,
+       0.0149
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 1514,
+    "hair_from_skin": 0.97,
+    "hair_outside_one_colour": 0.235,
+    "hair_by_palette": true,
+    "hair_strands_closed": 159,
+    "hair_below_chin": 26752,
+    "hair_vertices": 178538,
+    "skin_vertices": 120199,
+    "hand_skin": 32479,
+    "leg_skin": 36192,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.127,
+     0.202,
+     0.274
+    ],
+    "iris_texels": 1805,
+    "hair_texels": 1027946,
+    "skin_texels": 785857,
+    "hair_shade_vertices": 0,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 209,
+    "softened_vertices": 1314,
+    "stretched_arms_forward": 7
+   }
+  },
+  {
+   "id": "golden_grace_blazer",
+   "name": "Golden Grace",
+   "outfit": "Blue Blazer",
+   "outfitOf": "golden_grace",
+   "source": "older additions/Meshy_AI_Graceful_Executive_20261229_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 1151992,
+   "triangles": 28000,
+   "vertices": 14000,
+   "neck": 0.69,
+   "neckSeen": 0.68,
+   "crotch": 0.385,
+   "crotchSeen": 0.288,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": false,
+   "skinRef": [
+    0.9961,
+    0.7373,
+    0.5647
+   ],
+   "eyeRef": [
+    0.2706,
+    0.1373,
+    0.0471
+   ],
+   "hairRef": [
+    0.7961,
+    0.6471,
+    0.5176
+   ],
+   "beardRef": [
+    0.7961,
+    0.6471,
+    0.5176
+   ],
+   "notes": {
+    "pose": "T",
+    "Left_hand_completed": 572,
+    "Right_hand_completed": 599,
+    "arms": {
+     "Left": {
+      "pose": "T",
+      "tip": 0.4345,
+      "armpit_out": 0.083,
+      "armpit": [
+       0.0832,
+       0.601
+      ],
+      "radius": 0.033,
+      "shoulder_top": 0.6781,
+      "shoulder": [
+       -0.0964,
+       -0.0113,
+       0.6342
+      ]
+     },
+     "Right": {
+      "pose": "T",
+      "tip": 0.4347,
+      "armpit_out": 0.0832,
+      "armpit": [
+       0.0832,
+       0.601
+      ],
+      "radius": 0.033,
+      "shoulder_top": 0.6781,
+      "shoulder": [
+       0.0964,
+       -0.0113,
+       0.6342
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0616,
+       0.058,
+       0.8016
+      ],
+      "half": [
+       0.0381,
+       0.0223
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0473,
+       0.085,
+       0.7953
+      ],
+      "half": [
+       0.0232,
+       0.0127
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0545,
+       0.0715,
+       0.7984
+      ],
+      "half": [
+       0.0381,
+       0.0223
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 3221,
+    "hair_from_skin": 0.83,
+    "hair_outside_one_colour": 0.078,
+    "hair_by_palette": true,
+    "hair_strands_closed": 143,
+    "hair_below_chin": 30604,
+    "hair_vertices": 251876,
+    "skin_vertices": 70894,
+    "hand_skin": 29233,
+    "leg_skin": 2669,
+    "beard_vertices": 0,
+    "beard_texels": 0,
+    "iris_split": [
+     0.095,
+     0.184,
+     0.275
+    ],
+    "iris_texels": 3621,
+    "hair_texels": 1244149,
+    "skin_texels": 513051,
+    "hair_shade_vertices": 0,
+    "hair_below_shoulders": 0,
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "pose": "T"
+     },
+     "Right": {
+      "free_already": true,
+      "pose": "T"
+     }
+    },
+    "texture_mended": 153,
+    "softened_vertices": 1162,
     "stretched_arms_forward": 0
    }
   }

@@ -168,7 +168,7 @@
     background-color: rgb(254, 247, 238);
 }
 
-/* ------------------------------------------------------------ tabs: five tabs across the panel, 88 high (7 apart); from 986, 74 */
+/* ------------------------------------------------------------ tabs: up to six across the panel, 88 high (7 apart); from 986, 74 */
 .cc-tabs {
     position: absolute;
     left: 31.5px; right: 31.5px; top: 31.5px;
@@ -475,6 +475,16 @@
     -unity-text-outline-color: rgb(26, 36, 50);
 }
 .cc-card.is-on .cc-card__name { color: rgb(255, 255, 255); -unity-text-outline-color: rgb(255, 255, 255); }
+
+/* an outfit's card: three across, taller, with the whole tile picture (512 x 640) in it so the shoes show too */
+.cc-card--outfit, .cc-card--outfit:hover, .cc-card--outfit:active, .cc-card--outfit:focus { height: 470px; }
+.cc-card--outfit .cc-card__picture { height: 395px; }
+.cc-card--outfit .cc-card__label { top: 402px; }
+.cc-card__art--whole {
+    left: 50%; top: 0;
+    width: 316px; height: 395px;
+    margin-left: -158px;
+}
 
 /* ------------------------------------------------------------ the note under the characters: white, 860 wide, 21 px below the cards */
 .cc-info {

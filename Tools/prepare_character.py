@@ -22,7 +22,15 @@ Then run SidneyHarbor.EditorTools.SidneyAvatars.Install in Unity (Docs/CHARACTER
 
     Toolchain/bpy-venv/Scripts/python.exe Tools/prepare_character.py [id ...] [--dry] [--nothumb]
 
+Or with an installed Blender, no venv needed (SIDNEY_CHARACTER_SOURCE is the folder the sources are in, when it is not sourceRoot):
+
+    blender -b --factory-startup -P Tools/prepare_character.py -- [id ...] [--dry] [--nothumb] [--notint]
+
+(--notint leaves out the pictures in other colours: Tools/limit_masks.py --preview shows them after the mask is finished.)
+
 Per-character settings in characters.json (all optional but id, name, source):
+  outfit      the outfit's name, on its card in the character screen
+  outfitOf    the id of the character this row is another outfit of (left out for the character itself)
   height      metres from the soles to the top of the hair (default 1.5; Alex is 1.45)
   turn        degrees to turn the export so it faces forward (default 180: Meshy exports face -Y)
   neck        chin line as a fraction of the height, when the measured one is wrong
@@ -30,10 +38,16 @@ Per-character settings in characters.json (all optional but id, name, source):
   armpit      armpit height as a fraction of the height
   hair        false: the character has no hair to recolour (bald, hat, hood)
   eyes        false: the irises cannot be recoloured
+  hairNear    true: the hair is nearly the skin's colour (pale blonde); tell them apart by all their shades, not by one
+  eyeZone     [x0, x1, z0, z1]: look for the whites of the eyes only this far either side of the middle and between these heights
+              (grey locks beside the face are as pale), in fractions of the height
   hairFloor   fraction of the height below which nothing counts as hair (default: 0.15 under the chin line)
   triangles   size of the game mesh (default 30000)
+  mend        how far off a mended triangle's colour has to be (default 0.3): less for dark clothes that are close in colour
+              (black trousers' paint on a charcoal jacket)
   pose        "T" or "A", when the width of the export does not tell (default: wider than 0.62 of its height = T)
   longHair    true / false, when the measure is wrong (default: T pose and 3 % of the hair below the shoulder joints)
+  lengths     where hair lies over clothes of its own colour (Tools/limit_masks.py explains it; read here for the rig too)
   hairEnds    read by Tools/complete_hair_masks.py (run it after this script): follow long hair's ends down the back
 
 Then run Tools/complete_hair_masks.py: this script's mask misses hair painted in shades other than the one it measures.
@@ -47,6 +61,8 @@ os.environ['OMP_NUM_THREADS'] = '2'
 (ROOT / 'LocalToolData/Temp').mkdir(parents=True, exist_ok=True)
 import bpy, bmesh, numpy as np
 from mathutils import Vector, Matrix
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mask_rules import lengths, streaks, whites
 
 REGISTRY = ROOT / 'Tools/characters.json'
 OUT = ROOT / 'Assets/Sidney/Avatars'
@@ -124,6 +140,13 @@ def save_image(name, px, path, colour=True):
     im.pixels.foreach_set(full.ravel()); im.filepath_raw = str(path); im.file_format = 'PNG'; im.save()
     bpy.data.images.remove(im)
 
+def picture(name, px):
+    """A colour picture as an image in memory (what save_image writes, without the trip over the disk)."""
+    h, w = px.shape[:2]; im = bpy.data.images.new(name, w, h)
+    full = np.ones((h, w, 4), dtype=np.float32); full[:, :, :3] = px[:, :, :3]
+    im.pixels.foreach_set(full.ravel()); im.update()
+    return im
+
 def sample(px, uv):
     h, w = px.shape[:2]
     x = np.clip((uv[:, 0] % 1.0 * w).astype(np.int64), 0, w - 1); y = np.clip((uv[:, 1] % 1.0 * h).astype(np.int64), 0, h - 1)
@@ -189,7 +212,7 @@ class Palette:
 
 def studio(scene, w, h, samples=24, transparent=False):
     scene.render.engine = 'CYCLES'; scene.cycles.device = 'CPU'; scene.cycles.samples = samples; scene.cycles.use_denoising = False
-    scene.render.threads_mode = 'FIXED'; scene.render.threads = 3
+    scene.render.threads_mode = 'FIXED'; scene.render.threads = int(os.environ.get('SIDNEY_RENDER_THREADS', 3))
     scene.render.resolution_x = w; scene.render.resolution_y = h; scene.render.resolution_percentage = 100
     scene.render.film_transparent = transparent; scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGBA' if transparent else 'RGB'
@@ -207,6 +230,15 @@ def shoot(path, centre, direction, span, w, h, samples=24, transparent=False):
     cam.data.type = 'ORTHO'; cam.data.ortho_scale = span; scene.camera = cam
     scene.render.filepath = str(path); bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(cam, do_unlink=True)
+
+def light_copy(obj, faces=250000):
+    """A lighter copy of the full mesh for the check pictures (Blender hands the whole mesh to the renderer again for each of
+    some thirty pictures).  Only pictures are taken of it: everything measured, masked and rigged is the full mesh."""
+    pic = obj.copy(); pic.data = obj.data.copy(); bpy.context.scene.collection.objects.link(pic)
+    if len(pic.data.polygons) > faces:
+        activate(pic); mod = pic.modifiers.new('Picture', 'DECIMATE'); mod.ratio = faces / len(pic.data.polygons); bpy.ops.object.modifier_apply(modifier=mod.name)
+    obj.hide_render = True
+    return pic
 
 def shoot_bones(path, obj, arm, centre, direction, span, w, h):
     """A check picture of the skeleton inside the body: the body as pale glass, every bone a stick with a ball at
@@ -250,7 +282,7 @@ def flat_material(obj, image_path):
 def lit_material(obj, colour_path, normal_path=None):
     mat = bpy.data.materials.new(obj.name + '_Mat'); mat.use_nodes = True; nt = mat.node_tree
     bsdf = nt.nodes['Principled BSDF']; bsdf.inputs['Roughness'].default_value = .7
-    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(str(colour_path), check_existing=False)
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = colour_path if isinstance(colour_path, bpy.types.Image) else bpy.data.images.load(str(colour_path), check_existing=False)
     nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
     if normal_path is not None and Path(normal_path).exists():          # (the game mesh's fine relief, as the game shows it)
         nrm = nt.nodes.new('ShaderNodeTexImage'); nrm.image = bpy.data.images.load(str(normal_path), check_existing=False); nrm.image.colorspace_settings.name = 'Non-Color'
@@ -399,6 +431,7 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
         for side, sign in (('Left', -1), ('Right', 1)):
             sx = x * sign
             Wm = face & white & (sx > .08 * hw) & (sx < .8 * hw)
+            if 'eyeZone' in cfg: ez = cfg['eyeZone']; Wm &= (sx > ez[0] * H) & (sx < ez[1] * H) & (z > ez[2] * H) & (z < ez[3] * H)
             if Wm.sum() < 8: notes['eyes'][side] = 'no eye white found'; continue
             p = co[Wm]; d = np.linalg.norm(p - np.median(p, 0), axis=1); p = p[d < 2.5 * max(np.median(d), 1e-6)]     # (not a highlight in the hair)
             lo = np.percentile(p, 3, 0); hi = np.percentile(p, 97, 0)
@@ -473,7 +506,7 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
         S = np.array([skin0[1] / .13, skin0[2] / .16, math.log(skin0[0] + .03) / .55])
         axis = np.array([hair0[1] / .13, hair0[2] / .16, math.log(hair0[0] + .03) / .55]) - S; span2 = float(axis @ axis)
         notes['hair_from_skin'] = round(math.sqrt(span2), 2)
-        if span2 < 1.2 ** 2: has_hair = False; hair0 = None; notes['hair'] = 'the hair is the colour of the skin: it cannot be told apart to recolour'
+        if span2 < 1.2 ** 2 and not cfg.get('hairNear'): has_hair = palette = False; hair0 = None; notes['hair'] = 'the hair is the colour of the skin: it cannot be told apart to recolour'
         elif span2 < 2.5 ** 2: palette = True
     if has_hair:
         def between(vv, aa, bb):
@@ -549,6 +582,8 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
             ex, ey, ez = L['eye']
             low_face = (y > hy + .25 * hd) & (z < ez - 1.0 * L['eye_rz']) & (np.abs(x) < abs(ex) + 3 * L['eye_rx'])
             hair = grow(hair & ~low_face, hair, adj)
+        if 'lengths' in cfg:                       # (hair on a coat of its own colour: place tells them apart)
+            decided, there = lengths(co, H, cfg['lengths']); hair = np.where(decided, there, hair)
         notes['hair_below_chin'] = int((hair & ~head).sum())
         if '--trace' in sys.argv:
             print('TRACE skin0', np.round(skin0, 3), 'hair0', np.round(hair0, 3), 'apart', notes['hair_from_skin'], 'hair verts', int(hair.sum()))
@@ -675,7 +710,19 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
         for _ in range(int(np.clip(math.ceil(.035 * H / max(e_med, 1e-6)), 2, 60))):
             more = wide.copy(); more[adj[wide[adj[:, 0]], 1]] = True; more[adj[wide[adj[:, 1]], 0]] = True
             wide = hair | (more & shade)
+        if 'lengths' in cfg: wide = np.where(decided, there, wide)
         notes['hair_shade_vertices'] = int((wide & ~hair).sum())
+    # What place and colour say together ("streaks", "whites" in characters.json; the mask itself gets the same from
+    # Tools/limit_masks.py).  The rig needs it here: an unseen lock beside an arm passes for the body, and a white shirt
+    # taken for silver hair hides the sleeves; either way the shoulder joint would end up out at the elbow.
+    if has_hair and 'streaks' in cfg:
+        plain = np.c_[np.zeros((n, 3)), np.ones(n)]; plain[:, 1] = eye
+        lock = streaks(co, H, vcol, plain, cfg['streaks']); notes['streak_vertices'] = int((lock & ~hair).sum()); hair = hair | lock; wide = wide | lock
+    if has_hair and 'whites' in cfg:
+        shirt = whites(co, H, vcol, cfg['whites']); notes['shirt_vertices'] = int((hair & shirt).sum()); hair = hair & ~shirt
+        # (the shirt's folds, darker: patches of "hair" that hang on nothing above the shoulders)
+        lab = components(hair, adj); top = np.zeros(lab.max() + 2); np.maximum.at(top, lab[hair], z[hair])
+        hair = hair & (top[lab] > zn + .02 * H); wide = wide & hair
     return out, skin_ref, eye_ref, hair_ref, beard_ref, small, hair, wide
 
 
@@ -695,6 +742,40 @@ def tinted(small, mask, refs, skin=None, eye=None, hair=None, beard=None):
         t = np.clip(np.array(chosen) * np.minimum(l, 1)[:, :, None] + (1 - np.array(chosen)) * (np.clip(l - 1, 0, 1) * HAIR_SHINE)[:, :, None], 0, 1)
         c = c + (t - c) * weight
     return c.astype(np.float32)
+
+
+# ------------------------------------------------------------------ the simplified mesh's texture
+def vertex_paint(me, px):
+    """Where in the texture each vertex is painted (at one of its corners), and the colour there."""
+    loop_v = triangles(me).ravel(); used, first = np.unique(loop_v, return_index=True); uv = np.zeros((len(me.vertices), 2)); uv[used] = loop_uvs(me)[first]
+    return uv, sample(px, uv)
+
+def mend_texture(obj, src_co, src_uv, src_col, px, off=.3):
+    """Simplifying the mesh lets some triangles run across the edge of their patch of the texture: they show a sliver of
+    whatever is painted beside it (a streak of skin on the back of a jacket).  A triangle that shows a colour the full mesh has
+    nowhere near takes one point of the cloth that is really there instead.  Places of several colours (an eye, a flower) are left as
+    they are.  Returns how many were mended."""
+    from mathutils import kdtree
+    me = obj.data; co = coords(me); tris = triangles(me); uv = loop_uvs(me).reshape(-1, 3, 2).copy()
+    tree = kdtree.KDTree(len(src_co))
+    for i, q in enumerate(src_co): tree.insert(q, i)
+    tree.balance()
+    at_v = np.array([src_col[[k for _, k, _ in tree.find_n(q, 4)]].mean(0) for q in co])
+    bary = np.array([(a, b, 8 - a - b) for a in range(9) for b in range(9 - a)]) / 8.0
+    shown = sample(px, np.einsum('kb,nbd->nkd', bary, uv).reshape(-1, 2)).reshape(len(tris), len(bary), 3)
+    gap = np.abs(shown[:, :, None] - at_v[tris][:, None]).sum(-1).min(2)            # (a first look, against the corners only)
+    mended = 0; size = float(np.ptp(src_co[:, 2]))
+    for i in np.where((gap > .3).mean(1) > .04)[0]:
+        near = set()
+        for q in bary[::2]:                                          # (the cloth itself, not the trousers just under the jacket)
+            found = tree.find_n(q @ co[tris[i]], 8); near.update(k for _, k, far in found if far <= max(1.5 * found[0][2], .003 * size))
+        near = np.array(sorted(near)); true = src_col[near]; middle = np.median(true, 0)
+        foreign = np.abs(shown[i][:, None] - true[None]).sum(-1).min(1) > off
+        other = np.abs(np.median(shown[i], 0) - middle).sum() > off             # (a dark patch of trousers on a grey jacket)
+        if (foreign.mean() < .04 and not other) or (np.abs(true - middle).sum(1) > .5).mean() > .25: continue
+        uv[i] = src_uv[near[np.argmin(np.abs(true - middle).sum(1))]]; mended += 1
+    me.uv_layers.active.data.foreach_set('uv', uv.ravel()); me.update()
+    return mended
 
 
 # ------------------------------------------------------------------ freeing the arms
@@ -1115,7 +1196,8 @@ def arm_chains_t(co, edges, L, notes, hair=None):
                 lo_ok = cz - big - .9 * rr; hi_ok = cz + big + 1.2 * rr
                 # (what lies about the arm's own line: not a wisp of hair hanging behind it at the same height)
                 touching = [k for k in comps if k['zhi'] > cz - rr and k['zlo'] < cz + rr and k['yhi'] > cy - rr and k['ylo'] < cy + rr]
-                if any(k['zlo'] < lo_ok or k['zhi'] > hi_ok for k in touching):
+                # (out at the hand it can only be a thumb held low, never the body)
+                if uc < .6 * tip and any(k['zlo'] < lo_ok or k['zhi'] > hi_ok for k in touching):
                     if len(rows) < 8: raise RuntimeError(side + ' arm is joined to something %.2f of the height out from the centre line: in a T pose the arms must be clear of the body, the clothes and the hair' % (uc / H))
                     stop = uc; break
                 comps = touching
@@ -1536,7 +1618,7 @@ def prepare(cfg, root, dry, thumbs):
         # (a T pose: the armpits are places along the arms - light blue; the shoulder joints - yellow)
         col[(np.abs(np.abs(co[:, 0]) - arms['Left']['pit'][0]) < .004 * H) & (co[:, 2] > L['crotch'])] = (0, .8, .9)
         col[(np.abs(np.abs(co[:, 0]) - abs(arms['Left']['shoulder'][0])) < .003 * H) & (np.abs(co[:, 2] - arms['Left']['shoulder'][2]) < .03 * H)] = (1, .9, 0)
-    vertex_colour_material(obj, col)
+    vertex_colour_material(obj, col); pic = light_copy(obj)
     shoot(REPORT / (cid + '_landmarks_front.png'), c, (0, 1, 0), H * 1.1, 400, 500, 4)
     shoot(REPORT / (cid + '_landmarks_side.png'), c, (1, 0, 0), H * 1.1, 400, 500, 4)
     shoot(REPORT / (cid + '_landmarks_back.png'), c, (0, -1, 0), H * 1.1, 400, 500, 4)
@@ -1546,7 +1628,7 @@ def prepare(cfg, root, dry, thumbs):
         m = mask[:, :, ch:ch + 1] if ch < 3 else 1 - mask[:, :, 3:4]
         prev = prev * (1 - m) + m * np.array(tone) * np.clip(lum / max(.05, float(np.mean(ref))), 0, 2)
     save_image('prev', np.clip(prev, 0, 1), REPORT / (cid + '_maskpreview.png'))
-    flat_material(obj, REPORT / (cid + '_maskpreview.png'))
+    flat_material(pic, REPORT / (cid + '_maskpreview.png'))
     shoot(REPORT / (cid + '_mask_front.png'), c, (0, 1, 0), H * 1.1, 400, 500, 4)
     shoot(REPORT / (cid + '_mask_back.png'), c, (0, -1, 0), H * 1.1, 400, 500, 4)
     shoot(REPORT / (cid + '_mask_face.png'), head_c, (0, 1, 0), head_span, 640, 640, 4)
@@ -1556,14 +1638,14 @@ def prepare(cfg, root, dry, thumbs):
     if beard_ref: checks += [('beard_blonde_hair_black', dict(hair=CHECK_HAIR['black'], beard=CHECK_HAIR['blonde'])), ('beard_black_hair_ginger', dict(hair=CHECK_HAIR['ginger'], beard=CHECK_HAIR['black']))]
     if hair_ref and eye_ref: checks.append(('all_changed', dict(hair=CHECK_HAIR['blonde'], beard=CHECK_HAIR['blonde'] if beard_ref else None, skin=CHECK_SKIN['deep'], eye=CHECK_EYES['blue'])))
     checks.append(('eyes_teal_skin_tan', dict(skin=CHECK_SKIN['tan'], eye=(.18, .61, .59), hair=CHECK_HAIR['black'] if hair_ref else None, beard=CHECK_HAIR['black'] if beard_ref else None)))
-    tint_dir = ROOT / 'LocalToolData/Characters' / cid; tint_dir.mkdir(parents=True, exist_ok=True)
     if '--notint' not in sys.argv:
         for tag, kw in checks:
-            path = tint_dir / (tag + '.png'); save_image('tint', tinted(small, mask, refs, **kw), path)
-            lit_material(obj, path)
+            shade = picture('tint', tinted(small, mask, refs, **kw)); mat = lit_material(pic, shade)
             shoot(REPORT / (cid + '_tint_' + tag + '.png'), head_c, (.25, 1, .08), head_span, 520, 520, 12)
             if tag.startswith('skin') or tag == 'all_changed': shoot(REPORT / (cid + '_tint_' + tag + '_body.png'), c, (.2, 1, .08), H * 1.1, 400, 500, 12)
             if tag.startswith('eyes') and 'eye' in L: shoot(REPORT / (cid + '_tint_' + tag + '_close.png'), (0, 0, L['eye'][2]), (0, 1, 0), 7 * L['eye_r'], 700, 420, 16)
+            bpy.data.materials.remove(mat); bpy.data.images.remove(shade)
+    pic_mesh = pic.data; bpy.data.objects.remove(pic, do_unlink=True); bpy.data.meshes.remove(pic_mesh); obj.hide_render = False; activate(obj)
     lit_material(obj, colour_path)
     # (the tile shows the character standing at ease: a T-pose export is pictured after the rig, with its arms lowered)
     if thumbs and not tpose: shoot(THUMBS / (cid + '.png'), c, (.35, 1, .12), H * 1.1, 512, 640, 48, True)
@@ -1598,15 +1680,16 @@ def prepare(cfg, root, dry, thumbs):
     source_tris = len(me.polygons)
     defs, sp, knee_z = skeleton(co, L, arms); L['spine'] = [float(q) for q in sp]
     skin_weights(obj, co, edges, L, arms, label, sp, knee_z, head_part, long_hair)
-    target = int(cfg.get('triangles', BODY_TRIS))
+    target = int(cfg.get('triangles', BODY_TRIS)); full = (co, *vertex_paint(me, cpx))
     if source_tris > target:
         activate(obj); mod = obj.modifiers.new('Game mesh', 'DECIMATE'); mod.ratio = target / source_tris; mod.use_collapse_triangulate = True
         mod.vertex_group = 'decimate'; mod.vertex_group_factor = 2.0
         bpy.ops.object.modifier_apply(modifier=mod.name)
+        notes['texture_mended'] = mend_texture(obj, *full, cpx, cfg.get('mend', .3)); print('MENDED', cid, notes['texture_mended'], flush=True)
     obj.vertex_groups.remove(obj.vertex_groups['decimate'])
     for p in me.polygons: p.use_smooth = True
     arm = build_armature(obj, defs, L, arms, notes, heat='--heat' in sys.argv or cfg.get('weights') == 'heat')
-    row = {'id': cid, 'name': cfg['name'], 'source': str(cfg['source']), 'height': H, 'source_triangles': source_tris, 'triangles': len(me.polygons),
+    row = {'id': cid, 'name': cfg['name'], 'outfit': cfg.get('outfit', ''), 'outfitOf': cfg.get('outfitOf', ''), 'source': str(cfg['source']), 'height': H, 'source_triangles': source_tris, 'triangles': len(me.polygons),
            'vertices': len(me.vertices), 'neck': round(L['neck'] / H, 4), 'neckSeen': round(L['neck_seen'] / H, 4), 'crotch': round(L['crotch'] / H, 4),
            'crotchSeen': round(L['crotch_seen'] / H, 4), 'armsFree': bool(free) and not any(k.endswith('_arm_touches_body') for k in notes),
            'hasSkin': bool(cfg.get('skin', True)), 'hasIris': bool(eye_ref is not None and notes.get('iris_texels', 0) > 200), 'hasHair': hair_ref is not None, 'hasBeard': beard_ref is not None,
@@ -1645,7 +1728,8 @@ def prepare(cfg, root, dry, thumbs):
 
 
 if __name__ == '__main__':
-    ids = [a for a in sys.argv[1:] if not a.startswith('--')]
+    # (run by Blender itself - blender -b --factory-startup -P Tools/prepare_character.py -- [id ...] - only what follows "--" is ours)
+    ids = [a for a in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]) if not a.startswith('--')]
     dry = '--dry' in sys.argv; thumbs = '--nothumb' not in sys.argv
     registry = json.loads(REGISTRY.read_text())
     root = os.environ.get('SIDNEY_CHARACTER_SOURCE', registry.get('sourceRoot', '.'))

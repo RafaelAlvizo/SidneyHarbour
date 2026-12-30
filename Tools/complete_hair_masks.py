@@ -23,6 +23,9 @@ texture and the mask), and adds to the hair channel what is plainly hair the fir
     "hairFloor" (looser colours there: the clothes below share the ends' dark shades).  Off by default: a necklace
     that runs behind the neck would join a blonde character's hair through it.
 
+A character with "completeHair": false in Tools/characters.json is skipped: honey-blonde hair as pale as the face would take
+the forehead and the chin with it (Golden Meadow Doll in the denim jacket; Tools/limit_masks.py finds the last streaks).
+
 The whites of the eyes, the irises, the skin's own colours, earrings, necklaces and clothes are left as they were.
 Only the hair channel grows (and the skin channel is cleared where a texel became hair); nothing is ever removed.
 Run it once after prepare_character.py (a second run adds next to nothing).  No Unity, no Blender: numpy and Pillow.
@@ -37,6 +40,7 @@ import sys, json, struct, zlib, argparse
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from mask_rules import whites
 
 ROOT = Path(__file__).resolve().parent.parent
 CH = ROOT / 'Assets/Sidney/Avatars/Characters'
@@ -214,6 +218,8 @@ def complete(cid, entry, cfg):
     if col.shape[:2] != m.shape[:2]: col = np.asarray(Image.fromarray((col * 255).astype(np.uint8)).resize((n, n)), np.float32) / 255
     ids = raster_ids(uv, n); has = ids >= 0; tid = np.where(has, ids, 0)
     C = v[t].mean(1); cz = C[:, 2]
+    if 'whites' in cfg:                         # (a white shirt is no hair: else the bare arms, ringed by its sleeves, would be)
+        m[..., 2] = np.where(has & whites(C[tid], hgt, col, cfg['whites']), 0, m[..., 2])
 
     def per_triangle(x):
         s = np.bincount(tid[has], x[has], nt); c = np.bincount(tid[has], None, nt)
@@ -433,6 +439,7 @@ def main():
         if cid not in manifest: sys.exit(cid + ' is not in ' + str(MANIFEST))
         entry = manifest[cid]
         if not entry.get('hasHair', True): print(cid, '(no hair colour)'); continue
+        if registry.get(cid, {}).get('completeHair') is False: print(cid, '(left as prepared: "completeHair": false)'); continue
         before = load(cid)[4]
         result, notes = complete(cid, entry, registry.get(cid, {}))
         print(cid, json.dumps(notes), flush=True)

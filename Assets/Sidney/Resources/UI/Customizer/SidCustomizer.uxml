@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
     <!-- The character screen (creation and the closet), authored for the approved design frames in Docs/character-creation/reference
          (see Docs/CHARACTER_CREATION.md): the dressing room with the character standing in it, the "Your look" card, the two Turn
-         buttons, and the panel with its five tabs (Character, Hair, Beard, Eyes, Skin), the choices of the open tab, and Undo changes /
+         buttons, and the panel with its six tabs (Character, Outfit, Hair, Beard, Eyes, Skin), the choices of the open tab, and Undo changes /
          Done.  SidCustomizer fills in the copy, builds the tiles of the open tab (rows of them in cc-grid), draws the icons (empty elements with
          .cc-icon) and shows the 3D preview in cc-preview.  Tabs, tiles and buttons share one build: a navy lip under a face. -->
     <Style src="SidCustomizer.uss" />
@@ -56,6 +56,13 @@
                                 <ui:VisualElement picking-mode="Ignore" class="cc-tab__face">
                                     <ui:VisualElement name="icon-user" picking-mode="Ignore" class="cc-icon cc-tab__icon" />
                                     <ui:Label text="Character" picking-mode="Ignore" class="cc-text cc-tab__text" />
+                                </ui:VisualElement>
+                            </ui:Button>
+                            <ui:Button name="cc-tab-outfit" focusable="false" class="cc-tab">
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__lip" />
+                                <ui:VisualElement picking-mode="Ignore" class="cc-tab__face">
+                                    <ui:VisualElement name="icon-shirt" picking-mode="Ignore" class="cc-icon cc-tab__icon" />
+                                    <ui:Label text="Outfit" picking-mode="Ignore" class="cc-text cc-tab__text" />
                                 </ui:VisualElement>
                             </ui:Button>
                             <ui:Button name="cc-tab-hair" focusable="false" class="cc-tab">

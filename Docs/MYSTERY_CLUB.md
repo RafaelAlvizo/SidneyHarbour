@@ -131,7 +131,7 @@ Add a JSON file next to `01_harbour_compass.json`, using the same fields. `SidMy
 | **3D props** (10): display case, compass (lid opens, needle moves), packing table, recycling basket, hand truck, dispatch stand, crate (lid, straw), parcel, club sign, magnifier marker | Modelled by script in Blender: `Tools/art_scripts/art/make_mystery_club.py` (header has the command). Vertex colour, the town's toy look. | `Assets/Sidney/Resources/MysteryClub/Models/*.fbx` |
 | Pictures of the compass (closed, open), crate (closed, open), parcel, display case (empty, with the compass) | Rendered from those models by the same script (`--art`) | `Assets/Sidney/Resources/MysteryClub/Art/*.png` |
 | **Maria** (cut-out and face) | Taken from the concept deck by `Tools/art_scripts/art/make_mystery_art.py` | `.../Art/maria_full.png`, `maria.png` |
-| **The players' pictures** (role cards, lobby, team strip, chat, case board, badge) | Each player's own avatar illustration: the profile screen's passport portraits | `Resources/UI/Profile/Avatars/*.png` (Woodland Wanderer has none yet: its tile picture is cut to the head) |
+| **The players' pictures** (role cards, lobby, team strip, chat, case board, badge) | Each player’s selected character uses its passport portrait across all outfits. | `Resources/UI/Profile/Avatars/*.png` |
 | The four **backdrops** (library, market, plaza, wharf) | Photographs of the game's own places, taken by the audit (`-mysteryBackdrops`) and prepared by `make_mystery_art.py --backdrops` | `.../Art/*_scene.jpg` |
 | Birds, wave mark, engravings, torn label, scraps, cork, planks | Drawn in code (`SidMysteryArt`) | |
 | Maria in the town | Bea's model with brown hair (`SidMysteryArt.DressMaria`) | |
@@ -144,7 +144,6 @@ Any picture dropped into `Resources/MysteryClub/Art` with the same name replaces
 |---|---|---|
 | **Maria as a 3D character** | In the town she is still Bea's model with different hair, and Bea walks around town looking similar. The 2D Maria is the deck's own illustration, so the two don't match. | Same format as the other townsfolk; set `SidMysteryArt.MariaModel` to her id. |
 | **Maria illustrations made for the game** | The cut-out comes from the deck's cover: one pose, one expression, and soft edges where it was cut out. | Three or four poses (welcoming, thinking, pleased, pointing), transparent PNG, about 900 px high: `maria_full.png` (and more names if we add poses). |
-| **Woodland Wanderer's passport portrait** | The only playable character without an avatar illustration: the club (and the profile screen) fall back to its 3D tile picture. | Same format as the other four in `Resources/UI/Profile/Avatars`, then `passportPortrait` in the avatar catalog. |
 | **A speech-bubble icon** | The Chat button's bubble is drawn from shapes. | One icon in the arcade icon set's style. |
 | **Portraits of Rory, Sam and George** | They are rendered from the townsfolk models. | Optional. |
 | **Illustrated backdrops** | The four backdrops are in-game photographs, softened. Painted scenes in the deck's style would look richer. | `library_scene`, `market_scene`, `plaza_scene`, `wharf_scene`, 1840 × 900 or larger. |
