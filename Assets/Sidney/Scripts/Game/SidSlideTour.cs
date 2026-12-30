@@ -6,8 +6,8 @@ using UnityEngine.AI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md, Docs/SH-085.md): Summer's 24-stop tutorial, played over the live town.
-    /// Each slide puts the player and the camera where the slide is (the bank, the Bookstore, the Arcade, the Stitchery, the café, Town view, the
+    /// <summary>Play Tutorial on the title screen (Docs/SH-077.md, Docs/SH-085.md): Summer's 25-stop tutorial, played over the live town.
+    /// Each slide puts the player and the camera where the slide is (the bank, the Bookstore, the Arcade, the Star Theater, the Stitchery, the café, Town view, the
     /// house and its rooms, the chore board, the Map, the Quests window, the Phone, a drive) and opens the game's own screen there; nothing
     /// can be touched but Summer's three buttons: Continue (Finish Tutorial on the last slide), Previous slide and Skip
     /// Tutorial.  Skip and Finish go straight back to the title screen.  Nothing is saved: the town is only looked at.
@@ -21,7 +21,7 @@ namespace SidneyHarbor.Game
         internal enum Pop { BottomLeft, BottomRight, TopLeft, TopRight, Centre, Wall, Narrow, Welcome }
 
         /// <summary>The stops, in order (Slides has one for each).</summary>
-        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Stitchery, Coffee, Barista, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, MapButton, Map, QuestButton, Quests, PhoneButton, Phone, Drive, Goodbye }
+        internal enum Stop { Welcome, Avatar, Town, Bank, Atms, Bookstore, Arcade, Theater, Stitchery, Coffee, Barista, FindHome, Doorstep, Living, Chores, Kitchen, Bedroom, MapButton, Map, QuestButton, Quests, PhoneButton, Phone, Drive, Goodbye }
 
         internal sealed class Slide
         {
@@ -90,11 +90,13 @@ namespace SidneyHarbor.Game
             new Slide { stop = Stop.Atms, pose = SidSummer.Pose.Present, pop = Pop.Centre, whole = true, speech = new[] {
                 "Click **Collect** at the ATM for **" + SidEconomy.BankDaily + " coins a day** on days one through four, and **" + SidEconomy.BankRunDay + " coins** on the fifth day in a row. Miss a day and it starts over.\n" +
                 "Earn more with chores or a job as a **barista**, **Library clerk**, or **Department Store cashier**. Spend your coins on things for your home." } },
-            new Slide { stop = Stop.Bookstore, pose = SidSummer.Pose.Notepad, keep = () => SidBookstore.I ? SidBookstore.I.Showpieces : Enumerable.Empty<Vector3[]>(), speech = new[] {
-                "Fancy a cozy mystery? **Thea Dueck’s collection** is on the tables at the **Sidney Bookstore**. Hover over the books and click to visit her official website.",
-                "The cash register is on your left, near the exit. I always leave here with something to read." } },
+            new Slide { stop = Stop.Bookstore, pose = SidSummer.Pose.Notepad, whole = true, keep = () => SidBookstore.I ? SidBookstore.I.Showpieces : Enumerable.Empty<Vector3[]>(), speech = new[] {
+                "Fancy a cozy mystery? **Thea Dueck’s collection** is on the tables at the **Sidney Bookstore**. Hover over the books and click to visit her official website.\n" +
+                "I always leave here with something to read!" } },
             new Slide { stop = Stop.Arcade, pose = SidSummer.Pose.Clap, speech = new[] {
                 "Time to play! Sit down at any machine in the **Harbour Arcade** to start a game. Go and explore!" } },
+            new Slide { stop = Stop.Theater, pose = SidSummer.Pose.Present, speech = new[] {
+                "It’s movie time! At the **Star Theater** enjoy a film on the big screen. New releases are coming soon!" } },
             // (the blue markers of the hoop display and the workshop table: where her designs, her free patterns and The Victoria Sampler are)
             new Slide { stop = Stop.Stitchery, pose = SidSummer.Pose.Present, pins = true, pinLink = "The Victoria Sampler",
                 pinsOnly = p => p.target && p.target.kind == SidKind.Stitchery && (p.target.id == SidStitchery.DesignsPoint || p.target.id == "craft"), speech = new[] {
@@ -115,7 +117,7 @@ namespace SidneyHarbor.Game
                 "Your **Chore board** hangs on the wall and lists your daily chores. Let’s go take a look!" } },
             new Slide { stop = Stop.Chores, pose = SidSummer.Pose.Notepad, speech = new[] {
                 "**Daily chores** are quick tasks around the house, like watering plants or doing the laundry. Click a note, play it through, and earn its coins.",
-                "Each chore pays once a day, and there’s a fresh list on the board every day." } },
+                "Each chore pays once a day, and there’s a fresh list on the board every day to earn more coins." } },
             new Slide { stop = Stop.Kitchen, pose = SidSummer.Pose.Point, shows = new[] { "Rooms" }, pins = true, speech = new[] {
                 "Use the **Rooms** button to go straight to any room. In the kitchen, hover over the blue markers to see what you can use, like **Wash dishes** at the sink." },
                 bare = new[] { "Use the **Rooms** button to go straight to any room. To set up your kitchen, pick up a **stove**, **sink**, and **fridge** at the **Department Store**." } },
@@ -570,6 +572,9 @@ namespace SidneyHarbor.Game
                     break;
                 case Stop.Arcade:
                     if (!Inside("arcade")) Street(HouseFront());
+                    break;
+                case Stop.Theater:         // the hall, its screen in view (whatever the programme has on just now)
+                    if (!Inside(SidTheater.StoreId)) Street(HouseFront());
                     break;
                 case Stop.Stitchery:
                     if (!Inside(SidStitchery.StoreId)) Street(HouseFront()); else Staff(SidStitchery.StoreId);
