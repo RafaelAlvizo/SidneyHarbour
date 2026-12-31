@@ -187,6 +187,15 @@ namespace SidneyHarbor.Game
             }
         }
         internal static RectTransform CardRect => I ? I.card : null;
+        /// <summary>For the click audit (SidSlideTourClickAudit): how much of the box shows, and one of its buttons on the
+        /// screen (pixels).</summary>
+        internal static float CardAlpha => I && I.cardFade ? I.cardFade.alpha : 0;
+        internal static Rect ButtonOnScreen(UButton b)
+        {
+            if (!I || !I.card || !b) return default;
+            var w = new Vector3[4]; ((RectTransform)b.transform).GetWorldCorners(w);
+            return Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+        }
         internal static RectTransform SummerRect => I && I.summer ? I.summer.rectTransform : null;
 
         // ---------------------------------------------------------------- a slide
@@ -205,6 +214,7 @@ namespace SidneyHarbor.Game
             float inner = width - left - Pad - (s.pinSample ? SampleWide : 0);
             sample.gameObject.SetActive(s.pinSample);
             cardScale = s.pop == Pop.Welcome ? WelcomeScale : 1;
+            card.localScale = Vector3.one * cardScale;
             // (the same height whether the slide's lines are long or short, so the buttons stay put from line to line)
             float textHigh = 0;
             for (int k = 0; k < s.speech.Length; k++) { words.text = Words(s, k); textHigh = Mathf.Max(textHigh, SidUI.TextHeight(words, inner)); }
@@ -285,14 +295,12 @@ namespace SidneyHarbor.Game
         internal static float Overlap(Rect a, Rect b) =>
             Mathf.Max(0, Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin)) * Mathf.Max(0, Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin));
 
-        /// <summary>The dialogue box with Summer's head over it, in screen pixels, at its full size (it grows in as it appears).</summary>
+        /// <summary>The dialogue box with Summer's head over it, in screen pixels.</summary>
         internal static Rect BoxOnScreen()
         {
             if (!I || !I.card) return default;
-            var c = I.card; var was = c.localScale; c.localScale = Vector3.one * I.cardScale;
-            var w = new Vector3[4]; c.GetWorldCorners(w); var box = Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
+            var w = new Vector3[4]; I.card.GetWorldCorners(w); var box = Rect.MinMaxRect(w[0].x, w[0].y, w[2].x, w[2].y);
             I.summer.rectTransform.GetWorldCorners(w); box.yMax = Mathf.Max(box.yMax, w[2].y);
-            c.localScale = was;
             return box;
         }
 
@@ -324,10 +332,11 @@ namespace SidneyHarbor.Game
             if (!running || !card) return;
             // (a card that looks for its corner waits until the slide's place is up)
             if (waiting) { if (staged) { waiting = false; shownAt = Time.unscaledTime; } else { cardFade.alpha = 0; return; } }
+            // SH-092: the box fades in where it stands.  It used to grow in from 96% of its size as well, about its
+            // corner: for a moment after every slide change its buttons were not yet where they are drawn (the far end
+            // of Continue most of all), and a click there fell on the box and was lost
             float t = Mathf.Clamp01((Time.unscaledTime - shownAt) / .22f);
-            float ease = 1 - (1 - t) * (1 - t);
-            cardFade.alpha = ease;
-            card.localScale = Vector3.one * cardScale * Mathf.Lerp(.96f, 1f, ease);
+            cardFade.alpha = 1 - (1 - t) * (1 - t);
         }
 
         // ---------------------------------------------------------------- what Summer points out (SH-085)

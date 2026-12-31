@@ -88,6 +88,28 @@ namespace SidneyHarbor.Game
             Check(tour.Words.Contains(part), label + " · “" + tour.Words + "”");
         }
 
+        /// <summary>SH-092: Ok is clicked with a pointer that goes through the event system (SidTestPointer), not called:
+        /// at its right-hand end and as soon as it is up, where a click was lost while her words were still settling.
+        /// The one click must reach the button.</summary>
+        SidTestPointer pointer; Button hookedOk; int okClicks;
+        IEnumerator ClickOk(string label)
+        {
+            var ok = SidTutorial.I.ContinueButton;
+            if (!pointer) pointer = SidTestPointer.Install();
+            if (!pointer) { Check(false, label + ": no pointer for the click on Ok"); ok.onClick.Invoke(); yield break; }
+            if (hookedOk != ok) { hookedOk = ok; ok.onClick.AddListener(() => okClicks++); }
+            int before = okClicks;
+            var box = SidTestPointer.OnScreen((RectTransform)ok.transform);
+            var at = new Vector2(box.xMax - 6, box.center.y);
+            string under = SidTestPointer.Under(at);
+            yield return pointer.Click(at, at);
+            bool heard = okClicks == before + 1;
+            Check(heard, label + ": Ok takes a click at its right-hand end, the first time" + (heard ? "" : " (under the pointer: " + under + ")"));
+            // (the pointer rests on nothing between her stops)
+            yield return pointer.Leave();
+            if (!heard && ok && ok.isActiveAndEnabled) ok.onClick.Invoke();
+        }
+
         /// <summary>Ok under her words (twice when a word of praise comes first): her words go, the task bar and the
         /// marker come.</summary>
         IEnumerator Continue(string label, bool marker = true)
@@ -97,7 +119,7 @@ namespace SidneyHarbor.Game
             bool waited = !tour.MarkerShown;
             for (int i = 0; i < 3 && tour.Expanded && tour.ContinueButton.isActiveAndEnabled; i++)
             {
-                tour.ContinueButton.onClick.Invoke();
+                yield return ClickOk(label);
                 yield return null; yield return null;
             }
             yield return null;
