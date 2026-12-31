@@ -65,6 +65,14 @@ namespace SidneyHarbor.Game
             e.style.backgroundImage = new StyleBackground(Tex("img-" + name));
             return e;
         }
+        /// <summary>A picture from Firebase Storage (SidMedia: its path there); <paramref name="standIn"/>, one of the game's own
+        /// pictures, shows until it has arrived.</summary>
+        public static VisualElement StoredPic(string path, string standIn, VisualElement parent, string classes = "ph-pic")
+        {
+            var e = Pic(standIn, parent, classes);
+            SidMedia.Picture(path, t => e.style.backgroundImage = new StyleBackground(t));
+            return e;
+        }
         /// <summary>The Figma dot pattern over a surface (ink, blue or amber).</summary>
         public static VisualElement Dots(string tone, VisualElement parent, string classes = null) => E("dots dots--" + tone + " " + (classes ?? ""), parent);
 

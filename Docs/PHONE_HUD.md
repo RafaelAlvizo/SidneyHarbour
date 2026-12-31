@@ -16,6 +16,7 @@ goal cards and restyles the minimap.
 | The Quests window (Home Tasks, Town Tasks) | `Phone/SidPhoneScreen.Quests.cs` |
 | The Town Tasks' rules: progress, rewards, the daily reset | `Phone/SidTasks.cs` |
 | The phone, its home screen and the in-phone apps (Call My Car, Wallet) | `Phone/SidPhoneScreen.Home.cs` |
+| Help: its two buttons | `Phone/SidPhoneScreen.Help.cs` |
 | The full-screen pages' shell (drop, bounce, lift) and the Inventory page | `Phone/SidPhoneScreen.Pages.cs` |
 | The Friends page (Friends, Friend Request) and the Add Friends window | `Phone/SidPhoneScreen.Friends.cs` |
 | The prototype's components (buttons, alt buttons with key caps, tabs, avatars, flags, icons) | `Phone/SidPhoneKit.cs` |
@@ -84,7 +85,7 @@ stands beside the home screen (the welcome card and the card about the P key wer
 | Call My Car | "Deliver your car to your current location?", where you are, Summon Car (the car drives off, the phone closes, the car is called) or why it cannot come |
 | My House | the houses you own, with a picture each and the current one marked: pick another and **Use This House** builds it on your lot (it is already paid for). New houses are not sold here: the card under the list says to buy one at Harbour Homes Realty, and **Get Directions** marks the way (SH-087, `SidPhoneScreen.House.cs`) |
 | My Profile | opens the profile screen |
-| Help | the controls window |
+| Help | two buttons drawn like the apps: **Command controls** opens the controls window; **Play game tutorial** saves the game and plays Summer's tutorial from its first slide in the town you are in. Finish or Skip Tutorial puts you (and your car) back where you were. In a car, on a boat or during a shift a note says what to do first |
 
 ## Keys
 
@@ -108,6 +109,8 @@ Tools/run_unity_on_d.ps1 -UnityPath <Unity.exe> -Graphics -NoQuit -Method Sidney
 It starts a new game and checks the HUD (places, sizes, the pointer), the Quests window (both lists, claiming once, the reset, Go), every
 phone screen, Back / Close / Esc, the banners and that the HUD comes back. Then it shows the prototype's people and bag
 (`SidPhoneScreen.Demo`) for the screens that need friends and items. It writes `checks.txt` and a 1920 x 1080 picture of every screen.
+Add `-sidneyPhoneAuditHelp` to look only at Help and the tutorial it starts. The pictures of Help's two buttons come from Firebase
+Storage ([MEDIA.md](MEDIA.md)); `-sidneyPhoneAuditMedia storage|kept|local|none` checks where they came from.
 
 While **Play Tutorial** (SH-072) runs, the HUD tiles stay away and nothing counts towards the Town Tasks. Three slides (SH-085) bring a piece of the HUD up to show where it is: the minimap (for the Map), the **Quest** button and the **Phone** button, each alone, and none of them can be pressed there.
 

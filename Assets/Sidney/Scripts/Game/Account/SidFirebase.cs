@@ -18,7 +18,7 @@ namespace SidneyHarbor.Game
     {
         /// <summary>The web config.  authEmulator / databaseNamespace are only set by a development config (the Firebase
         /// emulators, see -sidneyFirebaseConfig); released builds talk to the real project.</summary>
-        [Serializable] public class Config { public string apiKey = "", authDomain = "", databaseURL = "", projectId = "", authEmulator = "", databaseNamespace = "", functionsEmulator = ""; }
+        [Serializable] public class Config { public string apiKey = "", authDomain = "", databaseURL = "", projectId = "", storageBucket = "", authEmulator = "", databaseNamespace = "", functionsEmulator = "", storageEmulator = ""; }
 
         /// <summary>The database branch the game owns (its rules are in Docs/firebase/database.rules.json).</summary>
         public const string Root = "sidneyHarbor";
@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
         public static Config Parse(string text)
         {
             string F(string name) { var m = Regex.Match(text ?? "", "\"?" + name + "\"?\\s*[:=]\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value.Trim() : ""; }
-            return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId"), authEmulator = F("authEmulator").TrimEnd('/'), databaseNamespace = F("databaseNamespace"), functionsEmulator = F("functionsEmulator").TrimEnd('/') };
+            return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId"), storageBucket = F("storageBucket"), authEmulator = F("authEmulator").TrimEnd('/'), databaseNamespace = F("databaseNamespace"), functionsEmulator = F("functionsEmulator").TrimEnd('/'), storageEmulator = F("storageEmulator").TrimEnd('/') };
         }
 
         /// <summary>Describes a config problem before the game tries to sign in.</summary>

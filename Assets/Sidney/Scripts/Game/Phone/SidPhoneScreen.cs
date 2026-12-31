@@ -289,7 +289,7 @@ namespace SidneyHarbor.Game
         void Reg(string id, Action a) { controls[id] = a; }
 
         /// <summary>Press a named control as a click would ("menu", "quest", "toggle", "corner", "quests:tab:town", "quests:act:bank", "quests:bonus",
-        /// "quests:close", "app:wallet", "home", "car:summon", "wallet:send", "house:pick:<design>", "house:use", "house:realty", "page:back",
+        /// "quests:close", "app:wallet", "home", "car:summon", "wallet:send", "house:pick:<design>", "house:use", "house:realty", "help:controls", "help:tutorial", "page:back",
         /// "page:close", "inv:tab:food", "inv:slot:2", "friends:tab:requests", "friends:sort", "friends:add", "friends:wave:0",
         /// "req:accept:0", "req:decline:0", "addf:close", "addf:send:0"...).  False when there is no such control right now.</summary>
         public static bool Press(string id)
@@ -301,7 +301,7 @@ namespace SidneyHarbor.Game
         /// <summary>Type into Add Friends' search, as the keyboard would.</summary>
         public static void TypeSearch(string text) { if (I && I.addfInput != null) { I.addfInput.value = text; I.SearchSoon(0.05f); } }
 
-        /// <summary>Where the phone is: "closed", "home", "app:car", "app:wallet", "app:house", "page:inventory", "page:friends", "add-friends", "quests".</summary>
+        /// <summary>Where the phone is: "closed", "home", "app:car", "app:wallet", "app:house", "app:help", "page:inventory", "page:friends", "add-friends", "quests".</summary>
         public static string State => !I || !I.open ? "closed" : I.questsUp ? "quests" : I.addfOpen ? "add-friends" : I.page != null ? "page:" + I.page : I.phoneApp != null ? "app:" + I.phoneApp : "home";
         /// <summary>Every animation has come to rest (the checks wait for it before a picture).</summary>
         public static bool Settled => I && !I.motion.IsMoving(I.phone) && !I.motion.IsMoving(I.questsCard) && !I.PageMoving;

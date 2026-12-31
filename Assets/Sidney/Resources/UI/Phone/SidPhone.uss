@@ -509,6 +509,8 @@
     transition-duration: 0.48s;
     transition-timing-function: ease-out-back;
 }
+/* a name on two lines (Help's buttons) */
+.app__label--two { height: 52px; white-space: normal; -unity-text-align: upper-center; }
 .app__badge {
     position: absolute;
     top: -6px; right: -6px;
@@ -672,6 +674,10 @@
 .house__new-pic { flex-shrink: 0; width: 72px; height: 72px; margin-right: 12px; }
 .house__new-copy { flex-grow: 1; flex-shrink: 1; }
 .house__new-title { color: var(--neutral-700); margin-bottom: 4px; }
+
+/* Help */
+.help__title { color: var(--neutral-700); height: 40px; margin-bottom: 24px; flex-shrink: 0; }
+.help__grid { flex-shrink: 0; height: 184px; }
 
 /* ------------------------------------------------------------ pages (Inventory / Friends) */
 .page {

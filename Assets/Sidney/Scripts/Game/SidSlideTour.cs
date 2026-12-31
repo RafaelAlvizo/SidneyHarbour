@@ -11,6 +11,7 @@ namespace SidneyHarbor.Game
     /// house and its rooms, the chore board, the Map, the Quests window, the Phone, a drive) and opens the game's own screen there; nothing
     /// can be touched but Summer's three buttons: Continue (Finish Tutorial on the last slide), Previous slide and Skip
     /// Tutorial.  Skip and Finish go straight back to the title screen.  Nothing is saved: the town is only looked at.
+    /// The Phone's Help plays the same slides in the town the player is in; Skip and Finish then put them back where they were.
     /// This file is the slides and the staging; SidSlideTourPanel.cs draws Summer and her pop-up.</summary>
     [DefaultExecutionOrder(10000)]
     public sealed partial class SidSlideTour : MonoBehaviour
@@ -162,7 +163,7 @@ namespace SidneyHarbor.Game
         internal static bool Pending => pending;
         /// <summary>The slides are on screen: the game's own input is switched off (only Summer's buttons answer).</summary>
         internal static bool Locked => I && I.running;
-        /// <summary>From Play Tutorial until the title screen is back: nothing is saved, Summer's tips and the welcome
+        /// <summary>From Play Tutorial until the title screen (or, played from the Phone, the player's own game) is back: nothing is saved, Summer's tips and the welcome
         /// home choice wait, and the clock stands still.</summary>
         internal static bool Busy => pending || holding || Locked;
         /// <summary>The slide on screen (0-based), or -1.</summary>
@@ -204,6 +205,10 @@ namespace SidneyHarbor.Game
         // the drive: the car's parking spot before the ride
         bool drove; Vector3 carPos; Quaternion carRot;
 
+        /// <summary>Where the player and their car were when the Phone's Help started the tutorial (null: played from the title).</summary>
+        sealed class Before { public SidSpawn at; public bool inRoom, hasCar; public Vector3 carPos; public Quaternion carRot; }
+        Before before;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { I = null; pending = holding = false; SidTownOverview.HomeBoost = SidTownOverview.PinBoost = 1; }
 
@@ -221,6 +226,87 @@ namespace SidneyHarbor.Game
             }
             else SidTownLoading.Show().Begin(SidOnline.PlayPrivate);
             g.StartCoroutine(WatchLoading());
+        }
+
+        /// <summary>Played from the Phone: why it can't start just now, in the player's words (null: it can).</summary>
+        internal static string WhyNotNow()
+        {
+            var pl = SidPlayer.I;
+            if (!pl) return "Try again in a moment.";
+            if (pl.InVehicle || pl.RidingIn) return "Get out of the car first, then try again.";
+            if (pl.Aboard) return "Get off the boat first, then try again.";
+            if (SidJobs.Current != SidJob.None) return "Finish your shift first, then try again.";
+            return null;
+        }
+
+        /// <summary>Play game tutorial in the Phone's Help: the slides from the first, in the town the player is in.  The game is
+        /// saved first; Skip or Finish Tutorial puts the player back where they were (<see cref="PutBack"/>).</summary>
+        public static void StartFromTown()
+        {
+            var g = SidGame.I;
+            if (!g || !g.Started || g.Mode != SidGame.GameMode.Play || !SidHUD.I || I || Busy || SidTutorial.Busy || WhyNotNow() != null) return;
+            g.SaveNow(false);
+            holding = true;
+            I = new GameObject("Sidney Harbour tutorial").AddComponent<SidSlideTour>();
+            I.StartCoroutine(I.OpenFromTown());
+        }
+
+        IEnumerator OpenFromTown()
+        {
+            var g = SidGame.I; var pl = SidPlayer.I;
+            pl.frozen = true; pl.HoldStill();
+            yield return SidHUD.I.Fade(1, .35f);
+            // (something else came up while the picture went dark: the pause menu, a lost connection)
+            if (!g.Started || g.Mode != SidGame.GameMode.Play || WhyNotNow() != null)
+            {
+                pl.frozen = false; holding = false;
+                g.StartCoroutine(SidHUD.I.Fade(0, .35f));
+                I = null; Destroy(gameObject);
+                yield break;
+            }
+            Stand();
+            SidTaxi.Cancel(); SidCarCall.Cancel(); SidRoute.End();
+            var car = SidVehicle.Player;
+            before = new Before
+            {
+                at = new SidSpawn { pos = pl.transform.position, yaw = pl.transform.eulerAngles.y, room = SidRoom.Current, interior = pl.InInterior },
+                inRoom = SidRoom.Current, hasCar = car && car.gameObject.activeInHierarchy,
+            };
+            if (before.hasCar) { before.carPos = car.transform.position; before.carRot = car.transform.rotation; }
+            Open();
+            yield return SidHUD.I.Fade(0, .9f);
+        }
+
+        /// <summary>The end of a tutorial played from the Phone: the player and the car where they were, and the game goes on.</summary>
+        void PutBack()
+        {
+            var g = SidGame.I; var pl = SidPlayer.I; var car = SidVehicle.Player;
+            g.StartCoroutine(SidHUD.I.Fade(1, 0));          // (dark at once, and up again on the player's own place)
+            SidRoute.End();
+            if (before.hasCar && car && !SidNetCars.Occupied(car)) car.SetDown(before.carPos, before.carRot);
+            bool indoors = pl.InInterior || pl.Indoors || SidRoom.Current;
+            var at = before.at;
+            if (before.inRoom && !at.room) at = HouseFront();          // (that room is gone)
+            if (at.room)
+            {
+                Stand();
+                var last = SidRoom.Current;
+                g.PlaceAt(at);
+                if (last && last != SidRoom.Current) last.Unload();
+            }
+            else if (at.interior) { Stand(); SidRoom.LeaveCurrent(); g.PlaceAt(at); }
+            else Street(at);
+            g.StartCoroutine(Reveal(at.yaw, indoors && !at.room && !at.interior));
+        }
+
+        static IEnumerator Reveal(float yaw, bool steppedOut)
+        {
+            // (out of a room the camera comes round to meet the player: see FrontOfHouse)
+            var pl = SidPlayer.I;
+            for (int f = 0; steppedOut && f < 12 && pl && pl.Indoors; f++) yield return null;
+            yield return null; yield return null;
+            if (steppedOut && SidCamera.I) SidCamera.I.StandBehind(yaw);
+            yield return SidHUD.I.Fade(0, .6f);
         }
 
         /// <summary>A town that never opened (no connection, a ban card, Exit on the loading screen): back to normal play rules.</summary>
@@ -274,7 +360,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Skip Tutorial (any slide) or Finish Tutorial (the last): straight back to the title screen, with Play
-        /// Tutorial focused there.</summary>
+        /// Tutorial focused there; or, played from the Phone, back to where the player was.</summary>
         void Close(bool finished)
         {
             if (closing || !running) return;
@@ -290,8 +376,12 @@ namespace SidneyHarbor.Game
             if (pl) pl.frozen = false;
             Teardown();
             Debug.Log("TUTORIAL: " + (finished ? "finished" : "skipped") + " on slide " + (index + 1));
-            SidTitleScreen.FocusOnReturn("tutorial");
-            try { if (SidGame.I && SidGame.I.Started) SidGame.I.QuitToMenu(); }
+            bool town = before != null;
+            if (!town) SidTitleScreen.FocusOnReturn("tutorial");
+            try
+            {
+                if (SidGame.I && SidGame.I.Started) { if (town) PutBack(); else SidGame.I.QuitToMenu(); }
+            }
             finally
             {
                 holding = false;
