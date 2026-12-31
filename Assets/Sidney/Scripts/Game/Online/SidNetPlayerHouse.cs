@@ -428,7 +428,7 @@ namespace SidneyHarbor.Game
                 var world = ctx.ToWorld(p.LocalPos);
                 p.x = world.x; p.y = world.y; p.z = world.z; p.yaw = ctx.YawToWorld(p.lyaw);
             }
-            h.house.items = edited.items; h.house.wallTint = edited.wallTint; h.house.floorTint = edited.floorTint; h.revision++; h.edits++;
+            h.house.items = edited.items; h.house.wallTint = edited.wallTint; h.house.floorTint = edited.floorTint; h.house.paints = SidHomePaint.Copy(edited.paints); h.revision++; h.edits++;
             HouseSnapshotRpc(Wire(h)); Reply(request, true, "");
         }
     }

@@ -48,6 +48,10 @@ namespace SidneyHarbor.Game
         public List<SidPlaced> items;        // the save list for this home's furniture
         public Func<Color> getWallTint, getFloorTint;
         public Action<Color> setWallTint, setFloorTint;
+        public Func<List<SidPaint>> getPaints;              // the home's other paints (SidHomePaint); null = walls and floor only
+        public Action<List<SidPaint>> setPaints;
+        public Func<bool> ownMat;            // it has a doormat of its own (SidDoormat): the one its rooms were built with is hidden
+        public Func<Transform> front; public Func<string> design;       // the house on its street and the id of its design (null: nothing to paint outside)
         public SidSpawn entrance;            // just inside the front door, facing in
         public SidSpawn outside;             // on the path outside the front door, facing the street
         /// <summary>Wall spots that other things already hold (the chore board): pictures can't be hung over them.</summary>

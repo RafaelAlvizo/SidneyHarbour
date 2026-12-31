@@ -9,7 +9,7 @@ namespace SidneyHarbor.Game
     /// <summary>Opt-in acceptance checks for SH-076 (-sidneyInventoryAudit folder, with an isolated -sidneySaveDir): the home's
     /// decorate tray is an inventory, not a shop.  Every tab shows only pieces waiting in the player's bag ("Place"; SH-088: a
     /// piece already out in the home is in the room, not on the tray), never a price; clicking a piece you don't own buys nothing and opens nothing; the tray's
-    /// "More furniture?" card points to the Department Store and its Directions button starts a route there.  The pieces the
+    /// "More furniture?" card points to the Department Store and its Go to store button takes you there after a yes (SH-099).  The pieces the
     /// tray used to sell (the classic range and the garden planters) are on the Department Store's shelves at their prices
     /// and can be bought there, and a piece bought there shows up in the tray to place.  Writes checks.txt and pictures to
     /// the folder, then quits (exit code 0 = pass).</summary>
@@ -166,7 +166,7 @@ namespace SidneyHarbor.Game
             }
             else Check(false, "the home has a bed set out");
             // a tab with nothing owned says where to buy more
-            string emptyTab = SidDecorUI.Groups.FirstOrDefault(g => g != "paint" && ui.TabOf(g) != null && !SidCatalog.Items.Values.Any(i => i.furniture && i.group == g && (s.Count(i.id) > 0 || placed.Contains(i.id))));
+            string emptyTab = SidDecorUI.Groups.FirstOrDefault(g => g != "paint" && g != SidDecorUI.All && ui.TabOf(g) != null && !SidCatalog.Items.Values.Any(i => i.furniture && i.group == g && (s.Count(i.id) > 0 || placed.Contains(i.id))));
             if (emptyTab != null)
             {
                 ui.SetGroup(emptyTab); yield return null;
@@ -184,25 +184,33 @@ namespace SidneyHarbor.Game
             Check(SidDecor.HeldItem == BagPiece, "a piece in the bag goes into your hands to place (" + SidDecor.HeldItem + ")");
             if (SidDecor.HeldItem != "") { SidDecor.I.CancelHeld(); yield return null; }
 
-            // ---- the Department Store card and its directions
+            // ---- the Department Store card and its button
             var btn = ui.StoreButton;
             Check(btn && btn.isActiveAndEnabled && ui.StoreLine.Contains("Department Store"), "the tray shows where to buy more furniture: " + ui.StoreLine);
-            if (SidRoute.Active) SidRoute.End();
-            if (btn) { btn.onClick.Invoke(); yield return null; }
+            if (btn) { btn.onClick.Invoke(); yield return null; yield return null; }
             var store = SidStore.Get(SidDepartmentStore.StoreId);
-            Check(SidRoute.Active && SidRoute.Label == SidDepartmentStore.VenueName && store && SidRoute.Destination.HasValue && Vector3.Distance(SidRoute.Destination.Value, store.DoorPosition) < 0.5f,
-                "Directions starts a route to the Department Store's door (" + SidRoute.Label + ")");
-            Check(SidDecor.Active && ui.StoreLine.Contains("Department Store") && btn && btn.GetComponentInChildren<UnityEngine.UI.Text>().text.StartsWith("Route set"), "decorating goes on, and the card says the route is set");
-            yield return Shot("04-tray-route-set");
-            SidHome.Exit();
-            yield return Until(() => Playing && !SidDecor.Active, 5);
-            SidRoute.End();
+            Check(SidWindows.HasOpen && SidDecor.Active, "Go to store asks first, with decorating still open behind the question");
+            yield return Shot("04-tray-go-to-store");
+            SidWindows.CloseTop(); yield return null; yield return null;
+            Check(SidDecor.Active && Game.Mode == SidGame.GameMode.Decorate && Housing.InsideHouse, "Stay here: decorating goes on");
+            if (btn) { btn.onClick.Invoke(); yield return null; yield return null; }
+            var yes = SidUI.RootRT.GetComponentsInChildren<UnityEngine.UI.Button>().LastOrDefault(b => b.GetComponentsInChildren<UnityEngine.UI.Text>().Any(x => x.text == "Go there"));
+            Check(yes, "the question has a Go there button");
+            if (yes) yes.onClick.Invoke();
+            yield return Until(() => Playing && !SidDecor.Active && !Housing.InsideHouse, 15);
+            yield return new WaitForSecondsRealtime(1.5f);
+            Check(Playing && !SidDecor.Active && store && Vector3.Distance(SidPlayer.I.transform.position, store.DoorPosition) < 8,
+                "Go there: you are at the Department Store's door (" + (store ? Vector3.Distance(SidPlayer.I.transform.position, store.DoorPosition).ToString("0.0") : "?") + " m from it)");
+            yield return Shot("04b-at-the-store");
 
             // ---- the store: a classic piece and a planter bought there
             yield return Buy(SidDeptCatalog.Furniture, NotOwned, SidDeptCatalog.ClassicRoom, "05-store-classic");
             yield return Buy(SidDeptCatalog.Gardening, Planter, null, "06-store-planters");
 
             // ---- what was bought shows in the tray, ready to place
+            Check(Housing.TestEnter(), "home again");
+            yield return Until(() => Playing && Housing.InsideHouse, 15);
+            yield return new WaitForSecondsRealtime(1.2f);
             yield return Decorate();
             ui = SidDecor.Ui;
             if (ui != null)

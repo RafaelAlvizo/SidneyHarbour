@@ -419,11 +419,11 @@ namespace SidneyHarbor.Game
             if (price < 0) return;
             if (price == 0) { if (I) I.StartCoroutine(I.Resizing(g, to)); return; }
             if (SidSave.State.coins < price) { SidHUD.I?.Toast("Growing your garden to " + L.w + " × " + L.d + " m costs " + price + " coins. You have " + SidSave.State.coins + ".", SidUI.Coral, 4); return; }
-            SidWindows.Confirm("Grow your garden?", "Your garden becomes " + SidGardenRules.Article(L.name) + " " + L.name + ": " + L.w + " × " + L.d + " m, for " + price
-                + " coins.\nYou only pay once: after this you can make it smaller and bigger again for free. Everything you've placed stays where it is, and your lot in town stays the same size.", "Grow it", () =>
+            SidDecorKit.Ask("Grow your garden?", "Your garden becomes " + SidGardenRules.Article(L.name) + " " + L.name + ": " + L.w + " × " + L.d + " m, for " + price
+                + " coins.\nYou only pay once: after this you can make it smaller and bigger again for free. Everything you've placed stays where it is, and your lot in town stays the same size.", SidDecorKit.Px("tree-pine"), "Grow it", () =>
             {
                 if (I) I.StartCoroutine(I.Resizing(g, to));
-            });
+            }, "Not yet", SidDecorKit.Green);
         }
         IEnumerator Resizing(Garden g, int to)
         {

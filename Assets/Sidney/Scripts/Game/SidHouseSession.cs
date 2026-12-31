@@ -20,7 +20,7 @@ namespace SidneyHarbor.Game
         }
         sealed class Front
         {
-            public GameObject root;
+            public GameObject root; public Transform model;
             public readonly List<GameObject> hidden = new List<GameObject>();
         }
         static readonly Dictionary<string, View> views = new Dictionary<string, View>();
@@ -130,6 +130,8 @@ namespace SidneyHarbor.Game
                         layout = frame.GetComponent<SidInteriorLayout>(), furnitureRoot = furniture, items = v.backing.items,
                         getWallTint = () => v.backing.wallTint, setWallTint = c => v.backing.wallTint = c,
                         getFloorTint = () => v.backing.floorTint, setFloorTint = c => v.backing.floorTint = c,
+                        getPaints = () => v.backing.paints ??= new List<SidPaint>(), setPaints = l => v.backing.paints = l, ownMat = () => v.backing.mat,
+                        front = () => v.data != null && fronts.TryGetValue(v.data.house.plotId, out var f) ? f.model : null, design = () => v.data?.house.type,
                         entrance = new SidSpawn { pos = arrive.position, yaw = arrive.eulerAngles.y, room = v.copy, interior = true },
                         outside = new SidSpawn { pos = outside.position, yaw = p.yaw } };
                     // Register without invoking the local-save furniture migration/refund handler.
@@ -146,8 +148,9 @@ namespace SidneyHarbor.Game
             bool arranging = SidHouseSecurity.Decorating(v.ctx);
             if (!arranging) SidHome.SyncShared(v.ctx, data.house);
             SidHomeGarden.Sync(data, own);              // the same garden record, both of its views
-            if (!arranging) { v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint; SidHome.ApplyPaint(v.ctx); }
+            if (!arranging) { v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint; v.backing.paints = SidHomePaint.Copy(data.house.paints); v.backing.mat = data.house.mat; SidHome.ApplyPaint(v.ctx); }
             RebuildFront(p.id);
+            SidHouseFront.Apply(v.ctx);                 // (the house on the street may only stand since now)
         }
 
         static string Path(Transform root, Transform child)
@@ -191,6 +194,7 @@ namespace SidneyHarbor.Game
             var support = SidHouseGrounding.Measure(site, t);
             front.root.transform.SetPositionAndRotation(site.HousePosition(t, support.baseY), p.Rotation);
             var model = Object.Instantiate(t.prefab, front.root.transform, false);
+            front.model = model.transform;
             foreach (var c in front.root.GetComponentsInChildren<Collider>()) Object.Destroy(c);
             SidHouseGrounding.BuildSupports(model.transform, front.root.transform, support, housing.toy);
             if (t.HasDrive) SidHousing.GardenPath(front.root.transform, site, t, support.extraDepth, housing.toy);   // a garage needs its driveway
@@ -250,7 +254,7 @@ namespace SidneyHarbor.Game
                 foreach (var hidden in front.hidden) if (hidden) hidden.SetActive(true);
                 fronts.Remove(v.data.house.plotId);
             }
-            if (p != null && views.Values.Any(x => x.data.house.plotId == p.id)) RebuildFront(p.id);
+            if (p != null && views.Values.Any(x => x.data.house.plotId == p.id)) { RebuildFront(p.id); foreach (var x in views.Values) if (x.data.house.plotId == p.id) SidHouseFront.Apply(x.ctx); }
         }
 
         public static void Clear()

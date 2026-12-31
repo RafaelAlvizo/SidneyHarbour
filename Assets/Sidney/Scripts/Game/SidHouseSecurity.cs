@@ -354,7 +354,7 @@ namespace SidneyHarbor.Game
             if (cancelDraft || !SidOnline.InSession || !SidNetPlayer.Local) { FinishDecor(false); return true; }
             var proposal = JsonUtility.FromJson<SidHouse>(JsonUtility.ToJson(draft));
             if (ctx.garden) { if (proposal.garden == null) proposal.garden = new SidGardenData(); proposal.garden.decor = ctx.items; }     // a garden's ornaments
-            else { proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint(); }
+            else { proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint(); proposal.paints = SidHomePaint.Copy(ctx.getPaints?.Invoke()); }
             committing = true;
             SidGame.I.SetMode(SidGame.GameMode.Cutscene);
             Debug.Log("decor: sending " + ctx.id + " to the host (" + ctx.items.Count + " pieces, edits " + draftRevision + ")");
@@ -421,23 +421,13 @@ namespace SidneyHarbor.Game
             foreach (var p in after)
             {
                 var previous = old.Find(o => o.uid == p.uid);
-                if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
+                if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount) continue;      // (a new colour alone moves nothing)
                 var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
                 if (!f) { bad = p; return "That piece is unavailable."; }
                 var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
-                if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && SidDecorPlacement.IsOn(f, x));
-                if (p.mount == "wall")
-                {
-                    float best = float.MaxValue;
-                    for (int i = 0; i < ctx.layout.walls.Count; i++)
-                    {
-                        var w = ctx.layout.walls[i]; var point = new Vector2(p.lx, p.lz);
-                        var d = w.b - w.a; float t = Mathf.Clamp01(Vector2.Dot(point - w.a, d) / Mathf.Max(.001f, d.sqrMagnitude));
-                        float dist = (point - w.a - d * t).sqrMagnitude;
-                        if (dist < best) { best = dist; pose.wall = i; }
-                    }
-                }
-                var riding = SidHome.Pieces.Where(o => o && o != f && o.home == ctx && SidDecorPlacement.IsOn(o, f)).ToList();
+                if (p.mount == "surface") pose.host = SidDecorPlacement.HostOf(f);
+                if (p.mount == "wall") pose.wall = SidDecorPlacement.WallOf(ctx, pose.pos, pose.yaw);      // (the wall it faces away from: near a corner the closest one may be the other)
+                var riding = new List<SidFurniture>(); SidDecorPlacement.Riders(f, riding);
                 var error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, riding);
                 if (error != null) { bad = p; return error; }
             }
@@ -496,10 +486,11 @@ namespace SidneyHarbor.Game
             var old = before.items;
             foreach (var p in after.items)
                 if (old.Any(o => o.uid == p.uid && o.item != p.item)) return "Furniture types cannot be replaced through a move.";
-            foreach (var role in old.Select(p => SidCatalog.Get(p.item)?.essential).Where(s => !string.IsNullOrEmpty(s)).Distinct())
+            foreach (var role in old.Select(p => SidCatalog.Get(p.item)?.essential).Where(SidHomeEssentials.Keeps).Distinct())
                 if (!after.items.Any(p => SidCatalog.Get(p.item)?.essential == role)) return "The home's essential furniture must stay.";
             bool color(Color c) => !float.IsNaN(c.r + c.g + c.b + c.a) && c.r >= 0 && c.r <= 1 && c.g >= 0 && c.g <= 1 && c.b >= 0 && c.b <= 1 && c.a == 1;
             if (!color(after.wallTint) || !color(after.floorTint)) return "Choose a valid paint colour.";
+            if (!SidHomePaint.Valid(after.paints, color) || after.items.Any(p => !SidDye.Valid(p.variant))) return "Choose a valid paint colour.";
             string error = null;
             bool active = ctx.room && ctx.room.gameObject.activeSelf;
             SidRoomView.Suspended++;         // the decorator's room, not the one the host happens to stand in

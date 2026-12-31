@@ -10,6 +10,11 @@ Shader "Sidney/Toy"
         _Gloss ("Gloss", Range(0,1)) = 0.12
         _RampLo ("Light ramp start", Range(-1,1)) = -0.05
         _RampHi ("Light ramp end", Range(-1,1)) = 0.28
+        // a home's painted walls and boards (SidHome.ApplyPaint): the tint replaces the vertex colour instead of
+        // multiplying it; with a base brightness the boards keep their darker joints
+        _Paint ("Painted over", Range(0,1)) = 0
+        _PaintLum ("Base brightness (0 = flat)", Float) = 0
+        _PaintGain ("Against the warm light", Vector) = (1,1,1,1)
     }
     SubShader
     {
@@ -19,7 +24,7 @@ Shader "Sidney/Toy"
         #pragma surface surf Toy fullforwardshadows addshadow exclude_path:deferred exclude_path:prepass
         #pragma target 3.0
         #include "UnityPBSLighting.cginc"
-        fixed4 _Color, _Shadow; half _Rim, _Gloss, _RampLo, _RampHi;
+        fixed4 _Color, _Shadow; half _Rim, _Gloss, _RampLo, _RampHi, _Paint; float _PaintLum; float4 _PaintGain;
         half _SidneyNight;
         struct Input { float4 color : COLOR; float3 viewDir; };
 
@@ -43,7 +48,8 @@ Shader "Sidney/Toy"
             #ifndef UNITY_COLORSPACE_GAMMA
             vc = GammaToLinearSpace(vc);
             #endif
-            o.Albedo = vc * _Color.rgb;
+            half shade = _PaintLum > 0.0001 ? dot(vc, half3(0.2126, 0.7152, 0.0722)) / _PaintLum : 1;
+            o.Albedo = lerp(vc * _Color.rgb, saturate(_Color.rgb * shade) * _PaintGain.rgb, _Paint);
             o.Alpha = 1;
         }
         ENDCG

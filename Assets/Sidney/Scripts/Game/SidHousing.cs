@@ -988,7 +988,7 @@ namespace SidneyHarbor.Game
             if (SidHUD.I)
             {
                 yield return SidHUD.I.Fade(0, 0.45f);
-                SidHUD.I.Toast(renovating ? "Your " + type.label + " is ready! Your furniture came along too."
+                SidHUD.I.Toast(renovating ? "Your " + type.label + " is ready! Your furniture came along too." + (SidHome.StarsUnpaid(type.id) ? " A new house pays for its cozy stars again: decorate it to earn them." : "")
                     : session && moving ?"Your house is on " + plot.label + " while you're in this town. Everything inside came along!"
                     : moving ? "You've moved to " + plot.label + ". Your furniture came along too!" : "Welcome home! " + plot.label + " is all yours. Step inside to make it cosy.", SidUI.Sage, 6);
             }
@@ -1191,9 +1191,10 @@ namespace SidneyHarbor.Game
             // to the furniture: a house rebuilt between the two has its pieces checked against the new walls and doorways
             string shape = resident ? "" : SidCottageShape.ShapeOf(plot.frame);
             string planId = shape.Length == 0 ? kind : kind + "/" + shape;
+            bool refit = save.seeded && SidPlotInterior.Kind(save.layout) != planId;
             if (!save.seeded) Seed(save, plot);
-            else if (SidPlotInterior.Kind(save.layout) != planId) Refit(save, plot, kind);
-            if (!resident) EnsureEssentials(save, plot, kind);
+            else if (refit) Refit(save, plot, kind);
+            if (!resident) { EnsureEssentials(save, plot, kind, refit); SidDoormat.Ensure(save, plot.frame, refit); }
             save.layout = planId == SidPlotInterior.Cottage ? "" : planId;
             foreach (var it in save.items) if (it != null && it.local) SyncWorld(it, plot.frame);
             h.furniture = new GameObject("Furniture").transform;
@@ -1254,6 +1255,8 @@ namespace SidneyHarbor.Game
                 // paint lives in the save; SidHome.ApplyPaint tints the interior's M_Interior* walls and M_Floor* boards
                 getWallTint = () => save.wallTint, setWallTint = c => save.wallTint = c,
                 getFloorTint = () => save.floorTint, setFloorTint = c => save.floorTint = c,
+                getPaints = () => save.paints ??= new List<SidPaint>(), setPaints = l => save.paints = l, ownMat = () => save.mat,
+                front = () => h.root ? h.model : null, design = () => h.type.id,
                 entrance = new SidSpawn { pos = plot.arrive.position, yaw = plot.arrive.eulerAngles.y, room = plot.room, interior = true },
                 outside = new SidSpawn { pos = h.outside.position, yaw = h.outside.eulerAngles.y },
             };
@@ -1294,8 +1297,10 @@ namespace SidneyHarbor.Game
         /// against a free stretch of that room's walls, else on any free floor of it.  A home whose only bed, wardrobe or
         /// TV stands in another room (furniture that came along from a house with its rooms elsewhere used to keep its
         /// place: a bed in the kitchen) has it moved to its room.  With no room anywhere a new one waits in the bag.
+        /// SH-099: that is for a home's first time, and for furniture that came along to other rooms (<paramref name="refit"/>).
+        /// Otherwise they stand where the player put them, and a wardrobe that was put away stays away.
         /// Returns what was brought in or moved.</summary>
-        internal List<string> EnsureEssentials(SidHouse save, SidHousePlot plot, string kind)
+        internal List<string> EnsureEssentials(SidHouse save, SidHousePlot plot, string kind, bool refit = false)
         {
             var added = new List<string>();
             if (save == null || save.items == null || plot == null || !plot.frame) return added;
@@ -1329,12 +1334,15 @@ namespace SidneyHarbor.Game
             {
                 int room = SidHomeEssentials.RoomFor(layout, role);
                 var have = save.items.Where(p => p != null && SidHomeEssentials.Role(p.item) == role).ToList();
+                if (have.Count == 0 && save.furnished && !SidHomeEssentials.Keeps(role)) continue;
                 if (have.Count > 0)
                 {
+                    if (save.furnished && !refit) continue;
                     if (room < 0 || have.Any(p => !p.local || SidHomeEssentials.CentreInRoom(layout, room, p))) continue;
                     // none of them is in its room: the first one moves there (what stood on it waits in the bag)
                     var move = have[0];
                     var to = Place(role, move.item, room, move);
+                    if (!to.HasValue && !SidHomeEssentials.Keeps(role)) { bagged += ToBag(save, move); continue; }
                     if (!to.HasValue) { Debug.LogWarning("housing: no place in its room for the " + SidHomeEssentials.Noun(role) + " of the house on " + plot.id); continue; }
                     foreach (var p in save.items.Where(p => p != null && p != move && OnTop(move, p)).ToList()) bagged += ToBag(save, p);
                     move.lx = to.Value.pos.x; move.ly = 0; move.lz = to.Value.pos.z; move.lyaw = to.Value.yaw; move.mount = "floor";
@@ -1365,6 +1373,7 @@ namespace SidneyHarbor.Game
                 added.Add(SidHomeEssentials.Noun(role));
                 Debug.Log("housing: the house on " + plot.id + " gets its " + SidHomeEssentials.Noun(role) + " (" + id + ") in the " + SidHomeRoomName(layout, room));
             }
+            save.furnished = true;
             if (bagged > 0) Note((bagged == 1 ? "One piece of furniture" : bagged + " pieces of furniture") + " made way for your bed, wardrobe or TV and " + (bagged == 1 ? "waits" : "wait") + " in your bag.", SidUI.Sea);
             return added;
         }
@@ -1397,7 +1406,7 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < save.items.Count; i++)
             {
                 var p = save.items[i]; var it = p != null ? SidCatalog.Get(p.item) : null;
-                if (it == null || !p.local || p.mount == "surface") continue;
+                if (it == null || !p.local || p.mount == "surface" || p.item == SidDoormat.Item) continue;      // (the doormat goes to the new front door: SidDoormat)
                 if (FitsLayout(layout, p, it)) { if (p.mount != "wall") placedFloor.Add(p); continue; }
                 var spot = string.IsNullOrEmpty(it.essential) ? null
                     : spots.FirstOrDefault(s => s.item == p.item) ?? spots.FirstOrDefault(s => SidCatalog.Get(s.item)?.essential == it.essential);
@@ -1458,7 +1467,7 @@ namespace SidneyHarbor.Game
         static bool StandsOn(SidPlaced host, SidPlaced p)
         {
             var it = SidCatalog.Get(host.item);
-            if (it == null || !it.IsHost) return false;
+            if (it == null || !SidDecorPlacement.Holds(it)) return false;       // (SH-099: dressers, shelves... hold things too)
             var l = Quaternion.Euler(0, -host.lyaw, 0) * new Vector3(p.lx - host.lx, 0, p.lz - host.lz);
             return l.x >= it.box.min.x && l.x <= it.box.max.x && l.z >= it.box.min.z && l.z <= it.box.max.z;
         }

@@ -624,15 +624,20 @@ namespace SidneyHarbor.Game
             RequestClose(id);
         }
 
+        /// <summary>Why a trip can't start right now, or null (for the buttons outside the map that travel like it).</summary>
+        internal static string TravelBlocked(bool fromGarden = false) => fromGarden && BlockedOverride == null && SidHomeGarden.InGarden ? null : Blocked();
+        /// <summary>The map's own trip to a place, from a button elsewhere (decorating's "Go to store").  It leaves a garden too.</summary>
+        internal static void TravelTo(string placeId) => Travel(placeId, true);
+
         /// <summary>To the doorstep of a place, facing its door: the same transition as walking out of a door (fade, the room you were in
         /// is left, online everyone sees you arrive), then the arrival note.</summary>
-        static void Travel(string placeId)
+        static void Travel(string placeId, bool fromGarden = false)
         {
             var place = NewPlaces().FirstOrDefault(p => p.id == placeId);
             if (place == null) return;
             if (TravelOverride != null) { TravelOverride(placeId); return; }
             var game = SidGame.I; var pl = SidPlayer.I;
-            if (!game || !pl || game.Mode != SidGame.GameMode.Play || Blocked() != null) return;
+            if (!game || !pl || game.Mode != SidGame.GameMode.Play || TravelBlocked(fromGarden) != null) return;
             if (place.landmark.HasValue)
             {
                 Vector3 point = place.landmark.Value;

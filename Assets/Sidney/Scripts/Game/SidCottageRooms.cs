@@ -146,6 +146,7 @@ namespace SidneyHarbor.Game
                 view.enabled = false;
                 Object.DestroyImmediate(view);           // (at once: the next Ensure must not find it)
             }
+            SidHomePaint.Strip(frame);
             for (int i = 0; i < made.viewFilters.Count && i < made.viewMeshes.Count; i++) if (made.viewFilters[i]) made.viewFilters[i].sharedMesh = made.viewMeshes[i];
             foreach (var r in made.viewCeilings) layout.ceilingRenderers.Remove(r);
             foreach (var r in made.viewWalls)

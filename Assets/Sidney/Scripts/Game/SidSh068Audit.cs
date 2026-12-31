@@ -110,7 +110,7 @@ namespace SidneyHarbor.Game
             Check(home != null, "a home is built" + (home != null ? " (" + home.type.id + " on " + home.plot.id + ")" : ""));
             if (home == null) yield break;
             yield return new WaitForSecondsRealtime(1);
-            var items = home.ctx.items;
+            var items = home.ctx.items.Where(p => p.item != SidDoormat.Item).ToList();      // (and its doormat, SH-099)
             var roles = items.Select(p => SidHomeEssentials.Role(p.item)).ToList();
             Info("the new home holds: " + string.Join(", ", items.Select(p => p.item)));
             Check(roles.Count(r => r == SidHomeEssentials.Bed) == 1 && roles.Count(r => r == SidHomeEssentials.Wardrobe) == 1 && roles.Count(r => r == SidHomeEssentials.Tv) == 1,
