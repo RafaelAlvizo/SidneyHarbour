@@ -76,14 +76,14 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ what the player sees
         /// <summary>The part of the screen the decorating UI leaves for the room (viewport), from the UI's own layout:
-        /// above the tray (top 300 px of 1080), below the header (156 px from the top), and the controls card in the top
-        /// right (460 x 420 px) — measured here independently of the camera code under test.</summary>
+        /// above the tray (top 312 px of 1080) and below the header (118 px from the top)
+        /// — measured here independently of the camera code under test.</summary>
         static Rect FreeView(out Rect card)
         {
             float sf = SidUI.Root ? SidUI.Root.scaleFactor : Screen.height / 1080f;
             float h = Screen.height, w = Screen.width;
-            card = Rect.MinMaxRect(1 - 460 * sf / w, 1 - 420 * sf / h, 1, 1);
-            return Rect.MinMaxRect(0, 300 * sf / h, 1, 1 - 156 * sf / h);
+            card = new Rect(3, 3, 0, 0);          // (SH-099: nothing covers a corner any more)
+            return Rect.MinMaxRect(0, 312 * sf / h, 1, 1 - 118 * sf / h);
         }
 
         struct View { public float roll, pitch, square, shown, fill, centreX, centreY, dist; public string room; }
@@ -255,17 +255,15 @@ namespace SidneyHarbor.Game
                 Good(Measure(ctx, room, label + " (E: next side)"), "after E");
                 yield return Capture(Slug(label) + "-turned");
                 Hook("TestTurn", -1); yield return new WaitForSecondsRealtime(1.2f);
-                // the tray's turn buttons: clicked for real, four times round, naming each wall
+                // the view buttons at the side: clicked for real, four times round, naming each wall
                 var ui = GameObject.Find("Decorate UI");
                 var buttons = ui ? ui.GetComponentsInChildren<UnityEngine.UI.Button>(true) : new UnityEngine.UI.Button[0];
-                var right = buttons.FirstOrDefault(b => b.name == "Button Turn  ▶"); var left = buttons.FirstOrDefault(b => b.name == "Button ◀  Turn");
+                var right = buttons.FirstOrDefault(b => b.name == "Button See it from the right"); var left = buttons.FirstOrDefault(b => b.name == "Button See it from the left");
                 var facing = typeof(SidDecor).GetProperty("Facing");
-                Check(right && left && right.isActiveAndEnabled && left.isActiveAndEnabled && facing != null, label + ": the tray shows the turn buttons");
+                Check(right && left && right.isActiveAndEnabled && left.isActiveAndEnabled && facing != null, label + ": the screen shows the buttons that turn the view");
                 if (right && left && facing != null)
                 {
                     var seen = new List<string> { (string)facing.GetValue(SidDecor.I) };
-                    var labelText = right.transform.parent.GetComponentsInChildren<UnityEngine.UI.Text>().FirstOrDefault(t => t.text == seen[0]);
-                    Check(labelText, label + ": between them it says which wall you face ('" + seen[0] + "')");
                     for (int n = 0; n < 4; n++)
                     {
                         right.onClick.Invoke(); yield return new WaitForSecondsRealtime(n == 0 ? 1.2f : 0.3f);
@@ -276,7 +274,7 @@ namespace SidneyHarbor.Game
                             yield return Capture(Slug(label) + "-turn-button");
                         }
                     }
-                    Check(seen.Take(4).Distinct().Count() == 4 && seen[4] == seen[0] && seen.All(s => s.EndsWith(" wall")) && (!labelText || labelText.text == seen[4]),
+                    Check(seen.Take(4).Distinct().Count() == 4 && seen[4] == seen[0] && seen.All(s => s.EndsWith(" wall")),
                         label + ": the turn button faces each wall in turn and comes back round (" + string.Join(" → ", seen) + ")");
                     left.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.3f);
                     Check((string)facing.GetValue(SidDecor.I) == seen[3], label + ": the other button turns back (" + facing.GetValue(SidDecor.I) + ")");

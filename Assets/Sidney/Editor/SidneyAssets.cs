@@ -109,6 +109,8 @@ namespace SidneyHarbor.EditorTools
             m.meshCompression = ModelImporterMeshCompression.Off;
             // town chunks are readable so the v0.7 rebuild can cut replaced buildings out of the merged meshes
             m.isReadable = assetPath.Contains("/Town/Collision") || (assetPath.Contains("/Town/Sidney_") && !assetPath.Contains("Land") && !assetPath.Contains("Backdrop"));
+            // the houses players own: painted by their vertex colours (SidHouseFront)
+            if (Array.IndexOf(SidneyHarbor.Game.SidHouseFront.Kits, Path.GetFileNameWithoutExtension(assetPath)) >= 0) m.isReadable = true;
             m.useFileScale = true; m.globalScale = 1;
             m.bakeAxisConversion = true;
             m.importBlendShapes = assetPath.EndsWith("/hero_explorer.fbx");

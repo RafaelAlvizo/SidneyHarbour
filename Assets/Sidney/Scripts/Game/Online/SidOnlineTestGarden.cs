@@ -384,8 +384,8 @@ namespace SidneyHarbor.Game
                 }
                 else
                 {
-                    // click it, move, click to set it down
-                    yield return Click();
+                    // click it, Move, click to set it down
+                    yield return Click(); SidDecor.I.MoveSelected(); yield return null;      // (its buttons: Move)
                     string held = SidDecor.Held ? SidDecor.Held.uid : null;
                     yield return MoveTo(Screen(target), 25);
                     yield return new WaitForSecondsRealtime(0.3f);

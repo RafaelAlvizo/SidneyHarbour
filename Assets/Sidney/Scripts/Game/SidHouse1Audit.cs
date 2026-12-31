@@ -127,9 +127,9 @@ namespace SidneyHarbor.Game
                 "the lot uses House 1's rooms (the cottage plan is switched off)");
             var s = SidSave.State; var h = s.houses[0];
             // (SH-068: every home starts with the bed, the wardrobe and the TV only)
-            var starter = Housing.starter.Count(p => p.interior == TypeId && !p.spotOnly && !string.IsNullOrEmpty(SidCatalog.Get(p.item)?.essential)) + 1;
+            var starter = Housing.starter.Count(p => p.interior == TypeId && !p.spotOnly && !string.IsNullOrEmpty(SidCatalog.Get(p.item)?.essential)) + 2;      // (and the TV and the doormat)
             Check(h.items.Count == starter && h.layout == TypeId, "House 1's essentials are in (" + h.items.Count + " of " + starter + ", layout '" + h.layout + "')");
-            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser", SidHomeEssentials.TvItem }.OrderBy(x => x)),
+            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser", SidHomeEssentials.TvItem, SidDoormat.Item }.OrderBy(x => x)),
                 "House 1 starts empty but for the bed, the dresser and the TV (" + string.Join(", ", h.items.Select(p => p.item)) + ")");
             var layout = lot.frame.GetComponent<SidInteriorLayout>();
 Check(lot.frame.Cast<Transform>().Where(t => t.name.StartsWith("Fixtures")).All(t => !t.gameObject.activeSelf)

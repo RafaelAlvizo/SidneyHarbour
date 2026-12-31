@@ -57,7 +57,8 @@ namespace SidneyHarbor.Game
             {
                 var player = players[i]; if (player.Local != (pass == 1)) continue;
                 if (!plates.TryGetValue(player, out var plate)) { plate = Create(player); plates.Add(player, plate); }
-                bool show = player.Active && player.Target && !(player.Local && camera && SidCamera.I && SidCamera.I.firstPerson && !SidPov.Click);     // (no first person in point and click)
+                bool show = player.Active && player.Target && !(player.Local && camera && SidCamera.I && SidCamera.I.firstPerson && !SidPov.Click)     // (no first person in point and click)
+                    && !(player.Local && SidDecor.Active);     // (your body is out of the way while you decorate, and so is your name)
                 if (!show) { plate.root.gameObject.SetActive(false); plate.leader.gameObject.SetActive(false); continue; }
                 if (plate.body != player.Body)
                 {

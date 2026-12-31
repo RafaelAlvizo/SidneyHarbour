@@ -197,15 +197,18 @@ namespace SidneyHarbor.Game
                 }
                 else if (step == "seating-other-off")
                 {
-                    Check(SidPlayer.I.IsSeated && SidHomes.Current?.sharedId == HostHome.Id,
+                    if (SidPlayer.I.IsSeated || visitor) Check(SidPlayer.I.IsSeated && SidHomes.Current?.sharedId == HostHome.Id,
                         "Disabling Other does not interrupt an admitted visitor's seating");
                     yield return Ask(SidHouseAction.Other, false);
                     SidPlayer.I.Stand();
                     var seat = SidHouseSession.Context(HostHome.Id).furnitureRoot.GetComponentsInChildren<SidInteractable>()
-                        .Where(s => s.kind == SidKind.Seat && s.seat).ElementAt(visitor ? 0 : 1);
-                    SidGame.I.Interact(seat);
-                    yield return Wait(() => !SidHouseSecurity.Busy, "Reseating authorization answered");
-                    Check(SidPlayer.I.SeatedOn == seat, "Admitted visitor can sit again while Other is disabled");
+                        .Where(s => s.kind == SidKind.Seat && s.seat).ElementAtOrDefault(visitor ? 0 : 1);
+                    if (seat)       // (a new home has one seat since SH-068: only one visitor sits)
+                    {
+                        SidGame.I.Interact(seat);
+                        yield return Wait(() => !SidHouseSecurity.Busy, "Reseating authorization answered");
+                        Check(SidPlayer.I.SeatedOn == seat, "Admitted visitor can sit again while Other is disabled");
+                    }
                 }
                 else if (step == "chores-off")
                 {
@@ -268,18 +271,47 @@ namespace SidneyHarbor.Game
                             yield return Edit(true, false);
                             SidHome.Enter();
                             yield return Wait(() => SidDecor.Active, "Visitor opens actual decorating UI");
-                            SidDecor.I.Paint(SidHome.WallPaints[3], true); SidDecor.I.End(false);
+                            SidDecor.I.Paint(SidHome.WallPaints[3], true);
+                            // SH-099: a dresser and a lamp on its top, from the visitor's bag: the host's own check takes them
+                            string dresser = null, lamp = null, no = null; var here = SidHomes.Current; var rv = SidRoomView.Of(here); var area = rv ? rv.CurrentRect : here.layout.rooms[0];
+                            SidSave.State.Add("furn_dresser", 1); SidSave.State.Add("furn_table_lamp", 1);
+                            for (float x = area.xMin + .6f; x < area.xMax - .5f && dresser == null; x += .3f)
+                                for (float z = area.yMin + .4f; z < area.yMax - .3f && dresser == null; z += .3f)
+                                    if ((no = SidDecor.IsValidAt("furn_dresser", new Vector3(x, 0, z), 0)) == null) dresser = SidDecor.TestPlace("furn_dresser", new Vector3(x, 0, z), 0);
+                            var on = dresser != null ? SidDecor.Find(dresser) : null;
+                            if (on)
+                                for (float x = -.4f; x < .45f && lamp == null; x += .1f)
+                                    for (float z = -.05f; z < .15f && lamp == null; z += .05f)
+                                    {
+                                        var at = on.lpos + new Vector3(x, SidDecorPlacement.TopsOf(on.Item)[0].y, z);
+                                        if ((no = SidDecor.IsValidAt("furn_table_lamp", at, 0, "surface")) == null) lamp = SidDecor.TestPlace("furn_table_lamp", at, 0, "surface");
+                                    }
+                            Check(lamp != null, "Visitor sets out a dresser with a lamp on it (" + no + ")");
+                            // ... and colours of its own for the trim of one room and for the dresser
+                            var lilac = SidUI.Hex("#B7A3DC"); SidDecor.I.PaintPart(SidHomePaint.Trim, 0, lilac); if (on) SidDecor.I.PaintPiece(on, 0, SidUI.Hex("#33A7A0")); string dye = on ? on.placed.variant : ""; var matHere = SidHome.Pieces.FirstOrDefault(f => f && f.home == SidDecor.Ctx && f.item == SidDoormat.Item); Check(matHere && SidDecor.TestStore(matHere.uid), "Visitor puts the host's doormat away (" + SidDecor.LastTestError + ")");
+                            var sky = SidUI.Hex("#8FB3C9"); int slot = SidHouseFront.Slot(SidDecor.Ctx); SidDecor.I.GoOutside(); Check(SidDecor.Outside && slot >= 0, "Visitor looks at the host's house from the street"); SidDecor.I.PaintPart(SidHomePaint.OutWall, slot, sky); SidDecor.I.GoInside();
+                            SidDecor.I.End(false);
                             yield return Wait(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, "Actual decorating transaction completed");
                             Check(HostHome.house.wallTint == SidHome.WallPaints[3], "Decorating UI paint accepted by host");
+                            Check(HostHome.house.paints.Any(p => p.part == "trim" && p.room == 0 && p.color == lilac), "The colour of one part of a room comes back from the host");
+                            Check(HostHome.house.mat && HostHome.house.items.All(p => p.item != SidDoormat.Item) && SidHouseSession.Context(HostHome.Id).frame.GetComponentsInChildren<MeshRenderer>().All(r => !SidDoormat.BuiltIn(r)), "The doormat a visitor put away is accepted by the host and gone");
+                            var onStreet = SidHouseFront.TestDrawn(SidHouseFront.Model(SidHouseSession.Context(HostHome.Id)), HostHome.house.type, SidHomePaint.OutWall); Check(HostHome.house.paints.Any(p => p.part == "out_wall" && p.color == sky) && Mathf.Abs(onStreet.r - sky.r) + Mathf.Abs(onStreet.g - sky.g) + Mathf.Abs(onStreet.b - sky.b) < .1f, "The outside a visitor painted is accepted by the host and stands on the street (" + onStreet + ")");
+                            Check(dye != "" && HostHome.house.items.Any(p => p.item == "furn_dresser" && p.variant == dye), "The dresser's own colour comes back from the host (" + dye + ")");
+                            var drawn = SidHomePaint.TestDrawn(SidHouseSession.Context(HostHome.Id), SidHomePaint.Trim, 0);
+                            Check(drawn.b > drawn.r && drawn.r > drawn.g && drawn.b - drawn.g > .1f, "The trim is drawn in it (" + drawn + ")");
+                            Check(HostHome.house.items.Any(p => p.item == "furn_dresser" && p.mount == "floor") && HostHome.house.items.Any(p => p.item == "furn_table_lamp" && p.mount == "surface" && p.ly > .5f), "Host accepted the dresser and the lamp on it");
                         }
                         if (step == "all")
                         {
                             var home = SidHouseSession.Context(HostHome.Id);
                             var seat = home.furnitureRoot.GetComponentsInChildren<SidInteractable>()
-                                .Where(s => s.kind == SidKind.Seat && s.seat).ElementAt(visitor ? 0 : 1);
-                            yield return TrySeat(HostHome, home, seat, true, "before Other is disabled");
-                            SidGame.I.Interact(seat);
-                            yield return Wait(() => !SidHouseSecurity.Busy && SidPlayer.I.SeatedOn == seat, "Visitor stays seated for policy change");
+                                .Where(s => s.kind == SidKind.Seat && s.seat).ElementAtOrDefault(visitor ? 0 : 1);
+                            if (seat)
+                            {
+                                yield return TrySeat(HostHome, home, seat, true, "before Other is disabled");
+                                SidGame.I.Interact(seat);
+                                yield return Wait(() => !SidHouseSecurity.Busy && SidPlayer.I.SeatedOn == seat, "Visitor stays seated for policy change");
+                            }
                         }
                     }
                     if (step != "all" && step != "edit") Outside();

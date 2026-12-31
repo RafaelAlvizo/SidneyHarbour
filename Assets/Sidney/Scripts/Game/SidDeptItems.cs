@@ -126,6 +126,7 @@ namespace SidneyHarbor.Game
                 };
                 it.group = string.IsNullOrEmpty(d.group) ? "misc" : d.group;
                 it.mount = d.mount == "ceiling" ? "floor" : (d.mount == "floor" || d.mount == "rug" || d.mount == "wall" || d.mount == "surface" || d.mount == "any" ? d.mount : "floor");
+                it.hangs = d.mount == "ceiling";
                 it.essential = "";
                 it.box = d.box;
                 it.surfaceTop = d.surfaceTop;

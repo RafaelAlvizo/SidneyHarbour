@@ -72,6 +72,13 @@ namespace SidneyHarbor.Game
         {
             if (SidRoom.Current != h.room || SidGame.I.Mode != SidGame.GameMode.Play) return;
             if (Current(h) == index) return;
+            if (ClearSpot(h, index, out var feet)) SidGame.I.PlaceAt(new SidSpawn { pos = feet, yaw = h.YawToWorld(0), room = h.room, interior = true });
+            else SidHUD.I?.Toast("There’s no clear floor space in that room.", SidUI.Coral, 3);
+        }
+
+        /// <summary>Somewhere to stand in a room, as near its middle as the furniture allows.</summary>
+        internal static bool ClearSpot(SidHomeContext h, int index, out Vector3 feet)
+        {
             // Search from the centre out. Furniture, other players and internal walls can all block a landing.
             var r = h.layout.rooms[index];
             var nav = SidPlayer.I.Navigation;
@@ -84,12 +91,12 @@ namespace SidneyHarbor.Game
                     var p = r.center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (ring * .25f);
                     if (p.x < r.xMin+.34f || p.x > r.xMax-.34f || p.y < r.yMin+.34f || p.y > r.yMax-.34f) continue;
                     var at = h.ToWorld(new Vector3(p.x, 0, p.y));
-                    if (!nav.Floor(at, at.y, out var feet)) continue;
-                    SidGame.I.PlaceAt(new SidSpawn { pos = feet, yaw = h.YawToWorld(0), room = h.room, interior = true });
-                    return;
+                    if (!nav.Floor(at, at.y, out feet)) continue;
+                    return true;
                 }
             }
-            SidHUD.I?.Toast("There’s no clear floor space in that room.", SidUI.Coral, 3);
+            feet = default;
+            return false;
         }
     }
 }

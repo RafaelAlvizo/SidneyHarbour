@@ -119,6 +119,7 @@ namespace SidneyHarbor.Game
 
         static void Restore(SidInteriorLayout layout, SidCottagePlanState st)
         {
+            SidHomePaint.Strip(layout.transform);
             for (int i = 0; i < st.pieceFilters.Count && i < st.pieceMeshes.Count; i++) if (st.pieceFilters[i]) st.pieceFilters[i].sharedMesh = st.pieceMeshes[i];
             layout.rooms = new List<Rect>(st.rooms);
             layout.walls = CopyWalls(st.walls);

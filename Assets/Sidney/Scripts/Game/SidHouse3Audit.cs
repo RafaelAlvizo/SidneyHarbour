@@ -159,7 +159,7 @@ namespace SidneyHarbor.Game
             Check(lot.InteriorKind == TypeId && lot.frame == lot.InteriorFor(TypeId).frame && lot.frame.gameObject.activeSelf && !lot.InteriorFor("cottage").frame.gameObject.activeSelf,
                 "the lot uses House 3's rooms (the cottage plan is switched off)");
             var s = SidSave.State; var h = s.houses[0];
-            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser", SidHomeEssentials.TvItem }.OrderBy(x => x)) && h.layout == TypeId,
+            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser", SidHomeEssentials.TvItem, SidDoormat.Item }.OrderBy(x => x)) && h.layout == TypeId,
                 "House 3 starts empty but for the bed and the dresser (" + string.Join(", ", h.items.Select(p => p.item)) + ")");
             var layout = lot.frame.GetComponent<SidInteriorLayout>();
             Check(layout && layout.houseType == TypeId && layout.roomNames.SequenceEqual(new[] { "Living room", "Kitchen", "Gallery", "Bedroom", "Stitching room", "Upstairs hall" }),

@@ -1,0 +1,233 @@
+SidneyDecorShapes.Bake: 149 pieces, 51 that hold things, 35 KB, failed 0
+no model  garden_bed
+no model  garden_border
+no model  garden_tree_plot
+dept_bed_blue_armchair_ottoman  floor/seating  box (1.25, 1.08, 1.31)  filled 29%
+dept_bed_blue_floral_bed  floor/beds  box (2.27, 1.29, 2.25)  filled 42%
+dept_bed_blue_ornate_chest  floor/storage  box (1.11, 0.51, 0.53)  filled 88%  (catalogue top 0.51)
+    top 0.510  0.95 x 0.40  board 0.38 m2, room for 30 cm on 0.38 m2
+dept_bed_cabriole_bench  floor/seating  box (1.20, 0.50, 0.44)  filled 44%
+dept_bed_ceiling_fan  floor/lighting  box (1.36, 0.58, 1.31)  filled 7%
+dept_bed_chocolate_wardrobe  floor/storage  box (1.27, 2.15, 0.66)  filled 71%
+    top 1.895  1.20 x 0.63  board 0.74 m2, room for 30 cm on 0.62 m2
+dept_bed_coral_flower_bed  floor/beds  box (1.66, 1.39, 2.22)  filled 26%
+dept_bed_dehumidifier  floor/misc  box (0.34, 0.57, 0.26)  filled 131%
+dept_bed_diffuser_trio  surface/misc  box (0.62, 0.41, 0.23)  filled 39%
+dept_bed_floral_ceiling_lamp  floor/lighting  box (0.64, 0.43, 0.65)  filled 55%
+dept_bed_ginkgo_ceiling_lamp  floor/lighting  box (0.74, 0.34, 0.77)  filled 50%
+dept_bed_globe_floor_lamp  floor/lighting  box (0.37, 1.72, 0.37)  filled 20%
+dept_bed_ivory_chaise  floor/seating  box (0.72, 1.05, 0.87)  filled 33%
+dept_bed_ivory_nightstand  floor/storage  box (0.65, 0.68, 0.48)  filled 79%  (catalogue top 0.68)
+    top 0.680  0.60 x 0.43  board 0.26 m2, room for 30 cm on 0.26 m2
+dept_bed_ivory_oval_rug  rug/rugs  box (1.90, 0.04, 1.25)  filled 104%
+dept_bed_leafy_plant_stand  floor/plants  box (0.98, 1.92, 0.87)  filled 15%
+dept_bed_lit_wood_arch  floor/wall  box (1.88, 2.10, 0.12)  filled 98%
+dept_bed_ornate_gold_mirror  wall/wall  box (0.83, 1.76, 0.07)  filled 82%
+dept_bed_ornate_table_lamp  surface/lighting  box (0.34, 0.64, 0.34)  filled 43%
+dept_bed_pink_scallop_bed  floor/beds  box (2.02, 1.73, 2.29)  filled 36%
+dept_bed_rococo_vanity  floor/tables  box (1.16, 1.87, 0.91)  filled 20%  (catalogue top 0.74)
+    top 0.743  1.13 x 0.50  board 0.56 m2, room for 30 cm on 0.41 m2
+    top 0.480  0.33 x 0.30  board 0.08 m2, room for 30 cm on 0.08 m2
+dept_bed_round_mirror_vanity  floor/tables  box (1.51, 1.31, 0.83)  filled 22%  (catalogue top 0.76)
+    top 0.761  1.25 x 0.45  board 0.48 m2, room for 30 cm on 0.42 m2
+    top 0.614  0.45 x 0.43  board 0.30 m2, room for 30 cm on 0.12 m2
+    top 0.475  0.43 x 0.30  board 0.12 m2, room for 30 cm on 0.12 m2
+dept_bed_sage_luxury_bed  floor/beds  box (1.99, 1.66, 2.25)  filled 22%
+dept_bed_sage_vintage_desk  floor/tables  box (1.28, 1.23, 0.63)  filled 29%  (catalogue top 0.76)
+    top 0.775  1.20 x 0.55  board 0.65 m2, room for 30 cm on 0.49 m2
+dept_bed_tv_console  wall/wall  box (1.94, 0.99, 0.37)  filled 31%  (catalogue top 0.57)
+    top 0.575  1.93 x 0.35  board 0.67 m2, room for 30 cm on 0.62 m2
+    (left out: nothing fits on 0.390)
+dept_gar_bird_bath  floor/misc  box (0.89, 1.01, 0.65)  filled 23%
+dept_gar_black_patio_chair  floor/seating  box (0.58, 1.03, 0.54)  filled 27%
+dept_gar_black_patio_table  floor/tables  box (0.64, 0.71, 0.66)  filled 23%  (catalogue top 0.70)
+    top 0.688  0.58 x 0.58  board 0.28 m2, room for 30 cm on 0.26 m2
+    top 0.262  0.30 x 0.30  board 0.07 m2, room for 30 cm on 0.07 m2
+dept_gar_candle_lantern  any/lighting  box (0.39, 0.97, 0.34)  filled 67%
+dept_gar_cascade_fountain  floor/misc  box (0.88, 1.26, 0.84)  filled 41%
+dept_gar_cherry_blossom_tree  floor/plants  box (2.37, 2.49, 2.06)  filled 25%
+dept_gar_dwarf_cypress  floor/plants  box (0.63, 1.75, 0.62)  filled 49%
+dept_gar_flower_statue  floor/misc  box (0.43, 1.16, 0.34)  filled 52%
+dept_gar_hydrangea_urn  floor/plants  box (0.64, 0.98, 0.65)  filled 39%
+dept_gar_picnic_bench  floor/seating  box (1.50, 0.45, 0.41)  filled 47%  (catalogue top 0.45)
+    top 0.450  1.45 x 0.40  board 0.58 m2, room for 30 cm on 0.58 m2
+dept_gar_porch_swing  floor/seating  box (2.04, 2.26, 1.72)  filled 9%
+dept_gar_rattan_nest_chair  floor/seating  box (1.19, 1.55, 0.65)  filled 33%
+dept_gar_rattan_side_table  floor/tables  box (0.64, 0.48, 0.64)  filled 43%  (catalogue top 0.47)
+    top 0.465  0.53 x 0.53  board 0.20 m2, room for 30 cm on 0.20 m2
+dept_gar_riveted_wood_table  floor/tables  box (1.50, 0.74, 0.79)  filled 30%  (catalogue top 0.74)
+    top 0.734  1.50 x 0.78  board 1.13 m2, room for 30 cm on 1.13 m2
+dept_gar_round_topiary  floor/plants  box (0.83, 0.89, 0.83)  filled 58%
+dept_gar_three_tier_fountain  floor/misc  box (1.68, 2.30, 1.68)  filled 20%
+dept_gar_tulip_pot  floor/plants  box (0.71, 0.77, 0.73)  filled 37%
+dept_gar_wicker_armchair  floor/seating  box (0.77, 1.01, 0.66)  filled 44%
+dept_gar_wood_dining_table  floor/tables  box (1.60, 0.75, 0.86)  filled 27%  (catalogue top 0.75)
+    top 0.744  1.60 x 0.85  board 1.32 m2, room for 30 cm on 1.32 m2
+dept_kit_blue_pantry_hutch  floor/kitchen_bath  box (1.52, 2.02, 0.56)  filled 66%  (catalogue top 0.90)
+    top 2.015  1.50 x 0.38  board 0.56 m2, room for 30 cm on 0.56 m2
+    top 0.900  1.48 x 0.53  board 0.77 m2, room for 30 cm on 0.50 m2
+    (left out: nothing fits on 1.390)
+dept_kit_chibi_microwave  surface/kitchen_bath  box (0.50, 0.33, 0.41)  filled 108%  (catalogue top 0.33)
+    top 0.325  0.43 x 0.33  board 0.11 m2, room for 30 cm on 0.11 m2
+dept_kit_cozy_lamp_corner  surface/lighting  box (0.67, 0.38, 0.32)  filled 42%
+dept_kit_double_lower_cabinet  floor/kitchen_bath  box (1.00, 0.90, 0.63)  filled 95%  (catalogue top 0.90)
+    top 0.900  1.00 x 0.58  board 0.57 m2, room for 30 cm on 0.57 m2
+dept_kit_drawer_cabinet  floor/kitchen_bath  box (0.80, 0.90, 0.63)  filled 96%  (catalogue top 0.90)
+    top 0.900  0.80 x 0.58  board 0.46 m2, room for 30 cm on 0.46 m2
+dept_kit_dutch_oven  surface/kitchen_bath  box (0.35, 0.19, 0.26)  filled 74%
+dept_kit_four_globe_pendant  floor/lighting  box (1.12, 0.75, 0.24)  filled 39%
+dept_kit_fruit_bowl  surface/kitchen_bath  box (0.45, 0.32, 0.32)  filled 67%
+dept_kit_glass_hutch  floor/kitchen_bath  box (1.19, 2.02, 0.55)  filled 69%  (catalogue top 0.89)
+    (left out: nothing fits on 0.885)
+    WARN nowhere to put anything
+    WARN no measured top at the catalogue's height
+dept_kit_island_with_stools  floor/kitchen_bath  box (2.04, 1.45, 1.11)  filled 47%  (catalogue top 0.93)
+    top 0.925  2.00 x 0.80  board 1.58 m2, room for 30 cm on 1.50 m2
+    top 0.666  1.75 x 0.33  board 0.36 m2, room for 30 cm on 0.26 m2
+dept_kit_knife_block  surface/kitchen_bath  box (0.15, 0.47, 0.29)  filled 93%
+dept_kit_lemon_counter_light  surface/kitchen_bath  box (0.98, 0.43, 0.31)  filled 39%
+dept_kit_pantry_jars  surface/kitchen_bath  box (0.54, 0.35, 0.33)  filled 66%
+dept_kit_retro_range  floor/kitchen_bath  box (0.76, 0.95, 0.69)  filled 106%
+    top 0.907  0.75 x 0.65  board 0.49 m2, room for 30 cm on 0.49 m2
+dept_kit_sage_fridge  floor/kitchen_bath  box (0.94, 1.78, 0.80)  filled 105%
+    top 1.780  0.88 x 0.70  board 0.56 m2, room for 30 cm on 0.56 m2
+dept_kit_single_lower_cabinet  floor/kitchen_bath  box (0.60, 0.90, 0.63)  filled 95%  (catalogue top 0.90)
+    top 0.900  0.60 x 0.58  board 0.34 m2, room for 30 cm on 0.34 m2
+dept_kit_sink_cabinet  floor/kitchen_bath  box (1.22, 1.27, 0.62)  filled 65%  (catalogue top 0.90)
+    top 0.900  1.20 x 0.60  board 0.42 m2, room for 30 cm on 0.42 m2
+    top 0.620  0.45 x 0.40  board 0.25 m2, room for 30 cm on 0.18 m2
+dept_kit_stainless_fridge  floor/kitchen_bath  box (0.90, 1.78, 0.82)  filled 98%
+    top 1.780  0.80 x 0.70  board 0.51 m2, room for 30 cm on 0.51 m2
+dept_kit_stainless_stove  floor/kitchen_bath  box (0.78, 1.17, 0.70)  filled 88%
+    top 0.918  0.73 x 0.50  board 0.43 m2, room for 30 cm on 0.36 m2
+dept_kit_striped_dish_set  surface/kitchen_bath  box (0.52, 0.27, 0.27)  filled 48%
+dept_kit_tall_pantry  floor/kitchen_bath  box (0.94, 2.05, 0.66)  filled 94%  (catalogue top 2.05)
+    top 2.050  0.93 x 0.63  board 0.58 m2, room for 30 cm on 0.58 m2
+dept_kit_upper_compact  wall/kitchen_bath  box (0.64, 0.62, 0.41)  filled 98%  (catalogue top 2.07)
+    top 2.070  0.63 x 0.38  board 0.23 m2, room for 30 cm on 0.23 m2
+dept_kit_upper_wide  wall/kitchen_bath  box (0.94, 0.70, 0.41)  filled 93%  (catalogue top 2.15)
+    top 2.150  0.93 x 0.38  board 0.35 m2, room for 30 cm on 0.35 m2
+dept_kit_utensil_triptych  wall/wall  box (0.93, 0.47, 0.03)  filled 185%
+dept_liv_book_side_table  floor/tables  box (0.54, 1.08, 0.54)  filled 28%  (catalogue top 0.56)
+    top 0.560  0.48 x 0.48  board 0.23 m2, room for 30 cm on 0.16 m2
+dept_liv_botanical_panels  wall/wall  box (1.29, 0.60, 0.05)  filled 112%
+dept_liv_candle_coffee_table  floor/tables  box (1.10, 0.82, 0.62)  filled 48%  (catalogue top 0.46)
+    top 0.460  1.05 x 0.58  board 0.49 m2, room for 30 cm on 0.40 m2
+dept_liv_console_table  floor/tables  box (1.30, 1.08, 0.38)  filled 43%  (catalogue top 0.70)
+    top 0.696  1.30 x 0.38  board 0.49 m2, room for 30 cm on 0.28 m2
+    top 0.165  1.15 x 0.28  board 0.32 m2, room for 30 cm on 0.00 m2
+dept_liv_cream_tribal_rug  rug/rugs  box (2.00, 0.02, 1.40)  filled 265%
+dept_liv_crystal_ceiling_fan  floor/lighting  box (1.19, 0.51, 1.14)  filled 10%
+dept_liv_gold_floral_wreath  wall/wall  box (1.00, 0.57, 0.11)  filled 56%
+dept_liv_lantern_table_lamp  surface/lighting  box (0.31, 0.62, 0.31)  filled 63%
+dept_liv_orange_sofa  floor/seating  box (1.90, 0.86, 0.86)  filled 62%
+dept_liv_rattan_credenza  floor/storage  box (1.60, 0.71, 0.50)  filled 82%  (catalogue top 0.71)
+    top 0.708  1.60 x 0.45  board 0.72 m2, room for 30 cm on 0.72 m2
+dept_liv_round_side_table  floor/tables  box (0.48, 0.60, 0.48)  filled 48%  (catalogue top 0.60)
+    top 0.600  0.48 x 0.48  board 0.17 m2, room for 30 cm on 0.17 m2
+dept_liv_sectional_sofa  floor/seating  box (3.03, 1.00, 1.62)  filled 52%
+dept_liv_six_cube_ceiling_lamp  floor/lighting  box (0.92, 0.30, 0.68)  filled 47%
+dept_liv_spiral_pot_plant  floor/plants  box (0.66, 1.09, 0.43)  filled 31%
+dept_liv_stepped_shelf  wall/wall  box (1.38, 0.98, 0.22)  filled 44%  (catalogue top 0.95)
+    top 1.880  1.23 x 0.18  board 0.21 m2, room for 30 cm on 0.21 m2
+    top 1.267  1.15 x 0.18  board 0.20 m2, room for 30 cm on 0.04 m2
+    top 0.950  1.33 x 0.18  board 0.23 m2, room for 30 cm on 0.03 m2
+    top 1.569  1.10 x 0.18  board 0.19 m2, room for 30 cm on 0.00 m2
+dept_liv_stone_fireplace  floor/misc  box (1.50, 2.25, 0.64)  filled 75%
+    top 2.250  1.35 x 0.53  board 0.71 m2, room for 30 cm on 0.71 m2
+    top 0.170  1.45 x 0.43  board 0.40 m2, room for 30 cm on 0.19 m2
+dept_liv_tripod_floor_lamp  floor/lighting  box (0.57, 1.56, 0.59)  filled 17%
+dept_liv_walnut_tv_stand  floor/storage  box (1.60, 0.60, 0.42)  filled 59%  (catalogue top 0.60)
+    top 0.600  1.15 x 0.30  board 0.34 m2, room for 30 cm on 0.34 m2
+    top 0.360  1.18 x 0.40  board 0.48 m2, room for 30 cm on 0.23 m2
+dept_liv_yellow_armchair  floor/seating  box (0.79, 0.94, 0.81)  filled 60%
+dept_sew_beige_bay_window  floor/misc  box (2.08, 2.33, 0.53)  filled 38%
+dept_sew_blanket_ladder  floor/storage  box (0.57, 1.67, 0.41)  filled 34%
+dept_sew_craft_island  floor/tables  box (1.59, 1.15, 0.76)  filled 54%  (catalogue top 0.92)
+    top 0.920  1.28 x 0.75  board 0.96 m2, room for 30 cm on 0.78 m2
+dept_sew_cream_tub_chair  floor/seating  box (0.58, 0.93, 0.56)  filled 35%
+dept_sew_cubby_organizer  floor/storage  box (1.30, 1.68, 0.39)  filled 62%  (catalogue top 1.42)
+    top 1.420  1.23 x 0.35  board 0.43 m2, room for 30 cm on 0.30 m2
+    (left out: nothing fits on 0.516)
+    (left out: nothing fits on 0.739)
+    (left out: nothing fits on 0.961)
+    (left out: nothing fits on 1.184)
+    (left out: nothing fits on 0.294)
+dept_sew_embroidery_corner  floor/tables  box (0.68, 1.18, 0.42)  filled 37%  (catalogue top 0.70)
+    top 0.700  0.63 x 0.38  board 0.22 m2, room for 30 cm on 0.13 m2
+dept_sew_embroidery_hoops  wall/wall  box (0.48, 0.46, 0.06)  filled 94%
+dept_sew_floral_bench  floor/seating  box (1.13, 0.81, 0.39)  filled 48%
+dept_sew_floral_cross_stitch  wall/wall  box (0.41, 0.41, 0.05)  filled 155%
+dept_sew_ironing_board  floor/misc  box (0.37, 1.57, 0.22)  filled 44%
+dept_sew_knit_throw_armchair  floor/seating  box (0.94, 1.09, 0.91)  filled 39%
+dept_sew_led_desk_lamp  surface/lighting  box (0.37, 0.45, 0.23)  filled 24%
+dept_sew_light_workbench  floor/tables  box (1.60, 0.97, 0.56)  filled 19%  (catalogue top 0.75)
+    top 0.750  1.55 x 0.53  board 0.70 m2, room for 30 cm on 0.62 m2
+dept_sew_pastel_sewing_table  floor/tables  box (1.70, 1.09, 0.74)  filled 21%  (catalogue top 0.75)
+    top 0.750  1.28 x 0.65  board 0.83 m2, room for 30 cm on 0.65 m2
+    (left out: nothing fits on 0.512)
+dept_sew_pink_arch_lamp  any/lighting  box (0.48, 0.24, 0.11)  filled 67%
+dept_sew_pink_vintage_chair  floor/seating  box (0.65, 1.10, 0.65)  filled 22%
+dept_sew_pleated_floor_lamp  floor/lighting  box (0.51, 1.53, 0.36)  filled 14%
+dept_sew_sewing_bookcase  floor/storage  box (0.90, 2.13, 0.41)  filled 77%
+    top 2.118  0.58 x 0.23  board 0.10 m2, room for 30 cm on 0.10 m2
+    (left out: nothing fits on 1.003)
+    (left out: nothing fits on 0.559)
+dept_sew_sewing_machine  any/misc  box (0.47, 0.41, 0.27)  filled 64%
+dept_sew_steam_iron  any/misc  box (0.30, 0.29, 0.13)  filled 90%
+dept_sew_sunny_curtain_window  wall/wall  box (2.01, 1.58, 0.18)  filled 55%
+dept_sew_thread_rack  any/misc  box (0.27, 0.64, 0.05)  filled 241%
+dept_sew_window_seat  floor/misc  box (2.08, 2.15, 0.72)  filled 45%
+dept_sew_yarn_basket  any/misc  box (0.67, 0.50, 0.47)  filled 43%
+furn_armchair  floor/seating  box (0.86, 1.08, 0.86)  filled 63%
+furn_armchair_mustard  floor/seating  box (0.86, 1.08, 0.86)  filled 63%
+furn_bed_double  floor/beds  box (1.65, 1.20, 2.11)  filled 43%
+furn_bed_single  floor/beds  box (1.10, 1.20, 2.11)  filled 42%
+furn_bench  floor/seating  box (1.20, 0.48, 0.43)  filled 121%
+furn_birdbath  floor/misc  box (0.64, 0.78, 0.63)  filled 20%
+furn_bookshelf  floor/storage  box (1.04, 1.94, 0.37)  filled 85%  (catalogue top 1.94)
+    top 1.940  1.05 x 0.38  board 0.39 m2, room for 30 cm on 0.39 m2
+furn_chair  floor/seating  box (0.44, 0.97, 0.42)  filled 38%
+furn_chair_sage  floor/seating  box (0.44, 0.97, 0.42)  filled 38%
+furn_clock  floor/misc  box (0.54, 2.11, 0.34)  filled 94%
+furn_coffee_table  floor/tables  box (1.10, 0.58, 0.60)  filled 34%
+    top 0.444  1.10 x 0.60  board 0.66 m2, room for 30 cm on 0.53 m2
+    top 0.154  1.00 x 0.50  board 0.50 m2, room for 30 cm on 0.00 m2
+furn_dining_table  floor/tables  box (1.40, 1.08, 0.85)  filled 14%  (catalogue top 0.76)
+    top 0.762  1.40 x 0.85  board 1.19 m2, room for 30 cm on 1.14 m2
+furn_dresser  floor/storage  box (1.10, 1.80, 0.52)  filled 58%
+    top 0.959  1.10 x 0.48  board 0.52 m2, room for 30 cm on 0.46 m2
+furn_floor_lamp  floor/lighting  box (0.48, 1.62, 0.48)  filled 13%
+furn_fridge  floor/kitchen_bath  box (0.70, 1.76, 0.72)  filled 99%  (catalogue top 1.76)
+    top 1.757  0.65 x 0.63  board 0.39 m2, room for 30 cm on 0.39 m2
+furn_garden_bench  floor/seating  box (1.36, 0.97, 0.53)  filled 16%
+furn_kitchen_counter  floor/kitchen_bath  box (2.02, 1.74, 0.63)  filled 59%  (catalogue top 0.92)
+    top 0.920  2.03 x 0.63  board 1.27 m2, room for 30 cm on 1.14 m2
+    top 1.565  2.00 x 0.25  board 0.50 m2, room for 30 cm on 0.35 m2
+furn_lantern  any/lighting  box (0.24, 0.34, 0.24)  filled 74%
+furn_nightstand  floor/storage  box (0.47, 1.04, 0.43)  filled 72%
+    top 0.579  0.45 x 0.40  board 0.18 m2, room for 30 cm on 0.13 m2
+furn_piano  floor/misc  box (1.48, 1.30, 0.60)  filled 74%  (catalogue top 1.30)
+    top 1.299  1.48 x 0.38  board 0.55 m2, room for 30 cm on 0.55 m2
+furn_plant_small  any/plants  box (0.44, 0.59, 0.44)  filled 33%
+furn_plant_tall  floor/plants  box (1.18, 1.76, 1.20)  filled 19%
+furn_quilt_rack  floor/storage  box (0.96, 0.90, 0.40)  filled 19%
+furn_rocking_chair  floor/seating  box (0.44, 1.02, 0.85)  filled 24%
+furn_rug_rect  rug/rugs  box (2.20, 0.00, 1.50)  filled 165000%
+furn_rug_round  rug/rugs  box (2.00, 0.01, 2.00)  filled 517%
+furn_sewing_table  floor/tables  box (1.20, 1.04, 0.62)  filled 23%
+    top 0.759  1.20 x 0.63  board 0.75 m2, room for 30 cm on 0.60 m2
+    top 0.835  0.80 x 0.28  board 0.13 m2, room for 30 cm on 0.08 m2
+furn_side_table  floor/tables  box (0.50, 0.66, 0.50)  filled 15%  (catalogue top 0.58)
+    top 0.580  0.50 x 0.50  board 0.20 m2, room for 30 cm on 0.19 m2
+furn_sofa  floor/seating  box (2.03, 0.91, 0.90)  filled 66%
+furn_sofa_navy  floor/seating  box (1.73, 0.91, 0.90)  filled 66%
+furn_stove  floor/kitchen_bath  box (0.76, 1.55, 0.65)  filled 74%
+    top 0.920  0.75 x 0.60  board 0.45 m2, room for 30 cm on 0.38 m2
+furn_table_lamp  surface/lighting  box (0.32, 0.48, 0.32)  filled 50%
+furn_tv_classic  floor/misc  box (1.66, 1.48, 0.50)  filled 49%
+furn_vase_flowers  any/plants  box (0.28, 0.49, 0.27)  filled 72%
+furn_wall_art  wall/wall  box (0.80, 0.60, 0.04)  filled 119%
+furn_wall_art_2  wall/wall  box (0.50, 0.70, 0.04)  filled 119%
+furn_wall_quilt  wall/wall  box (1.40, 1.12, 0.03)  filled 176%
+furn_wood_stove  floor/misc  box (1.06, 2.77, 0.90)  filled 13%

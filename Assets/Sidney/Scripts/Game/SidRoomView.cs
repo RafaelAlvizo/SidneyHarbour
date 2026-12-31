@@ -110,10 +110,12 @@ namespace SidneyHarbor.Game
         void Furniture(int room)
         {
             foreach (var f in GetComponentsInChildren<SidFurniture>(true))
-                Draw(f.gameObject, room >= 0 && RoomAt(transform.InverseTransformPoint(f.transform.position)) != room || SidDecorCutaway.Hides(f));
+                Draw(f.gameObject, !SidDecor.InHand(f) && (room >= 0 && RoomAt(transform.InverseTransformPoint(f.transform.position)) != room || SidDecorCutaway.Hides(f)));
             foreach (var x in GetComponentsInChildren<SidRoomFixture>(true))
                 Draw(x.gameObject, room >= 0 && RoomAt(transform.InverseTransformPoint(x.ProbeWorld)) != room);
         }
+        /// <summary>Decorating changed the furniture (a piece carried to another room and put back, an undo): sort it by room again.</summary>
+        public void Redraw() { if (Current >= 0) Furniture(Current); }
         static void Draw(GameObject go, bool hide)
         {
             go.GetComponentsInChildren(true, scratch);

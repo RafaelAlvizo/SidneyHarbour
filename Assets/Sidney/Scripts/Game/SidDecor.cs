@@ -7,12 +7,15 @@ using UnityEngine.Rendering;
 namespace SidneyHarbor.Game
 {
     /// <summary>Decorate mode (Update 2.0), for whichever home you're standing in (the cottage or a plot house,
-    /// through its SidHomeContext).  Browse: point at a piece (gold outline) and click to pick it up, or choose
-    /// one from the tray.  Holding: the piece becomes a see-through ghost that glides to a snapped pose on the
+    /// through its SidHomeContext).  Browse: point at a piece (gold outline) and click it for its buttons (turn it, move it,
+    /// colour it, put it away), press on it and drag to move it straight away, or choose one from the tray.  The Colours page
+    /// works the same, so nothing has to be learnt twice; there a click on a wall, the panels under it, the trim, a curtain, the
+    /// floor or a door chooses that to colour as well.  Pointing never changes a colour, only a click does.  Holding: the piece becomes a see-through ghost that glides to a snapped pose on the
     /// interior grid (Ctrl = fine), flush against walls, hung on walls or stood on table tops, with a green or
     /// coral footprint and the reason when it doesn't fit; click to set it down (the snapped pose is what is
-    /// saved), R / wheel turns it, Delete puts it away (always back in the bag), Esc puts it back where it was.
-    /// Things standing on a table travel with it.  The camera looks square-on into the room you're in, fitted so the
+    /// saved), R / wheel turns it, Delete puts it away (always back in the bag), Esc puts it back where it was, Ctrl + Z
+    /// takes back the last change.  Things standing on a table travel with it (and what stands on those).  While something
+    /// for a table top is in hand every top with room for it glows; the room buttons take you (and it) to another room.  The camera looks square-on into the room you're in, fitted so the
     /// whole room shows above the tray, and orbits a room-centred pivot (right-drag, Q / E a quarter turn, Tab from
     /// above, WASD, wheel) with the walls in front cut away; leaving puts the camera, the cursor and your body back
     /// exactly as they were.  Time stands still meanwhile, and anything else taking over the mode ends it cleanly.</summary>
@@ -30,6 +33,14 @@ namespace SidneyHarbor.Game
         /// <summary>Why the last test call (TestPlace / TestMove / TestStore) was refused.</summary>
         public static string LastTestError;
 
+        // the outside of the house: the same screen, its view at the front of the house on its street
+        readonly SidDecorOutside front = new SidDecorOutside(); bool outside; int frontPart = -1; Vector3 frontAt;
+        /// <summary>Decorating the outside of the house now (daylight, whatever the hour: SidWeather).</summary>
+        public static bool Outside => I && I.ctx != null && I.outside;
+        public static float OutsideHours => I ? I.front.Hours : 11;
+        /// <summary>This home has an outside to paint (its house stands on its street; not in Summer's tour, not a garden).</summary>
+        internal bool HasOutside => ctx != null && !SidTutorial.Active && SidHouseFront.Model(ctx);
+
         enum Hold { None, New, Move }
         SidHomeContext ctx;
         SidDecorUI ui;
@@ -40,6 +51,17 @@ namespace SidneyHarbor.Game
         readonly List<SidFurniture> carried = new List<SidFurniture>();
         readonly List<Vector4> carriedRel = new List<Vector4>();      // offset (host frame) and yaw of what rides on a table
         SidFurniture hover; string hoverLine;
+        /// <summary>The piece whose buttons are showing (clicked, or just set down).</summary>
+        SidFurniture selected; internal static SidFurniture Selected => I && I.ctx != null ? I.selected : null;
+        // a press on a piece: a click chooses it, dragging moves it
+        SidFurniture pressed; Vector3 pressMouse; int paintPart = -1; Vector3 surfaceMouse; float surfaceLook;
+        /// <summary>In hand, or riding on what is (another room's view must not hide it).</summary>
+        public static bool InHand(SidFurniture f) => I && I.held && f && (f == I.held || I.carried.Contains(f));
+        // SH-099: the pose as the cursor gave it and the nearest one that works (worked out once per pose), what it snapped to
+        SidPose raw, settled; bool hasRaw, noTop; string snapLine;
+        // a piece just picked up stays exactly where it is until the cursor really moves; a new one turns its back to the wall
+        // it is taken to until you turn it yourself
+        bool stay, autoTurn; Vector2 wallGrab;
 
         // camera, in the home's frame (SidCamera does the damping).  The view looks square-on into a room (yaw a
         // multiple of 90° in the home's frame) from a moderate height, and stands back just far enough for the whole
@@ -64,7 +86,7 @@ namespace SidneyHarbor.Game
         readonly List<Swap> swaps = new List<Swap>();
         readonly Dictionary<int, Material[]> ghostArrays = new Dictionary<int, Material[]>();
         MaterialPropertyBlock mpb;
-        GameObject outline, marks; Mesh outlineMesh, marksMesh; SidItem outlineItem; bool outlineWall;
+        GameObject outline, topMarks; SidDecorKeepClear keepClear; int marksFor; Mesh outlineMesh, topMesh; Material topMat; SidItem outlineItem; bool outlineWall;
         static readonly RaycastHit[] rayHits = new RaycastHit[32];
         static readonly int TintId = Shader.PropertyToID("_Tint"), MainTexId = Shader.PropertyToID("_MainTex"), ColorId = Shader.PropertyToID("_Color"), FlatId = Shader.PropertyToID("_Flat");
         static readonly Color Fits = new Color(0.42f, 0.82f, 0.6f, 0.58f), NoFit = new Color(0.96f, 0.42f, 0.36f, 0.62f), Pointing = new Color(1f, 0.8f, 0.36f, 0.85f);
@@ -88,7 +110,11 @@ namespace SidneyHarbor.Game
         bool OnEscape()
         {
             if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return false;
-            if (held) CancelHeld(); else End(false);
+            if (held) CancelHeld();
+            else if (ui != null && ui.Expanded) ui.Expand(false);
+            else if (selected) Deselect();
+            else if (outside) GoInside();
+            else End(false);
             return true;
         }
         /// <summary>Anything else taking over (a cutscene, sleep, the title screen) ends decorating cleanly; a window
@@ -111,7 +137,8 @@ namespace SidneyHarbor.Game
             if (!madeMats) Materials();
             if (pl.IsSeated) pl.Stand();                         // never left sitting on a chair you then move
             if (SidTaxi.Coming || SidTaxi.Waiting) SidTaxi.Cancel();
-            ctx = home; hold = Hold.None; held = null; hover = null; refusal = null;
+            SidHome.RewardCozy(home);                            // a new house: the stars your furniture brought along pay at once
+            ctx = home; hold = Hold.None; held = null; hover = null; selected = pressed = null; outside = false; front.Leave(); outlineItem = null; paintPart = -1; refusal = null; undo.Clear();
             SidHouseSecurity.DecorBegin(home);
             camYaw0 = cam.yaw; camPitch0 = cam.pitch; camDist0 = cam.distance; fp0 = cam.firstPerson;
             if (ui == null) ui = new SidDecorUI(this);
@@ -121,15 +148,8 @@ namespace SidneyHarbor.Game
             Push(); cam.BeginDecorate(ctx);
             Body(false);
             ui.Show(ctx); ui.SetState("browse");
-            Marks();
+            marksFor = -9;
             SidAudio.Play("ui_open", 0.5f, true);
-            var s = SidSave.State;
-            // (on Summer's tour her task card says what to click: the tip keeps for the next time)
-            if (!s.Flag("decor_tips") && !SidTutorial.Active)
-            {
-                s.SetFlag("decor_tips");
-                SidHUD.I?.Toast("Click a piece to pick it up, or choose one from the tray. Green means it fits.", SidUI.Sage, 6);
-            }
         }
 
         /// <summary>Done (the button, H, Esc with empty hands).</summary>
@@ -138,7 +158,7 @@ namespace SidneyHarbor.Game
         public void Reframe()
         {
             if (!Active || !SidPlayer.I || !SidCamera.I) return;
-            Frame(SidPlayer.I.transform.position, SidCamera.I.transform.eulerAngles.y);
+            Frame(SidPlayer.I.transform.position, SidCamera.I.transform.eulerAngles.y); marksFor = -9;
             ui?.Refresh();
         }
 
@@ -156,7 +176,7 @@ namespace SidneyHarbor.Game
                 // one that doesn't fit goes back (a new one to the bag), and says so
                 if (!force) SettleHeld();
                 else if (held && HeldFits()) Commit(false);
-                CancelHeld(); TestNoAim = false; dragging = false;
+                CancelHeld(); Deselect(); StopTrying(); TestNoAim = false; dragging = false;
                 // online, the host checks the whole arrangement again: if it would send it back, say which piece now
                 // (and stay in decorate mode to move it) rather than lose everything after Done
                 if (!force)
@@ -164,8 +184,8 @@ namespace SidneyHarbor.Game
                     var stop = SidHouseSecurity.Precheck(home);
                     if (stop != null) { SidHUD.I?.Toast(stop, SidUI.Coral, 7); SidAudio.Play("ui_error", 0.45f, true); return; }
                 }
-                HideOutline(); if (marks) marks.SetActive(false);
-                hover = null;
+                HideOutline(); keepClear?.Show(false);
+                hover = null; undo.Clear(); outside = false; front.Leave();
                 ui?.Hide();
                 Body(true);
                 var cam = SidCamera.I;
@@ -248,8 +268,13 @@ namespace SidneyHarbor.Game
         public void TurnView(int dir)
         {
             if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return;
-            Turn90(dir); Push();
+            if (outside) front.Turn(dir); else Turn90(dir); Push();
         }
+
+        /// <summary>The view buttons: closer (+) or further away, and straight down from above and back.</summary>
+        public void ZoomView(int notches) { if (Active && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Decorate) { if (outside) front.Zoomed(notches); else Zoom(notches); Push(); } }
+        public void ToggleAbove() { if (Active && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Decorate) { if (outside) front.TopView(); else TopView(); Push(); } }
+        public bool FromAbove => outside ? front.FromAbove : pitch >= 70;
 
         /// <summary>The wall the view faces, named from the front door (the frame's x runs right, z to the back),
         /// or "Free view" while a right-drag has it between two walls.</summary>
@@ -373,9 +398,11 @@ namespace SidneyHarbor.Game
             float dt = Time.unscaledDeltaTime;
             bool overUI = !TestMouse && EventSystem.current && EventSystem.current.IsPointerOverGameObject();
             if (Input.GetKeyDown(KeyCode.H) && Time.frameCount != enteredFrame) { End(false); return; }
-            Look(dt, overUI);
+            if (outside && !SidHouseFront.Model(ctx)) GoInside();             // (the house is gone from the street: a rebuild, a lost connection)
+            if (outside) LookOutside(overUI); else Look(dt, overUI);
+            if (Ctrl && Input.GetKeyDown(KeyCode.Z)) Undo();
             var ray = cam.ScreenPointToRay(MousePos);
-            if (held) Holding(ray, overUI, dt, cam); else Browsing(ray, overUI, cam);
+            if (outside) BrowsingOutside(ray, overUI, cam); else if (held) Holding(ray, overUI, dt, cam); else Browsing(ray, overUI, cam);
             TestMouseDown = false;
         }
 
@@ -415,100 +442,273 @@ namespace SidneyHarbor.Game
         void Push()
         {
             var cam = SidCamera.I; if (!cam || ctx == null) return;
+            if (outside) { front.Push(cam); return; }
             cam.decorPivot = ctx.ToWorld(pivot + Vector3.up * PivotHeight);
             cam.decorYaw = ctx.YawToWorld(viewYaw); cam.decorPitch = pitch; cam.decorDist = dist; cam.decorAnchor = anchor;
             ui?.SetFacing(Facing);
         }
 
+        // ------------------------------------------------------------ the outside of the house
+        /// <summary>The "Outside" button beside the rooms: look at the house from its street and paint it.  You stay where you are.</summary>
+        public void GoOutside()
+        {
+            if (!Active || outside || !HasOutside || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return;
+            if (held) SetDownFirst();
+            StopTrying(); Deselect(); hover = pressed = null; hoverLine = null; HideOutline(); keepClear?.Show(false); if (topMarks) topMarks.SetActive(false);
+            if (!front.Enter(ctx)) return;
+            outside = true; frontPart = paintPart = -1; surfaceMouse = Vector3.negativeInfinity;
+            Push(); SidCamera.I.DecorJump(); SidAudio.Play("ui_open", 0.4f, true);
+            ui.ShowOutside(true);
+        }
+        /// <summary>Back to the room you were decorating.</summary>
+        public void GoInside()
+        {
+            if (!Active || !outside) return;
+            StopTrying(); outside = false; front.Leave(); frontPart = -1; surfaceMouse = Vector3.negativeInfinity;
+            Push(); SidCamera.I.DecorJump(); SidAudio.Play("ui_open", 0.4f, true);
+            ui.ShowOutside(false);
+        }
+        void LookOutside(bool overUI)
+        {
+            float sens = SidSave.Settings.mouse;
+            if (Input.GetKeyDown(KeyCode.Q)) front.Turn(-1);
+            if (Input.GetKeyDown(KeyCode.E)) front.Turn(1);
+            if (Input.GetMouseButton(1)) front.Drag(Input.GetAxis("Mouse X") * 3.2f * sens, -Input.GetAxis("Mouse Y") * 2.4f * sens * (SidSave.Settings.invertY ? -1 : 1));
+            if (Input.GetKeyDown(KeyCode.Tab)) front.TopView();
+            if (!overUI) { float w = Input.mouseScrollDelta.y; if (Mathf.Abs(w) > 0.01f) front.Zoomed(w); }
+            var c = SidCamera.I ? SidCamera.I.cam : null; if (c) front.Resized(c.aspect);
+            Push();
+        }
+        /// <summary>Pointing at the house names its part, a click chooses it, and only a colour that is clicked changes anything, just as
+        /// in the rooms.</summary>
+        void BrowsingOutside(Ray ray, bool overUI, Camera cam)
+        {
+            if (overUI) { frontPart = -1; surfaceMouse = Vector3.negativeInfinity; }
+            else if ((MousePos - surfaceMouse).sqrMagnitude >= 4 && Time.unscaledTime >= surfaceLook) { surfaceMouse = MousePos; surfaceLook = Time.unscaledTime + 0.04f; frontPart = SidHouseFront.Pick(ctx, ray, out frontAt); }
+            bool on = frontPart >= 0;
+            ui.Follow(cam, false, Vector3.zero, null, on, frontAt, on ? SidHomePaint.Names[frontPart] + (ui.PartShown == frontPart ? "  ·  pick a colour below" : "  ·  click to colour") : null);
+            if (on && Mouse0Down) { ui.ShowPart(frontPart); SidAudio.Play("tick", 0.35f, true); }
+            ui.SetState("browse");
+        }
+        /// <summary>A ready-made look for the outside: every part this house has, at once.</summary>
+        public void PaintFront(SidHouseFront.Look look)
+        {
+            if (!CanPaint || !outside || look == null) return;
+            StopTrying(); int cozy = SidHome.CozyGain(ctx), slot = SidHouseFront.Slot(ctx), has = SidHouseFront.PartsOf(ctx); Remember();
+            for (int p = SidHomePaint.Outside; p < SidHomePaint.All; p++) if ((has & (1 << p)) != 0) SidHomePaint.Set(ctx, p, slot, look[p]);
+            Painted(cozy);
+        }
+
         // ------------------------------------------------------------ browsing
         void Browsing(Ray ray, bool overUI, Camera cam)
         {
-            var h = overUI ? null : PieceUnder(ray);
+            if (selected && (selected.home != ctx || !selected.isActiveAndEnabled)) Deselect();
+            bool colours = ui.Colours;          // (furniture is chosen, dragged, turned and put away there just as on My items)
+            if (pressed)
+            {   // the button is down on a piece: far enough and it is dragged; let go where it was pressed and it is chosen
+                if (!pressed.isActiveAndEnabled) pressed = null;
+                else if (!Mouse0) { var f = pressed; pressed = null; if (selected == f) MoveSelected(false); else Select(f); }
+                else if ((MousePos - pressMouse).sqrMagnitude > 9 * 9) { var f = pressed; pressed = null; Deselect(); Pick(f, cam.ScreenPointToRay(pressMouse)); pickMouse = pressMouse; dragging = true; ui.SetState("drag"); return; }
+            }
+            var h = overUI ? null : pressed ? pressed : PieceUnder(ray);
             if (h != hover)
             {
                 hover = h;
-                hoverLine = h ? (h.Item != null ? h.Item.name : h.item) + "  ·  click to move" : null;
+                hoverLine = h ? (h.Item != null ? h.Item.name : h.item) + (colours && SidDye.Can(h) ? "  ·  click to colour or move it" : "") : null;
             }
+            if (colours) Surface(ray, overUI || hover, cam);
             if (hover)
             {
                 ShowOutline(hover.Item, hover.bounds, new SidPose { pos = hover.lpos, yaw = hover.lyaw, mount = hover.mount, wall = -1 }, Pointing, hover.mount == "wall");
-                ui.SetState("hover");
-                ui.Follow(cam, false, Vector3.zero, null, true, ctx.ToWorld(hover.lpos + Vector3.up * (hover.bounds.max.y + 0.25f)), hoverLine);
-                if (Mouse0Down) Pick(hover, ray);
+                ui.Follow(cam, false, Vector3.zero, null, hover != selected, ctx.ToWorld(hover.lpos + Vector3.up * (hover.bounds.max.y + 0.25f)), hoverLine);
+                if (Mouse0Down) { pressed = hover; pressMouse = MousePos; }
                 else if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) PutAwayPiece(hover);
             }
             else
             {
-                HideOutline();
-                ui.SetState("browse");
-                ui.Follow(cam, false, Vector3.zero, null, false, Vector3.zero, null);
+                var mark = selected ? selected : colours ? ui.Piece : null;          // (the piece the colours are for stays marked)
+                if (mark) ShowOutline(mark.Item, mark.bounds, new SidPose { pos = mark.lpos, yaw = mark.lyaw, mount = mark.mount, wall = -1 }, Pointing, mark.mount == "wall");
+                else HideOutline();
+                bool part = colours && paintPart >= 0;
+                ui.Follow(cam, false, Vector3.zero, null, part, surfaceAt, part ? SidHomePaint.Names[paintPart] + (ui.PartShown == paintPart ? "  ·  pick a colour below" : "  ·  click to colour") : null);
+                if (Mouse0Down && !overUI) { if (part) ui.ShowPart(paintPart); else Deselect(); }
+                else if (selected && (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace))) PutAwaySelected();
             }
+            if (selected && Input.GetKeyDown(KeyCode.R)) TurnSelected(Shift ? -1 : 1);
+            ui.SetState(selected ? "chosen" : "browse");
+        }
+
+        // ------------------------------------------------------------ pointing at what can be painted
+        Vector3 surfaceAt;
+        /// <summary>On the Colours page: which wall, trim, curtain, floor or door is under the cursor (looked for when the cursor
+        /// moves, a few times a second at most).  It is only named: the room keeps its colours until one is clicked.</summary>
+        void Surface(Ray ray, bool none, Camera cam)
+        {
+            if (none) { paintPart = -1; surfaceMouse = Vector3.negativeInfinity; return; }
+            if ((MousePos - surfaceMouse).sqrMagnitude < 4 || Time.unscaledTime < surfaceLook) return;
+            surfaceMouse = MousePos; surfaceLook = Time.unscaledTime + 0.04f;
+            paintPart = SidHomePaint.Pick(ctx, ray, out surfaceAt, out _);
+            if (paintPart == SidHomePaint.Floor) surfaceAt += Vector3.up * 0.15f;
+        }
+        /// <summary>The room being decorated (-1: a home that shows all its rooms at once).</summary>
+        internal int RoomNow { get { var v = ctx != null ? SidRoomView.Of(ctx) : null; return v ? v.Current : -1; } }
+
+        // ------------------------------------------------------------ a chosen piece and its buttons
+        internal void Select(SidFurniture f)
+        {
+            if (!f || f.home != ctx || f.Item == null || held) return;
+            bool other = selected != f; selected = f; hover = null;
+            if (other) SidAudio.Play("pop", 0.35f, true);
+            ui.Select(f);
+        }
+        public void Deselect() { if (selected) { selected = null; HideOutline(); } if (ui != null) ui.Select(null); }
+        /// <summary>Move: the piece comes into your hand and follows the cursor until you click a spot.</summary>
+        public void MoveSelected(bool byButton = true)
+        {
+            var f = selected; var cam = SidCamera.I ? SidCamera.I.cam : null; if (!f || held || !cam) return;
+            Deselect(); Pick(f, cam.ScreenPointToRay(MousePos));
+            dragging = false; if (byButton && f.mount != "wall") grab = Vector2.zero;       // (it was a button that was clicked, not the piece: it comes to the cursor)
+        }
+        public void PutAwaySelected() { var f = selected; if (!f) return; if (PutAwayPiece(f)) Deselect(); }
+        /// <summary>Another one of these from the bag, straight into your hand.</summary>
+        public void AnotherOfSelected() { var f = selected; if (!f || SidSave.State.Count(f.item) < 1) return; Deselect(); StartNew(f.item); }
+        /// <summary>Turn a piece where it stands: to the next quarter turn round its own middle, a step aside if it needs one; when
+        /// that quarter doesn't fit, the next that does.  What stands on it turns with it.</summary>
+        public void TurnSelected(int dir)
+        {
+            var f = selected; if (!f || held || f.Item == null || f.mount == "wall") return;
+            Load(f); var b = f.bounds; float yaw = f.lyaw; string no = null;
+            var mid = SidDecorPlacement.Rot(b.center.x, b.center.z, f.lyaw); var host = SidDecorPlacement.HostOf(f);
+            for (int k = 0; k < 3; k++)
+            {
+                yaw = (dir > 0 ? Mathf.Floor(yaw / 90 + 0.001f) + 1 : Mathf.Ceil(yaw / 90 - 0.001f) - 1) * 90;
+                var c = SidDecorPlacement.Rot(b.center.x, b.center.z, yaw);
+                var p = new SidPose { pos = new Vector3(f.lpos.x + mid.x - c.x, f.lpos.y, f.lpos.z + mid.y - c.y), yaw = Mathf.Repeat(yaw + 180, 360) - 180, mount = f.mount, wall = -1, host = host };
+                p = SidDecorPlacement.Settle(ctx, f.Item, b, p, f, carried);
+                var w = SidDecorPlacement.Check(ctx, f.Item, b, p, f, carried);
+                if (w != null) { no = no ?? w; continue; }
+                Remember(); var was = f.transform.rotation;
+                SidHome.SetPose(f, p);
+                for (int i = 0; i < carried.Count; i++) if (carried[i]) { var r = carriedRel[i]; SidHome.SetPose(carried[i], new SidPose { pos = p.pos + Quaternion.Euler(0, p.yaw, 0) * new Vector3(r.x, r.y, r.z), yaw = p.yaw + r.w, mount = "surface", host = f, wall = -1 }); }
+                bool alone = carried.Count == 0; carried.Clear(); carriedRel.Clear();
+                Physics.SyncTransforms(); SidRoomView.Of(ctx)?.Redraw();
+                if (alone) SidDecorBounce.Land(f, true, was);
+                SidAudio.Play("tick", 0.4f, true); SidAudio.Play("place", 0.25f);
+                ui.Refresh(); return;
+            }
+            carried.Clear(); carriedRel.Clear();
+            SidHUD.I?.Toast("There's no room to turn the " + SidDecorPlacement.Lower(f.Item.name) + " here (" + SidDecorPlacement.Lower(no ?? "it doesn't fit") + "). Move it to an open spot first.", SidUI.Coral, 3.5f);
+            SidAudio.Play("ui_error", 0.45f, true);
+        }
+        int lastFound;
+        /// <summary>A tile of something already set out: go to its room and choose it (each click the next one of its kind).</summary>
+        public void FindPiece(string item)
+        {
+            if (!Active || held || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return;
+            var all = new List<SidFurniture>(); foreach (var f in SidHome.Pieces) if (f && f.home == ctx && f.item == item) all.Add(f);
+            if (all.Count == 0) return;
+            int at = selected ? all.IndexOf(selected) : -1; var g = all[at >= 0 ? (at + 1) % all.Count : lastFound++ % all.Count];
+            var view = SidRoomView.Of(ctx);
+            if (view && !SidRoomView.Allows(ctx, g.lpos)) { GoToRoom(view.RoomAt(g.lpos)); if (!SidRoomView.Allows(ctx, g.lpos)) return; }
+            Select(g);
         }
 
         /// <summary>The nearest piece of this home under the cursor, never one behind a wall that is still standing
-        /// (cut-away walls keep their colliders, so the ray passes them).</summary>
+        /// (cut-away walls keep their colliders, so the ray passes them).  SH-099: by the pieces' real shapes, so a lamp on a
+        /// table is the lamp and not the table's tall empty box; a cursor just off a thin leg still finds the nearest box.</summary>
         SidFurniture PieceUnder(Ray ray)
         {
             int n = Physics.RaycastNonAlloc(ray, rayHits, 80f, SidDecorPlacement.Mask, QueryTriggerInteraction.Collide);
-            SidFurniture best = null; float bd = float.MaxValue;
+            SidFurniture best = null, near = null; float bd = float.MaxValue, nd = float.MaxValue;
             var focus = SidCamera.I.DecorFocus;
+            var o = ctx.ToLocal(ray.origin); var d = ctx.frame.InverseTransformDirection(ray.direction);
             for (int i = 0; i < n; i++)
             {
                 var col = rayHits[i].collider; if (!col || rayHits[i].distance >= bd) continue;
                 var f = col.GetComponentInParent<SidFurniture>();
-                if (!f || f.home != ctx || f == held) continue;
+                if (!f || f.home != ctx || f == held || !SidRoomView.Allows(ctx, f.lpos)) continue;
                 if (SidDecorPlacement.BehindVisibleWall(ctx, ray.origin, rayHits[i].point, focus)) continue;
-                best = f; bd = rayHits[i].distance;
+                if (rayHits[i].distance < nd) { near = f; nd = rayHits[i].distance; }
+                float at = rayHits[i].distance; var shape = SidDecorShapes.Get(f.item);
+                if (shape != null)
+                {
+                    var q = Quaternion.Euler(0, -f.lyaw, 0); float lift = f.Item != null && f.Item.hangs ? SidDeptCeilingMount.LiftIn(ctx) : 0;
+                    at = SidDecorShapes.Raycast(shape, f.bounds, q * (o - f.lpos - Vector3.up * lift), q * d);
+                }
+                if (at >= bd) continue;
+                best = f; bd = at;
             }
-            return best;
+            return best ? best : near;
         }
 
         void Pick(SidFurniture f, Ray ray)
         {
             if (!f || f.home != ctx || f.Item == null) return;
             // keep hold of it where you grabbed it: the cursor's floor point behind a tall piece is not its middle
-            grab = Vector2.zero;
-            if ((f.mount == "floor" || f.mount == "rug") && SidDecorPlacement.FloorPoint(ctx, ray, 0, out var at))
+            grab = wallGrab = Vector2.zero;
+            int onWall = f.mount == "wall" ? SidDecorPlacement.WallOf(ctx, f.lpos, f.lyaw) : -1;
+            if (onWall >= 0)
+            {
+                if (SidDecorPlacement.WallPoint(ctx, ray, out int w, out float along, out float up, out bool low) && w == onWall && !low)
+                {
+                    var wall = ctx.layout.walls[w]; SidDecorPlacement.WallSpan(f.bounds, f.lpos, f.lyaw, wall, out float a, out float b);
+                    wallGrab = Vector2.ClampMagnitude(new Vector2(((a + b) / 2 - along) * SidDecorPlacement.WallSign(f.lyaw, SidDecorPlacement.Dir(wall)), f.lpos.y + f.bounds.center.y - up), 1.5f);
+                }
+            }
+            else if (SidDecorPlacement.FloorPoint(ctx, ray, f.mount == "surface" ? f.lpos.y : HangHeight(f.Item, f.bounds), out var at))
             {
                 var c = SidDecorPlacement.Rot(f.bounds.center.x, f.bounds.center.z, f.lyaw);
                 grab = Vector2.ClampMagnitude(new Vector2(f.lpos.x + c.x - at.x, f.lpos.z + c.y - at.z), 1.5f);
             }
             hover = null;
+            if (selected) Deselect();
             held = f; hold = Hold.Move; heldItem = f.Item; heldBounds = f.bounds;
-            original = new SidPose { pos = f.lpos, yaw = f.lyaw, mount = f.mount, wall = -1 };
-            wantYaw = f.lyaw;
-            target = original; hasTarget = heldItem.mount != "wall"; hasChecked = false; ghostShown = true; refusal = null;
-            carried.Clear(); carriedRel.Clear();
-            if (heldItem.IsHost)
-                foreach (var o in SidHome.Pieces)
-                    if (o && o != f && SidDecorPlacement.IsOn(o, f))
-                    {
-                        carried.Add(o);
-                        var d = Quaternion.Euler(0, -f.lyaw, 0) * (o.lpos - f.lpos);
-                        carriedRel.Add(new Vector4(d.x, d.y, d.z, Mathf.DeltaAngle(f.lyaw, o.lyaw)));
-                    }
+            original = new SidPose { pos = f.lpos, yaw = f.lyaw, mount = f.mount, wall = onWall, host = SidDecorPlacement.HostOf(f) };
+            wantYaw = f.lyaw; autoTurn = false; stay = true; hasRaw = false; snapLine = null;
+            target = original; hasTarget = true; hasChecked = false; ghostShown = true; refusal = null;
+            Load(f);
             Lift(f, true);
             foreach (var c in carried) Lift(c, true);
+            TopMarks();
             SidAudio.Play("pickup", 0.45f);
             dragging = Mouse0; pickMouse = MousePos;
         }
+
+        /// <summary>What stands on a piece (and on that) goes with it: its place on the piece, kept while it moves.</summary>
+        void Load(SidFurniture f)
+        {
+            SidDecorPlacement.Riders(f, carried); carriedRel.Clear();
+            foreach (var o in carried)
+            {
+                var d = Quaternion.Euler(0, -f.lyaw, 0) * (o.lpos - f.lpos);
+                carriedRel.Add(new Vector4(d.x, d.y, d.z, Mathf.DeltaAngle(f.lyaw, o.lyaw)));
+            }
+        }
+        /// <summary>The height at which the cursor holds a piece: the floor, or a hanging lamp's own height (it follows the
+        /// cursor at the ceiling instead of trailing a metre behind it).</summary>
+        float HangHeight(SidItem it, Bounds b) => it != null && it.hangs ? b.center.y + SidDeptCeilingMount.LiftIn(ctx) : 0;
+        /// <summary>New pieces whose back belongs against a wall.</summary>
+        static bool BacksOnWall(SidItem it) => !it.hangs && it.mount == "floor" && (it.group == "seating" || it.group == "storage" || it.group == "beds" || it.group == "kitchen_bath" || it.group == "misc");
 
         /// <summary>A piece from the bag into your hands; it appears in the middle of the view and then follows the cursor.</summary>
         public void StartNew(string id)
         {
             if (!Active) return;
             if (held) { SettleHeld(); if (held) CancelHeld(); }      // the piece in hand goes down where it fits first
+            Deselect(); pressed = null;
             var s = SidSave.State; var it = SidCatalog.Get(id);
             if (it == null || s.Count(id) < 1) return;
             float yaw = Mathf.Repeat(Mathf.Round((viewYaw + 180) / 90) * 90 + 180, 360) - 180;     // its front towards you
             var f = SidHome.SpawnLoose(ctx, id, new Vector3(pivot.x, 0, pivot.z), yaw, it.mount == "any" ? "floor" : it.mount);
             if (!f) { SidHUD.I?.Toast("That piece can't be set out right now.", SidUI.Coral, 3); return; }
+            f.placed.variant = SidDye.Take(id); SidDye.Apply(f);            // (in the colour it was put away in)
             held = f; hold = Hold.New; heldItem = it; heldBounds = f.bounds; wantYaw = yaw;
             original = new SidPose { pos = f.lpos, yaw = f.lyaw, mount = f.mount, wall = -1 };
-            hasTarget = false; hasChecked = false; ghostShown = false; refusal = null; grab = Vector2.zero;
+            hasTarget = false; hasChecked = false; ghostShown = false; refusal = null; grab = wallGrab = Vector2.zero;
+            stay = false; hasRaw = false; snapLine = null; autoTurn = BacksOnWall(it);
             carried.Clear(); carriedRel.Clear();
             Lift(f, true); GhostVisible(f, false);
-            hover = null;
+            hover = null; TopMarks();
             var cam = SidCamera.I ? SidCamera.I.cam : null;
             if (cam) Aim(cam.ViewportPointToRay(new Vector3((anchor.x + 1) / 2, (anchor.y + 1) / 2, 0)), false);   // the middle of the room in view
             SidAudio.Play("pickup", 0.4f);
@@ -523,7 +723,7 @@ namespace SidneyHarbor.Game
             if (!overUI && !TestNoAim) Aim(ray, fine);               // over the tray the piece waits where it was
             if (hasTarget && (!hasChecked || !target.Same(checkedPose)))
             {
-                why = SidDecorPlacement.Check(ctx, heldItem, heldBounds, target, held, carried);
+                why = Why();
                 checkedPose = target; hasChecked = true;
             }
             bool ok = hasTarget && why == null;
@@ -543,41 +743,59 @@ namespace SidneyHarbor.Game
             }
             else HideOutline();
             if (ghostMat) ghostMat.SetColor(TintId, ok || !hasTarget ? Fits : NoFit);
-            if (marks) { bool show = hasTarget && target.mount == "floor"; if (marks.activeSelf != show) marks.SetActive(show); }
+            Marks(hasTarget && target.mount == "floor" && !heldItem.hangs);
             string m = heldItem.mount;
-            ui.SetState(m == "wall" ? "wall" : m == "rug" ? "rug" : m == "surface" ? "surface" : "floor");
+            ui.SetState(dragging ? "drag" : m == "wall" ? "wall" : m == "rug" ? "rug" : m == "surface" ? "surface" : heldItem.hangs ? "hang" : m == "any" ? "any" : "floor");
             string say = refusal != null && Time.unscaledTime < refusalUntil ? refusal : hasTarget ? why : null;
-            ui.Follow(cam, true, t.position + Vector3.up * (heldBounds.max.y + 0.3f), say, false, Vector3.zero, null);
+            var above = t.position + Vector3.up * (m == "wall" ? heldBounds.min.y - 0.25f : heldBounds.max.y + 0.3f);      // (a picture's words go under it)
+            ui.Follow(cam, true, above, say, say == null && ok && snapLine != null, above, snapLine);
             if (dragging && !Mouse0)
             {
                 dragging = false;
                 // let go after dragging it somewhere: down it goes (a click without moving keeps it in hand, as before)
+                if (ui.OverDrawer(MousePos)) { PutAwayHeld(); return; }                 // (dropped back in the tray)
                 if ((MousePos - pickMouse).sqrMagnitude > 20 * 20 && !overUI) { if (ok) { Commit(false); return; } Refuse(null); }
             }
             if (Mouse0Down && !overUI) { if (ok) Commit(Shift); else Refuse(null); }
             else if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) PutAwayHeld();
         }
 
+        /// <summary>A tile dragged out of the tray: the piece comes along and goes down where the button is let go.</summary>
+        internal bool DragNew(string id)
+        {
+            if (!Active || SidSave.State.Count(id) < 1) return false;
+            StartNew(id); if (!held) return false;
+            dragging = true; pickMouse = MousePos; ui.SetState("drag"); return true;
+        }
+
         /// <summary>Turn the piece in hand: to the next quarter turn, or 15° in fine mode (Ctrl).</summary>
         void Turn(int dir, bool fine)
         {
             if (heldItem == null || heldItem.mount == "wall") return;        // pictures face out of their wall
+            autoTurn = false; stay = false;
             if (fine) wantYaw += 15 * dir;
             else wantYaw = (dir > 0 ? Mathf.Floor(wantYaw / 90 + 0.001f) + 1 : Mathf.Ceil(wantYaw / 90 - 0.001f) - 1) * 90;
             wantYaw = Mathf.Repeat(wantYaw + 180, 360) - 180;
             SidAudio.Play("tick", 0.35f, true);
         }
         /// <summary>The action bar's Rotate button (the cursor is on the button, so aim where it last pointed in the room).</summary>
-        public void RotateHeld() { if (held) { Turn(1, Ctrl); if (hasAimRay) Aim(aimRay, Ctrl); } }
+        public void RotateHeld(int dir = 1) { if (held) { Turn(dir, Ctrl); if (hasAimRay) Aim(aimRay, Ctrl); } }
         Ray aimRay; bool hasAimRay; Vector2 grab;
         // drag and drop: a piece picked up with the button held goes down where the button is let go (if it fits there)
         bool dragging; Vector3 pickMouse;
 
+        /// <summary>Why the piece in hand can't go where it is now, or null.  Where it stood when you picked it up is always fine.</summary>
+        string Why()
+        {
+            if (hold == Hold.Move && (target.pos - original.pos).sqrMagnitude < 1e-6f && Mathf.Abs(Mathf.DeltaAngle(target.yaw, original.yaw)) < 0.01f && target.mount == original.mount) return null;
+            if (target.mount == "surface" && !target.host && noTop) return "There's no table, shelf or counter in this room yet";
+            return SidDecorPlacement.Check(ctx, heldItem, heldBounds, target, held, carried);
+        }
         /// <summary>Does the piece in hand fit where it is now (checked afresh if it moved)?</summary>
         bool HeldFits()
         {
             if (!held || !hasTarget) return false;
-            if (!hasChecked || !target.Same(checkedPose)) { why = SidDecorPlacement.Check(ctx, heldItem, heldBounds, target, held, carried); checkedPose = target; hasChecked = true; }
+            if (!hasChecked || !target.Same(checkedPose)) { why = Why(); checkedPose = target; hasChecked = true; }
             return why == null;
         }
         /// <summary>Leaving the piece in hand (Done, H, choosing another piece): where it fits it stays; otherwise it goes back
@@ -592,28 +810,48 @@ namespace SidneyHarbor.Game
             CancelHeld();
         }
 
-        /// <summary>Where the cursor would put the piece: a wall, a table top, or the floor grid.</summary>
+        /// <summary>Where the cursor would put the piece: a wall, a table top, or the floor grid; when that spot doesn't work, the
+        /// nearest one that does (not in fine mode, which goes exactly where you point).</summary>
         void Aim(Ray ray, bool fine)
         {
+            if (stay)
+            {   // just picked up: it stays put until the cursor really goes somewhere
+                if ((MousePos - pickMouse).sqrMagnitude < 6 * 6) return;
+                stay = false;
+            }
             aimRay = ray; hasAimRay = true;
             var it = heldItem; var b = heldBounds; SidPose p;
             string m = it.mount;
             if (m == "wall")
             {
-                if (SidDecorPlacement.WallPose(ctx, ray, b, it.wallY, fine, out p)) { target = p; hasTarget = true; }
+                if (SidDecorPlacement.WallPose(ctx, ray, b, it.wallY, fine, out p, wallGrab, it.group == "kitchen_bath", held)) Use(p, fine);
                 return;
             }
-            if ((m == "surface" || m == "any") && SidDecorPlacement.SurfacePose(ctx, ray, b, wantYaw, fine, held, carried, out p)) { target = p; hasTarget = true; return; }
-            if (!SidDecorPlacement.FloorPoint(ctx, ray, 0, out var fp)) return;
-            fp.x += grab.x; fp.z += grab.y;
-            p = SidDecorPlacement.FloorPose(ctx, fp, b, wantYaw, fine, m == "rug");
+            if ((m == "surface" || m == "any") && SidDecorPlacement.SurfacePose(ctx, ray, b, wantYaw, fine, held, carried, out p, grab)) { Use(p, fine); return; }
+            if (!SidDecorPlacement.FloorPoint(ctx, ray, HangHeight(it, b), out var fp)) return;
+            fp.x += grab.x; fp.y = 0; fp.z += grab.y;
+            if (autoTurn) { var back = SidDecorPlacement.BackToWall(ctx, fp, b); if (back.HasValue) wantYaw = back.Value; }
+            p = SidDecorPlacement.FloorPose(ctx, fp, b, wantYaw, fine, m == "rug", it.hangs, held, carried);
             if (m == "surface") { p.mount = "surface"; p.host = null; }       // tops only: it shows coral until it's over one
-            target = p; hasTarget = true;
+            Use(p, fine);
+        }
+        /// <summary>Take a pose from the cursor: itself in fine mode, else the nearest one that works.</summary>
+        void Use(SidPose p, bool fine)
+        {
+            string line = SidDecorPlacement.Snapped;
+            if (!fine)
+            {
+                if (!hasRaw || !p.Same(raw)) { raw = p; hasRaw = true; settled = SidDecorPlacement.Settle(ctx, heldItem, heldBounds, p, held, carried); }
+                if (!settled.Same(p)) line = null;
+                p = settled;
+            }
+            target = p; hasTarget = true; snapLine = line;
         }
 
         void Commit(bool another)
         {
-            var f = held; var pose = target; var h = hold; string id = f.item;
+            var f = held; var pose = target; var h = hold; string id = f.item; int cozy = SidHome.CozyGain(ctx);
+            if (h == Hold.New || !pose.Same(original)) Remember();
             Lift(f, false);
             SidHome.SetPose(f, pose);
             if (h == Hold.New && !SidHome.Adopt(f))
@@ -628,14 +866,26 @@ namespace SidneyHarbor.Game
                 Lift(c, false);
                 SidHome.SetPose(c, new SidPose { pos = pose.pos + Quaternion.Euler(0, pose.yaw, 0) * new Vector3(r.x, r.y, r.z), yaw = pose.yaw + r.w, mount = "surface", host = f, wall = -1 });
             }
+            bool carriedNone = carried.Count == 0;
             Release();
-            Physics.SyncTransforms();
+            Physics.SyncTransforms(); SidRoomView.Of(ctx)?.Redraw();
             SidAudio.Play("place", 0.55f); SidAudio.Play("pop", 0.3f, true);
             SidSave.State.SetFlag("decorated");
-            SidHome.RewardCozy(ctx);
+            int purse = SidSave.State.coins; SidHome.RewardCozy(ctx); purse = SidSave.State.coins - purse;
             ui.Refresh();
+            if (carriedNone) SidDecorBounce.Land(f, false, f.transform.rotation);
+            Cheer(f, cozy, purse);
             // Shift + click: set out another of the same straight away
             if (another && h == Hold.New && SidSave.State.Count(id) > 0) StartNew(id);
+            else if (!SidTutorial.Active && !TestNoAim) Select(f);              // its buttons are right there: turn it, colour it, one more
+        }
+
+        /// <summary>Sparkles where something changed for the better, the cozy points it brought, and the coins of a new star.</summary>
+        void Cheer(SidFurniture f, int cozyBefore, int paid = 0)
+        {
+            var cam = SidCamera.I ? SidCamera.I.cam : null; if (!cam || !f || ui == null) return;
+            var at = cam.WorldToScreenPoint(f.box ? f.box.bounds.center : f.transform.position); if (at.z <= 0) return;
+            ui.Cheer(at, cozyBefore, paid);
         }
 
         /// <summary>Put the piece in hand back where it was (a new one goes back in the bag).</summary>
@@ -643,14 +893,14 @@ namespace SidneyHarbor.Game
         {
             if (!held) return;
             var f = held;
-            if (hold == Hold.New) { Lift(f, false); SidHome.Despawn(f); }
+            if (hold == Hold.New) { Lift(f, false); SidDye.Stash(f.item, f.placed.variant); SidHome.Despawn(f); }
             else
             {
                 Lift(f, false); SidHome.SetPose(f, original);
                 foreach (var c in carried) if (c) { Lift(c, false); SidHome.SetPose(c, new SidPose { pos = c.lpos, yaw = c.lyaw, mount = c.mount, wall = -1 }); }
             }
             Release();
-            Physics.SyncTransforms();
+            Physics.SyncTransforms(); SidRoomView.Of(ctx)?.Redraw();        // (picked up in another room: back there, out of this view)
             SidAudio.Play("pop", 0.3f, true);
         }
 
@@ -667,6 +917,7 @@ namespace SidneyHarbor.Game
             }
             var f = held;
             if (!SidHome.CanPutAway(f, out var whyNot)) { Refuse(whyNot); return; }
+            Remember();
             foreach (var c in carried) if (c) { Lift(c, false); SidHome.PutAway(c); }
             int extra = carried.Count;
             Lift(f, false);
@@ -676,22 +927,20 @@ namespace SidneyHarbor.Game
             Stored(label, extra);
         }
         /// <summary>Delete over a piece you're only pointing at.</summary>
-        void PutAwayPiece(SidFurniture f)
+        bool PutAwayPiece(SidFurniture f)
         {
-            if (!f) return;
-            if (!SidHome.CanPutAway(f, out var whyNot)) { SidHUD.I?.Toast(whyNot + ".", SidUI.Coral, 3); SidAudio.Play("ui_error", 0.45f, true); return; }
-            int extra = 0;
-            if (f.Item != null && f.Item.IsHost)
-            {
-                carried.Clear();
-                foreach (var o in SidHome.Pieces) if (o && o != f && SidDecorPlacement.IsOn(o, f)) carried.Add(o);
-                foreach (var c in carried) SidHome.PutAway(c);
-                extra = carried.Count; carried.Clear();
-            }
+            if (!f) return false;
+            if (!SidHome.CanPutAway(f, out var whyNot)) { SidHUD.I?.Toast(whyNot + ".", SidUI.Coral, 3); SidAudio.Play("ui_error", 0.45f, true); return false; }
+            if (f == selected) Deselect();
+            Remember();
+            SidDecorPlacement.Riders(f, carried);
+            foreach (var c in carried) SidHome.PutAway(c);
+            int extra = carried.Count; carried.Clear();
             string label = SidDecorPlacement.Lower(f.Item != null ? f.Item.name : f.item);
             SidHome.PutAway(f);
             hover = null; HideOutline();
             Stored(label, extra);
+            return true;
         }
         void Stored(string label, int extra)
         {
@@ -713,7 +962,93 @@ namespace SidneyHarbor.Game
         {
             held = null; hold = Hold.None; heldItem = null; hasTarget = false; hasChecked = false; why = null; refusal = null; dragging = false;
             carried.Clear(); carriedRel.Clear();
-            HideOutline(); if (marks) marks.SetActive(false);
+            stay = autoTurn = hasRaw = false; snapLine = null; wallGrab = grab = Vector2.zero;
+            HideOutline(); keepClear?.Show(false); if (topMarks) topMarks.SetActive(false);
+        }
+
+        // ------------------------------------------------------------ undo
+        [System.Serializable] class Layout { public List<SidPlaced> items = new List<SidPlaced>(); }
+        struct Before { public bool outside; public string pieces; public Color wall, floor; public List<SidPaint> paints; }
+        /// <summary>How the home was before each change of this visit to decorate mode, oldest first.</summary>
+        readonly List<Before> undo = new List<Before>();
+        const int UndoSteps = 40;
+        public bool CanUndo => undo.Count > 0;
+        /// <summary>Called just before a change is made.  Not in a garden: its planters carry their plants with them.</summary>
+        void Remember()
+        {
+            if (ctx == null || ctx.garden || ctx.items == null) return;
+            if (undo.Count >= UndoSteps) undo.RemoveAt(0);
+            undo.Add(new Before { outside = outside, pieces = JsonUtility.ToJson(new Layout { items = ctx.items }), wall = ctx.getWallTint != null ? ctx.getWallTint() : Color.white, floor = ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white, paints = SidHomePaint.Copy(ctx.getPaints?.Invoke()) });
+        }
+        /// <summary>Ctrl + Z / the Undo button: a piece in hand goes back; otherwise the last change (a piece set down, moved or put
+        /// away, a colour) is taken back, the bag with it.</summary>
+        public void Undo()
+        {
+            if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return;
+            if (held) { CancelHeld(); ui.Refresh(); return; }
+            if (undo.Count == 0) { SidAudio.Play("ui_error", 0.3f, true); return; }
+            var b = undo[undo.Count - 1]; undo.RemoveAt(undo.Count - 1); StopTrying(); Deselect(); pressed = null;
+            var then = JsonUtility.FromJson<Layout>(b.pieces).items; var bag = new Dictionary<string, int>();
+            foreach (var p in ctx.items) { bag.TryGetValue(p.item, out int n); bag[p.item] = n + 1; }
+            foreach (var p in then) { bag.TryGetValue(p.item, out int n); bag[p.item] = n - 1; }
+            foreach (var kv in bag)
+                if (kv.Value < 0 && SidSave.State.Count(kv.Key) < -kv.Value)
+                { undo.Clear(); SidHUD.I?.Toast("That can't be undone any more.", SidUI.Coral, 3); ui.Refresh(); return; }
+            foreach (var kv in bag) if (kv.Value != 0) { SidSave.State.Add(kv.Key, kv.Value); SidHouseSecurity.BagChange(ctx, kv.Key, kv.Value); }
+            hover = null; HideOutline();
+            SidHome.SyncItems(ctx, then);
+            ctx.setWallTint?.Invoke(b.wall); ctx.setFloorTint?.Invoke(b.floor); ctx.setPaints?.Invoke(b.paints); SidHome.ApplyPaint(ctx);
+            if (b.outside && !outside) GoOutside(); else if (!b.outside && outside) GoInside();      // (where the change was: it is seen going)
+            foreach (var kv in bag) SidDye.Trim(kv.Key);
+            SidDecorReach.Invalidate(); SidRoomView.Of(ctx)?.Redraw();
+            SidAudio.Play("pop", 0.4f, true);
+            ui.Refresh();
+        }
+
+        // ------------------------------------------------------------ other rooms, and the store
+        /// <summary>The header's room buttons: step into another room of the house and go on decorating there, with whatever is in
+        /// hand (houses shown room by room; a whole-floor home shows all its rooms already).</summary>
+        public void GoToRoom(int room)
+        {
+            if (outside) GoInside();
+            var view = Active ? SidRoomView.Of(ctx) : null; var pl = SidPlayer.I;
+            if (!view || !pl || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate || room == view.Current || room < 0 || room >= ctx.layout.rooms.Count) return;
+            if (!SidHomeRooms.ClearSpot(ctx, room, out var feet)) { SidHUD.I?.Toast("There's no clear floor space in that room.", SidUI.Coral, 3); SidAudio.Play("ui_error", 0.4f, true); return; }
+            hover = null; pressed = null; StopTrying(); Deselect(); HideOutline();
+            if (held)
+            {   // it comes along, and shows again when the cursor points into the room
+                hasTarget = hasChecked = hasRaw = stay = false; ghostShown = false; GhostVisible(held, false);
+                foreach (var c in carried) GhostVisible(c, false);
+            }
+            pl.Navigation.Place(feet); Physics.SyncTransforms();
+            view.Refresh();
+            Frame(feet, SidCamera.I ? SidCamera.I.transform.eulerAngles.y : 0); Push();
+            TopMarks();
+            SidAudio.Play("ui_open", 0.4f, true);
+            ui.Refresh();
+        }
+
+        /// <summary>The tray's "Go to store": after a yes, decorating ends as with Done and you are at the Department Store's door
+        /// (the map's own trip).</summary>
+        public void GoToStore()
+        {
+            if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate || SidTutorial.Active) return;
+            var no = SidMapScreen.TravelBlocked(true);
+            if (no != null) { SidHUD.I?.Toast(no, SidUI.Coral, 4); return; }
+            string hands = !held ? "" : HeldFits() ? " The " + SidDecorPlacement.Lower(heldItem.name) + " in your hands stays where it is now." : " The " + SidDecorPlacement.Lower(heldItem.name) + " in your hands goes back" + (hold == Hold.New ? " in your bag." : " to its place.");
+            SidDecorKit.Ask("Go to the Department Store?", "You are about to be teleported to the Department Store on Beacon Avenue. Your decorating is kept." + hands,
+                SidDecorKit.Art("img-store"), "Go there", () => StartCoroutine(ToStore()), "Stay here");
+        }
+        IEnumerator ToStore()
+        {
+            float until = Time.unscaledTime + 3;
+            while (Active && SidGame.I.Mode != SidGame.GameMode.Decorate && Time.unscaledTime < until) yield return null;      // the question closes first
+            if (!Active) yield break;
+            End(false);
+            if (Active) yield break;                              // online: a piece has to move first (End said which)
+            until = Time.unscaledTime + 15;
+            while (SidGame.I && (SidGame.I.Mode != SidGame.GameMode.Play || SidHouseSecurity.Busy) && Time.unscaledTime < until) yield return null;
+            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play) SidMapScreen.TravelTo("dept");
         }
 
         // ------------------------------------------------------------ the tray
@@ -722,25 +1057,57 @@ namespace SidneyHarbor.Game
         public void Choose(SidItem it)
         {
             if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate || it == null) return;
+            if (outside) GoInside();
             var s = SidSave.State;
             if (s.Count(it.id) > 0) { StartNew(it.id); return; }
-            if (ui != null && ui.PlacedHere(it.id) > 0)
-            {
-                SidAudio.Play("pop", 0.35f, true);
-                SidHUD.I?.Toast("Your " + SidDecorPlacement.Lower(it.name) + " is already out" + (ctx != null && ctx.garden ? " in the garden" : " in your home")
-                    + ": click it in the room to move it. For another one, visit the Department Store.", SidUI.Sea, 4.5f);
-            }
+            FindPiece(it.id);                                     // already out: shown where it stands, with its buttons
         }
 
-        /// <summary>A paint swatch: walls or floor of this home.</summary>
-        public void Paint(Color c, bool walls)
+        // ------------------------------------------------------------ colours
+        /// <summary>Paint the whole house's walls or floor.</summary>
+        public void Paint(Color c, bool walls) => PaintPart(walls ? SidHomePaint.Wall : SidHomePaint.Floor, -1, c);
+        bool CanPaint => Active && !ctx.garden && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Decorate;
+        /// <summary>A colour for a part of the home: in one room, or everywhere (room -1).  White = as the house was built.</summary>
+        public void PaintPart(int part, int room, Color c)
         {
-            if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return;
-            SidHome.SetPaint(ctx, c, walls);
-            SidAudio.Play("pop", 0.4f, true);
-            SidHome.RewardCozy(ctx);
+            if (!CanPaint) return;
+            StopTrying(); int cozy = SidHome.CozyGain(ctx);
+            if (SidHomePaint.Get(ctx, part, room) != c || room < 0) Remember();
+            SidHomePaint.Set(ctx, part, room, c);
+            Painted(cozy);
+        }
+        /// <summary>A ready-made look: every part of the room (or the house) at once.</summary>
+        public void PaintLook(SidHomePaint.Look look, int room)
+        {
+            if (!CanPaint || look == null) return;
+            StopTrying(); int cozy = SidHome.CozyGain(ctx); Remember();
+            for (int p = 0; p < SidHomePaint.Count; p++) SidHomePaint.Set(ctx, p, room, look.c[p]);
+            Painted(cozy);
+        }
+        /// <summary>A colour for a piece of furniture: its main colour (0) or its second (1).  White = its own.</summary>
+        public void PaintPiece(SidFurniture f, int which, Color c)
+        {
+            if (!CanPaint || !f || f.home != ctx || f.placed == null || !SidDye.Can(f)) return;
+            if (held) { SetDownFirst(); if (!f || f.placed == null) return; }
+            StopTrying(); Remember();
+            f.placed.variant = SidDye.With(f.placed.variant, which, c); SidDye.Apply(f);
+            SidAudio.Play("pop", 0.4f, true); Cheer(f, SidHome.CozyGain(ctx));
             ui.Refresh();
         }
+        void Painted(int cozyBefore)
+        {
+            SidHome.ApplyPaint(ctx);
+            SidAudio.Play("pop", 0.4f, true); SidAudio.Play("fabric", 0.25f, true);
+            int purse = SidSave.State.coins; SidHome.RewardCozy(ctx);
+            ui.Cheer(TestMouse ? TestMousePos : Input.mousePosition, cozyBefore, SidSave.State.coins - purse);
+            ui.Refresh();
+        }
+        /// <summary>A colour being mixed (a slider is held) goes again, unless it is kept.</summary>
+        internal SidFurniture trying;
+        internal void Try(SidFurniture f, int which, Color c) { if (held) SetDownFirst(); if (f && f.placed != null) { trying = f; SidDye.Apply(f, SidDye.With(f.placed.variant, which, c)); } }
+        internal void StopTrying() { SidHomePaint.EndPreview(); if (trying) SidDye.Apply(trying); trying = null; }
+        /// <summary>A piece in hand is a see-through ghost: it goes down (or back) before it takes a colour.</summary>
+        void SetDownFirst() { SettleHeld(); if (held) CancelHeld(); }
 
         // ------------------------------------------------------------ looks
         void Materials()
@@ -753,12 +1120,14 @@ namespace SidneyHarbor.Game
                 Debug.LogWarning("decor: Resources/Fx/M_Ghost (Sidney/Ghost) is missing; pieces in hand keep their own look");
                 var sh = Shader.Find("Sprites/Default");
                 lineMat = new Material(sh) { name = "Decor outline" }; markMat = new Material(sh) { name = "Decor keep-clear" };
-                markMat.color = new Color(1f, 0.78f, 0.52f, 0.2f);
+                markMat.color = new Color(1, 1, 1, 0);
+                topMat = new Material(sh) { name = "Decor free tops", color = new Color(0.4f, 0.85f, 0.6f, 0.5f) };
                 return;
             }
             ghostMat = new Material(src) { name = "Decor ghost" };
             lineMat = new Material(src) { name = "Decor outline" }; lineMat.SetFloat(FlatId, 1);
-            markMat = new Material(src) { name = "Decor keep-clear" }; markMat.SetFloat(FlatId, 1); markMat.SetColor(TintId, new Color(1f, 0.74f, 0.5f, 0.24f));
+            topMat = new Material(src) { name = "Decor free tops" }; topMat.SetFloat(FlatId, 1); topMat.SetColor(TintId, new Color(0.4f, 0.88f, 0.62f, 0.55f));
+            markMat = new Material(src) { name = "Decor keep-clear" }; markMat.SetFloat(FlatId, 2); markMat.SetColor(TintId, new Color(1f, 0.95f, 0.84f, 1f));
         }
         static void Tint(Material m, Color c) { if (!m) return; if (m.HasProperty(TintId)) m.SetColor(TintId, c); else m.color = c; }
 
@@ -790,6 +1159,7 @@ namespace SidneyHarbor.Game
                     {
                         if (m.HasProperty(MainTexId)) { var tex = m.GetTexture(MainTexId); if (tex) mpb.SetTexture(MainTexId, tex); }
                         if (m.HasProperty(ColorId)) mpb.SetColor(ColorId, m.GetColor(ColorId));
+                        SidDye.Carry(m, mpb);
                     }
                     r.SetPropertyBlock(mpb, i);
                 }
@@ -847,42 +1217,62 @@ namespace SidneyHarbor.Game
         }
         void HideOutline() { if (outline && outline.activeSelf) outline.SetActive(false); }
 
-        /// <summary>Soft marks on the floor where nothing may stand (doorways, the way through), shown while a floor
-        /// piece is in hand so the "keep the doorway clear" answer is never a surprise.</summary>
-        void Marks()
+        /// <summary>The way that has to stay free (doorways, the walk through the room), shown on the floor while a floor piece is in
+        /// hand, so the "keep the doorway clear" answer is never a surprise: one striped path per room (SidDecorKeepClear).</summary>
+        void Marks(bool show)
         {
-            if (!marks)
+            if (show && marksFor != RoomNow) { (keepClear ??= new SidDecorKeepClear(transform, markMat)).Build(ctx, RoomNow); marksFor = RoomNow; }
+            keepClear?.Show(show);
+        }
+        /// <summary>For checks: the path shown now (null: none is).</summary>
+        internal static SidDecorKeepClear TestPath => I && I.keepClear != null && I.keepClear.Shown ? I.keepClear : null;
+
+        /// <summary>While something for a table top is in hand, every top in the room with space for it glows softly (a shelf too
+        /// low for it doesn't).</summary>
+        void TopMarks()
+        {
+            noTop = held && ctx != null && !SidDecorPlacement.AnyTop(ctx, held);
+            bool show = held && heldItem.OnSurface && !noTop;
+            if (!show) { if (topMarks) topMarks.SetActive(false); return; }
+            if (!topMarks)
             {
-                marks = new GameObject("Decor keep-clear marks") { layer = 2 };
-                marks.transform.SetParent(transform, false);
-                marksMesh = new Mesh { name = "Decor keep-clear marks" };
-                marks.AddComponent<MeshFilter>().sharedMesh = marksMesh;
-                var r = marks.AddComponent<MeshRenderer>(); r.sharedMaterial = markMat;
+                topMarks = new GameObject("Decor free tops") { layer = 2 };
+                topMarks.transform.SetParent(transform, false);
+                topMesh = new Mesh { name = "Decor free tops" };
+                topMarks.AddComponent<MeshFilter>().sharedMesh = topMesh;
+                var r = topMarks.AddComponent<MeshRenderer>(); r.sharedMaterial = topMat;
                 r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             }
-            var m = new SidDecorMesh(); var L = ctx.layout;
-            foreach (var k in L.keepClear)
-                m.Patch(new Vector3(k.xMin, 0, k.yMin), new Vector3(k.xMax, 0, k.yMin), new Vector3(k.xMax, 0, k.yMax), new Vector3(k.xMin, 0, k.yMax), 1);
-            foreach (var w in L.walls)
+            var m = new SidDecorMesh(); const float C = SidDecorTop.Cell; float tall = heldBounds.max.y - 0.015f;
+            foreach (var f in SidHome.Pieces)
             {
-                if (w.openings == null) continue;
-                var d = w.b - w.a; float len = d.magnitude; if (len < 1e-4f) continue; d /= len;
-                foreach (var op in w.openings)
-                {
-                    if (!op.door) continue;
-                    var p0 = w.a + d * (op.from - 0.05f); var p1 = w.a + d * (op.to + 0.05f); var n = w.inward;
-                    m.Patch(new Vector3(p0.x, 0, p0.y), new Vector3(p1.x, 0, p1.y), new Vector3(p1.x + n.x, 0, p1.y + n.y), new Vector3(p0.x + n.x, 0, p0.y + n.y), 1);
-                }
+                if (!f || f.home != ctx || f == held || carried.Contains(f) || !SidRoomView.Allows(ctx, f.lpos)) continue;
+                var q = Quaternion.Euler(0, f.lyaw, 0);
+                foreach (var t in SidDecorPlacement.TopsOf(f.Item))
+                    for (int k = 0; k < t.nz; k += 2)
+                    {
+                        int from = -1;
+                        for (int i = 0; i <= t.nx; i++)
+                        {
+                            bool free = i < t.nx && SidDecorTop.Free(t.cells[k * t.nx + i], tall);
+                            if (free && from < 0) from = i;
+                            if (free || from < 0) continue;
+                            Vector3 P(int x, int z) => f.lpos + q * new Vector3(t.x0 + x * C, t.y + 0.004f, t.z0 + Mathf.Min(z, t.nz) * C);
+                            if (i - from > 2) m.Patch(P(from, k), P(i, k), P(i, k + 2), P(from, k + 2), 1);
+                            from = -1;
+                        }
+                    }
             }
-            m.Build("Decor keep-clear marks", marksMesh);
-            marks.transform.SetPositionAndRotation(ctx.frame.position + Vector3.up * 0.011f, ctx.frame.rotation);
-            marks.SetActive(false);
+            m.Build("Decor free tops", topMesh);
+            topMarks.transform.SetPositionAndRotation(ctx.frame.position, ctx.frame.rotation);
+            topMarks.SetActive(true);
         }
 
         // ------------------------------------------------------------ automated tour / test hooks
         /// <summary>Tour hook: the dollhouse view from corner k (0-3).</summary>
         public void TestView(int k) { if (!Active) return; viewYaw = 90 * k; Refit(true); Push(); }
         // camera test hooks (SidDecorCameraAudit): the same paths as Q / E, Tab, the wheel and a right-drag
+        internal static SidDecorOutside TestFront => Outside ? I.front : null; internal static int TestFrontPart => Outside ? I.frontPart : -1;
         public void TestTurn(int dir) { if (Active) { Turn90(dir); Push(); } }
         public void TestTopView() { if (Active) { TopView(); Push(); } }
         public void TestZoom(float notches) { if (Active) { Zoom(notches); Push(); } }
@@ -914,10 +1304,18 @@ namespace SidneyHarbor.Game
             {
                 foreach (var f in SidHome.Pieces)
                 {
-                    var hi = f ? f.Item : null; if (hi == null || !hi.IsHost || f.home != h || f == self) continue;
+                    var hi = f ? f.Item : null; if (hi == null || f.home != h || f == self) continue;
                     var hl = SidDecorPlacement.Rot(local.x - f.lpos.x, local.z - f.lpos.z, -f.lyaw);
-                    if (!hi.surfaceRect.Contains(hl)) continue;
-                    p.host = f; p.pos.y = f.lpos.y + hi.surfaceTop; break;
+                    // the top at the height asked for, else the main one
+                    SidDecorTop top = null; float off = float.MaxValue;
+                    foreach (var t in SidDecorPlacement.TopsOf(hi))
+                    {
+                        if (!t.Rect.Contains(hl)) continue;
+                        float o = local.y > 0.05f ? Mathf.Abs(f.lpos.y + t.y - local.y) : hi.IsHost ? Mathf.Abs(t.y - hi.surfaceTop) : 0;
+                        if (o < off - 0.001f) { off = o; top = t; }
+                    }
+                    if (top == null) continue;
+                    p.host = f; p.pos.y = f.lpos.y + top.y; break;
                 }
             }
             else if (mount == "wall" && h.layout)
@@ -995,6 +1393,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State; if (s.Count(itemId) < 1) s.Add(itemId, 1);
             var f = SidHome.SpawnLoose(h, itemId, pose.pos, pose.yaw, pose.mount);
             if (!f) { LastTestError = "no model for " + itemId; return null; }
+            f.placed.variant = SidDye.Take(itemId); SidDye.Apply(f);            // (as when it comes out of the tray)
             SidHome.SetPose(f, pose); SidHome.Adopt(f);
             Physics.SyncTransforms();
             return f.uid;
@@ -1004,8 +1403,7 @@ namespace SidneyHarbor.Game
         {
             LastTestError = null;
             var f = Find(uid); if (!f || f.Item == null) { LastTestError = "no such piece"; return false; }
-            var top = new List<SidFurniture>();
-            if (f.Item.IsHost) foreach (var o in SidHome.Pieces) if (o && o != f && SidDecorPlacement.IsOn(o, f)) top.Add(o);
+            var top = new List<SidFurniture>(); SidDecorPlacement.Riders(f, top);
             var pose = Resolve(f.home, f.bounds, local, yaw, f.mount == "rug" || f.mount == "wall" || f.mount == "surface" ? f.mount : "floor", f);
             var why = SidDecorPlacement.Check(f.home, f.Item, f.bounds, pose, f, top);
             if (why != null) { LastTestError = why; return false; }
@@ -1026,13 +1424,21 @@ namespace SidneyHarbor.Game
             SidHome.PutAway(f); Physics.SyncTransforms();
             return true;
         }
+        /// <summary>Test: does what is in hand fit where it is held now (the reason a player reads), and where that is.</summary>
+        internal static bool TestFits(out string reason, out SidPose pose)
+        {
+            pose = I ? I.target : default; bool ok = I && I.HeldFits(); reason = I ? I.why : null; if (I && !I.hasTarget) reason = "no target"; return ok;
+        }
+        /// <summary>Test: set down what is in hand, as a click would.</summary>
+        internal static void TestForgetUndo() { if (I) I.undo.Clear(); }
+        internal static void TestCommit() { if (I && I.HeldFits()) I.Commit(false); }
         /// <summary>Test: a one-line picture of decorating right now.</summary>
         public static string Describe()
         {
             var h = TestHome();
             int n = 0; if (h != null) foreach (var f in SidHome.Pieces) if (f && f.home == h) n++;
             return "decor: active=" + Active + " home=" + (h != null ? h.id : "none") + " pieces=" + n + " saved=" + (h != null && h.items != null ? h.items.Count : 0)
-                + " held=" + (HeldItem == "" ? "-" : HeldItem) + " cozyGain=" + (h != null ? SidHome.CozyGain(h) : 0) + " stars=" + SidSave.State.cozyStars
+                + " held=" + (HeldItem == "" ? "-" : HeldItem) + " cozyGain=" + (h != null ? SidHome.CozyGain(h) : 0) + " stars=" + SidHome.PaidStars(h)
                 + " tab=" + (I && I.ui != null ? I.ui.Group : "-");
         }
     }

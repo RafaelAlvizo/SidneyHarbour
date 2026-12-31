@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>SH-068: every home starts unfurnished except for three things it always has, a bed, a wardrobe (the
+    /// <summary>SH-068: every home starts unfurnished except for three things it comes with, a bed, a wardrobe (the
     /// armario) and a TV (SH-088: each in the room it belongs in, in every house model: the bed and the wardrobe in the
     /// Bedroom, the TV in the Living room; <see cref="RoomFor"/>).  They are ordinary furniture: decorating moves them, and a better one from the department store
-    /// can take their place, but the last one of each can't go back in the bag (SidHome.CanPutAway, the item's
+    /// can take their place, but the last bed and the last TV can't go back in the bag (<see cref="Keeps"/>, SidHome.CanPutAway, the item's
     /// <see cref="SidItem.essential"/> role "bed" / "wardrobe" / "tv").  Everything else (the kitchen, seats, decor) is
     /// bought and placed by the player.
     ///
@@ -18,8 +18,10 @@ namespace SidneyHarbor.Game
     {
         public const string Bed = "bed", Wardrobe = "wardrobe", Tv = "tv";
         public const string TvItem = "furn_tv_classic", BedItem = "furn_bed_double", WardrobeItem = "furn_dresser";
-        /// <summary>The three roles every home keeps, in the order they are brought in.</summary>
+        /// <summary>The three roles every new home comes with, in the order they are brought in.</summary>
         public static readonly string[] Roles = { Bed, Wardrobe, Tv };
+        /// <summary>SH-099: a home always keeps a bed (the night) and a TV; its wardrobe can be put away.</summary>
+        public static bool Keeps(string role) => role == Bed || role == Tv;
         /// <summary>Department store pieces that are TVs (their manifest has no "use" for it).</summary>
         static readonly HashSet<string> DeptTvs = new HashSet<string> { "dept_bed_tv_console" };
 
@@ -58,14 +60,15 @@ namespace SidneyHarbor.Game
 
         static Transform models;
         static GameObject tvPrefab;
-        static Texture2D tvIcon;
+        static readonly Dictionary<string, Texture2D> icons = new Dictionary<string, Texture2D>();
 
-        /// <summary>The TV's model (SidHome.Prefab): built once, kept out of sight.</summary>
+        /// <summary>The models built here, the TV's and the doormat's (SidHome.Prefab): each once, kept out of sight.</summary>
         public static GameObject Prefab(string id)
         {
-            if (id != TvItem) return null;
-            if (tvPrefab) return tvPrefab;
-            if (!models) { var root = new GameObject("Home essential models"); root.SetActive(false); Object.DontDestroyOnLoad(root); models = root.transform; }
+            if (id != TvItem && id != SidDoormat.Item) return null;
+            if (id == TvItem && tvPrefab) return tvPrefab;
+            if (!models) { var root = new GameObject("Home essential models"); root.SetActive(false); if (Application.isPlaying) Object.DontDestroyOnLoad(root); models = root.transform; }
+            if (id == SidDoormat.Item) return SidDoormat.Prefab(models);
             var go = new GameObject(TvItem); go.transform.SetParent(models, false);
             var m = new SidGardenMesh();
             // the console: a low walnut cabinet with two open shelves and four little feet (front +z)
@@ -84,11 +87,11 @@ namespace SidneyHarbor.Game
             return tvPrefab = go;
         }
 
-        /// <summary>A picture of the TV for the decorate tray, rendered once from its model.</summary>
+        /// <summary>A picture of one of them for the decorate tray, rendered once from its model.</summary>
         public static Texture2D Icon(string id)
         {
-            if (id != TvItem) return null;
-            if (tvIcon) return tvIcon;
+            bool mat = id == SidDoormat.Item; if (id != TvItem && !mat) return null;
+            if (icons.TryGetValue(id, out var tvIcon) && tvIcon) return tvIcon;
             var prefab = Prefab(id); if (!prefab) return null;
             const int Layer = 31, S = 192;
             var stage = new GameObject("TV icon stage"); stage.transform.position = new Vector3(0, -5200, 0);
@@ -96,8 +99,8 @@ namespace SidneyHarbor.Game
             copy.transform.localRotation = Quaternion.Euler(0, 200, 0);
             var camGo = new GameObject("TV icon camera"); camGo.transform.SetParent(stage.transform, false);
             var cam = camGo.AddComponent<Camera>(); cam.enabled = false; cam.cullingMask = 1 << Layer; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0, 0, 0, 0);
-            cam.orthographic = true; cam.orthographicSize = 0.95f;
-            camGo.transform.localPosition = new Vector3(0, 2.2f, 5); camGo.transform.LookAt(stage.transform.position + new Vector3(0, 0.72f, 0));
+            cam.orthographic = true; cam.orthographicSize = mat ? 0.58f : 0.95f;
+            camGo.transform.localPosition = mat ? new Vector3(0, 5, 3) : new Vector3(0, 2.2f, 5); camGo.transform.LookAt(stage.transform.position + new Vector3(0, mat ? 0 : 0.72f, 0));
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 30;
             var lightGo = new GameObject("TV icon light"); lightGo.transform.SetParent(stage.transform, false); lightGo.transform.rotation = Quaternion.Euler(40, 160, 0);
             var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.cullingMask = 1 << Layer; light.intensity = 1.15f;
@@ -107,7 +110,7 @@ namespace SidneyHarbor.Game
             {
                 cam.targetTexture = rt; cam.Render();
                 RenderTexture.active = rt;
-                tvIcon = new Texture2D(S, S, TextureFormat.RGBA32, false) { name = TvItem };
+                icons[id] = tvIcon = new Texture2D(S, S, TextureFormat.RGBA32, false) { name = id };
                 tvIcon.ReadPixels(new Rect(0, 0, S, S), 0, 0); tvIcon.Apply();
             }
             finally
@@ -123,7 +126,7 @@ namespace SidneyHarbor.Game
         static readonly Dictionary<Transform, Spot?> fixtureSpots = new Dictionary<Transform, Spot?>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { fixtureSpots.Clear(); tvPrefab = null; tvIcon = null; models = null; }
+        static void ResetStatics() { fixtureSpots.Clear(); tvPrefab = null; icons.Clear(); models = null; }
 
         /// <summary>Take the TV that Houses 1-3 had built into their living room out of an interior plan (its mesh, its
         /// collider and the keep-clear strip in front of it), and remember where it stood: a home's own movable TV goes there.
