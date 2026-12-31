@@ -270,6 +270,7 @@ namespace SidneyHarbor.Game
             bool repairedFurniture = plant || f.item == "furn_floor_lamp" || f.item == "furn_table_lamp" ||
                 f.item == "furn_birdbath" || f.item == "furn_side_table";
             if (repairedFurniture) SidStableFurnitureMesh.Apply(f.gameObject);
+            SidDye.Apply(f);
             foreach (var r in f.GetComponentsInChildren<Renderer>(true))
             {
                 if (f.mount == "rug") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -305,7 +306,7 @@ namespace SidneyHarbor.Game
         {
             if (!I || ctx == null || source?.items == null) return;
             SyncItems(ctx, source.items);
-            ctx.setWallTint?.Invoke(source.wallTint); ctx.setFloorTint?.Invoke(source.floorTint);
+            ctx.setWallTint?.Invoke(source.wallTint); ctx.setFloorTint?.Invoke(source.floorTint); ctx.setPaints?.Invoke(SidHomePaint.Copy(source.paints));
             ApplyPaint(ctx); Physics.SyncTransforms();
         }
         /// <summary>Make a home's pieces match a list (copied first, so the list may be the home's own): a house's
@@ -327,12 +328,12 @@ namespace SidneyHarbor.Game
         }
 
         static string Role(SidFurniture f) { var it = f ? f.Item : null; return it != null ? it.essential : ""; }
-        /// <summary>Could this piece go back in the bag?  Never the last bed, wardrobe or TV of a home (SH-068: every home keeps
-        /// those three; to change one, place the new one first, then put the old one away).</summary>
+        /// <summary>Could this piece go back in the bag?  Never the last bed or TV of a home (SH-068; to change one, place
+        /// the new one first, then put the old one away).  SH-099: the wardrobe may go; clothes are in the phone too.</summary>
         public static bool CanPutAway(SidFurniture f, out string why)
         {
             why = null; var role = Role(f);
-            if (string.IsNullOrEmpty(role)) return true;
+            if (!SidHomeEssentials.Keeps(role)) return true;
             foreach (var o in Pieces) if (o && o != f && o.home == f.home && Role(o) == role) return true;
             string noun = SidHomeEssentials.Noun(role);
             why = "Every home keeps a " + noun + ": place another " + noun + " first, then put this one away";
@@ -343,7 +344,7 @@ namespace SidneyHarbor.Game
         {
             if (!f) return;
             if (f.home != null && f.placed != null && f.home.items.Remove(f.placed))
-            { SidSave.State.Add(f.item, 1); SidHouseSecurity.BagChange(f.home, f.item, 1); }
+            { SidSave.State.Add(f.item, 1); SidHouseSecurity.BagChange(f.home, f.item, 1); SidDye.Stash(f.item, f.placed.variant); }
             Despawn(f);
         }
 
@@ -537,51 +538,17 @@ namespace SidneyHarbor.Game
         public static void TestView(int k) { if (SidDecor.I) SidDecor.I.TestView(k); }
 
         // ------------------------------------------------------------ paint
-        public static readonly Color[] WallPaints = { Color.white, SidUI.Hex("#FBE7D6"), SidUI.Hex("#E3EFD9"), SidUI.Hex("#DCEAF4"), SidUI.Hex("#F6DCE4"), SidUI.Hex("#FFF1C9"), SidUI.Hex("#E8DFF2"), SidUI.Hex("#D9CBB8") };
-        public static readonly Color[] FloorPaints = { Color.white, SidUI.Hex("#D9B48C"), SidUI.Hex("#B98A62"), SidUI.Hex("#8E6A50"), SidUI.Hex("#E6D5BE"), SidUI.Hex("#C9A7A0") };
-        /// <summary>Tint the cottage's inside walls and floor (kept in the save).  Plot houses paint their own
-        /// plaster and boards inside their tint setters (SidHousing), so only the cottage is painted here.</summary>
+        /// <summary>The colours to paint with (SidHomePaint has every part of a home, SH-099).</summary>
+        public static Color[] WallPaints => SidHomePaint.Paints;
+        public static Color[] FloorPaints => SidHomePaint.FloorPaints;
         public static void ApplyPaint() { ApplyPaint(Cottage); }
-        static MaterialPropertyBlock paintBlock;
-        static readonly List<Renderer> plotShell = new List<Renderer>();
-        /// <summary>Paint a home's walls and floor: the cottage's split interior renderers, or a plot house's shell (the
-        /// renderers directly under its frame; furniture lives under the furniture root).  Per-renderer property blocks,
-        /// because every plot house shares the same plaster and board materials.</summary>
-        public static void ApplyPaint(SidHomeContext ctx)
-        {
-            if (ctx == null) return;
-            List<Renderer> targets;
-            if (ctx.id == "cottage") targets = SidDecorCottage.Paintable;
-            else
-            {
-                if (!ctx.frame) return;
-                plotShell.Clear();
-                foreach (Transform c in ctx.frame) { var mr = c.GetComponent<MeshRenderer>(); if (mr) plotShell.Add(mr); }
-                targets = plotShell;
-            }
-            var wall = ctx.getWallTint != null ? ctx.getWallTint() : Color.white;
-            var floor = ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white;
-            var mpb = paintBlock ??= new MaterialPropertyBlock();
-            foreach (var r in targets)
-            {
-                if (!r) continue;
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    if (!mats[i]) continue;
-                    var n = mats[i].name;
-                    bool isWall = n.StartsWith("M_Interior") && !n.StartsWith("M_InteriorGlow"), isFloor = n.StartsWith("M_Floor");
-                    if (!isWall && !isFloor) continue;
-                    r.GetPropertyBlock(mpb, i);
-                    mpb.SetColor("_Color", isWall ? wall : floor);
-                    r.SetPropertyBlock(mpb, i);
-                }
-            }
-        }
+        /// <summary>Show a home's colours: the walls, the floor, the trim, the curtains...</summary>
+        public static void ApplyPaint(SidHomeContext ctx) => SidHomePaint.Apply(ctx);
+        /// <summary>Paint the whole house's walls or floor.</summary>
         public static void SetPaint(SidHomeContext ctx, Color c, bool walls)
         {
             if (ctx == null) return;
-            if (walls) ctx.setWallTint?.Invoke(c); else ctx.setFloorTint?.Invoke(c);
+            SidHomePaint.Set(ctx, walls ? SidHomePaint.Wall : SidHomePaint.Floor, -1, c);
             ApplyPaint(ctx);
         }
 
@@ -590,7 +557,7 @@ namespace SidneyHarbor.Game
         public static readonly int[] Stars = { 40, 100, 180, 280, 400 };
         public static int CozyScore(IEnumerable<SidPlaced> items, Color wall, Color floor)
         {
-            var list = items.Select(p => SidCatalog.Get(p.item)).Where(i => i != null).ToList();
+            var list = items.Select(p => SidCatalog.Get(p.item)).Where(i => i != null && i.id != SidDoormat.Item).ToList();      // (every home has a doormat: it counts for nothing)
             int variety = list.Select(i => i.id).Distinct().Count(), groups = list.Select(i => i.group).Distinct().Count();
             int value = list.Sum(i => Mathf.Min(60, i.price / 10));
             int paint = (wall != Color.white ? 8 : 0) + (floor != Color.white ? 8 : 0);
@@ -606,7 +573,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State; string key = "cozybase:" + (ctx.id == "cottage" ? "cottage" : "house") + "=";
             var f = s.flags.FirstOrDefault(x => x.StartsWith(key));
             if (f != null && int.TryParse(f.Substring(key.Length), out var v)) return v;
-            int now = CozyScore(ctx.items, ctx.getWallTint != null ? ctx.getWallTint() : Color.white, ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white);
+            int now = CozyScore(ctx.items, SidHomePaint.Any(ctx, SidHomePaint.Wall), SidHomePaint.Any(ctx, SidHomePaint.Floor));
             s.SetFlag(key + now);
             return now;
         }
@@ -614,18 +581,38 @@ namespace SidneyHarbor.Game
         public static int CozyGain(SidHomeContext ctx)
         {
             if (ctx == null || ctx.items == null || ctx.garden) return 0;      // (a garden has no cozy stars: they are the house's)
-            int score = CozyScore(ctx.items, ctx.getWallTint != null ? ctx.getWallTint() : Color.white, ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white);
+            int score = CozyScore(ctx.items, SidHomePaint.Any(ctx, SidHomePaint.Wall), SidHomePaint.Any(ctx, SidHomePaint.Floor));
             return Mathf.Max(0, score - Baseline(ctx));
+        }
+        /// <summary>What a home's stars are kept under: the house design (Primrose, House 2...), so a new house pays its stars
+        /// again, and going back to a design you already decorated doesn't.</summary>
+        static string StarKey(SidHomeContext ctx) => ctx.id == "cottage" ? "cottage" : SidHousing.I?.Owned?.type is string t && t.Length > 0 ? t : "house";
+        /// <summary>The stars this home has already paid for.</summary>
+        public static int PaidStars(SidHomeContext ctx) { if (ctx == null) return 0; string key = StarKey(ctx); CarryStars(SidSave.State, key); return SidSave.State.cozyPaid.Find(p => p.house == key)?.stars ?? 0; }
+        /// <summary>Has this house design paid no star yet (a new house: all of them wait)?</summary>
+        internal static bool StarsUnpaid(string design) => SidSave.State.cozyPaid.TrueForAll(p => p.house != design);
+        /// <summary>Saves from when the stars were paid once for all houses: they were earned in the house you have.</summary>
+        internal static void CarryStars(SidState s, string design)
+        {
+            s.cozyPaid ??= new List<SidCozyPaid>();
+            if (s.cozyPaid.Count == 0 && s.cozyStars > 0 && !string.IsNullOrEmpty(design)) s.cozyPaid.Add(new SidCozyPaid { house = design, stars = s.cozyStars });
+        }
+        /// <summary>The coins the next star of this home pays (0: none is left, or this house has paid it before).</summary>
+        public static int NextStarCoins(SidHomeContext ctx)
+        {
+            if (ctx == null || ctx.guest || ctx.garden) return 0;
+            int k = StarsFor(CozyGain(ctx)) + 1; return k <= Stars.Length && k > PaidStars(ctx) ? SidEconomy.CozyStar * k : 0;
         }
         /// <summary>Pay out any newly earned stars (coins + a toast).  Returns the stars this home has now.</summary>
         public static int RewardCozy(SidHomeContext ctx)
         {
-            if (ctx == null || ctx.guest || ctx.garden || SidHouseSecurity.IsDraft(ctx)) return SidSave.State.cozyStars;
-            var s = SidSave.State; int stars = StarsFor(CozyGain(ctx));
-            if (stars > s.cozyStars)
+            if (ctx == null || ctx.guest || ctx.garden || SidHouseSecurity.IsDraft(ctx)) return ctx != null && !ctx.guest ? PaidStars(ctx) : 0;
+            var s = SidSave.State; int stars = StarsFor(CozyGain(ctx)), paid = PaidStars(ctx);
+            if (stars > paid)
             {
-                int coins = 0; for (int k = s.cozyStars + 1; k <= stars; k++) coins += SidEconomy.CozyStar * k;
-                s.cozyStars = stars; s.coins += coins;
+                int coins = 0; for (int k = paid + 1; k <= stars; k++) coins += SidEconomy.CozyStar * k;
+                string key = StarKey(ctx); var row = s.cozyPaid.Find(p => p.house == key); if (row == null) s.cozyPaid.Add(row = new SidCozyPaid { house = key });
+                row.stars = stars; s.cozyStars = Mathf.Max(s.cozyStars, stars); s.coins += coins;
                 SidAudio.Play("chime_soft", 0.7f, true);
                 SidHUD.I?.Toast((ctx.id == "cottage" ? "Your cottage" : "Your house") + " earned " + stars + " cozy star" + (stars > 1 ? "s" : "") + "! +" + coins + " coins", SidUI.Gold, 5);
             }
@@ -639,6 +626,7 @@ namespace SidneyHarbor.Game
         /// from the starter set.</summary>
         static void Migrate(SidState s)
         {
+            if (s.houses != null && s.houses.Count > 0) CarryStars(s, s.houses[0]?.type);
             RetiredCottage(s);
             if (s.schema >= 3 || s.home == null || s.home.Count == 0) return;
             if (!SidDecorCottage.Frame(out var origin, out var yaw)) return;          // converted on spawn instead

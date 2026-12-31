@@ -465,7 +465,7 @@ namespace SidneyHarbor.Game
         {
             // HomeHere, not SidHomes.Current: the cottage's doorways lie between its room rectangles, and the roof
             // must not pop back on for the step through one
-            var home = !on ? null : mode == CamMode.Decorate ? decorHome : SidHome.HomeHere();
+            var home = !on || SidDecor.Outside ? null : mode == CamMode.Decorate ? decorHome : SidHome.HomeHere();
             var focus = mode == CamMode.Decorate ? decorPivotNow : target ? target.position + Vector3.up : transform.position;
             SidDecorCutaway.Apply(home, transform.position, focus);
         }
@@ -486,6 +486,8 @@ namespace SidneyHarbor.Game
         public Vector3 DecorFocus => decorPivotNow;
         /// <summary>Switch to the decorate camera; it glides there from the current view.</summary>
         public void BeginDecorate(SidHomeContext home) { decorHome = home; mode = CamMode.Decorate; decorSnapped = false; }
+        /// <summary>To where the decorate camera should be, at once (between the rooms and the street there is nothing to glide past).</summary>
+        public void DecorJump() { decorSnapped = true; decorPivotNow = decorPivot; dYaw = decorYaw; dPitch = decorPitch; dDist = decorDist; dAnchor = decorAnchor; }
         /// <summary>Back to the play camera exactly as it was before decorating: the same orbit, the same view (first
         /// or third person) and its resting lens straight away, so leaving never zooms or drifts.</summary>
         public void EndDecorate(float yaw0, float pitch0, float distance0, bool firstPerson0)

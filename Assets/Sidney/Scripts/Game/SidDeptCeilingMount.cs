@@ -15,10 +15,18 @@ namespace SidneyHarbor.Game
         {
             if (!hang) return;
             var f = GetComponent<SidFurniture>();
-            float ceiling = f && f.home != null && f.home.layout && f.home.layout.ceiling > 1.5f ? f.home.layout.ceiling : SidDeptItems.CeilingHeight;
-            // the ceiling height is measured from the room's floor, where the piece's pivot stands (lpos.y = 0 on the floor)
-            float lift = Mathf.Clamp(ceiling - SidDeptItems.CeilingHeight - (f ? f.lpos.y : 0f), 0f, 1.5f);
+            float lift = LiftIn(f ? f.home : null, f ? f.lpos.y : 0);
             hang.localPosition = new Vector3(0, SidDeptItems.CeilingHeight + lift, 0);
+            // what you point at and bump into goes up with it (SH-099: the box stayed 30 cm under the lamp)
+            if (f && f.box) f.box.center = f.bounds.center + Vector3.up * lift;
+        }
+
+        /// <summary>How much higher than in its prefab a hanging piece hangs in this home: its rooms' ceiling height is measured
+        /// from the floor, where the piece's pivot stands.</summary>
+        public static float LiftIn(SidHomeContext home, float standsAt = 0)
+        {
+            float ceiling = home != null && home.layout && home.layout.ceiling > 1.5f ? home.layout.ceiling : SidDeptItems.CeilingHeight;
+            return Mathf.Clamp(ceiling - SidDeptItems.CeilingHeight - standsAt, 0f, 1.5f);
         }
     }
 }

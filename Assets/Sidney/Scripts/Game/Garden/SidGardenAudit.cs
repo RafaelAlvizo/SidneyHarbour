@@ -105,7 +105,13 @@ namespace SidneyHarbor.Game
             var h2 = housing.Type("house2"); var me = player.transform.position;
             var lot = housing.PlotIds.Where(housing.IsFree).Select(housing.Plot).Where(p => p.types.Contains("house2") && p.Takes(h2) && (!p.Pairs(h2) || housing.PartnerFree(p)))
                 .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
-            Check(lot != null && housing.TestClaim(lot.id, "house2"), "built House 2 (" + lot?.id + ")");
+            bool built = lot != null && housing.TestClaim(lot.id, "house2");
+            if (!built && housing.Mine != null)
+            {   // every pair of lots has a neighbour's house by now: your home is rebuilt as House 2 on one of them
+                lot = housing.plots.FirstOrDefault(p => p != null && p.frame && p.arrive && p.types.Contains("house2") && p.Takes(h2) && p.InteriorFor(h2.interior) != null);
+                built = lot != null && housing.TestModel(lot.id, "house2") != null;
+            }
+            Check(built, "built House 2 (" + lot?.id + ")");
             yield return Until(() => !housing.Building && housing.Mine != null, 30);
             yield return new WaitForSecondsRealtime(1.5f);
             var g = SidHomeGarden.Own;

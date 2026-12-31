@@ -976,7 +976,7 @@ namespace SidneyHarbor.Game
                     return SidChoreBoard.IsOpen ? "" : task;          // (the board is a screen of its own, with its own way out)
                 case Step.Decorate:
                     if (!SidDecor.Active) return task;
-                    if (SidDecor.Held) return "Move it to an open spot, then click to set it down  ·  R turns it";
+                    if (SidDecor.Held) return "Move it to an open spot, then click to set it down";
                     if (placed) return "That looks good there! Click Done when you’re happy";
                     if (gift && SidSave.State.Count(GiftItem) > 0)
                         return SidDecor.Ui != null && SidDecor.Ui.Group == "plants" ? "Pick your " + SidCatalog.Name(GiftItem) : "Open the Plants tab";

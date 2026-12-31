@@ -26,13 +26,18 @@ namespace SidneyHarbor.Game
         public float x, y, z, yaw;         // world pose of the house the moment it was placed
         public int claimedDay;
         public bool seeded;                 // starter furniture already copied into items
+        public bool furnished;              // SH-099: it has had its bed, wardrobe and TV: from then on they are the player's to arrange (EnsureEssentials)
+        public bool mat;                    // SH-099: it has had its doormat (SidDoormat)
         public int interior;                // SidHouseInterior.Version the items were placed in (0 = the first 9.6 × 8.4 m template)
         public string layout = "";          // the interior plan the items are arranged for (SidPlotInterior.kind; "" = the cottage plan)
         public List<SidPlaced> items = new List<SidPlaced>();
         public Color wallTint = Color.white, floorTint = Color.white;
+        public List<SidPaint> paints = new List<SidPaint>();    // SH-099: everything else that is painted, and rooms of their own colour (SidHomePaint)
         public SidHousePolicy security = new SidHousePolicy();
         public SidGardenData garden = new SidGardenData();      // the house's one garden (both its views: SidHomeGarden)
     }
+    /// <summary>The cozy stars one house design has already paid for (SidHome.RewardCozy).</summary>
+    [Serializable] public class SidCozyPaid { public string house = ""; public int stars; }
     [Serializable] public class SidFriend { public string id; public int points; public int lastTalk = -1, lastGift = -1; public bool met; public int Hearts => Mathf.Clamp(points / 100, 0, 10); }
     [Serializable] public class SidQuest { public string id; public int stage; public bool done; public string target, data; public int reward; }
     /// <summary>One of today's Town Tasks (SidTasks): how far it is, what already counted towards it, and whether it has paid.</summary>
@@ -138,6 +143,7 @@ namespace SidneyHarbor.Game
         public int daysInSidney;
         public float minutes = 8 * 60 + 30;
         public Vector3 position; public float yaw; public bool hasPosition;
+        public List<string> dyedBag = new List<string>();      // SH-099: pieces in the bag that keep a colour of the player's (SidDye)
         public Vector3 carPos; public float carYaw; public bool hasCar; public bool inCar;
         public List<SidStock> inventory = new List<SidStock>();
         public List<SidPlaced> home = new List<SidPlaced>();
@@ -151,7 +157,8 @@ namespace SidneyHarbor.Game
         public int weatherChoice;         // 0 forecast, 1 sunny, 2 light rain, 3 heavy rain
         public SidLook look = new SidLook();
         public Color wallTint = Color.white, floorTint = Color.white;   // cottage paint (decorate mode)
-        public int cozyStars;
+        public int cozyStars;             // the most stars any home has paid for (all there was before SH-099)
+        public List<SidCozyPaid> cozyPaid = new List<SidCozyPaid>();    // SH-099: each house design pays its own stars, once
         // ---- Update 2.0 (additive: `version` stays 2 so older builds and this one read each other) ----
         public int schema;                // 0 = pre-update save (world-space furniture), 3 = Update 2.0 (set by NewGame / Migrate)
         public string visitingHouseDesign;
@@ -540,6 +547,7 @@ namespace SidneyHarbor.Game
         public Rect surfaceRect, clutter;    // usable top and the part of it the model already fills (local x/z)
         public float wallY;                  // wall pieces: pivot height above the floor (the art's height is in the mesh)
         public string[] variants = new string[0];   // colour siblings
+        public bool hangs;                   // hangs from the ceiling: placed over a floor spot (mount stays "floor" in saves)
         public bool IsHost => surfaceTop > 0.05f;
         public bool OnFloor => mount == "floor" || mount == "any";
         public bool OnSurface => mount == "surface" || mount == "any";
@@ -675,6 +683,7 @@ namespace SidneyHarbor.Game
             SidGardenRules.AddToCatalog(items);
             // the classic TV every home has, and the roles a home keeps (bed, wardrobe, TV: SH-068)
             SidHomeEssentials.AddToCatalog(items);
+            SidDoormat.AddToCatalog(items);
         }
 
         public static IEnumerable<SidItem> Shop(string fn)

@@ -226,7 +226,8 @@ namespace SidneyHarbor.Game
         /// <summary>Sun, ambient, fog, sky and shader globals for this hour and weather (SidWorld, 10 times a second).</summary>
         public float ApplyLight(float hours)
         {
-            var sky = Sky;
+            var sky = Sky; bool shown = SidDecor.Outside;
+            if (shown) { hours = SidDecor.OutsideHours; sky = new SidneyDayCycle.Sky { cloud = 0.25f }; }        // the front of the house is painted by daylight
             Night = SidneyDayCycle.Apply(hours, world ? world.sun : null, sky);
             if (coastalPilot && coastalPilot.isActiveAndEnabled) coastalPilot.Apply(hours, world.sun, sky);
             if (InRoom && RoomDim < 0.999f)
@@ -240,7 +241,7 @@ namespace SidneyHarbor.Game
             Shader.SetGlobalColor(TintId, new Color(Mathf.Min(lit.r, 1.1f), Mathf.Min(lit.g, 1.1f), Mathf.Min(lit.b, 1.15f), Mathf.Lerp(0.8f, 1.15f, Rain)));
             if (post)
             {
-                float wgt = InRoom ? 0 : Overcast;
+                float wgt = InRoom || shown ? 0 : Overcast;
                 if (Mathf.Abs(post.weight - wgt) > 0.003f) post.weight = wgt;
             }
             if (nightPost)
@@ -362,8 +363,8 @@ namespace SidneyHarbor.Game
         {
             var pl = SidPlayer.I;
             // a house's garden is behind a door but under the open sky: sun, weather and rain as in town
-            bool room = (SidRoom.Current || (pl && pl.InInterior)) && !SidHomeGarden.InGarden;
-            bool cottage = !room && pl && pl.Indoors;
+            bool outside = SidDecor.Outside, room = (SidRoom.Current || (pl && pl.InInterior)) && !SidHomeGarden.InGarden && !outside;      // (decorating the outside: the view is of the street)
+            bool cottage = !room && !outside && pl && pl.Indoors;
             if (room != InRoom || cottage != InCottage)
             {
                 if (InRoom && !room) prewarm = true;        // back on the street: rain already falling, not starting from the sky
@@ -386,7 +387,7 @@ namespace SidneyHarbor.Game
         void UpdateRain()
         {
             if (!fx) return;
-            if (InRoom)
+            if (InRoom || SidDecor.Outside)
             {
                 // a closed room: nothing falls (the volume follows the camera underground) until you step out
                 if (!fxCleared) { SetRate(0); fx.Clear(true); fxCleared = true; }

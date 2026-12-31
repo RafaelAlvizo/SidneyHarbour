@@ -46,6 +46,7 @@ namespace SidneyHarbor.Game
                 placed += h.items.Count;
                 h.items.Clear();
                 h.seeded = false;           // the house gets its bed and wardrobe again when it next stands (Seed), then its TV
+                h.furnished = h.mat = false;
             }
             if (s.houses != null) foreach (var h in s.houses) Empty(h);
             Empty(s.unplacedHome);          // a home still waiting for its lot (a player who started in someone else's town)

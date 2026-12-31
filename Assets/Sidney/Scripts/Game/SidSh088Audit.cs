@@ -275,7 +275,7 @@ namespace SidneyHarbor.Game
         void Model(SidHousing.House h, string what)
         {
             var ctx = h.ctx; var L = ctx.layout;
-            var items = ctx.items;
+            Check(ctx.items.Count(p => p.item == SidDoormat.Item) == 1, what + ": one doormat (SH-099)"); var items = ctx.items.Where(p => p.item != SidDoormat.Item).ToList();
             Info(what + " (" + h.type.label + ", plan '" + h.plot.InteriorKind + "' on " + h.plot.id + "): " + string.Join(", ", items.Select(p => p.item + " @ " + F(p.lx) + "," + F(p.lz))));
             var roles = items.Select(p => SidHomeEssentials.Role(p.item)).ToList();
             Check(items.Count == 3 && SidHomeEssentials.Roles.All(r => roles.Count(x => x == r) == 1), what + ": the house holds a bed, a wardrobe and a TV, and nothing else (" + items.Count + " pieces)");
@@ -532,10 +532,10 @@ namespace SidneyHarbor.Game
             Check(Playing, "the game is left and entered again");
             if (!Playing) yield break;
             s = SidSave.State; var back = Housing.Mine;
-            Check(back != null && back.ctx.items.Count(p => p.item == Bought) == 1 && s.Count(Bought) == 0 && back.ctx.items.Count == 4,
+            Check(back != null && back.ctx.items.Count(p => p.item == Bought) == 1 && s.Count(Bought) == 0 && back.ctx.items.Count == 5,
                 "after leaving and coming back the sofa is in the home once and not in the bag (" + (back != null ? back.ctx.items.Count : 0) + " pieces at home)");
             Check(s.homeReset == SidHomeReset.Version && SidHomeReset.LastPlaced == 0 && SidHomeReset.LastBagged == 0, "loading did not reset the home again");
-            if (back != null) Check(SidHome.Pieces.Count(f => f && f.home == back.ctx) == 4, "and the room holds exactly those four pieces");
+            if (back != null) Check(SidHome.Pieces.Count(f => f && f.home == back.ctx) == 5, "and the room holds exactly those five pieces");
         }
 
         IEnumerator Decorate()
@@ -595,8 +595,8 @@ namespace SidneyHarbor.Game
             Game.SaveNow(false); Game.QuitToMenu(); yield return new WaitForSecondsRealtime(1.5f);
             Game.Continue(); yield return Until(() => Playing, 180); yield return new WaitForSecondsRealtime(1.5f);
             s = SidSave.State; home = Housing.Mine;
-            Check(Playing && home != null && s.Count(Bought) == 1 && SidHomeReset.LastPlaced == 0 && SidHomeReset.LastBagged == 0 && home.ctx.items.Count == 3,
-                "opened again, nothing is reset a second time: furniture bought since is still in the bag, the house still has its three pieces");
+            Check(Playing && home != null && s.Count(Bought) == 1 && SidHomeReset.LastPlaced == 0 && SidHomeReset.LastBagged == 0 && home.ctx.items.Count == 4,
+                "opened again, nothing is reset a second time: furniture bought since is still in the bag, the house still has its three pieces and its doormat");
             if (Playing) SidWorld.I.clockRunning = false;
         }
 

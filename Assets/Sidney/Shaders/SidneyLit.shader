@@ -5,6 +5,7 @@
 // palette, shadows get a soft sky-coloured fill and edges a warm rim, for a calm,
 // toy-town look (think Animal Crossing rather than photo-real).
 // Vertex colour RGB (sRGB) tints the albedo (paint colours), alpha = baked ambient occlusion.
+// An alpha over 1 (the ambient occlusion + 2) is a colour a player gave their house (SidHouseFront): the finished colour itself.
 // Update 2.0 rain: surfaces get wet from the lagged _SidneyWet (dries slowly after a shower, set by
 // SidWeather), scaled by _WetResponse (lawns and leaves darken a little but never turn glossy) and
 // never below the town (the rooms are all below y -28) or inside the dry boxes (the walk-in
@@ -36,6 +37,10 @@ Shader "Sidney/Lit"
         _Rim ("Warm rim", Range(0,1)) = 0.14
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Visible faces", Float) = 2
         [HideInInspector] _SidneyFoliageClip ("Near-lens foliage clipping", Float) = 0
+        [HideInInspector] _DyeFrom1 ("Own colour", Vector) = (0,0,0,0)
+        [HideInInspector] _DyeTo1 ("Given colour", Vector) = (0,0,0,0)
+        [HideInInspector] _DyeFrom2 ("Own second colour", Vector) = (0,0,0,0)
+        [HideInInspector] _DyeTo2 ("Given second colour", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -46,6 +51,7 @@ Shader "Sidney/Lit"
         #pragma surface surf Standard fullforwardshadows addshadow
         #pragma target 3.5
         #pragma multi_compile_instancing
+        #include "SidneyDye.cginc"
         sampler2D _MainTex, _BumpMap, _MacroTex;
         fixed4 _Color, _EmissionColor, _CozyColor;
         half _BumpScale, _Glossiness, _Metallic, _AOStrength, _Wetness, _NightOnly, _Macro;
@@ -123,6 +129,7 @@ Shader "Sidney/Lit"
             half3 avg = tex2Dlod(_MainTex, float4(uv, 0, 12)).rgb;          // whole-texture average
             half detail = Luma(clamp(t / max(avg, 0.03), 0.35, 1.8));
             half3 tint = IN.color.rgb;
+            half painted = step(1.5, IN.color.a), ao = IN.color.a - 2 * painted;
             #ifndef UNITY_COLORSPACE_GAMMA
             tint = GammaToLinearSpace(tint);
             #endif
@@ -137,7 +144,7 @@ Shader "Sidney/Lit"
                 base *= lerp(1, 0.88 + 0.24 * m, _Macro);
                 base = lerp(base, base * half3(1.08, 1.04, 0.8), saturate((0.5 - m1) * 2) * _Macro * 0.5);
             }
-            half3 alb = Cozy(base) * lerp(1, detail, _Detail);
+            half3 alb = lerp(SidneyDye(Cozy(base)), tint, painted) * lerp(1, detail, _Detail);      // (a colour the player gave this piece: SidDye)
             o.Normal = UnpackScaleNormal(tex2D(_BumpMap, uv), _BumpScale * 0.35);
             o.Normal *= IN.facing >= 0 ? 1 : -1;
             half3 wn = WorldNormalVector(IN, o.Normal);
@@ -174,7 +181,7 @@ Shader "Sidney/Lit"
                 o.Normal = normalize(lerp(o.Normal, flat, puddle));
             }
             o.Metallic = _Metallic * 0.5;
-            o.Occlusion = lerp(1, IN.color.a, _AOStrength * 0.6);
+            o.Occlusion = lerp(1, ao, _AOStrength * 0.6);
             // soft fill so shadows stay colourful, and a warm rim that rounds the shapes
             half day = 1 - _SidneyNight;
             half ndv = saturate(dot(normalize(IN.viewDir), half3(0, 0, 1)));

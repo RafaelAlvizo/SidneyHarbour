@@ -277,9 +277,8 @@ namespace SidneyHarbor.Game
                 yield return null; yield return null;
             }
             Check(tour.TaskLine.StartsWith("Pick your"), "Task: " + tour.TaskLine);
-            var keys = SidUI.RootRT.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Controls" && t.GetComponent<VerticalLayoutGroup>());
-            Check(keys && !keys.gameObject.activeInHierarchy, "The decorating controls card stays away during the tour");
-            Check(tray.CoinsLine == s.coins.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins", "The tray’s bottom-right corner shows the coins: " + tray.CoinsLine);
+            Check(!SidUI.RootRT.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Controls" && t.GetComponent<VerticalLayoutGroup>()), "The decorating screen has no list of keys");
+            Check(tray.CoinsLine == s.coins.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins", "The tray shows the coins: " + tray.CoinsLine);
             Check(tray.TileOf(SidTutorial.GiftItem), "The fern is on the Plants tab, ready to place");
             yield return Shot("decor-gift", .2f);
             Press(tray.TileOf(SidTutorial.GiftItem) ? tray.TileOf(SidTutorial.GiftItem).GetComponent<Button>() : null, "The gift’s tile");

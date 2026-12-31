@@ -124,7 +124,9 @@ namespace SidneyHarbor.Game
             yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
             var saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
             string home = saved.houses.Count > 0 ? saved.houses[0].plotId : null;
-            Check(hs.Owned != null && !string.IsNullOrEmpty(home), "our saved house came along (home on " + home + ")");
+            // SH-046: a home only ever placed in someone else's town has no lot in ours: it waits in the save for one
+            bool waiting = saved.houses.Count == 0;
+            Check(waiting ? saved.unplacedHome != null : hs.Owned != null && !string.IsNullOrEmpty(home), waiting ? "our home came along (no lot of its own yet)" : "our saved house came along (home on " + home + ")");
             yield return Until(() => hs.Mine != null && SidHouseSecurity.Own != null, 45);
             Check(waited && !hs.Choosing, "the visitor receives a lot automatically");
             Check(hs.Mine != null && Vector3.Distance(SidPlayer.I.transform.position, hs.Mine.outside.position) < 2,
@@ -164,7 +166,8 @@ namespace SidneyHarbor.Game
             if (TwoLot) PartnerTaken(hs, lot?.id, "our");
             yield return ElevationChecks();
             saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
-            Check(saved.houses.Count == 1 && saved.houses[0].plotId == home && saved.activeHome == home, "the save keeps our own town's lot");
+            if (waiting) Check(saved.houses.Count == 0 && saved.unplacedHome != null && saved.unplacedHome.items.Count == items, "the save keeps our home for our own town, without this town's lot");
+            else Check(saved.houses.Count == 1 && saved.houses[0].plotId == home && saved.activeHome == home, "the save keeps our own town's lot");
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             Check(hs.NpcStanding(hostLot) == null && hs.NpcStanding(lot?.id) == null, "no NPC house on the host's lot or ours");
             NpcTownChecks(hs, "after we built");
@@ -181,6 +184,12 @@ namespace SidneyHarbor.Game
             SidOnline.Leave();
             yield return Until(() => !SidOnline.InSession && !hs.Online, 20); Check(waited, "back in our own town");
             yield return new WaitForSecondsRealtime(1);
+            if (waiting)
+            {
+                saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
+                Check(hs.Owned == null && saved.unplacedHome != null && saved.unplacedHome.type == type && saved.unplacedHome.items.Count == items, "our home waits for a lot in our own town, with all its furniture");
+                yield break;
+            }
             Check(hs.Owned.plotId == home && hs.Mine != null && hs.Mine.plot.id == home && SidSave.State.activeHome == home, "our house is back on our own lot (" + home + ")");
             Check(hs.HouseContext != null && hs.HouseContext.items.Count == items, "with all its furniture");
             Check(hs.ResidentCount > 0, "our own neighbourhood is back");
