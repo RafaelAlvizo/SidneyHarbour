@@ -1,0 +1,10 @@
+rules_version = '2';
+// The game's part of Firebase Storage (Docs/MEDIA.md).  Add the sidneyHarbor block to the rules the project already has.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /sidneyHarbor/{file=**} {
+      allow get: if true;            // the game downloads pictures before anyone has signed in
+      allow list, write: if false;   // uploads: the Firebase console or Tools/firebase/upload_media.mjs
+    }
+  }
+}

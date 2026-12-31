@@ -13,7 +13,9 @@ namespace SidneyHarbor.Game
     /// It starts a new game and walks every screen the way the player does: the HUD (quest card, clock, Phone button, minimap),
     /// P opening the phone, each app (Call My Car, Wallet, Inventory and its tabs, Friends, Friend Request, Add Friends empty /
     /// results / sent), the banners, Back / Home / Close / Esc, and the HUD coming back.  The real game first, then the prototype's
-    /// people (SidPhoneScreen.Demo) for the screens that need friends and a full bag.  Writes checks.txt and a PNG of every screen.</summary>
+    /// people (SidPhoneScreen.Demo) for the screens that need friends and a full bag.  Writes checks.txt and a PNG of every screen.
+    /// With -sidneyPhoneAuditHelp only Help and the tutorial it starts are looked at.  -sidneyPhoneAuditMedia says where Help's
+    /// pictures should have come from: storage, kept, local (the editor's Media/) or none (the stand-ins show).</summary>
     public sealed class SidPhoneAudit : MonoBehaviour
     {
         readonly List<string> lines = new List<string>();
@@ -168,6 +170,7 @@ namespace SidneyHarbor.Game
             if (!SidPhoneScreen.I) yield break;
             yield return Wait(3f);
             Info("panel " + F(Panel));
+            if (Environment.GetCommandLineArgs().Contains("-sidneyPhoneAuditHelp")) { yield return Help(g); yield break; }
 
             // ---- the new HUD
             var s = SidSave.State;
@@ -303,11 +306,7 @@ namespace SidneyHarbor.Game
             Check(State == "home", "a real click on the Phone button opens it");
             Press("home"); yield return Rest(); yield return Wait(0.4f);
             Check(State == "closed" && g.Mode == SidGame.GameMode.Play, "Close Phone closes it");
-            SidPhone.Open(); yield return Rest(); yield return Wait(0.6f);
-            Press("app:help"); yield return Wait(0.6f);
-            Check(State == "closed" && SidWindows.HasOpen, "Help opens the controls window");
-            SidWindows.CloseTop(); yield return Wait(0.8f);
-            Check(g.Mode == SidGame.GameMode.Play && SidPhoneScreen.HudShowing, "and closing it gives the town back (" + g.Mode + ")");
+            yield return Help(g);
             SidPhone.Open("inventory"); yield return Rest();
             Check(State == "page:inventory", "I opens the inventory page straight away");
             yield return Frames(2); SidWindows.Escape(); yield return Rest(); yield return Wait(0.4f);
@@ -418,6 +417,102 @@ namespace SidneyHarbor.Game
             Check(SidPhoneScreen.HudShowing && SidPhoneScreen.ButtonShowing, "the HUD is back at the end");
             yield return Shot("50-hud-end", true);
             if (SidPov.Click && !Application.isBatchMode) yield return TownViewButton(g);
+        }
+
+        /// <summary>Help: its two buttons, the controls window, and the tutorial played from the phone (out in town and indoors),
+        /// which gives the player back their own game.</summary>
+        IEnumerator Help(SidGame g)
+        {
+            var hs = SidHousing.I; var pl = SidPlayer.I;
+            if (hs.Mine == null) { hs.TestClaim(hs.PlotIds.First(), ""); yield return Until(() => hs.Mine != null && !hs.Building, 15); yield return Wait(1f); }
+            SidPhone.Open(); yield return Rest();
+            var app = R("App help"); var first = R("App store");
+            SidPhoneScreen.TestClick("App help"); yield return Rest(); yield return Wait(0.6f);
+            Check(State == "app:help" && !SidWindows.HasOpen, "Help opens inside the phone (" + State + ")");
+            foreach (var n in new[] { "Help controls", "Help tutorial" }) Check(Shown(n) && Inside(R(n)) && Mathf.Abs(R(n).width - app.width) < 1, n + " is on screen, as wide as an app (" + F(R(n)) + ")");
+            Check(Mathf.Abs(R("Help controls").xMin - first.xMin) < 1 && Mathf.Abs(R("Help tutorial").xMin - R("App inventory").xMin) < 8, "on the apps' own columns");
+            Check(SidPhoneScreen.Element("Help controls").Q<Label>().text == "Command controls" && SidPhoneScreen.Element("Help tutorial").Q<Label>().text == "Play game tutorial", "Command controls and Play game tutorial");
+            yield return Until(() => !SidPhoneScreen.HelpItems.Any(i => SidMedia.Waiting(i.picture)), 25);
+            string want = SidSave.Arg("-sidneyPhoneAuditMedia");
+            foreach (var item in SidPhoneScreen.HelpItems)
+            {
+                string from = SidMedia.From(item.picture) ?? "none";
+                var shown = SidPhoneScreen.Element("Help " + item.id).Q(className: "app__art-pic").resolvedStyle.backgroundImage.texture;
+                Check(shown && (want == null || from == want) && (from == "none") == (shown.name == "img-" + item.standIn), "a picture for " + item.id + " (" + from + ": " + (shown ? shown.name : "nothing") + ")");
+            }
+            yield return Shot("08-help", true);
+            Press("home"); yield return Rest();
+            Check(State == "home" && !SidPhoneScreen.Press("help:controls"), "Back returns to the apps");
+            Press("app:help"); yield return Rest(); yield return Wait(0.6f);
+            SidPhoneScreen.TestClick("Help controls"); yield return Wait(0.6f);
+            Check(State == "closed" && SidWindows.HasOpen, "Command controls opens the controls window");
+            SidWindows.CloseTop(); yield return Wait(0.8f);
+            Check(g.Mode == SidGame.GameMode.Play && SidPhoneScreen.HudShowing, "and closing it gives the town back (" + g.Mode + ")");
+
+            // in the car the tutorial has to wait, and the phone says why
+            var car = SidVehicle.Player;
+            if (car && SidVehicle.Available)
+            {
+                car.ParkAtHome(true); yield return Wait(0.5f);
+                car.Enter(); yield return Wait(0.6f);
+                if (SidWindows.HasOpen) SidWindows.CloseAll();
+                yield return Until(() => g.Mode == SidGame.GameMode.Play, 4);
+                SidPhone.Open("home"); yield return Rest(); Press("app:help"); yield return Rest();
+                Press("help:tutorial"); yield return Wait(0.6f);
+                Check(pl.InVehicle && State == "app:help" && !SidSlideTour.Busy && Txt("Banner title") == "The tutorial has to wait", "in the car the tutorial waits (" + Txt("Banner text") + ")");
+                yield return Shot("08-help-car");
+                SidPhone.Close(); yield return Rest();
+                if (pl.InVehicle) { var v = pl.InVehicle; SidVehicle.Abandon(v); pl.ExitVehicle(pl.transform.position, 0); }
+                g.PlaceAt(g.TownStart()); yield return Wait(0.8f);
+            }
+            else Info("no car: the note about it was not looked at");
+
+            // out in town, to the last slide
+            yield return Tour(g, "in town", new[] { SidSlideTour.Stop.Avatar, SidSlideTour.Stop.Atms, SidSlideTour.Stop.Barista, SidSlideTour.Stop.Realty, SidSlideTour.Stop.Chores,
+                SidSlideTour.Stop.Bedroom, SidSlideTour.Stop.Map, SidSlideTour.Stop.Quests, SidSlideTour.Stop.Phone, SidSlideTour.Stop.Drive, SidSlideTour.Stop.Goodbye });
+            // at home, skipped from another building
+            var ctx = hs.Mine?.ctx;
+            if (ctx != null)
+            {
+                var e = ctx.entrance; e.room = ctx.room; e.interior = true;
+                g.PlaceAt(e); yield return Wait(1.5f);
+                yield return Tour(g, "at home", new[] { SidSlideTour.Stop.Bank });
+                g.PlaceAt(g.TownStart()); yield return Wait(1f);
+            }
+            SidPhone.Open(); yield return Rest();
+            Check(State == "home", "the phone opens again afterwards (" + State + ")");
+            SidPhone.Close(); yield return Rest(); yield return Wait(0.6f);
+        }
+
+        IEnumerator Tour(SidGame g, string where, SidSlideTour.Stop[] stops)
+        {
+            var pl = SidPlayer.I; var s = SidSave.State; var car = SidVehicle.Player;
+            var pos = pl.transform.position; float yaw = pl.transform.eulerAngles.y; var room = SidRoom.Current; bool inside = pl.InInterior;
+            string look = pl.ModelId, flags = string.Join(",", s.flags), bag = string.Join(",", s.inventory.Select(i => i.id + i.count));
+            int coins = s.coins; float minutes = s.minutes; var carAt = car ? car.transform.position : Vector3.zero;
+            SidPhone.Open(); yield return Rest(); Press("app:help"); yield return Rest(); yield return Wait(0.6f);
+            SidPhoneScreen.TestClick("Help tutorial");
+            yield return Until(() => SidSlideTour.Staged, 15);
+            Check(SidSlideTour.Locked && SidSlideTour.Index == 0 && SidSlideTour.Line == 0 && State == "closed", where + ": Play game tutorial opens the first slide (" + SidSlideTour.Index + ")");
+            SidSlideTour.NextButton.onClick.Invoke(); yield return Until(() => SidSlideTour.Staged, 15);
+            Check(SidSlideTour.Index == 1, where + ": Continue goes on to the second");
+            foreach (var stop in stops)
+            {
+                SidSlideTour.TestShow(stop); yield return Frames(2); yield return Until(() => SidSlideTour.Staged, 20); yield return Wait(0.4f);
+                Check(SidSlideTour.Staged && SidSlideTour.Slides[SidSlideTour.Index].stop == stop, where + ": " + stop + " is up");
+            }
+            if (stops[stops.Length - 1] == SidSlideTour.Stop.Goodbye) { Check(SidSlideTour.NextText == "Finish Tutorial", where + ": the last slide finishes"); SidSlideTour.NextButton.onClick.Invoke(); }
+            else SidSlideTour.SkipButton.onClick.Invoke();
+            yield return Wait(1.5f);
+            Check(g.Started && g.Mode == SidGame.GameMode.Play && !SidSlideTour.Busy && !pl.frozen, where + ": the game goes on, not the title screen (" + g.Mode + ")");
+            Check(Vector3.Distance(pl.transform.position, pos) < .5f && SidRoom.Current == room && pl.InInterior == inside, where + ": the player is where they were (" + pos + " > " + pl.transform.position + ", " + (SidRoom.Current ? SidRoom.Current.name : "outdoors") + ")");
+            Check(Mathf.Abs(Mathf.DeltaAngle(pl.transform.eulerAngles.y, yaw)) < 5, where + ": facing the same way (" + F(yaw) + " > " + F(pl.transform.eulerAngles.y) + ")");
+            Check(!car || Vector3.Distance(car.transform.position, carAt) < .5f, where + ": the car is where it was");
+            Check(pl.ModelId == look && s == SidSave.State && s.coins == coins && string.Join(",", s.flags) == flags && string.Join(",", s.inventory.Select(i => i.id + i.count)) == bag, where + ": the look, coins, bag and progress are the same (" + string.Join(",", s.flags.Except(flags.Split(','))) + ")");
+            Check(Mathf.Abs(s.minutes - minutes) < 30, where + ": and the clock (" + F(minutes) + " > " + F(s.minutes) + ")");
+            yield return Wait(0.8f);
+            Check(SidPhoneScreen.HudShowing && Shown("Phone button"), where + ": the HUD is back");
+            yield return Shot("09-after-tutorial-" + where.Replace(' ', '-'), true);
         }
 
         /// <summary>Town View's tile and its "Back to Me ESC" pill, with real pointer events: the white face rests on its edge, rises

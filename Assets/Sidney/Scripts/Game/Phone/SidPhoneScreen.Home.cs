@@ -9,7 +9,7 @@ namespace SidneyHarbor.Game
 {
     /// <summary>The phone itself (src/screens/Phone.tsx and PhoneApps.tsx): the body that rises from below the screen, its status bar,
     /// the home screen apps, its one button (Close Phone / Back), the two cards beside it, and the apps that open inside it
-    /// (Call My Car, Wallet; My House is in SidPhoneScreen.House.cs).</summary>
+    /// (Call My Car, Wallet; My House is in SidPhoneScreen.House.cs, Help in SidPhoneScreen.Help.cs).</summary>
     public sealed partial class SidPhoneScreen
     {
         // the apps, in Figma order (SH-073: Quests has its own HUD button, Add Friends is on the Friends page)
@@ -60,6 +60,8 @@ namespace SidneyHarbor.Game
             E("phone__side-button", side); E("phone__side-button", side);
             phoneBannerSlot = E("banner-slot banner-slot--top", stage, "Phone banners");
 
+            foreach (var item in HelpItems) SidMedia.Picture(item.picture, _ => { });      // (there by the time Help is opened)
+
             // resting: below the screen, put away
             motion.Set(phoneDim, opacity: 0);
             motion.Set(phone, y: 1120, scale: 0.88f, rotate: 4);
@@ -73,11 +75,7 @@ namespace SidneyHarbor.Game
             var slot = E("app-slot", apps, "App " + id);
             slot.style.left = (i % 3) * 155.5f;
             slot.style.top = (i / 3) * 184;
-            var app = E("app app--" + color, slot);
-            var wobble = E("app__wobble", app);
-            var icon = E("app__icon", wobble);
-            Dots("ink", icon);
-            var art = E("app__art", icon);
+            var app = AppTile(slot, color, out var wobble, out var art);
             switch (id)
             {
                 case "store": Pic("store", art, "ph-pic app__art-pic"); break;
@@ -99,6 +97,17 @@ namespace SidneyHarbor.Game
             Reg("app:" + id, () => TapApp(key));
             appSlots.Add(slot);
             appWobbles.Add(wobble);
+        }
+
+        /// <summary>An app's tile: the coloured icon with its dots, and room for the picture (the home screen's apps, Help's two buttons).</summary>
+        static VisualElement AppTile(VisualElement slot, string color, out VisualElement wobble, out VisualElement art)
+        {
+            var app = E("app app--" + color, slot);
+            wobble = E("app__wobble", app);
+            var icon = E("app__icon", wobble);
+            Dots("ink", icon);
+            art = E("app__art", icon);
+            return app;
         }
 
         static void Crop(VisualElement e, float left, float top, float width, float height)
@@ -204,11 +213,7 @@ namespace SidneyHarbor.Game
                     CloseAll(true);
                     SidAccountUI.OpenProfile();
                     break;
-                case "help":
-                    // everything you can press, in one window
-                    CloseAll(true);
-                    SidWindows.Controls();
-                    break;
+                case "help": OpenApp("help"); break;
             }
         }
 
@@ -251,7 +256,7 @@ namespace SidneyHarbor.Game
             appScreen = E("phone-app", phoneView, "App screen " + id);
             appScreen.pickingMode = PickingMode.Position;
             appScreen.style.transformOrigin = new TransformOrigin((index % 3) * 155.5f + 60, (index / 3) * 184 + 60);
-            var parts = id == "car" ? BuildCarApp(appScreen) : id == "house" ? BuildHouseApp(appScreen) : BuildWalletApp(appScreen);
+            var parts = id == "car" ? BuildCarApp(appScreen) : id == "house" ? BuildHouseApp(appScreen) : id == "help" ? BuildHelpApp(appScreen) : BuildWalletApp(appScreen);
             SetNav(true);
             motion.Set(appScreen, scale: 0.45f, opacity: 0);
             motion.To(appScreen, SidPhoneMotion.Pop, scale: 1, opacity: 1);
@@ -273,7 +278,7 @@ namespace SidneyHarbor.Game
         void RemoveAppScreen(bool now)
         {
             phoneApp = null; driving = false;
-            foreach (var k in controls.Keys.Where(k => k.StartsWith("car:") || k.StartsWith("wallet:") || k.StartsWith("house:")).ToList()) controls.Remove(k);
+            foreach (var k in controls.Keys.Where(k => k.StartsWith("car:") || k.StartsWith("wallet:") || k.StartsWith("house:") || k.StartsWith("help:")).ToList()) controls.Remove(k);
             var s = appScreen; appScreen = null;
             if (s == null) return;
             s.pickingMode = PickingMode.Ignore;
